@@ -1,33 +1,14 @@
-# SymioteOS System — Second Brain / Wiki
+# SymbioteOS
 
-> Home: [[Home]] · Started: 2026-11-28 · Owner: operator
+Obsidian vault for **SymbioteOS** — a documentation-first, privacy-oriented personal computing
+system (private server, admin desktop, Toxin Android client, private VPN, local AI, tested recovery).
+It is not an operating system installation or a claim that services are deployed.
 
-A personal operating system for knowledge, projects, and protocols — built on the
-PARA-inspired structure below.
+- **Start here:** [[Home]]
+- **Canonical blueprint:** [[SymbioteOS Master System]]
+- **Folder layout & principles:** [[Vault Map]] · [[Vault Conventions]]
+- **AI agent rules (vault + Linux admin):** [[AGENTS]] (`AGENTS.md`; `CLAUDE.md` imports it)
+- **Admin desktop scripts:** `SymbioteOS-AD/backend/`
+- **Prior-generation docs (HybridOS / HybridCloudConsole):** `7.Archive/prior-generation/`
 
-## Vault Map
-
-| Folder | Purpose |
-|---|---|
-| `0.Inbox` | Raw captures: quick notes, ideas, clippings — process weekly |
-| `1.Home` | Dashboards, maps of content (MOCs), this system's nerve center |
-| `2.Systems` | The SymioteOS systems themselves: habits, routines, automations |
-| `3.Protocols` | Step-by-step playbooks and SOPs (how-to knowledge) |
-| `4.Knowledge` | Permanent notes (Zettelkasten style) organized by topic + MOCs |
-| `5.Journal` | Daily/weekly logs and reviews |
-| `6.Templates` | Reusable note templates |
-| `7.Archive` | Dormant notes — searchable, out of sight |
-
-## Core Principles
-
-1. **Capture fast, organize later** → everything lands in `0.Inbox` first.
-2. **One note, one idea** → atomic notes with descriptive titles.
-3. **Link liberally** → `[[Wikilinks]]` between notes beat deep folders.
-4. **Progressive summarization** → bold the essentials, highlight the gems.
-5. **Weekly review** → empty the Inbox, prune stale links, update dashboards.
-
-## Conventions
-
-- Note filenames: `Title-in-Kebab-Case.md` (English) — keeps linking simple.
-- Every note gets: a title, a date, and a source (if external).
-- Tasks marked `- [ ]`, done `- [x]`, someday `- [?]`.
+Keep secrets out of Markdown and Git. This repository is private and has no open-source license selected.

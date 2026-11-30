@@ -12,8 +12,9 @@ tags: [symbioteos, ad, dashboard]
 - [ ] `backend/bin/status.sh` runbook executed
 - [ ] Backup tested (`backend/bin/backup.sh`) — last: ____
 
-## Blueprints (docs/)
-- [[README-blueprint]] · [[HybridOS Architecture]] · [[Implementation Guide]]
+## Blueprints
+- Canonical: [[SymbioteOS Master System]]
+- Prior generation (7.Archive): [[SymbioteOS README]] · [[HybridOS Architecture]] · [[Implementation Guide]]
 - [[Account One Setup]] · [[Account Two Setup]] · [[Toxin Setup]] · [[Resources]]
 
 ## Vault systems

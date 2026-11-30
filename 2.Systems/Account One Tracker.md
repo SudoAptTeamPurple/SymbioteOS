@@ -8,7 +8,7 @@ tags: [tracker, account-one, server]
 # Account One Tracker
 
 Working checklist for Account One (server services & operational storage).
-Source: Account One Setup (archived verbatim in [[SymbioteOS Master System]] § 12).
+Source: [[Account One Setup]] (archived in `7.Archive/prior-generation/`).
 
 ## Current status
 - [x] Account One concept defined (separate from root, admin desktop, Account Two, Toxin, GhostOS)
@@ -51,6 +51,8 @@ Plan: Proton aliases/simplelogin-style aliases per service (one alias per servic
 - [ ] Confirm phone/Toxin has NO Account One mail access
 
 ## Gate 3 — Server base (after network proven)
+> [!note] 2026-11-30: Nextcloud dropped from the baseline (files via Proton Drive CLI). See [[Services Stack]].
+
 - [ ] Minimal OS, full-disk encryption, auto security updates, NTP
 - [ ] Non-root account, key-only SSH, sudo restricted
 - [ ] Storage classes /srv/hybridcloud/*

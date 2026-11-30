@@ -16,8 +16,8 @@ tags: [symbioteos, hybridos]
 - Debian GNU/Linux 13 (trixie)
 - GNOME 48
 - Wayland
-- Linux 6.12.117+deb13-amd64
-- Disk capacity: not yet recorded
+- Linux 7.3.6-1-surface (linux-surface kernel; verified 2026-11-30)
+- Disk: 238.5 GB NVMe (`nvme0n1`); root `/` 225G, 57G free (74% used) on 2026-11-30
 
 ## Knowledge and dashboard
 

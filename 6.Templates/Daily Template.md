@@ -1,3 +1,9 @@
+---
+type: daily
+created: {{date}}
+tags: [journal/daily]
+---
+
 # {{date}}
 
 ## 🎯 Top 3

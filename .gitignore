@@ -1,3 +1,50 @@
+# Obsidian workspace state
+/.obsidian/
+.obsidian/workspace*
+
+# Project notes intentionally kept out of this repository
+/AcountTwo & Intergration.md
+/Building An Agent.md
+/GhostISO.md
+/HybridOS.md
+/Idea Bank.md
+/LMS.md
+/Server(AccountOne).md
+/Toxin(AndroidPhone).md
+
+# Local secrets and credentials
+.env
+.env.*
+!.env.example
+/secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Application data, backups, models, and media
+/data/
+/backups/
+/models/
+/media/
+/uploads/
+*.db
+*.sqlite
+*.sqlite3
+*.sql
+*.dump
+*.bak
+*.backup
+*.tar
+*.tar.gz
+*.zip
+
+# Logs and local OS files
+*.log
+.DS_Store
+.Thumbs.db
+.Trash/
+
 # Audio stays local-only (privacy + repo size)
 *.m4a
 *.mp3
@@ -5,10 +52,8 @@
 *.flac
 *.ogg
 *.opus
-Audio Notes/*
-!Audio Notes/*.md
+4.Knowledge/Audio Notes/*
+!4.Knowledge/Audio Notes/*.md
 
-# OS / editor noise
-.DS_Store
-.Trash/
-.obsidian/workspace*
+# Agent worktrees
+copilot-worktrees/
