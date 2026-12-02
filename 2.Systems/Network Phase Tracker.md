@@ -22,12 +22,22 @@ Canonical blueprint: [[HybridCloudConsole README|HybridCloudConsole README]].
 ### Tailscale (primary admin path) — IN PROGRESS
 - [x] Install Tailscale on **server** (laptop, Wi-Fi, `wlp2s0`) and Admin desktop
 - [x] Device enrolled; server reachable at configured Tailscale address
-- [ ] Enroll only approved devices in Tailscale; least-privilege access rules
+- [x] Enroll only approved devices in Tailscale; least-privilege access rules (2026-12-01)
+  - [x] Device approval ON (admin console, confirmed by user 2026-12-01)
+  - [x] Policy `autogroup:member → autogroup:self` saved + verified 2026-12-01 (`sudo tailscale debug netmap`: SrcIPs = own tailnet IPs only, not `*`)
 - [x] Record non-overlapping Tailscale address range/routes/DNS/firewall rules → [[Tailnet Record]]
-- [ ] Split routing by default; no exit node unless explicitly required
-- [ ] SSH/services unreachable from public Internet (verify from an outside network)
-- [ ] Tailscale as sole admin path — currently true (WG deferred, see below)
-- [ ] Approved desktop can administer server; unapproved device cannot reach private services
+- [x] Split routing by default; no exit node unless explicitly required — verified 2026-12-01: no exit node in use, `RouteAll false`, no advertised routes
+- [ ] SSH/services unreachable from public Internet (verify from an outside network) — locally clean 2026-12-01 (no TCP listeners except tailnet IPs + 127.0.0.1); outside-network test still to do
+- [x] Tailscale as sole admin path — verified 2026-12-01 after `ssh` was disabled (WG deferred, see below)
+- [ ] Approved desktop can administer server; unapproved device cannot reach private services — needs a second tailnet device
+
+**Listening-port audit 2026-12-01** (`ss -tulpn`, read-only)
+- [x] **SSH** `openssh-server` (installed 2026-11-29, enabled) on `0.0.0.0:22` + `[::]:22`, Debian defaults = **password login allowed**, no `authorized_keys`. Breaks "tailnet + 127.0.0.1 only" and "no password SSH". **Fixed 2026-12-01:** `systemctl disable --now ssh` (inactive + disabled). Re-enable only bound to the tailnet IP, keys only (Account One)
+- [x] **Apache** `apache2` (installed 2026-11-09, default page) on `*:80`, not in the plan. **Fixed 2026-12-01:** disabled + stopped
+- [x] **UDP 51820** was taken by Proton profile `wg-US-GA-431` (reserved for standalone WG). Fixed 2026-12-01: `wireguard.listen-port 0` (random port); 51820 free, Proton + DNS + Tailscale re-verified
+- [x] Tailscale `serve` config for host `[node-redacted]` → `127.0.0.1:11000` (tailnet only, backend not running): not recognised by the user 2026-12-01; likely leftover Nextcloud AIO (port 11000) from the old node name. **Fixed 2026-12-01:** `tailscale serve reset` → "No serve config"
+- OK: Proton Bridge, CUPS, VS Code and Claude on `127.0.0.1`; Tailscale on tailnet IPs; mDNS `5353` (LAN)
+- No host firewall front-end installed (exposure to the LAN, and to IPv6 if the router lets inbound v6 through, is unfiltered)
 - [x] Out-of-band (local console) recovery — laptop server physically at home
 
 ### Standalone WireGuard (independent/recovery path) — DEFERRED 2026-11-30
@@ -57,6 +67,18 @@ Canonical blueprint: [[HybridCloudConsole README|HybridCloudConsole README]].
 - [ ] Test Tailscale alone, Proton alone, both together (egress, private access, DNS)
 - [ ] Verify kill-switch/DNS settings don't block Tailscale or private names
 - [ ] No Tailscale exit node while Proton is default route unless deliberately configured + tested
+
+Sources: [[How to manually configure WireGuard on Linux]] · [[How to install Proton VPN on Debian and Ubuntu]]
+
+**Test 2026-12-01: Proton Free (CA) as a manual NetworkManager WireGuard profile, together with Tailscale**
+- [x] IPv4 egress leaves through Proton (public IPv4 = Proton server, not ISP)
+- [x] Tailscale unaffected: its policy rule (table 52) and fwmark bypass sit ahead of the Proton table; direct UDP works; `[node-redacted]` resolves via MagicDNS
+- [x] **IPv6 leak fixed 2026-12-01:** the first profile (`wg-CA-FREE-2`) had IPv6 disabled, so IPv6 left via the ISP. Replaced with a fresh IPv6-capable config (`wg-CA-FREE-14`); public IPv6 is now Proton's
+- [x] **DNS leak fixed 2026-12-01:** was Tailscale `100.100.100.100` → system default (ISP). Fix: `sudo tailscale set --accept-dns=false` + Proton profile `ipv4/ipv6.dns-priority -1500`. Now `/etc/resolv.conf` = Proton `10.2.0.1` / `2a07:b944::2:1`, routed via the tunnel. Undo: `sudo tailscale set --accept-dns=true`
+- [ ] Profile dropped once silently mid-test (traffic fell back to ISP); watch for it until a kill switch exists
+- [x] Autoconnect off on `wg-CA-FREE-14` (2026-12-01); current profile `Sudo-US-GA-435` (US) also autoconnect off, IPv4+IPv6 via Proton, Tailscale OK
+- [x] **Final 2026-12-01:** kept manual profile `wg-US-GA-431` (autoconnect off, DNS priority `-1500`): IPv4+IPv6+DNS via Proton, Tailscale OK. Re-importing a file creates a new profile without these fixes, so don't
+- [?] Kill switch: **deferred** (manual profile can't have one; revisit with the official app)
 
 ## After the network is solid
 - [ ] Phase 4 — storage layout: `/srv/hybridcloud/*` classes, mount points recorded

@@ -1,11 +1,11 @@
 ---
 type: reference
-source: "HybridOS repo (github.com/[account-redacted]/HybridOS)"
+source: "HybridCloudConsole repo (github.com/[account-redacted]/HybridCloudConsole)"
 created: 2026-11-28
-tags: [symbioteos, hybridos]
+tags: [symbioteos, hybridcloudconsole]
 ---
 
-# HybridOS Step-by-Step Guide
+# HybridCloudConsole Step-by-Step Guide
 
 This is a staged implementation guide. It is not an assertion that any service is already installed.
 
@@ -93,7 +93,7 @@ automatically fail over from Tailscale.
 Suggested private names:
 
 ```text
-hybridos-server.internal
+hybridcloudconsole-server.internal
 immich.internal
 jellyfin.internal
 open-webui.internal
@@ -148,13 +148,13 @@ name resolution.
 Example:
 
 ```text
-/srv/hybridos/config
-/srv/hybridos/databases
-/srv/hybridos/documents
-/srv/hybridos/photos
-/srv/hybridos/media
-/srv/hybridos/models
-/srv/hybridos/backups
+/srv/hybridcloud/config
+/srv/hybridcloud/databases
+/srv/hybridcloud/documents
+/srv/hybridcloud/photos
+/srv/hybridcloud/media
+/srv/hybridcloud/models
+/srv/hybridcloud/backups
 ```
 
 - [ ] Use separate service users or container IDs.

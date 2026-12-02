@@ -1,15 +1,15 @@
 ---
 type: reference
-source: "HybridOS repo (github.com/[account-redacted]/HybridOS)"
+source: "HybridCloudConsole repo (github.com/[account-redacted]/HybridCloudConsole)"
 created: 2026-11-28
-tags: [symbioteos, hybridos]
+tags: [symbioteos, hybridcloudconsole]
 ---
 
 # Account Two Setup
 
 ## Purpose
 
-Account Two is an isolated HybridOS application identity for mail, calendars, contacts,
+Account Two is an isolated HybridCloudConsole application identity for mail, calendars, contacts,
 research, and document work. It is not the server administrator account and must not
 receive root or host-management access.
 
@@ -18,7 +18,7 @@ Account Two uses:
 - Proton Mail for encrypted mail
 - Proton Mail Bridge or a Proton-supported desktop client for mail access
 - KMail on the admin desktop
-- Nextcloud CalDAV and CardDAV on the HybridOS server
+- Nextcloud CalDAV and CardDAV on the HybridCloudConsole server
 - DAVx⁵ and Fossify apps on Toxin
 - Open Notebook for research and document work
 - Tailscale or WireGuard for private access

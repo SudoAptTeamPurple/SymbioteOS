@@ -1,18 +1,18 @@
 ---
 type: reference
-source: "HybridOS repo (github.com/[account-redacted]/HybridOS)"
+source: "HybridCloudConsole repo (github.com/[account-redacted]/HybridCloudConsole)"
 created: 2026-11-28
-tags: [symbioteos, hybridos]
+tags: [symbioteos, hybridcloudconsole]
 ---
 
 # Toxin Android Setup
 
 ## Purpose
 
-Toxin is the HybridOS Android client. It should provide private access to Account Two
+Toxin is the HybridCloudConsole Android client. It should provide private access to Account Two
 services, Nextcloud files, calendars, contacts, media, and approved local applications.
 
-Toxin is a client, not a HybridOS server:
+Toxin is a client, not a HybridCloudConsole server:
 
 - no server administration credentials
 - no Host root access
@@ -96,7 +96,7 @@ Official references:
 ## 3. Privacy and Network Profile
 
 - [ ] Install Tailscale or WireGuard.
-- [ ] Configure the Toxin device as a dedicated HybridOS client.
+- [ ] Configure the Toxin device as a dedicated HybridCloudConsole client.
 - [ ] Assign the device an identifiable name.
 - [ ] Limit VPN routing to private or split-tunnel networks.
 - [ ] Do not enable an exit node unless explicitly required.
@@ -304,7 +304,7 @@ Toxin setup is complete when:
 - [ ] F-Droid is the primary package source.
 - [ ] microG is either not installed or passes the documented no-root, signature-spoofing
   setup and app compatibility tests.
-- [ ] The VPN gives private access to approved HybridOS services.
+- [ ] The VPN gives private access to approved HybridCloudConsole services.
 - [ ] Account Two DAVx⁵ sync uses a dedicated account.
 - [ ] Fossify Calendar and Contacts use Android accounts created by DAVx⁵.
 - [ ] Proton and server credentials are separated.

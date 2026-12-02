@@ -3,13 +3,13 @@ type: system
 created: 2026-11-28
 updated: 2026-11-28
 status: documentation-first
-tags: [system, symbioteos, hybridcloudconsole, hybridos, privacy]
+tags: [system, symbioteos, hybridcloudconsole, privacy]
 ---
 
 # 🦠 SymbioteOS (HybridCloudConsole)
 
-Documentation-first, privacy-oriented personal computing system — one project, evolved through three names:
-**SymbioteOS → HybridOS → HybridCloudConsole**. Born from learning Red Hat by building a symbiotic CloudOS:
+Documentation-first, privacy-oriented personal computing system — one project, evolved through two names:
+**SymbioteOS → HybridCloudConsole**. Born from learning Red Hat by building a symbiotic CloudOS:
 desktop, server, and phone operating as one organism, each benefiting the others.
 
 The canonical, current-generation blueprint is **[[HybridCloudConsole README]]**.
@@ -17,7 +17,7 @@ Earlier-generation docs (still valuable as history and expanded SOPs): `3.Protoc
 
 ## Why the merge
 The three docs sets described the same system at different maturity levels. HybridCloudConsole is the distilled,
-most defensible statement of the architecture; the older HybridOS docs carry the detailed SOPs (Account One/Two,
+most defensible statement of the architecture; the older HybridCloudConsole docs carry the detailed SOPs (Account One/Two,
 Toxin) that HybridCloudConsole deliberately leaves to implementation. Together they are one blueprint.
 
 ## Origin story
@@ -70,4 +70,4 @@ Keep Firefox, mail composition settings, and Toxin configuration outside the cri
 ## Linked Vault Documents
 - [[HybridCloudConsole README]] — **canonical blueprint (current generation)**
 - [[HybridCloudConsole Resources]] — resource index + workstation reference
-- [[SymbioteOS README]], [[HybridOS Architecture]], [[Implementation Guide]], [[Account One Setup]], [[Account Two Setup]], [[Toxin Setup]], [[Resources]] — prior generation, expanded SOPs
+- [[SymbioteOS README]], [[HybridCloudConsole Architecture]], [[Implementation Guide]], [[Account One Setup]], [[Account Two Setup]], [[Toxin Setup]], [[Resources]] — prior generation, expanded SOPs

@@ -3,7 +3,7 @@ type: system
 status: canonical-master
 created: 2026-11-29
 updated: 2026-11-30
-tags: [system, symbioteos, hybridcloudconsole, hybridos, master, privacy]
+tags: [system, symbioteos, hybridcloudconsole, master, privacy]
 ---
 
 # 🦠 SymbioteOS — Master System Document
@@ -16,9 +16,9 @@ tags: [system, symbioteos, hybridcloudconsole, hybridos, master, privacy]
 
 A **documentation-first, privacy-oriented personal computing system** — not an
 operating system install, and no service is "deployed" merely because it is listed
-here. One project, evolved through three names:
+here. One project, evolved through two names:
 
-**SymbioteOS → HybridOS → HybridCloudConsole**
+**SymbioteOS → HybridCloudConsole**
 
 Born from learning Red Hat by building a *symbiotic* CloudOS: server,
 computer, and phone operating as one organism — each benefiting the others,
@@ -126,6 +126,7 @@ running on the desktop only. **Next gate: private networking** — Tailscale fir
 standalone WireGuard second, private DNS naming (split DNS; Firefox DoH must not
 leak private names). Proton VPN is a separate outbound rail, never the server peer
 config. Live checkboxes: [[Network Phase Tracker]].
+**Decision 2026-12-01:** Tailscale `accept-dns=false` on `[node-redacted]` so Proton VPN's DNS is used (no DNS leak via Tailscale → ISP). Trade-off: MagicDNS short names don't resolve on this node; reach tailnet nodes by `100.x` IP. Revisit when split DNS is designed.
 
 ## 8. AI / OpenCode controls
 
@@ -158,10 +159,10 @@ Until 2026-11-30 they were also copied in full here; that copy was removed as an
 |---|---|---|
 | [[HybridCloudConsole README]] | HybridCloudConsole | Distilled architecture statement |
 | [[HybridCloudConsole Resources]] | HybridCloudConsole | Resource index + workstation reference |
-| [[SymbioteOS README]] | HybridOS | Original system overview |
-| [[HybridOS Architecture]] | HybridOS | Detailed architecture, acceptance criteria |
-| [[Implementation Guide]] | HybridOS | Step-by-step deployment SOP (phases 0–15) |
-| [[Account One Setup]] | HybridOS | Server account SOP |
-| [[Account Two Setup]] | HybridOS | Personal identity SOP (mentions Nextcloud, now dropped) |
-| [[Toxin Setup]] | HybridOS | Android client SOP |
+| [[SymbioteOS README]] | HybridCloudConsole | Original system overview |
+| [[HybridCloudConsole Architecture]] | HybridCloudConsole | Detailed architecture, acceptance criteria |
+| [[Implementation Guide]] | HybridCloudConsole | Step-by-step deployment SOP (phases 0–15) |
+| [[Account One Setup]] | HybridCloudConsole | Server account SOP |
+| [[Account Two Setup]] | HybridCloudConsole | Personal identity SOP (mentions Nextcloud, now dropped) |
+| [[Toxin Setup]] | HybridCloudConsole | Android client SOP |
 | [[SymbioteOS System]] | SymbioteOS | Pre-master summary note |

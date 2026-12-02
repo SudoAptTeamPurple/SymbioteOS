@@ -30,14 +30,14 @@ for *what the system is*.
 
 | Fact | Value (verify before relying on it) |
 |---|---|
-| Hostname / tailnet node | `[host-redacted]`, Tailscale `[tailnet-ip-redacted]` |
+| Hostname / tailnet node | `[host-redacted]` / `[node-redacted]`, Tailscale `[tailnet-ip-redacted]` |
 | Hardware | Surface Pro 4, i5-6300U, 8 GiB RAM, Intel HD 520 |
 | OS | Debian 13 (trixie), GNOME 48, Wayland, systemd |
 | Kernel | linux-surface (`uname -r`, was `7.3.6-1-surface` on 2026-11-30) |
 | Network | Wi-Fi only (`wlp2s0`), shared router, no port forwards |
 | Login | `[user-redacted]` (in `sudo`) |
-| Installed | `apt`, `git`, `gh`, `tailscale`, `claude`, `copilot` |
-| Not yet installed | Docker/Podman, restic/borg, Proton Drive CLI, SSH server, a host firewall front-end |
+| Installed | `apt`, `git`, `gh`, `tailscale`, `claude`, `copilot`, `openssh-server` (2026-11-29, **disabled** 2026-12-01 until hardened), `apache2` (2026-11-09, unplanned, **disabled** 2026-12-01), Proton VPN app |
+| Not yet installed | Docker/Podman, restic/borg, Proton Drive CLI, a host firewall front-end |
 
 One box plays two roles (see [[Tailnet Record]]): **Account One** = future headless server account
 (scoped sudo, SSH target, runs services); **Account Two** = admin desktop (GUI, Obsidian, VS Code, full sudo).
@@ -73,7 +73,15 @@ Run `id` and confirm which account you're in before doing admin work.
 
 ## 4. The vault
 
-Path: `~/2.Areas/SymioteOSSystem`. The folder name's missing "b" is real and the scripts depend on it. Don't rename it.
+Path: **the home folder itself** (`/home/[user-redacted]`, since 2026-11-30). The vault and the user's private files
+share one root, so:
+- `.gitignore` is an **allow-list** (`/*` ignores everything; `!/…` lines allow vault paths). Never remove `/*`,
+  never `git add -f`, and add a `!/` line only for a new vault folder, after checking what it contains.
+- **Never read, move, index or commit** `Archives/` (password exports, keys, account backups), `Downloads/`,
+  or any dotfolder (`.ssh`, `.gnupg`, `.config`, `.claude*`, `.copilot`).
+- **Other vaults are off-limits.** The LifeOS (personal desktop) and Mobile (Toxin) vaults belong to the
+  normal-user account and have their own `AGENTS.md`. Never read, copy into, or edit them from here.
+- Scripts must scope to vault files via `git ls-files --cached --others --exclude-standard`, never `$HOME` wholesale.
 
 ### 4.1 Layout
 | Folder | Holds | Agent rule |
@@ -83,11 +91,11 @@ Path: `~/2.Areas/SymioteOSSystem`. The folder name's missing "b" is real and the
 | `2.Systems/` | [[SymbioteOS Master System]] (canonical), trackers, records, [[Services Stack]] | Edit to record real state |
 | `3.Protocols/` | Step-by-step SOPs | One procedure per note |
 | `4.Knowledge/` | Reference notes ([[Resources]]), future MOCs | Permanent, reusable knowledge |
-| `4.Knowledge/Clippings/` | Web Clipper output + [[Clippings Index]] | Don't edit clip bodies; add an index row |
 | `4.Knowledge/Audio Notes/` | Audio (gitignored) + transcript notes | Never commit audio |
+| `5.Journal/Clippings/` | Web Clipper output + [[Clippings Index]] | Don't edit clip bodies; add an index row |
 | `5.Journal/Daily/` | `YYYY-MM-DD.md` from [[Daily Template]] | Append, don't rewrite past entries |
 | `6.Templates/` | Templates (`{{date}}`, `{{title}}`) | Edit only when asked |
-| `7.Archive/prior-generation/` | Retired HybridOS / HybridCloudConsole docs | **Read-only history** |
+| `7.Archive/prior-generation/` | Retired HybridCloudConsole docs | **Read-only history** |
 | `SymbioteOS-AD/` | Admin-desktop scripts (`backend/`) + [[AD-Home]] | Code; scripts must not print secrets |
 | `.obsidian/` | App config (mostly gitignored) | Don't edit while Obsidian is open |
 
@@ -118,7 +126,7 @@ After any system change or vault reorganisation:
 4. Record a decision in the Master doc as `**Decision YYYY-MM-DD:** ...`.
 
 ### 4.5 Git
-- Branch `main`. Remotes: `origin` → `HybridOS`, `symbioteos` → `SymbioteOS`. **Ask which remote before pushing; never push without approval.**
+- Branch `main`. Remotes: `origin` → `HybridCloudConsole`, `symbioteos` → `SymbioteOS`. **Ask which remote before pushing; never push without approval.**
 - Commit messages: a short summary line, then a body listing what changed. Group related edits into one commit.
 - Check `git status` before committing. Never commit audio, `.env`, keys, `*.bak`, databases or archives (see `.gitignore`).
 - `SymbioteOS-AD/backend/hooks/vault-sync.sh` runs `git add -A`, so verify `.gitignore` covers anything sensitive before running it.

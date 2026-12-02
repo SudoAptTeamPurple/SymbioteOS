@@ -12,7 +12,7 @@ Open items to resolve while deciding whether the vault needs further restructuri
 Follows [[Vault Cleanup Plan]].
 
 - [x] **External `~/SymbioteOS-AD` folder** — a second `SymbioteOS-AD` exists outside the vault
-      (`~/SymbioteOS-AD`). Compare with `SymbioteOS-AD/` in the vault; probably a stale copy.
+      (`/home/[user-redacted]/SymbioteOS-AD`). Compare with `SymbioteOS-AD/` in the vault; probably a stale copy.
       Decide: delete, or make it the single home for the AD scripts and drop the in-vault copy.
 - [x] **Kernel in Master doc is out of date** — [[SymbioteOS Master System]] §11 "Workstation baseline" says
       `Linux 6.12.117+deb13-amd64`; the machine runs the linux-surface kernel (`7.3.6-1-surface` on 2026-11-30).

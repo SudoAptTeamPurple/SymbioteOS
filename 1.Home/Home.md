@@ -11,7 +11,6 @@ Welcome back. Start here.
 - [ ] Process [[Inbox]] backlog → start with [[Vault Cleanup Plan]]
 
 ## Quick Nav
-- 📋 Projects & Areas → see parent `2.Areas`
 - 📋 Projects → [[Projects]]
 - 📚 Maps of Content → [[MOC Index]]
 - ⚙️ Systems → [[Systems Index]]

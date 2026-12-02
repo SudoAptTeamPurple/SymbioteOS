@@ -2,12 +2,12 @@
 type: reference
 source: "SymbioteOS repo README (pasted 2026-11-28)"
 created: 2026-11-28
-tags: [symbioteos, hybridos, readme]
+tags: [symbioteos, hybridcloudconsole, readme]
 ---
 
 # SymbioteOS
 
-HybridOS is a documentation-first, privacy-oriented personal computing project. It combines a private server, a separate administration desktop, an Android client called Toxin, selected Proton services, local AI tools, an Obsidian knowledge layer, GhostOS, and an independent recovery process.
+HybridCloudConsole is a documentation-first, privacy-oriented personal computing project. It combines a private server, a separate administration desktop, an Android client called Toxin, selected Proton services, local AI tools, an Obsidian knowledge layer, GhostOS, and an independent recovery process.
 
 It is not an operating system installation or a claim that services are deployed.
 
@@ -21,7 +21,7 @@ Admin desktop
        |
        | private VPN / SSH
        v
-HybridOS server — Account One
+HybridCloudConsole server — Account One
   ├─ Immich
   ├─ Jellyfin
   ├─ Ollama / Open WebUI
@@ -65,7 +65,7 @@ Toxin and Admin are symbiotic in purpose but separate in access: Toxin is a pers
 
 ## Documentation
 
-- [HybridOS architecture blueprint](./HybridOS%20Architecture.md)
+- [HybridCloudConsole architecture blueprint](./HybridCloudConsole%20Architecture.md)
 - [Step-by-step implementation guide](./Implementation%20Guide.md)
 - [Account One server setup](./Account%20One%20Setup.md)
 - [Account Two setup](./Account%20Two%20Setup.md)

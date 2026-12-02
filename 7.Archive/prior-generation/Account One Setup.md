@@ -1,15 +1,15 @@
 ---
 type: reference
-source: "HybridOS repo (github.com/[account-redacted]/HybridOS)"
+source: "HybridCloudConsole repo (github.com/[account-redacted]/HybridCloudConsole)"
 created: 2026-11-28
-tags: [symbioteos, hybridos]
+tags: [symbioteos, hybridcloudconsole]
 ---
 
 # Account One Setup
 
 ## Purpose
 
-Account One is the primary HybridOS server and application account. It owns private
+Account One is the primary HybridCloudConsole server and application account. It owns private
 self-hosted services and operationally important data.
 
 It is separate from:
@@ -80,13 +80,13 @@ Record:
 Plan separate storage categories:
 
 ```text
-/srv/hybridos/config
-/srv/hybridos/databases
-/srv/hybridos/documents
-/srv/hybridos/photos
-/srv/hybridos/media
-/srv/hybridos/models
-/srv/hybridos/backups
+/srv/hybridcloud/config
+/srv/hybridcloud/databases
+/srv/hybridcloud/documents
+/srv/hybridcloud/photos
+/srv/hybridcloud/media
+/srv/hybridcloud/models
+/srv/hybridcloud/backups
 ```
 
 Rules:
@@ -116,7 +116,7 @@ Rules:
 Example private service layout:
 
 ```text
-hybridos-server.internal
+hybridcloudconsole-server.internal
 nextcloud.account-one.internal
 jellyfin.account-one.internal
 immich.account-one.internal

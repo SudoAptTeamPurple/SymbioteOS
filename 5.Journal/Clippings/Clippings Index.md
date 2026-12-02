@@ -16,3 +16,5 @@ Web clips saved by Obsidian Web Clipper. Each clip should be linked from the not
 | [[REST API endpoints for Copilot user management - GitHub Enterprise Cloud Docs\|Copilot user management API]] | GitHub docs | — |
 | [[Introducing Proton Drive CLI Use Drive from your terminal\|Proton Drive CLI]] | Proton blog | [[Services Stack]] |
 | [[Weekly Privacy & Security News]] | Techlore | — |
+| [[How to install Proton VPN on Debian and Ubuntu]] | Proton support | [[Network Phase Tracker]] |
+| [[How to manually configure WireGuard on Linux]] | Proton support | [[Network Phase Tracker]] |

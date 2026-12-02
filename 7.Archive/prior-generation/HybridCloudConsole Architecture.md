@@ -1,15 +1,15 @@
 ---
 type: reference
-source: "HybridOS repo (github.com/[account-redacted]/HybridOS)"
+source: "HybridCloudConsole repo (github.com/[account-redacted]/HybridCloudConsole)"
 created: 2026-11-28
-tags: [symbioteos, hybridos]
+tags: [symbioteos, hybridcloudconsole]
 ---
 
-# HybridOS Blueprint
+# HybridCloudConsole Blueprint
 
 ## Goal
 
-HybridOS is a privacy-oriented, recoverable personal computing environment made from:
+HybridCloudConsole is a privacy-oriented, recoverable personal computing environment made from:
 
 - a dedicated administration desktop;
 - an independent server for selected private services;
@@ -65,7 +65,7 @@ Recovery media
 
 ### Symbiosis and separation
 
-Toxin is **connected** to HybridOS and should be able to reach carefully selected services through the private network. It is **separate** from the server administrator role:
+Toxin is **connected** to HybridCloudConsole and should be able to reach carefully selected services through the private network. It is **separate** from the server administrator role:
 
 - Toxin has no server SSH key.
 - Toxin has no root or sudo access.
@@ -83,7 +83,7 @@ Account Two may use Proton Mail, a private calendar service, Open Notebook, Immi
                Tailscale + standalone WireGuard
 
 +-------------------+                           +-------------------+
-| Admin desktop     |---SSH / management-------| HybridOS server   |
+| Admin desktop     |---SSH / management-------| HybridCloudConsole server   |
 | Debian 13         |                           | Account One       |
 | GNOME 48          |                           |                   |
 | Thunderbird      |                           | Immich            |
@@ -152,13 +152,13 @@ Avoid duplicate calendar systems unless synchronization and conflict behavior ar
 Application storage should use separate volumes or paths:
 
 ```text
-/srv/hybridos/config
-/srv/hybridos/databases
-/srv/hybridos/documents
-/srv/hybridos/photos
-/srv/hybridos/media
-/srv/hybridos/models
-/srv/hybridos/backups
+/srv/hybridcloud/config
+/srv/hybridcloud/databases
+/srv/hybridcloud/documents
+/srv/hybridcloud/photos
+/srv/hybridcloud/media
+/srv/hybridcloud/models
+/srv/hybridcloud/backups
 ```
 
 - model and cache storage is replaceable;

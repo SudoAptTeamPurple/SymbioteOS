@@ -20,10 +20,10 @@ PARA-inspired structure below.
 | `1.Home` | Dashboards, maps of content (MOCs), this system's nerve center |
 | `2.Systems` | The SymioteOS systems themselves: habits, routines, automations |
 | `3.Protocols` | Step-by-step playbooks and SOPs (how-to knowledge) |
-| `4.Knowledge` | Permanent notes (Zettelkasten style) organized by topic + MOCs · `Clippings/` web clips · `Audio Notes/` audio + transcripts |
-| `5.Journal` | Daily/weekly logs and reviews |
+| `4.Knowledge` | Permanent notes (Zettelkasten style) organized by topic + MOCs · `Audio Notes/` audio + transcripts |
+| `5.Journal` | Daily/weekly logs and reviews · `Clippings/` web clips |
 | `6.Templates` | Reusable note templates |
-| `7.Archive` | Dormant notes — searchable, out of sight (`prior-generation/` = HybridOS / HybridCloudConsole docs) |
+| `7.Archive` | Dormant notes — searchable, out of sight (`prior-generation/` = HybridCloudConsole docs) |
 | `SymbioteOS-AD` | Admin-desktop scripts (`backend/`) + [[AD-Home]] dashboard — code, not notes |
 
 ## Core Principles

@@ -14,7 +14,7 @@ tags: [symbioteos, ad, dashboard]
 
 ## Blueprints
 - Canonical: [[SymbioteOS Master System]]
-- Prior generation (7.Archive): [[SymbioteOS README]] · [[HybridOS Architecture]] · [[Implementation Guide]]
+- Prior generation (7.Archive): [[SymbioteOS README]] · [[HybridCloudConsole Architecture]] · [[Implementation Guide]]
 - [[Account One Setup]] · [[Account Two Setup]] · [[Toxin Setup]] · [[Resources]]
 
 ## Vault systems

@@ -1,4 +1,9 @@
 {
   "newFileLocation": "folder",
-  "newFileFolderPath": "0.Inbox"
+  "newFileFolderPath": "0.Inbox",
+  "userIgnoreFilters": [
+    "Archives/",
+    "Downloads/",
+    "SymbioteOS-AD/backend/"
+  ]
 }
