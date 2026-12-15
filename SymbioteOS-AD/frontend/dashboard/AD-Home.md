@@ -17,6 +17,9 @@ tags: [symbioteos, ad, dashboard]
 - Prior generation (7.Archive): [[SymbioteOS README]] · [[HybridCloudConsole Architecture]] · [[Implementation Guide]]
 - [[Account One Setup]] · [[Account Two Setup]] · [[Toxin Setup]] · [[Resources]]
 
+## Apps
+- [[Apps Index]] · [[Symbiote Notes]] · [[Vault Apps]] · [[Content Calendar and Mail]]
+
 ## Vault systems
 - [[SymbioteOS Master System]] · [[Projects]] · [[Vault Conventions]]
 

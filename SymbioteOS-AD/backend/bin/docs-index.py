@@ -45,7 +45,7 @@ SKIP = {"README.md", "CLAUDE.md"}
 
 
 def git_files(root: Path) -> list[str]:
-    out = subprocess.run(["git", "ls-files", "-z"], cwd=root, check=True,
+    out = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"], cwd=root, check=True,
                          capture_output=True).stdout.decode()
     return sorted(f for f in out.split("\0") if f and (root / f).is_file())
 
@@ -69,7 +69,8 @@ def first_line(text: str) -> str:
         end = body.find("\n---", 3)
         body = body[end + 4:] if end != -1 else body
     fence = False
-    for line in body.splitlines():
+    lines = body.splitlines()
+    for i, line in enumerate(lines):
         t = line.strip()
         if t.startswith(("```", "~~~")):
             fence = not fence
@@ -80,6 +81,11 @@ def first_line(text: str) -> str:
         t = re.sub(r"[*_`]", "", t)
         t = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", t)
         if len(t) > 3:
+            for nxt in lines[i + 1:]:  # join the rest of a wrapped paragraph
+                n = nxt.strip()
+                if not n or n.startswith(("#", "|", ">", "-", "*", "```", "<")) or re.match(r"\d+\.", n):
+                    break
+                t += " " + re.sub(r"[*_`]", "", n)
             return t
     return ""
 
