@@ -8,7 +8,7 @@ tags: [apps, symbioteos-ad, mail, calendar, proton]
 
 # Content Calendar and Mail
 
-Desktop app for Sunny: calendars and the Proton inbox side by side. Mail goes only through Proton Mail Bridge on
+Desktop app for the admin desktop: calendars and the Proton inbox side by side. Mail goes only through Proton Mail Bridge on
 this computer. Part of [[Apps Index]].
 
 ## What it does
@@ -28,7 +28,7 @@ this computer. Part of [[Apps Index]].
 5. No outside network calls (no analytics, web fonts or CDN scripts).
 6. Attachments are never opened automatically; risky types get a warning.
 
-## Setup on Sunny
+## Setup on the admin desktop
 1. `sudo apt install gnome-keyring libsecret-tools seahorse`. In Passwords and Keys, make sure a keyring named `login` exists.
 2. Check the keyring:
    ```
@@ -53,5 +53,5 @@ localhost only, read-only mailboxes, sending off until enabled; config under `~/
 
 ## Known gaps
 - `index.html` still loads web fonts from the internet, which breaks guardrail 5. Not fixed yet.
-- Tested only against a simulated Bridge; the first real connection on Sunny is not confirmed.
+- Tested only against a simulated Bridge; the first real connection on the admin desktop is not confirmed.
 - Not in v1: whole-mailbox search, multiple accounts.

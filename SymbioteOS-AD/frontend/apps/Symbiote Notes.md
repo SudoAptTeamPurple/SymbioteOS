@@ -8,11 +8,11 @@ tags: [apps, symbioteos-ad, notes]
 
 # Symbiote Notes
 
-An original, Obsidian-style notes app for Sunny: the vault is a folder of plain Markdown files, with links
+An original, Obsidian-style notes app for the admin desktop: the vault is a folder of plain Markdown files, with links
 between notes. Part of [[Apps Index]].
 
 ## What it does
-- **One vault: SymbioteOS** (the vault folder on Sunny; the path can be changed under Folders, and any other folder can still be opened).
+- **One vault: SymbioteOS** (the vault folder on the admin desktop; the path can be changed under Folders, and any other folder can still be opened).
   Opens `1.Home/Home.md` first. Templates come from `6.Templates/`. **Today** (Ctrl+D) writes
   `5.Journal/Daily/YYYY-MM-DD.md` from the Daily Template; `{{content}}` is left blank.
 - Folders and file tree; drag a note onto a folder to move it; right-click to rename, show in file manager, or move to Trash.
@@ -35,7 +35,7 @@ between notes. Part of [[Apps Index]].
 No network calls. Markdown rendering (marked 15.0.12) and HTML cleaning (DOMPurify 3.5.0) are bundled; fonts are system fonts.
 Deleting moves a note to the system Trash. File access is the desktop permission granted on first open.
 
-## Install on Sunny
+## Install on the admin desktop
 1. In the Claude desktop app, open the Symbiote Notes artifact and choose **Install as app**.
 2. Open Symbiote Notes, press **Open** next to the vault, and allow file access. It reopens the last vault after that.
 
@@ -48,7 +48,7 @@ In a browser it runs on a sample copy of the vault kept only in that browser.
 ## Change log
 - **2026-12-15**: Created on request ("an Obsidian client or my own"): original design, not Obsidian's look.
 - **2026-12-15**: Limited to the SymbioteOS vault only; the other two vaults were removed on request.
-- **2026-12-15**: Install kept cancelling. Removed an unused `ui` capability (now desktop only) and made the Install button show its result. Install then succeeded on Sunny.
+- **2026-12-15**: Install kept cancelling. Removed an unused `ui` capability (now desktop only) and made the Install button show its result. Install then succeeded on the admin desktop.
 - **2026-12-15**: Added the **Apps** panel hosting the six [[Vault Apps]], because they would not install on their own.
 
 ## Known limits

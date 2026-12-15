@@ -34,5 +34,5 @@ Six small desktop tools that work on the SymbioteOS vault. Built 2026-12-15. The
 
 ## Change log
 - **2026-12-15**: Built in order: Journal, Protocol Runner, Network Phases, Clipper, Mail Routing, Project Tracker. Browser previews tested on a sample vault.
-- **2026-12-15**: Standalone installs answered "Install cancelled" on Sunny, even with the same capabilities as the Mail app.
+- **2026-12-15**: Standalone installs answered "Install cancelled" on the admin desktop, even with the same capabilities as the Mail app.
 - **2026-12-15**: Moved inside [[Symbiote Notes]] as an Apps panel; tested saving a journal check-in through Notes' file access on a copy of the vault. Standalone versions kept in case installing starts working.
