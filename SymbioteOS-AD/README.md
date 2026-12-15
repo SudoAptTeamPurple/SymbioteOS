@@ -8,7 +8,7 @@ tags: [symbioteos, ad]
 
 Documentation-first, privacy-oriented personal computing tier of SymbioteOS/HybridCloudConsole.
 The AD is the privileged maintenance & development client: Debian 13 / GNOME 48
-(Surface Pro 4), Thunderbird + Proton Bridge, Obsidian dashboard, VS Code / OpenCode.
+(admin laptop), Thunderbird + Proton Bridge, Obsidian dashboard, VS Code / OpenCode.
 
 ```text
 frontend/   dashboard (AD-Home)                    ← what you see

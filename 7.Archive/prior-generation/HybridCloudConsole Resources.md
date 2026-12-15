@@ -34,7 +34,6 @@ tags: [hybridcloudconsole, resources, symbioteos-family]
 
 ## Workstation reference
 
-- Microsoft Surface Pro 4
 - 8.0 GiB memory
 - Intel Core i5-6300U x 4
 - Intel HD Graphics 520

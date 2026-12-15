@@ -9,7 +9,6 @@ tags: [symbioteos, hybridcloudconsole]
 
 ## System environment
 
-- Surface Pro 4
 - 8.0 GiB memory
 - Intel Core i5-6300U, 4 logical CPUs
 - Intel HD Graphics 520
@@ -72,6 +71,6 @@ tags: [symbioteos, hybridcloudconsole]
 - Proton Drive Linux synchronization and server-storage support.
 - Immich database and original-media backup procedures.
 - Jellyfin container permissions and restore procedure.
-- Ollama model memory requirements on the Surface and server hardware.
+- Ollama model memory requirements on the desktop and server hardware.
 - OpenCode permissions, providers, plugins, and MCP use.
 - Radicale or another DAV server if private calendar synchronization is selected.

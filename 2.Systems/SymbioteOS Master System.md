@@ -148,7 +148,7 @@ GhostOS is for testing tools and privacy workflows only — **not** the primary 
 Official docs: Red Hat Hybrid Cloud Console · Obsidian · Proton guides · OpenCode · GitHub · WireGuard (install + quickstart) · Proton VPN WireGuard configs (outbound-only) · VS Code · Tailscale · Firefox DoH · Thunderbird source docs · MDN · AgentMail · Jellyfin · Immich · Open WebUI · Open Notebook · GNOME · Debian · Hermes Agent · Ollama.
 *(Full URLs: [[Resources]].)*
 
-**Workstation baseline:** Surface Pro 4 · 8 GiB · i5-6300U ×4 · Intel HD 520 · Debian 13 (trixie) · GNOME 48.7 · Wayland · linux-surface kernel `7.3.6-1-surface` (verified 2026-11-30; was 6.12.117+deb13-amd64).
+**Workstation baseline:** 8 GiB · i5-6300U ×4 · Intel HD 520 · Debian 13 (trixie) · GNOME 48.7 · Wayland · linux-surface kernel `7.3.6-1-surface` (verified 2026-11-30; was 6.12.117+deb13-amd64).
 
 ## 12. Prior-generation documents
 

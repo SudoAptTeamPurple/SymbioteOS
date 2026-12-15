@@ -6,7 +6,7 @@ tags: [symbioteos, ad, dashboard]
 
 # 🖥️ SymbioteOS Admin Desktop — Dashboard
 
-> Privileged tier. Debian 13 · GNOME 48 · Surface Pro 4.
+> Privileged tier. Debian 13 · GNOME 48.
 
 ## Health
 - [ ] `backend/bin/status.sh` runbook executed

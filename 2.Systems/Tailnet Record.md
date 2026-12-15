@@ -11,7 +11,7 @@ Single-node tailnet state, recorded per [[Network Phase Tracker]] Phase 3.
 Companion deferred plan: [[WireGuard-Standalone-Setup]].
 
 ## Node
-- **Machine**: laptop (Surface-class), server + Admin desktop on one box
+- **Machine**: laptop, server + Admin desktop on one box
 - **Interface**: Wi-Fi `wlp2s0`, SSID [ssid-redacted] (shared household router, no admin access)
 - Powersave off persistently (`wifi.powersave 2`), plugged in, lid/suspend to be disabled before headless conversion
 - **Tailscale IP**: `[tailnet-ip-redacted]` · **Node name**: `[node-redacted]` (linux; recorded 2026-11-30 via `tailscale status`)

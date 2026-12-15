@@ -13,7 +13,7 @@ This is a staged implementation guide. It is not an assertion that any service i
 
 - [ ] Record CPU, RAM, firmware, storage devices, free disk capacity, and boot mode.
 - [ ] Record the exact Debian desktop and server distributions.
-- [ ] Decide whether the Surface Pro 4 will run no server workloads or only small optional ones.
+- [ ] Decide whether the admin laptop will run no server workloads or only small optional ones.
 - [ ] Identify the location and capacity of the server or NAS host.
 - [ ] Choose the authoritative calendar source.
 - [ ] Choose whether Proton Mail Bridge is needed.

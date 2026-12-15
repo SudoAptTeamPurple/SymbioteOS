@@ -31,7 +31,7 @@ for *what the system is*.
 | Fact | Value (verify before relying on it) |
 |---|---|
 | Hostname / tailnet node | `[host-redacted]` / `[node-redacted]`, Tailscale `[tailnet-ip-redacted]` |
-| Hardware | Surface Pro 4, i5-6300U, 8 GiB RAM, Intel HD 520 |
+| Hardware | i5-6300U, 8 GiB RAM, Intel HD 520 |
 | OS | Debian 13 (trixie), GNOME 48, Wayland, systemd |
 | Kernel | linux-surface (`uname -r`, was `7.3.6-1-surface` on 2026-11-30) |
 | Network | Wi-Fi only (`wlp2s0`), shared router, no port forwards |
