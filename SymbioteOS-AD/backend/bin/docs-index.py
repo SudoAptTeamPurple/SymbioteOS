@@ -83,7 +83,7 @@ def first_line(text: str) -> str:
         if len(t) > 3:
             for nxt in lines[i + 1:]:  # join the rest of a wrapped paragraph
                 n = nxt.strip()
-                if not n or n.startswith(("#", "|", ">", "-", "*", "```", "<")) or re.match(r"\d+\.", n):
+                if not n or n.startswith(("#", "|", ">", "- ", "* ", "```", "<")) or re.match(r"\d+\.", n):
                     break
                 t += " " + re.sub(r"[*_`]", "", n)
             return t
