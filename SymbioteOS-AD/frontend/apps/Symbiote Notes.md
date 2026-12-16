@@ -1,7 +1,7 @@
 ---
 type: reference
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16
 status: installed
 tags: [apps, symbioteos-ad, notes]
 ---
@@ -24,7 +24,8 @@ between notes. Part of [[Apps Index]].
 - Edit, Split and Read modes; tick task boxes in Read mode; autosaves as you type.
 - Picks up outside changes (another editor, Git, sync) on focus and every 8 seconds.
 - Ignores dot-folders (`.git`, `.obsidian`, `.trash`), so the existing Obsidian vault opens as is.
-- **Apps** button in the sidebar (above Graph and Quick open) opens the [[Vault Apps]] as tabs; Esc goes back to notes.
+- **Apps** button in the sidebar (above Graph and Quick open) opens the apps as tabs; Esc goes back to notes. Tabs: Workspace, Code, Docs & Sheets, Reader, Drive and the [[Vault Apps]]. **Workspace** and **Code** also have their own sidebar buttons.
+- Notes shares its file access and its Claude access with the apps in the panel ([[Symbiote Code]], [[Docs and Sheets]], Workspace).
 
 ## Obsidian compatibility
 - Callouts (`> [!tip] Title`, foldable `[!tip]-`), escaped `\|` links in tables, frontmatter shown as properties.
@@ -43,13 +44,17 @@ In a browser it runs on a sample copy of the vault kept only in that browser.
 
 ## Source layout (in the artifact)
 `index.html` · `app.js` (editor, vault, links) · `bases.js` (`.base` views) · `marked.min.js` · `purify.min.js` ·
-`apps/*.html` (built [[Vault Apps]]). `app.js` exposes the desktop file API to the embedded apps.
+`apps/*.html` (built [[Vault Apps]], [[Symbiote Drive]], [[Docs and Sheets]]), `apps/code/` ([[Symbiote Code]]), `apps/reader/` ([[Symbiote Reader]]). `app.js` exposes the desktop file API and Claude to the embedded apps.
 
 ## Change log
 - **2026-12-15**: Created on request ("an Obsidian client or my own"): original design, not Obsidian's look.
 - **2026-12-15**: Limited to the SymbioteOS vault only; the other two vaults were removed on request.
 - **2026-12-15**: Install kept cancelling. Removed an unused `ui` capability (now desktop only) and made the Install button show its result. Install then succeeded on the admin desktop.
 - **2026-12-15**: Added the **Apps** panel hosting the six [[Vault Apps]], because they would not install on their own.
+
+- **2026-12-16**: Orchid restyle and new app icons (see [[Apps Index]]).
+- **2026-12-16**: Added Code, Drive, Docs & Sheets, Workspace and Reader to the Apps panel. Notes now also declares Claude access for them.
+- **2026-12-16**: A Browser tab was added and then removed on request (see [[Symbiote Browser]]).
 
 ## Known limits
 - Backlinks panel is hidden on windows narrower than 1100 px.

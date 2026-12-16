@@ -1,7 +1,7 @@
 ---
 type: reference
 created: 2026-12-15
-updated: 2026-12-15
+updated: 2026-12-16
 status: installed
 tags: [apps, symbioteos-ad, mail, calendar, proton]
 ---
@@ -50,6 +50,7 @@ localhost only, read-only mailboxes, sending off until enabled; config under `~/
 - **2026-12-15**: Added the SymbioteOS calendar (own collection and `.ics` export); first calendar renamed for the content brand.
 - **2026-12-15**: Added the LifeOS calendar.
 - **2026-12-15**: Added Mail filters (built-ins, search, saved custom filters), read-only.
+- **2026-12-16**: Orchid restyle and new icon (see [[Apps Index]]).
 
 ## Known gaps
 - `index.html` still loads web fonts from the internet, which breaks guardrail 5. Not fixed yet.
