@@ -10,6 +10,7 @@ External hubs ↔ vault mirrors. Repo docs import into [[Protocols Index]].
 | Project | Location | Status | Vault mirror |
 |---|---|---|---|
 | SymbioteOS (merged: HybridCloudConsole) | external GitHub repos | 📝 doc-first, merged | [[SymbioteOS Master System]] |
+| SymbioteOS brand | GitHub, dev.to, Medium | 🟡 proposed 2026-12-16 | [[SymbioteOS Brand Guide]] |
 | HybridCloudConsole | external GitHub repo | 🟢 canonical blueprint | [[HybridCloudConsole README]] |
 | SymbioteOS Second Brain | admin account `~` (home folder is the vault) | 🟢 active | — (this vault) |
 | LifeOS (personal desktop vault) | Account Two (normal user), `~/Vaults/LifeOS` | 🟡 starter kit | — separate vault, own AGENTS.md |
