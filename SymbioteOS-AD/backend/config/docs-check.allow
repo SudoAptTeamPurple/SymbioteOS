@@ -1,0 +1,12 @@
+# Allow-list for SymbioteOS-AD/backend/bin/docs-check.py
+# One entry per line. Add a reason after `#` so future you knows why.
+#   link: Note Name      -> a [[wikilink]] that is allowed to point at nothing in Git
+#   ip: 1.2.3.4          -> an address (or ip: 10.0.0.0/24 range) that is fine to publish
+
+# Audio is local-only (gitignored); its transcript note doesn't exist yet.
+link: The Digital Fortress Blueprint
+
+# Well-known, non-identifying addresses
+ip: 100.100.100.100   # Tailscale MagicDNS resolver (same on every tailnet)
+ip: 10.2.0.1          # Proton VPN in-tunnel DNS (same for every user)
+ip: 10.100.0.0/24     # reserved standalone WireGuard range (AGENTS.md, deferred)

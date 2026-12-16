@@ -33,7 +33,7 @@ The project is documentation-first. No service should be considered deployed mer
 9. Use Nextcloud only if file synchronization or DAV is proven necessary.
 10. Use GhostOS for experimentation; use a separate recovery USB for recovery.
 11. Use OpenCode to work in reviewed Git repositories with explicit approval controls.
-12. Do not run every service on the 8 GB Surface Pro 4.
+12. Do not run every service on the 8 GB admin laptop.
 
 ## Account model
 
@@ -112,7 +112,7 @@ Recovery USB --- independent installer/rescue medium
 
 ## Desktop
 
-The Surface Pro 4 can serve as the administration and development client. It has 8 GB RAM, so it should not run the complete server stack continuously.
+The admin laptop can serve as the administration and development client. It has 8 GB RAM, so it should not run the complete server stack continuously.
 
 Baseline desktop tools:
 

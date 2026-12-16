@@ -6,7 +6,7 @@ tags: [symbioteos, ad, dashboard]
 
 # 🖥️ SymbioteOS Admin Desktop — Dashboard
 
-> Privileged tier. Debian 13 · GNOME 48 · Surface Pro 4.
+> Privileged tier. Debian 13 · GNOME 48.
 
 ## Health
 - [ ] `backend/bin/status.sh` runbook executed
@@ -16,6 +16,9 @@ tags: [symbioteos, ad, dashboard]
 - Canonical: [[SymbioteOS Master System]]
 - Prior generation (7.Archive): [[SymbioteOS README]] · [[HybridCloudConsole Architecture]] · [[Implementation Guide]]
 - [[Account One Setup]] · [[Account Two Setup]] · [[Toxin Setup]] · [[Resources]]
+
+## Apps
+- [[Apps Index]] · [[Symbiote Notes]] · [[Vault Apps]] · [[Content Calendar and Mail]]
 
 ## Vault systems
 - [[SymbioteOS Master System]] · [[Projects]] · [[Vault Conventions]]
