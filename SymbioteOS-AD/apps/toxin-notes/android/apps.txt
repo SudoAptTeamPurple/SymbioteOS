@@ -1,0 +1,12 @@
+launcher|launcher|Toxin|home|launcher
+notes|notes|Notes|notes|notes
+calendar|calendar|Calendar|calendar|calendar
+tasks|tasks|Tasks|tasks|tasks
+journal|journal|Journal|journal|journal
+capture|capture|Capture|capture|capture
+docs|docs|Docs \&amp; Sheets|docs|docs
+storydeck|storydeck|StoryDeck|storydeck|storydeck
+feeds|feeds|Feeds|feeds|feeds
+reader|reader|Reader|reader|reader
+maps|maps|Maps|maps|maps
+mail|mail|Mail|mail|mail

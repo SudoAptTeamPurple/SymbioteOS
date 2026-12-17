@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Waybar: shows which tunnel is up (Tailscale, ProtonVPN, WireGuard). Local checks only.
+tunnels=()
+while read -r name; do
+  case "$name" in
+    tailscale*)              tunnels+=("tailscale") ;;
+    pvpnksintrf*|ipv6leakintrf*) ;;                 # ProtonVPN kill switch, not a tunnel
+    proton*|pvpn*)           tunnels+=("proton") ;;
+    wg*)                     tunnels+=("wireguard") ;;
+    tun*)                    tunnels+=("tunnel") ;;
+  esac
+done < <(ip -o link show up 2>/dev/null | awk -F': ' '{print $2}' | cut -d@ -f1)
+# WireGuard links with other names
+while read -r name; do [[ " ${tunnels[*]} " == *" wireguard "* ]] || tunnels+=("wireguard"); done \
+  < <(ip -o link show type wireguard up 2>/dev/null | awk -F': ' '{print $2}' | grep -v -E '^(wg|proton|pvpn|tailscale)')
+if [ ${#tunnels[@]} -gt 0 ]; then
+  txt=$(printf '%s ' "${tunnels[@]}" | sed 's/ $//; s/ / + /g')
+  printf '{"text":"◆ %s","class":"on","tooltip":"Tunnels up: %s"}\n' "$txt" "$txt"
+else
+  printf '{"text":"◇ no vpn","class":"off","tooltip":"No VPN tunnel is up"}\n'
+fi

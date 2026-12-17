@@ -1,0 +1,8 @@
+# Toxin OS Icons (icon pack APK)
+
+`/mnt/project-files/toxin/icons/toxin-icons-1.0.apk`, package `me.toxin.icons`, 87 icons in the orchid brand: plum to indigo plate, berry rim, pink glyph with a glow. The preview is `/mnt/project-files/toxin/icons/toxin-os-icons-preview.png`.
+
+- **Toxin launcher (2.1+):** picks the pack up on its own and matches apps by component, package or label (`assets/toxin-icons.txt`). Every app in the user's drawer (screenshots, 16 Dec 2026) has an icon.
+- **Lawnchair and other launchers:** use the standard ADW/Nova format (`res/xml/appfilter.xml`, also in assets, plus `drawable.xml` for manual picking). The pick intents return a bitmap. iconback, iconmask and scale 0.62 theme apps that have no icon in the pack, in launchers that support it. Component names were read from the source manifests (Fossify with all 19 colour aliases, Proton Mail/Drive/Pass/VPN, Signal, Syncthing-Fork, Shizuku, Jellyfin, Immich, Tailscale, F-Droid, Aurora, Obtainium, NewPipe, SD Maid SE, DuckDuckGo, Firefox) or are well known (Settings, Play Store). Closed-source apps (banks, Discord, LinkedIn and so on) are mapped only by package and label. In Lawnchair those need a manual pick: long-press the app, then Edit, then choose the icon.
+- **Files:** `gen/glyphs.js` and `gen/glyphs2.js` (24px line glyphs), `gen/map.js` (drawable → labels, packages, components), `gen/render.js` (Playwright → 256px PNGs + preview), `gen.js` (writes appfilter, drawable.xml, toxin-icons.txt, icons.txt), `build.sh` (aapt/javac/dx/zipalign/apksigner, signed with ../android/toxin.keystore).
+- **To add an icon:** add a glyph and a map entry, render into res/drawable-nodpi, run `node gen.js`, then `./build.sh <code> <name>`.

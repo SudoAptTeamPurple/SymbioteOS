@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""Write the network status the Symbiote Browser start page shows.
+
+Reads only local state: network interfaces and routes (iproute2), active
+NetworkManager connections, `tailscale status --json` and the resolver
+config. Makes no network calls. Output: a small JS file that sets
+window.SYM_NET, written atomically to the path given as argv[1]
+(stdout when no path is given).
+"""
+import json, os, re, shutil, subprocess, sys, time
+
+def run(cmd, timeout=4):
+    if not shutil.which(cmd[0]):
+        return None
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        return p.stdout if p.returncode == 0 else None
+    except Exception:
+        return None
+
+def jrun(cmd):
+    out = run(cmd)
+    try:
+        return json.loads(out) if out else None
+    except ValueError:
+        return None
+
+def classify(name, kind):
+    n = name.lower()
+    if n.startswith("tailscale"):
+        return "tailscale"
+    if n.startswith("pvpnks") or n == "ipv6leakintrf0":
+        return "guard"  # ProtonVPN kill switch / IPv6 leak guard, not a tunnel
+    if n.startswith(("proton", "pvpn")):
+        return "proton"
+    if kind == "wireguard" or n.startswith("wg"):
+        return "wireguard"
+    if n.startswith(("tun", "tap")) or kind in ("tun", "tap"):
+        return "tunnel"
+    return None
+
+def interfaces():
+    links = jrun(["ip", "-j", "-d", "addr"]) or []
+    found = []
+    for l in links:
+        name = l.get("ifname", "")
+        kind = (l.get("linkinfo") or {}).get("info_kind", "")
+        cls = classify(name, kind)
+        if not cls:
+            continue
+        addrs = [a.get("local") for a in l.get("addr_info", []) if a.get("local")]
+        flags = l.get("flags", [])
+        found.append({
+            "name": name, "kind": kind or cls, "group": cls,
+            "up": "UP" in flags or l.get("operstate") in ("UP", "UNKNOWN"),
+            "addrs": addrs,
+        })
+    if not links:  # no iproute2 JSON: fall back to sysfs names only
+        try:
+            for name in sorted(os.listdir("/sys/class/net")):
+                cls = classify(name, "")
+                if cls:
+                    found.append({"name": name, "kind": cls, "group": cls, "up": True, "addrs": []})
+        except OSError:
+            pass
+    return found
+
+def route():
+    r = {}
+    for fam, target in (("v4", "1.1.1.1"), ("v6", "2606:4700:4700::1111")):
+        out = jrun(["ip", "-j", "route", "get", target])
+        if out:
+            r[fam] = {"dev": out[0].get("dev"), "src": out[0].get("prefsrc")}
+    return r
+
+def nm_vpns():
+    out = run(["nmcli", "-t", "-f", "NAME,TYPE,DEVICE", "connection", "show", "--active"])
+    res = []
+    for line in (out or "").splitlines():
+        parts = re.split(r"(?<!\\):", line)
+        if len(parts) >= 3 and parts[1] in ("vpn", "wireguard", "tun"):
+            res.append({"name": parts[0].replace("\\:", ":"), "type": parts[1], "device": parts[2]})
+    return res
+
+def tailscale():
+    if not shutil.which("tailscale"):
+        return {"installed": False}
+    st = jrun(["tailscale", "status", "--json"])
+    if not st:
+        return {"installed": True, "state": "Unavailable"}
+    me = st.get("Self") or {}
+    peers = []
+    for p in (st.get("Peer") or {}).values():
+        dns = (p.get("DNSName") or "").rstrip(".")
+        peers.append({
+            "name": p.get("HostName") or dns.split(".")[0],
+            "dns": dns, "ips": p.get("TailscaleIPs") or [],
+            "online": bool(p.get("Online")), "os": p.get("OS", ""),
+            "exitNode": bool(p.get("ExitNode")), "exitOption": bool(p.get("ExitNodeOption")),
+        })
+    peers.sort(key=lambda x: (not x["online"], x["name"].lower()))
+    exit_node = next((p for p in peers if p["exitNode"]), None)
+    tn = st.get("CurrentTailnet") or {}
+    return {
+        "installed": True, "state": st.get("BackendState", ""),
+        "version": st.get("Version", "").split("-")[0],
+        "self": {"name": me.get("HostName", ""), "dns": (me.get("DNSName") or "").rstrip("."),
+                 "ips": me.get("TailscaleIPs") or []},
+        "tailnet": tn.get("Name", ""), "magicDNS": bool(tn.get("MagicDNSEnabled")),
+        "suffix": tn.get("MagicDNSSuffix") or st.get("MagicDNSSuffix", ""),
+        "exitNode": exit_node["name"] if exit_node else "",
+        "peers": peers[:60],
+    }
+
+def dns():
+    servers = []
+    out = run(["resolvectl", "dns"])
+    if out:
+        for line in out.splitlines():
+            if ":" in line:
+                link, _, rest = line.partition(":")
+                for s in rest.split():
+                    servers.append({"link": link.strip(), "server": s})
+    if not servers:
+        try:
+            with open("/etc/resolv.conf") as f:
+                for line in f:
+                    if line.startswith("nameserver"):
+                        servers.append({"link": "resolv.conf", "server": line.split()[1]})
+        except OSError:
+            pass
+    return servers[:12]
+
+def main():
+    ifs = interfaces()
+    data = {
+        "updated": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "host": os.uname().nodename,
+        "interfaces": ifs, "route": route(), "nm": nm_vpns(),
+        "tailscale": tailscale(), "dns": dns(),
+        "protonKillSwitch": any(i["name"].startswith("pvpnks") for i in ifs),
+    }
+    body = "window.SYM_NET = " + json.dumps(data, indent=1) + ";\n"
+    if len(sys.argv) > 1:
+        tmp = sys.argv[1] + ".tmp"
+        with open(tmp, "w") as f:
+            f.write(body)
+        os.replace(tmp, sys.argv[1])
+    else:
+        sys.stdout.write(body)
+
+if __name__ == "__main__":
+    main()

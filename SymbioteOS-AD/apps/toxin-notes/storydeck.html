@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StoryDeck</title>
+<meta name="claude:search" content="StoryDeck is a tarot-inspired card deck for fiction writers: 22 Majors, four suits (Hearts, Flames, Quills, Roots) and 24 Places. Pick a spread such as The Scene Seed or The Novel Cross, shuffle and draw, turn the cards over, write notes and save the reading as a note in the vault, grouped by project. Includes a searchable card library. For writing prompts, not fortune telling.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fcf8fc,#150c1d);--ink:light-dark(#22122a,#f3e6f3);--mut:light-dark(#6b5570,#b9a2bd);--line:light-dark(#ead9e8,#372442);--soft:light-dark(#f6ecf5,#21132b);
+--band:#1f1330;--bandink:#f5e4f5;--acc:#c41f80;--accink:light-dark(#85004f,#ff7ab8);--moss:light-dark(#6a2fb0,#b98af0);--mosssoft:light-dark(#efe4fb,#2c1a45);--warn:light-dark(#8a1030,#ff8a9a);--warnsoft:light-dark(#fde6ee,#3a1426)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,Cantarell,sans-serif;overflow-x:clip}
+header.top{background:linear-gradient(120deg,#3a0033 0%,#1f1330 70%);color:var(--bandink);padding:14px clamp(16px,4vw,40px) 18px;app-region:drag}
+header.top *{app-region:no-drag}
+header.top .row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;max-width:1240px;margin:0 auto}
+header.top h1{margin:0;font-size:clamp(26px,4vw,38px);line-height:1.05;font-weight:750;letter-spacing:-.01em}
+header.top .sub{color:#c9a9cb;font-size:14px;margin-top:4px}
+main{max-width:1240px;margin:0 auto;padding:18px clamp(16px,4vw,40px) 48px}
+button,.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:650}
+button.ghost{background:transparent}
+header.top button{background:#2e1a3d;border-color:#4a2d58;color:var(--bandink)}
+header.top button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
+h2{font-size:21px;line-height:1.2;margin:26px 0 10px}
+h3{font-size:17px;margin:18px 0 6px}
+.mut{color:var(--mut)}.small{font-size:14px}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;min-height:44px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.bar>i{display:block;height:100%;background:var(--moss)}
+.task{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.task:first-child{border-top:0}
+.task input[type=checkbox]{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--moss)}
+.task.done span{color:var(--mut);text-decoration:line-through}
+#banner{background:var(--warnsoft);color:var(--ink);border-bottom:1px solid var(--line)}
+#banner .row{max-width:1240px;margin:0 auto;padding:10px clamp(16px,4vw,40px);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;font-size:15px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--band);color:var(--bandink);padding:10px 18px;border-radius:12px;font-size:15px;max-width:90vw;z-index:9}
+.vault{font-size:13px;color:#c9a9cb;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vault code{color:var(--bandink)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+.empty{padding:28px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:14px}
+@media (prefers-reduced-motion:no-preference){.bar>i{transition:width .3s}}
+
+.emb header.top{padding:10px 20px 12px}.emb header.top h1{font-size:24px}.emb main{padding-top:12px}
+header.top .ttl{display:flex;gap:14px;align-items:center}#hicon{width:56px;height:56px;flex:none}.emb #hicon{width:40px;height:40px}
+header.top .sub{color:#d9b8d6}.vault{color:#d9b8d6}
+
+:root{--cream:#f4ecdc;--gold:#c9a45c;--goldink:light-dark(#7a5a14,#e3c47e);--cink:#2a2236;--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+.sdtabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:16px}
+.sdtabs [role=tab]{border-radius:22px}.sdtabs [aria-selected=true]{background:var(--gold);border-color:var(--gold);color:#1b1930;font-weight:600}
+.sdtabs #dsrc{margin-left:auto}
+h2,.spinfo h2{font-family:var(--serif)}
+.spreads{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.spreads button{border-radius:22px;font-size:14px}.spreads button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1b1930;font-weight:600}
+.spreads .dot{display:inline-block;width:9px;height:9px;border-radius:5px;margin-right:6px;vertical-align:1px}
+.spinfo{padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--soft);margin-bottom:14px}
+.spinfo h2{margin:0;font-size:26px}.based{color:var(--goldink);font-size:14px;margin:2px 0}
+.masq{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:14px;color:var(--mut)}
+.dealrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.chk{display:flex;gap:6px;align-items:center;min-height:44px}
+.sdcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.slot{display:flex;flex-direction:column;gap:8px}
+.slot .pos{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--goldink);font-weight:650}
+.flip{display:block;width:100%;height:330px;padding:0;border:0;background:none;perspective:1200px;cursor:pointer;text-align:left;min-height:0}
+.flip .in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.7,.2,1)}
+.flip[aria-pressed=true] .in{transform:rotateY(180deg)}
+.face,.back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;box-shadow:0 8px 22px rgba(20,10,30,.35)}
+.back{background:#2b2750;border:1.5px solid var(--gold);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:#e3c47e;font-family:var(--serif);letter-spacing:.2em;font-size:14px}
+.back:before{content:"";position:absolute;inset:10px;border:1px solid #5a4f86;border-radius:8px}
+.face{transform:rotateY(180deg)}
+.sdcard{background:var(--cream);color:var(--cink);border:1.5px solid var(--gold);border-radius:14px;padding:7px;display:flex}
+.sdcard .frame{flex:1;border:1px solid var(--sc);border-radius:9px;display:flex;flex-direction:column;overflow:hidden}
+.sdcard .art{background:var(--st);height:96px;position:relative;display:flex;align-items:center;justify-content:center;flex:none}
+.sdcard .art .no{position:absolute;top:6px;left:10px;font:700 16px var(--serif);color:var(--sc)}
+.sdcard .art .su{position:absolute;bottom:6px;right:10px;font-size:10px;font-weight:650;letter-spacing:.1em;text-transform:uppercase;color:var(--sc)}
+.sdcard.rev .art svg{transform:rotate(180deg)}
+.sdcard .txt{padding:10px 12px;display:flex;flex-direction:column;gap:5px;flex:1;min-height:0}
+.sdcard .nm{font:700 22px/1.05 var(--serif);display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.sdcard .tag{flex:none;font:650 10px system-ui,sans-serif;padding:3px 7px;border-radius:9px;background:var(--st);color:var(--sc)}
+.sdcard .tn{font-size:12px;font-style:italic;color:#5c5168}
+.sdcard .mean{font-size:13.5px;line-height:1.45}
+.sdcard .pr{margin-top:auto;padding-top:7px;border-top:1px solid #e2d4b4;font-size:13px;line-height:1.4;font-style:italic;color:var(--sc)}
+.slot textarea{width:100%;font:14px/1.4 inherit;resize:vertical}
+.saveform{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:22px;padding:14px 18px;border:1px solid var(--gold);border-radius:14px}
+.saveform div{display:flex;flex-direction:column;gap:4px;min-width:240px}
+.libbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}.libbar input{flex:1;min-width:220px}
+.libgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.libgrid .sdcard{height:300px;cursor:pointer;text-align:left;font:inherit;min-height:0}
+.libgrid .sdcard:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sheet{position:fixed;inset:0;background:rgba(10,6,20,.6);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
+.sheetin{background:var(--cream);color:var(--cink);border:2px solid var(--gold);border-radius:18px;max-width:560px;width:100%;max-height:90vh;overflow:auto}
+.sheetin .hd{display:flex;gap:14px;align-items:center;padding:18px 18px 16px 22px;background:var(--st)}
+.sheetin .hd h2{margin:0;font-size:30px;line-height:1;color:var(--cink)}
+.sheetin .bd{padding:18px 22px 24px;display:flex;flex-direction:column;gap:14px}
+.sheetin .lb{font-size:11px;font-weight:650;letter-spacing:.12em;text-transform:uppercase;color:var(--sc)}
+.sheetin .pq{padding:14px 16px;border-radius:12px;background:var(--st);font:italic 20px/1.3 var(--serif)}
+.sheetin button.x{background:var(--cream);color:var(--cink);border-color:#cdbf9f;margin-left:auto}
+.rgroup h2{margin:18px 0 8px;color:var(--goldink)}
+.rcard{border:1px solid var(--line);border-radius:14px;background:var(--soft);margin-bottom:10px;overflow:hidden}
+.rcard>button{width:100%;text-align:left;border:0;border-radius:0;background:none;display:flex;flex-direction:column;gap:8px;padding:14px 16px}
+.rcard .top{display:flex;justify-content:space-between;width:100%;font-weight:650}
+.chipsr{display:flex;flex-wrap:wrap;gap:6px}.chipsr span{padding:3px 9px;border-radius:10px;font-size:12px;font-weight:650;background:var(--st);color:var(--sc)}
+.rbody{padding:4px 16px 16px;border-top:1px solid var(--line)}
+.rbody .rc{padding:10px 0;border-bottom:1px dashed var(--line)}.rbody .rc:last-of-type{border-bottom:0}
+.rbody .rc h3{margin:0 0 4px;font:600 18px var(--serif)}
+.rbody .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:end}
+.rbody .acts textarea{flex:1;min-width:220px}
+.face .sdcard{height:100%}
+
+</style></head><body>
+<header class="top"><div class="row"><div class="ttl"><canvas id="hicon" width="112" height="112" aria-hidden="true"></canvas><div><h1>StoryDeck</h1><div class="sub">Draw tarot-inspired spreads for plotting, characters and the blank page</div></div></div>
+<div class="vault">Vault: <code id="vpath">…</code><button id="vchange" class="ghost">Change</button></div></div>
+<form id="vform" class="row" hidden style="margin-top:10px;gap:8px;flex-wrap:nowrap"><input id="vinput" aria-label="Vault folder path"><button class="pri">Use</button></form></header>
+<div id="banner" hidden><div class="row"><span id="bmsg"></span><button id="bbtn" class="pri" hidden></button></div></div>
+<main>
+<nav class="sdtabs" role="tablist" aria-label="StoryDeck">
+<button role="tab" data-tab="draw" aria-selected="true">Draw</button><button role="tab" data-tab="lib" aria-selected="false">Card library</button><button role="tab" data-tab="reads" aria-selected="false">My readings</button>
+<span id="dsrc" class="mut small"></span>
+</nav>
+
+<section id="t-draw" class="tab">
+  <div class="spreads" id="spreads" role="group" aria-label="Spreads"></div>
+  <div class="spinfo"><h2 id="spname"></h2><div class="based" id="spbased"></div><div class="mut" id="spuse"></div>
+    <label id="masqw" hidden class="masq">Character names, separated by commas<input id="masq" value="Mara, Jonah, The Widow"></label></div>
+  <div class="dealrow">
+    <label class="chk"><input type="checkbox" id="revs" checked> Reversals</label>
+    <button id="draw" class="pri">Shuffle and draw</button>
+    <button id="flipall" class="ghost" disabled>Turn all over</button>
+  </div>
+  <div id="spread" class="sdcards"><div class="empty">Pick a spread and press Shuffle and draw.</div></div>
+  <form id="saveform" class="saveform" hidden>
+    <div><label for="proj">Project</label><input id="proj" list="projlist" required placeholder="e.g. Example Novel"><datalist id="projlist"></datalist></div>
+    <button class="pri">Save reading</button>
+    <span class="mut small">Saved as a new note in <code id="rfolder1"></code></span>
+  </form>
+</section>
+
+<section id="t-lib" class="tab" hidden>
+  <div class="libbar"><input id="q" type="search" placeholder="Search names, meanings, prompts" aria-label="Search cards"><span id="lcount" class="mut small"></span></div>
+  <div class="spreads" id="filters" role="group" aria-label="Filter by suit"></div>
+  <div id="lib" class="libgrid"></div>
+</section>
+
+<section id="t-reads" class="tab" hidden>
+  <div class="libbar"><label for="rfolder">Readings folder</label><input id="rfolder" aria-label="Readings folder"><button id="rreload" class="ghost">Reload</button></div>
+  <div id="reads"></div>
+</section>
+
+<div id="sheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shname"><div class="sheetin"></div></div>
+
+</main>
+<div id="toast" hidden role="status"></div>
+<script>
+const SAMPLE={"WritingProjects/StoryDeck Printables/App/storydeck-cards.json": "{\n \"product\": \"StoryDeck\",\n \"version\": \"1.0\",\n \"suits\": [\n  {\n   \"name\": \"Hearts\",\n   \"emotion\": \"Longing\",\n   \"tarot_suit\": \"Cups\",\n   \"icon\": \"❤\",\n   \"light\": \"Love, devotion, tenderness, connection.\",\n   \"shadow\": \"Obsession, jealousy, grief that won't let go.\"\n  },\n  {\n   \"name\": \"Flames\",\n   \"emotion\": \"Desire\",\n   \"tarot_suit\": \"Wands\",\n   \"icon\": \"🔥\",\n   \"light\": \"Ambition, passion, courage, appetite for life.\",\n   \"shadow\": \"Recklessness, burnout, using people to get ahead.\"\n  },\n  {\n   \"name\": \"Quills\",\n   \"emotion\": \"Dread\",\n   \"tarot_suit\": \"Swords\",\n   \"icon\": \"🪶\",\n   \"light\": \"Truth, clear thinking, conscience, hard decisions.\",\n   \"shadow\": \"Guilt, anxiety, secrecy, cruelty, words used as weapons.\"\n  },\n  {\n   \"name\": \"Roots\",\n   \"emotion\": \"Belonging\",\n   \"tarot_suit\": \"Pentacles\",\n   \"icon\": \"🌳\",\n   \"light\": \"Home, family, security, work, inheritance.\",\n   \"shadow\": \"Feeling trapped, owned, stuck, or never let in.\"\n  }\n ],\n \"cards\": [\n  {\n   \"id\": \"major-0\",\n   \"deck\": \"majors\",\n   \"number\": \"0\",\n   \"name\": \"The Arrival\",\n   \"tarot_name\": \"The Fool\",\n   \"upright\": \"A stranger, a fresh start, a leap with no map.\",\n   \"reversed\": \"The leap is a fall, or the newcomer was expected all along.\",\n   \"prompt\": \"Who notices the arrival first, and what do they decide about it?\"\n  },\n  {\n   \"id\": \"major-1\",\n   \"deck\": \"majors\",\n   \"number\": \"I\",\n   \"name\": \"The Spark\",\n   \"tarot_name\": \"The Magician\",\n   \"upright\": \"A character discovers they can make something happen.\",\n   \"reversed\": \"A trick, a manipulation, or power used without understanding it.\",\n   \"prompt\": \"What does your character have in hand that they haven't learned to use yet?\"\n  },\n  {\n   \"id\": \"major-2\",\n   \"deck\": \"majors\",\n   \"number\": \"II\",\n   \"name\": \"The Secret\",\n   \"tarot_name\": \"The High Priestess\",\n   \"upright\": \"Hidden knowledge, a mystery, something known but not said.\",\n   \"reversed\": \"A secret kept too long, or knowledge someone pretends not to have.\",\n   \"prompt\": \"What does one character know that would change every scene if spoken?\"\n  },\n  {\n   \"id\": \"major-3\",\n   \"deck\": \"majors\",\n   \"number\": \"III\",\n   \"name\": \"The Garden\",\n   \"tarot_name\": \"The Empress\",\n   \"upright\": \"Growth, abundance, care, something tended into being.\",\n   \"reversed\": \"Smothering care, or a garden that wants something back.\",\n   \"prompt\": \"What has been growing quietly in the background of this story?\"\n  },\n  {\n   \"id\": \"major-4\",\n   \"deck\": \"majors\",\n   \"number\": \"IV\",\n   \"name\": \"The Throne\",\n   \"tarot_name\": \"The Emperor\",\n   \"upright\": \"Authority, rules, the structure that runs the world.\",\n   \"reversed\": \"Control for its own sake; order used as a cage.\",\n   \"prompt\": \"Who makes the rules here, and who quietly breaks them?\"\n  },\n  {\n   \"id\": \"major-5\",\n   \"deck\": \"majors\",\n   \"number\": \"V\",\n   \"name\": \"The Teacher\",\n   \"tarot_name\": \"The Hierophant\",\n   \"upright\": \"Tradition, faith, a mentor, the way things are done.\",\n   \"reversed\": \"Hollow tradition, or a teacher with something to sell.\",\n   \"prompt\": \"Which custom does your character obey without knowing why?\"\n  },\n  {\n   \"id\": \"major-6\",\n   \"deck\": \"majors\",\n   \"number\": \"VI\",\n   \"name\": \"The Choice\",\n   \"tarot_name\": \"The Lovers\",\n   \"upright\": \"A choice between two paths or two people; a bond tested.\",\n   \"reversed\": \"A choice made in secret, or a witness to the wrong choice.\",\n   \"prompt\": \"What does choosing one thing cost them in the other?\"\n  },\n  {\n   \"id\": \"major-7\",\n   \"deck\": \"majors\",\n   \"number\": \"VII\",\n   \"name\": \"The Journey\",\n   \"tarot_name\": \"The Chariot\",\n   \"upright\": \"Momentum, a route, willpower driving forward.\",\n   \"reversed\": \"A trip that becomes an alibi, or speed with no steering.\",\n   \"prompt\": \"Where is everyone going in such a hurry, and what are they leaving behind?\"\n  },\n  {\n   \"id\": \"major-8\",\n   \"deck\": \"majors\",\n   \"number\": \"VIII\",\n   \"name\": \"The Beast\",\n   \"tarot_name\": \"Strength\",\n   \"upright\": \"Courage, self-control, facing your own nature calmly.\",\n   \"reversed\": \"The beast gets loose; pride or anger takes over.\",\n   \"prompt\": \"What part of themselves is your character keeping on a leash?\"\n  },\n  {\n   \"id\": \"major-9\",\n   \"deck\": \"majors\",\n   \"number\": \"IX\",\n   \"name\": \"The Lantern\",\n   \"tarot_name\": \"The Hermit\",\n   \"upright\": \"Solitude, searching, wisdom found at the edges.\",\n   \"reversed\": \"Isolation as hiding, or a lesson nobody will hear.\",\n   \"prompt\": \"What does the outsider see that everyone else is too close to notice?\"\n  },\n  {\n   \"id\": \"major-10\",\n   \"deck\": \"majors\",\n   \"number\": \"X\",\n   \"name\": \"The Turn\",\n   \"tarot_name\": \"Wheel of Fortune\",\n   \"upright\": \"Luck changes; the story's direction spins.\",\n   \"reversed\": \"Luck that was bought, or a fall someone arranged.\",\n   \"prompt\": \"What one event flips your character's fortune?\"\n  },\n  {\n   \"id\": \"major-11\",\n   \"deck\": \"majors\",\n   \"number\": \"XI\",\n   \"name\": \"The Verdict\",\n   \"tarot_name\": \"Justice\",\n   \"upright\": \"Truth, consequences, a balance being settled.\",\n   \"reversed\": \"An unfair judgment, or evidence given to the wrong person.\",\n   \"prompt\": \"Who has the proof, and where does it end up?\"\n  },\n  {\n   \"id\": \"major-12\",\n   \"deck\": \"majors\",\n   \"number\": \"XII\",\n   \"name\": \"The Pause\",\n   \"tarot_name\": \"The Hanged Man\",\n   \"upright\": \"Waiting, sacrifice, seeing things upside down.\",\n   \"reversed\": \"Stuck too long; a sacrifice nobody asked for.\",\n   \"prompt\": \"What does your character give up, and who notices?\"\n  },\n  {\n   \"id\": \"major-13\",\n   \"deck\": \"majors\",\n   \"number\": \"XIII\",\n   \"name\": \"The Ending\",\n   \"tarot_name\": \"Death\",\n   \"upright\": \"An ending that clears the way for something new.\",\n   \"reversed\": \"Refusing to let go; an ending nobody will admit happened.\",\n   \"prompt\": \"What must end before the next part of the story can begin?\"\n  },\n  {\n   \"id\": \"major-14\",\n   \"deck\": \"majors\",\n   \"number\": \"XIV\",\n   \"name\": \"The Blend\",\n   \"tarot_name\": \"Temperance\",\n   \"upright\": \"Balance, patience, two things mixed into a third.\",\n   \"reversed\": \"Excess, imbalance, or a mixture that turns.\",\n   \"prompt\": \"Which two opposites in your story need to be combined?\"\n  },\n  {\n   \"id\": \"major-15\",\n   \"deck\": \"majors\",\n   \"number\": \"XV\",\n   \"name\": \"The Bargain\",\n   \"tarot_name\": \"The Devil\",\n   \"upright\": \"Temptation, obligation, the deal that binds.\",\n   \"reversed\": \"Breaking free, or discovering the chain was never locked.\",\n   \"prompt\": \"What would your character sign away to keep a secret safe?\"\n  },\n  {\n   \"id\": \"major-16\",\n   \"deck\": \"majors\",\n   \"number\": \"XVI\",\n   \"name\": \"The Storm\",\n   \"tarot_name\": \"The Tower\",\n   \"upright\": \"Sudden upheaval; a truth or disaster knocks everything down.\",\n   \"reversed\": \"A disaster that hides a second disaster, or collapse delayed.\",\n   \"prompt\": \"What falls apart all at once, and who was standing under it?\"\n  },\n  {\n   \"id\": \"major-17\",\n   \"deck\": \"majors\",\n   \"number\": \"XVII\",\n   \"name\": \"The Guiding Light\",\n   \"tarot_name\": \"The Star\",\n   \"upright\": \"Hope, healing, a sign that things can get better.\",\n   \"reversed\": \"Lost hope, or a promise that rings hollow.\",\n   \"prompt\": \"What small hope keeps your character going after the worst?\"\n  },\n  {\n   \"id\": \"major-18\",\n   \"deck\": \"majors\",\n   \"number\": \"XVIII\",\n   \"name\": \"The Dream\",\n   \"tarot_name\": \"The Moon\",\n   \"upright\": \"Intuition, illusion, fear in the dark, the uncanny.\",\n   \"reversed\": \"Confusion clears; a lie is exposed.\",\n   \"prompt\": \"What does your character see at night that they explain away by morning?\"\n  },\n  {\n   \"id\": \"major-19\",\n   \"deck\": \"majors\",\n   \"number\": \"XIX\",\n   \"name\": \"The Celebration\",\n   \"tarot_name\": \"The Sun\",\n   \"upright\": \"Joy, success, everything out in the open.\",\n   \"reversed\": \"A party thrown to prove nothing is wrong.\",\n   \"prompt\": \"Whose happiness changes the mood of the whole room?\"\n  },\n  {\n   \"id\": \"major-20\",\n   \"deck\": \"majors\",\n   \"number\": \"XX\",\n   \"name\": \"The Reckoning\",\n   \"tarot_name\": \"Judgement\",\n   \"upright\": \"A calling, an awakening, accounting for the past.\",\n   \"reversed\": \"A confession too late, or to the wrong person.\",\n   \"prompt\": \"Who finally has to answer for what they did?\"\n  },\n  {\n   \"id\": \"major-21\",\n   \"deck\": \"majors\",\n   \"number\": \"XXI\",\n   \"name\": \"The Homecoming\",\n   \"tarot_name\": \"The World\",\n   \"upright\": \"Completion, wholeness, a cycle closing.\",\n   \"reversed\": \"Unfinished business; the loose end that won't stay tied.\",\n   \"prompt\": \"What does your character carry with them as the story ends?\"\n  },\n  {\n   \"id\": \"hearts-ace\",\n   \"deck\": \"suits\",\n   \"suit\": \"Hearts\",\n   \"emotion\": \"Longing\",\n   \"rank\": \"Ace\",\n   \"name\": \"Ace of Hearts\",\n   \"tarot_name\": \"Ace of Cups\",\n   \"upright\": \"A first pull toward someone\",\n   \"reversed\": \"Blocked or turned: a first pull toward someone, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"What do they notice about someone before they know their name?\"\n  },\n  {\n   \"id\": \"hearts-two\",\n   \"deck\": \"suits\",\n   \"suit\": \"Hearts\",\n   \"emotion\": \"Longing\",\n   \"rank\": \"Two\",\n   \"name\": \"Two of Hearts\",\n   \"tarot_name\": \"Two of Cups\",\n   \"upright\": \"A connection made\",\n   \"reversed\": \"Blocked or turned: a connection made, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"Two people reach for the same thing at the same moment.\"\n  },\n  {\n   \"id\": \"hearts-three\",\n   \"deck\": \"suits\",\n   \"suit\": \"Hearts\",\n   \"emotion\": \"Longing\",\n   \"rank\": \"Three\",\n   \"name\": \"Three of Hearts\",\n   \"tarot_name\": \"Three of Cups\",\n   \"upright\": \"Celebration with an empty chair\",\n   \"reversed\": \"Blocked or turned: celebration with an empty chair, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"Who is missing from the happy gathering?\"\n  },\n  {\n   \"id\": \"hearts-four\",\n   \"deck\": \"suits\",\n   \"suit\": \"Hearts\",\n   \"emotion\": \"Longing\",\n   \"rank\": \"Four\",\n   \"name\": \"Four of Hearts\",\n   \"tarot_name\": \"Four of Cups\",\n   \"upright\": \"Hope gone quiet\",\n   \"reversed\": \"Blocked or turned: hope gone quiet, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"What has your character stopped hoping for, and when?\"\n  },\n  {\n   \"id\": \"hearts-five\",\n   \"deck\": \"suits\",\n   \"suit\": \"Hearts\",\n   \"emotion\": \"Longing\",\n   \"rank\": \"Five\",\n   \"name\": \"Five of Hearts\",\n   \"tarot_name\": \"Five of Cups\",\n   \"upright\": \"Mourning a loss\",\n   \"reversed\": \"Blocked or turned: mourning a loss, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"What loss is a character still standing over?\"\n  },\n  {\n   \"id\": \"hearts-six\",\n   \"deck\": \"suits\",\n   \"suit\": \"Hearts\",\n   \"emotion\": \"Longing\",\n   \"rank\": \"Six\",\n   \"name\": \"Six of Hearts\",\n   \"tarot_name\": \"Six of Cups\",\n   \"upright\": \"A sweeter time remembered\",\n   \"reversed\": \"Blocked or turned: a sweeter time remembered, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"A smell or song brings back a year they'd rather forget.\"\n  },\n  {\n   \"id\": \"hearts-seven\",\n   \"deck\": \"suits\",\n   \"suit\": \"Hearts\",\n   \"emotion\": \"Longing\",\n   \"rank\": \"Seven\",\n   \"name\": \"Seven of Hearts\",\n   \"tarot_name\": \"Seven of Cups\",\n   \"upright\": \"Daydreams and illusions\",\n   \"reversed\": \"Blocked or turned: daydreams and illusions, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"Which future are they imagining, and which one is real?\"\n  },\n  {\n   \"id\": \"hearts-eight\",\n   \"deck\": \"suits\",\n   \"suit\": \"Hearts\",\n   \"emotion\": \"Longing\",\n   \"rank\": \"Eight\",\n   \"name\": \"Eight of Hearts\",\n   \"tarot_name\": \"Eight of Cups\",\n   \"upright\": \"Walking away\",\n   \"reversed\": \"Blocked or turned: walking away, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"What do they leave behind, and who sees them go?\"\n  },\n  {\n   \"id\": \"hearts-nine\",\n   \"deck\": \"suits\",\n   \"suit\": \"Hearts\",\n   \"emotion\": \"Longing\",\n   \"rank\": \"Nine\",\n   \"name\": \"Nine of Hearts\",\n   \"tarot_name\": \"Nine of Cups\",\n   \"upright\": \"A wish granted\",\n   \"reversed\": \"Blocked or turned: a wish granted, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"They get exactly what they wanted. Why is it a problem?\"\n  },\n  {\n   \"id\": \"hearts-ten\",\n   \"deck\": \"suits\",\n   \"suit\": \"Hearts\",\n   \"emotion\": \"Longing\",\n   \"rank\": \"Ten\",\n   \"name\": \"Ten of Hearts\",\n   \"tarot_name\": \"Ten of Cups\",\n   \"upright\": \"Longing fulfilled, or all-consuming\",\n   \"reversed\": \"Blocked or turned: longing fulfilled, or all-consuming, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"The family they always wanted, or what they'd destroy to have it.\"\n  },\n  {\n   \"id\": \"hearts-page\",\n   \"deck\": \"suits\",\n   \"suit\": \"Hearts\",\n   \"emotion\": \"Longing\",\n   \"rank\": \"Page\",\n   \"name\": \"Page of Hearts\",\n   \"tarot_name\": \"Page of Cups\",\n   \"character_type\": \"The Dreamer\",\n   \"upright\": \"Sensitive, romantic, new to love; says the quiet part out loud.\",\n   \"reversed\": \"The the dreamer at their worst: obsession, jealousy, grief that won't let go.\",\n   \"prompt\": \"How does this character act when the feeling of longing gets too strong?\"\n  },\n  {\n   \"id\": \"hearts-knight\",\n   \"deck\": \"suits\",\n   \"suit\": \"Hearts\",\n   \"emotion\": \"Longing\",\n   \"rank\": \"Knight\",\n   \"name\": \"Knight of Hearts\",\n   \"tarot_name\": \"Knight of Cups\",\n   \"character_type\": \"The Suitor\",\n   \"upright\": \"Chases the feeling all the way; charming and impulsive.\",\n   \"reversed\": \"The the suitor at their worst: obsession, jealousy, grief that won't let go.\",\n   \"prompt\": \"How does this character act when the feeling of longing gets too strong?\"\n  },\n  {\n   \"id\": \"hearts-queen\",\n   \"deck\": \"suits\",\n   \"suit\": \"Hearts\",\n   \"emotion\": \"Longing\",\n   \"rank\": \"Queen\",\n   \"name\": \"Queen of Hearts\",\n   \"tarot_name\": \"Queen of Cups\",\n   \"character_type\": \"The Confidant\",\n   \"upright\": \"Feels deeply, keeps it private, notices everyone's heart.\",\n   \"reversed\": \"The the confidant at their worst: obsession, jealousy, grief that won't let go.\",\n   \"prompt\": \"How does this character act when the feeling of longing gets too strong?\"\n  },\n  {\n   \"id\": \"hearts-king\",\n   \"deck\": \"suits\",\n   \"suit\": \"Hearts\",\n   \"emotion\": \"Longing\",\n   \"rank\": \"King\",\n   \"name\": \"King of Hearts\",\n   \"tarot_name\": \"King of Cups\",\n   \"character_type\": \"The Patron\",\n   \"upright\": \"Protects what they love with power, sometimes too much.\",\n   \"reversed\": \"The the patron at their worst: obsession, jealousy, grief that won't let go.\",\n   \"prompt\": \"How does this character act when the feeling of longing gets too strong?\"\n  },\n  {\n   \"id\": \"flames-ace\",\n   \"deck\": \"suits\",\n   \"suit\": \"Flames\",\n   \"emotion\": \"Desire\",\n   \"rank\": \"Ace\",\n   \"name\": \"Ace of Flames\",\n   \"tarot_name\": \"Ace of Wands\",\n   \"upright\": \"A spark of want\",\n   \"reversed\": \"Blocked or turned: a spark of want, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"What do they want the moment they see the opportunity?\"\n  },\n  {\n   \"id\": \"flames-two\",\n   \"deck\": \"suits\",\n   \"suit\": \"Flames\",\n   \"emotion\": \"Desire\",\n   \"rank\": \"Two\",\n   \"name\": \"Two of Flames\",\n   \"tarot_name\": \"Two of Wands\",\n   \"upright\": \"Planning the next move\",\n   \"reversed\": \"Blocked or turned: planning the next move, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"Looking out over the city, what do they decide to take?\"\n  },\n  {\n   \"id\": \"flames-three\",\n   \"deck\": \"suits\",\n   \"suit\": \"Flames\",\n   \"emotion\": \"Desire\",\n   \"rank\": \"Three\",\n   \"name\": \"Three of Flames\",\n   \"tarot_name\": \"Three of Wands\",\n   \"upright\": \"The first ships come in\",\n   \"reversed\": \"Blocked or turned: the first ships come in, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"They made the first move. What comes back because of it?\"\n  },\n  {\n   \"id\": \"flames-four\",\n   \"deck\": \"suits\",\n   \"suit\": \"Flames\",\n   \"emotion\": \"Desire\",\n   \"rank\": \"Four\",\n   \"name\": \"Four of Flames\",\n   \"tarot_name\": \"Four of Wands\",\n   \"upright\": \"A threshold celebration\",\n   \"reversed\": \"Blocked or turned: a threshold celebration, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"Something new opens its doors. Who isn't invited?\"\n  },\n  {\n   \"id\": \"flames-five\",\n   \"deck\": \"suits\",\n   \"suit\": \"Flames\",\n   \"emotion\": \"Desire\",\n   \"rank\": \"Five\",\n   \"name\": \"Five of Flames\",\n   \"tarot_name\": \"Five of Wands\",\n   \"upright\": \"Rivals in the room\",\n   \"reversed\": \"Blocked or turned: rivals in the room, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"Two people want the same thing and act polite about it.\"\n  },\n  {\n   \"id\": \"flames-six\",\n   \"deck\": \"suits\",\n   \"suit\": \"Flames\",\n   \"emotion\": \"Desire\",\n   \"rank\": \"Six\",\n   \"name\": \"Six of Flames\",\n   \"tarot_name\": \"Six of Wands\",\n   \"upright\": \"A public victory\",\n   \"reversed\": \"Blocked or turned: a public victory, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"The crowd cheers. Who claps loudest, and why?\"\n  },\n  {\n   \"id\": \"flames-seven\",\n   \"deck\": \"suits\",\n   \"suit\": \"Flames\",\n   \"emotion\": \"Desire\",\n   \"rank\": \"Seven\",\n   \"name\": \"Seven of Flames\",\n   \"tarot_name\": \"Seven of Wands\",\n   \"upright\": \"Defending your ground\",\n   \"reversed\": \"Blocked or turned: defending your ground, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"Someone tries to take it. What will they fight for?\"\n  },\n  {\n   \"id\": \"flames-eight\",\n   \"deck\": \"suits\",\n   \"suit\": \"Flames\",\n   \"emotion\": \"Desire\",\n   \"rank\": \"Eight\",\n   \"name\": \"Eight of Flames\",\n   \"tarot_name\": \"Eight of Wands\",\n   \"upright\": \"Everything at once\",\n   \"reversed\": \"Blocked or turned: everything at once, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"News, visitors and trouble arrive in one day. What gets dropped?\"\n  },\n  {\n   \"id\": \"flames-nine\",\n   \"deck\": \"suits\",\n   \"suit\": \"Flames\",\n   \"emotion\": \"Desire\",\n   \"rank\": \"Nine\",\n   \"name\": \"Nine of Flames\",\n   \"tarot_name\": \"Nine of Wands\",\n   \"upright\": \"Wounded but standing\",\n   \"reversed\": \"Blocked or turned: wounded but standing, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"One more push and they'll quit. Who pushes?\"\n  },\n  {\n   \"id\": \"flames-ten\",\n   \"deck\": \"suits\",\n   \"suit\": \"Flames\",\n   \"emotion\": \"Desire\",\n   \"rank\": \"Ten\",\n   \"name\": \"Ten of Flames\",\n   \"tarot_name\": \"Ten of Wands\",\n   \"upright\": \"Carrying too much\",\n   \"reversed\": \"Blocked or turned: carrying too much, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"Ambition becomes a burden. What are they hauling that isn't theirs?\"\n  },\n  {\n   \"id\": \"flames-page\",\n   \"deck\": \"suits\",\n   \"suit\": \"Flames\",\n   \"emotion\": \"Desire\",\n   \"rank\": \"Page\",\n   \"name\": \"Page of Flames\",\n   \"tarot_name\": \"Page of Wands\",\n   \"character_type\": \"The Apprentice\",\n   \"upright\": \"Eager, curious, hungry to begin; big ideas, little experience.\",\n   \"reversed\": \"The the apprentice at their worst: recklessness, burnout, using people to get ahead.\",\n   \"prompt\": \"How does this character act when the feeling of desire gets too strong?\"\n  },\n  {\n   \"id\": \"flames-knight\",\n   \"deck\": \"suits\",\n   \"suit\": \"Flames\",\n   \"emotion\": \"Desire\",\n   \"rank\": \"Knight\",\n   \"name\": \"Knight of Flames\",\n   \"tarot_name\": \"Knight of Wands\",\n   \"character_type\": \"The Daredevil\",\n   \"upright\": \"Charges in, all heat and nerve; brilliant and unstable.\",\n   \"reversed\": \"The the daredevil at their worst: recklessness, burnout, using people to get ahead.\",\n   \"prompt\": \"How does this character act when the feeling of desire gets too strong?\"\n  },\n  {\n   \"id\": \"flames-queen\",\n   \"deck\": \"suits\",\n   \"suit\": \"Flames\",\n   \"emotion\": \"Desire\",\n   \"rank\": \"Queen\",\n   \"name\": \"Queen of Flames\",\n   \"tarot_name\": \"Queen of Wands\",\n   \"character_type\": \"The Hostess\",\n   \"upright\": \"Magnetic and warm; knows what everyone in the room wants.\",\n   \"reversed\": \"The the hostess at their worst: recklessness, burnout, using people to get ahead.\",\n   \"prompt\": \"How does this character act when the feeling of desire gets too strong?\"\n  },\n  {\n   \"id\": \"flames-king\",\n   \"deck\": \"suits\",\n   \"suit\": \"Flames\",\n   \"emotion\": \"Desire\",\n   \"rank\": \"King\",\n   \"name\": \"King of Flames\",\n   \"tarot_name\": \"King of Wands\",\n   \"character_type\": \"The Visionary\",\n   \"upright\": \"A leader who makes things happen and expects others to follow.\",\n   \"reversed\": \"The the visionary at their worst: recklessness, burnout, using people to get ahead.\",\n   \"prompt\": \"How does this character act when the feeling of desire gets too strong?\"\n  },\n  {\n   \"id\": \"quills-ace\",\n   \"deck\": \"suits\",\n   \"suit\": \"Quills\",\n   \"emotion\": \"Dread\",\n   \"rank\": \"Ace\",\n   \"name\": \"Ace of Quills\",\n   \"tarot_name\": \"Ace of Swords\",\n   \"upright\": \"A sharp truth\",\n   \"reversed\": \"Blocked or turned: a sharp truth, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"What fact, once known, can't be unknown?\"\n  },\n  {\n   \"id\": \"quills-two\",\n   \"deck\": \"suits\",\n   \"suit\": \"Quills\",\n   \"emotion\": \"Dread\",\n   \"rank\": \"Two\",\n   \"name\": \"Two of Quills\",\n   \"tarot_name\": \"Two of Swords\",\n   \"upright\": \"Refusing to look\",\n   \"reversed\": \"Blocked or turned: refusing to look, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"What are they choosing not to see?\"\n  },\n  {\n   \"id\": \"quills-three\",\n   \"deck\": \"suits\",\n   \"suit\": \"Quills\",\n   \"emotion\": \"Dread\",\n   \"rank\": \"Three\",\n   \"name\": \"Three of Quills\",\n   \"tarot_name\": \"Three of Swords\",\n   \"upright\": \"Heartbreak\",\n   \"reversed\": \"Blocked or turned: heartbreak, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"Who learns something that breaks them, and from whom?\"\n  },\n  {\n   \"id\": \"quills-four\",\n   \"deck\": \"suits\",\n   \"suit\": \"Quills\",\n   \"emotion\": \"Dread\",\n   \"rank\": \"Four\",\n   \"name\": \"Four of Quills\",\n   \"tarot_name\": \"Four of Swords\",\n   \"upright\": \"Restless rest\",\n   \"reversed\": \"Blocked or turned: restless rest, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"They lie down, but their mind won't. What keeps them up?\"\n  },\n  {\n   \"id\": \"quills-five\",\n   \"deck\": \"suits\",\n   \"suit\": \"Quills\",\n   \"emotion\": \"Dread\",\n   \"rank\": \"Five\",\n   \"name\": \"Five of Quills\",\n   \"tarot_name\": \"Five of Swords\",\n   \"upright\": \"A hollow victory\",\n   \"reversed\": \"Blocked or turned: a hollow victory, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"They win the argument and lose the person.\"\n  },\n  {\n   \"id\": \"quills-six\",\n   \"deck\": \"suits\",\n   \"suit\": \"Quills\",\n   \"emotion\": \"Dread\",\n   \"rank\": \"Six\",\n   \"name\": \"Six of Quills\",\n   \"tarot_name\": \"Six of Swords\",\n   \"upright\": \"Leaving troubled waters\",\n   \"reversed\": \"Blocked or turned: leaving troubled waters, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"They escape, carrying part of the trouble with them.\"\n  },\n  {\n   \"id\": \"quills-seven\",\n   \"deck\": \"suits\",\n   \"suit\": \"Quills\",\n   \"emotion\": \"Dread\",\n   \"rank\": \"Seven\",\n   \"name\": \"Seven of Quills\",\n   \"tarot_name\": \"Seven of Swords\",\n   \"upright\": \"Something taken in secret\",\n   \"reversed\": \"Blocked or turned: something taken in secret, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"What goes missing, and who gets blamed?\"\n  },\n  {\n   \"id\": \"quills-eight\",\n   \"deck\": \"suits\",\n   \"suit\": \"Quills\",\n   \"emotion\": \"Dread\",\n   \"rank\": \"Eight\",\n   \"name\": \"Eight of Quills\",\n   \"tarot_name\": \"Eight of Swords\",\n   \"upright\": \"Trapped by your own mind\",\n   \"reversed\": \"Blocked or turned: trapped by your own mind, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"The walls around them are made of what they believe.\"\n  },\n  {\n   \"id\": \"quills-nine\",\n   \"deck\": \"suits\",\n   \"suit\": \"Quills\",\n   \"emotion\": \"Dread\",\n   \"rank\": \"Nine\",\n   \"name\": \"Nine of Quills\",\n   \"tarot_name\": \"Nine of Swords\",\n   \"upright\": \"Night terrors\",\n   \"reversed\": \"Blocked or turned: night terrors, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"What do they see at 3 a.m. that daylight denies?\"\n  },\n  {\n   \"id\": \"quills-ten\",\n   \"deck\": \"suits\",\n   \"suit\": \"Quills\",\n   \"emotion\": \"Dread\",\n   \"rank\": \"Ten\",\n   \"name\": \"Ten of Quills\",\n   \"tarot_name\": \"Ten of Swords\",\n   \"upright\": \"Rock bottom\",\n   \"reversed\": \"Blocked or turned: rock bottom, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"The worst has happened. What's the first honest thing they do?\"\n  },\n  {\n   \"id\": \"quills-page\",\n   \"deck\": \"suits\",\n   \"suit\": \"Quills\",\n   \"emotion\": \"Dread\",\n   \"rank\": \"Page\",\n   \"name\": \"Page of Quills\",\n   \"tarot_name\": \"Page of Swords\",\n   \"character_type\": \"The Messenger\",\n   \"upright\": \"Curious and watchful; carries news, true or false.\",\n   \"reversed\": \"The the messenger at their worst: guilt, anxiety, secrecy, cruelty, words used as weapons.\",\n   \"prompt\": \"How does this character act when the feeling of dread gets too strong?\"\n  },\n  {\n   \"id\": \"quills-knight\",\n   \"deck\": \"suits\",\n   \"suit\": \"Quills\",\n   \"emotion\": \"Dread\",\n   \"rank\": \"Knight\",\n   \"name\": \"Knight of Quills\",\n   \"tarot_name\": \"Knight of Swords\",\n   \"character_type\": \"The Crusader\",\n   \"upright\": \"Certain and fast; cuts through anything in the way.\",\n   \"reversed\": \"The the crusader at their worst: guilt, anxiety, secrecy, cruelty, words used as weapons.\",\n   \"prompt\": \"How does this character act when the feeling of dread gets too strong?\"\n  },\n  {\n   \"id\": \"quills-queen\",\n   \"deck\": \"suits\",\n   \"suit\": \"Quills\",\n   \"emotion\": \"Dread\",\n   \"rank\": \"Queen\",\n   \"name\": \"Queen of Quills\",\n   \"tarot_name\": \"Queen of Swords\",\n   \"character_type\": \"The Keeper\",\n   \"upright\": \"Sees clearly, speaks rarely, remembers everything.\",\n   \"reversed\": \"The the keeper at their worst: guilt, anxiety, secrecy, cruelty, words used as weapons.\",\n   \"prompt\": \"How does this character act when the feeling of dread gets too strong?\"\n  },\n  {\n   \"id\": \"quills-king\",\n   \"deck\": \"suits\",\n   \"suit\": \"Quills\",\n   \"emotion\": \"Dread\",\n   \"rank\": \"King\",\n   \"name\": \"King of Quills\",\n   \"tarot_name\": \"King of Swords\",\n   \"character_type\": \"The Judge\",\n   \"upright\": \"Rules by logic and the record; fair or cold.\",\n   \"reversed\": \"The the judge at their worst: guilt, anxiety, secrecy, cruelty, words used as weapons.\",\n   \"prompt\": \"How does this character act when the feeling of dread gets too strong?\"\n  },\n  {\n   \"id\": \"roots-ace\",\n   \"deck\": \"suits\",\n   \"suit\": \"Roots\",\n   \"emotion\": \"Belonging\",\n   \"rank\": \"Ace\",\n   \"name\": \"Ace of Roots\",\n   \"tarot_name\": \"Ace of Pentacles\",\n   \"upright\": \"A gift that roots you\",\n   \"reversed\": \"Blocked or turned: a gift that roots you, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"What object makes a place feel like theirs?\"\n  },\n  {\n   \"id\": \"roots-two\",\n   \"deck\": \"suits\",\n   \"suit\": \"Roots\",\n   \"emotion\": \"Belonging\",\n   \"rank\": \"Two\",\n   \"name\": \"Two of Roots\",\n   \"tarot_name\": \"Two of Pentacles\",\n   \"upright\": \"Juggling two worlds\",\n   \"reversed\": \"Blocked or turned: juggling two worlds, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"Which home do they go back to tonight?\"\n  },\n  {\n   \"id\": \"roots-three\",\n   \"deck\": \"suits\",\n   \"suit\": \"Roots\",\n   \"emotion\": \"Belonging\",\n   \"rank\": \"Three\",\n   \"name\": \"Three of Roots\",\n   \"tarot_name\": \"Three of Pentacles\",\n   \"upright\": \"Building together\",\n   \"reversed\": \"Blocked or turned: building together, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"Who helps build it, and whose name goes on it?\"\n  },\n  {\n   \"id\": \"roots-four\",\n   \"deck\": \"suits\",\n   \"suit\": \"Roots\",\n   \"emotion\": \"Belonging\",\n   \"rank\": \"Four\",\n   \"name\": \"Four of Roots\",\n   \"tarot_name\": \"Four of Pentacles\",\n   \"upright\": \"Holding on too tight\",\n   \"reversed\": \"Blocked or turned: holding on too tight, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"What are they guarding so hard that it's choking?\"\n  },\n  {\n   \"id\": \"roots-five\",\n   \"deck\": \"suits\",\n   \"suit\": \"Roots\",\n   \"emotion\": \"Belonging\",\n   \"rank\": \"Five\",\n   \"name\": \"Five of Roots\",\n   \"tarot_name\": \"Five of Pentacles\",\n   \"upright\": \"Out in the cold\",\n   \"reversed\": \"Blocked or turned: out in the cold, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"Who is outside the lit window, looking in?\"\n  },\n  {\n   \"id\": \"roots-six\",\n   \"deck\": \"suits\",\n   \"suit\": \"Roots\",\n   \"emotion\": \"Belonging\",\n   \"rank\": \"Six\",\n   \"name\": \"Six of Roots\",\n   \"tarot_name\": \"Six of Pentacles\",\n   \"upright\": \"Generosity with strings\",\n   \"reversed\": \"Blocked or turned: generosity with strings, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"A generous gift. What's owed in return?\"\n  },\n  {\n   \"id\": \"roots-seven\",\n   \"deck\": \"suits\",\n   \"suit\": \"Roots\",\n   \"emotion\": \"Belonging\",\n   \"rank\": \"Seven\",\n   \"name\": \"Seven of Roots\",\n   \"tarot_name\": \"Seven of Pentacles\",\n   \"upright\": \"Waiting for the harvest\",\n   \"reversed\": \"Blocked or turned: waiting for the harvest, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"They've tended it for years. Is it ready?\"\n  },\n  {\n   \"id\": \"roots-eight\",\n   \"deck\": \"suits\",\n   \"suit\": \"Roots\",\n   \"emotion\": \"Belonging\",\n   \"rank\": \"Eight\",\n   \"name\": \"Eight of Roots\",\n   \"tarot_name\": \"Eight of Pentacles\",\n   \"upright\": \"Steady work\",\n   \"reversed\": \"Blocked or turned: steady work, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"Hands busy, head down. What are they thinking about?\"\n  },\n  {\n   \"id\": \"roots-nine\",\n   \"deck\": \"suits\",\n   \"suit\": \"Roots\",\n   \"emotion\": \"Belonging\",\n   \"rank\": \"Nine\",\n   \"name\": \"Nine of Roots\",\n   \"tarot_name\": \"Nine of Pentacles\",\n   \"upright\": \"Independence earned\",\n   \"reversed\": \"Blocked or turned: independence earned, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"They have a place of their own. Who resents it?\"\n  },\n  {\n   \"id\": \"roots-ten\",\n   \"deck\": \"suits\",\n   \"suit\": \"Roots\",\n   \"emotion\": \"Belonging\",\n   \"rank\": \"Ten\",\n   \"name\": \"Ten of Roots\",\n   \"tarot_name\": \"Ten of Pentacles\",\n   \"upright\": \"The family legacy\",\n   \"reversed\": \"Blocked or turned: the family legacy, hidden, delayed, or aimed at the wrong person\",\n   \"prompt\": \"Generations under one roof. What's buried on the grounds?\"\n  },\n  {\n   \"id\": \"roots-page\",\n   \"deck\": \"suits\",\n   \"suit\": \"Roots\",\n   \"emotion\": \"Belonging\",\n   \"rank\": \"Page\",\n   \"name\": \"Page of Roots\",\n   \"tarot_name\": \"Page of Pentacles\",\n   \"character_type\": \"The Student\",\n   \"upright\": \"Practical and patient; learning a trade, a family, a place.\",\n   \"reversed\": \"The the student at their worst: feeling trapped, owned, stuck, or never let in.\",\n   \"prompt\": \"How does this character act when the feeling of belonging gets too strong?\"\n  },\n  {\n   \"id\": \"roots-knight\",\n   \"deck\": \"suits\",\n   \"suit\": \"Roots\",\n   \"emotion\": \"Belonging\",\n   \"rank\": \"Knight\",\n   \"name\": \"Knight of Roots\",\n   \"tarot_name\": \"Knight of Pentacles\",\n   \"character_type\": \"The Laborer\",\n   \"upright\": \"Reliable to a fault; slow to change, impossible to stop.\",\n   \"reversed\": \"The the laborer at their worst: feeling trapped, owned, stuck, or never let in.\",\n   \"prompt\": \"How does this character act when the feeling of belonging gets too strong?\"\n  },\n  {\n   \"id\": \"roots-queen\",\n   \"deck\": \"suits\",\n   \"suit\": \"Roots\",\n   \"emotion\": \"Belonging\",\n   \"rank\": \"Queen\",\n   \"name\": \"Queen of Roots\",\n   \"tarot_name\": \"Queen of Pentacles\",\n   \"character_type\": \"The Caretaker\",\n   \"upright\": \"Makes a home for everyone; quietly holds the household together.\",\n   \"reversed\": \"The the caretaker at their worst: feeling trapped, owned, stuck, or never let in.\",\n   \"prompt\": \"How does this character act when the feeling of belonging gets too strong?\"\n  },\n  {\n   \"id\": \"roots-king\",\n   \"deck\": \"suits\",\n   \"suit\": \"Roots\",\n   \"emotion\": \"Belonging\",\n   \"rank\": \"King\",\n   \"name\": \"King of Roots\",\n   \"tarot_name\": \"King of Pentacles\",\n   \"character_type\": \"The Heir\",\n   \"upright\": \"Old money, old name, old obligations.\",\n   \"reversed\": \"The the heir at their worst: feeling trapped, owned, stuck, or never let in.\",\n   \"prompt\": \"How does this character act when the feeling of belonging gets too strong?\"\n  },\n  {\n   \"id\": \"place-1\",\n   \"deck\": \"places\",\n   \"number\": \"1\",\n   \"name\": \"The Crossroads\",\n   \"tarot_name\": null,\n   \"upright\": \"Where paths meet\",\n   \"reversed\": \"The scene happens at the wrong time: after dark, in a storm, or while someone is watching\",\n   \"hides\": \"Who else is waiting here\",\n   \"prompt\": \"Set a scene at the crossroads. What happens when someone uncovers who else is waiting here?\"\n  },\n  {\n   \"id\": \"place-2\",\n   \"deck\": \"places\",\n   \"number\": \"2\",\n   \"name\": \"The Market\",\n   \"tarot_name\": null,\n   \"upright\": \"Noise, trade, gossip\",\n   \"reversed\": \"The scene happens at the wrong time: after dark, in a storm, or while someone is watching\",\n   \"hides\": \"A deal made under the table\",\n   \"prompt\": \"Set a scene at the market. What happens when someone uncovers a deal made under the table?\"\n  },\n  {\n   \"id\": \"place-3\",\n   \"deck\": \"places\",\n   \"number\": \"3\",\n   \"name\": \"The Attic\",\n   \"tarot_name\": null,\n   \"upright\": \"Forgotten things\",\n   \"reversed\": \"The scene happens at the wrong time: after dark, in a storm, or while someone is watching\",\n   \"hides\": \"What someone hid on purpose\",\n   \"prompt\": \"Set a scene at the attic. What happens when someone uncovers what someone hid on purpose?\"\n  },\n  {\n   \"id\": \"place-4\",\n   \"deck\": \"places\",\n   \"number\": \"4\",\n   \"name\": \"The Garden\",\n   \"tarot_name\": null,\n   \"upright\": \"Beauty and growth\",\n   \"reversed\": \"The scene happens at the wrong time: after dark, in a storm, or while someone is watching\",\n   \"hides\": \"What's buried under the roots\",\n   \"prompt\": \"Set a scene at the garden. What happens when someone uncovers what's buried under the roots?\"\n  },\n  {\n   \"id\": \"place-5\",\n   \"deck\": \"places\",\n   \"number\": \"5\",\n   \"name\": \"The Tavern\",\n   \"tarot_name\": null,\n   \"upright\": \"Drink and company\",\n   \"reversed\": \"The scene happens at the wrong time: after dark, in a storm, or while someone is watching\",\n   \"hides\": \"Who's listening at the next table\",\n   \"prompt\": \"Set a scene at the tavern. What happens when someone uncovers who's listening at the next table?\"\n  },\n  {\n   \"id\": \"place-6\",\n   \"deck\": \"places\",\n   \"number\": \"6\",\n   \"name\": \"The Chapel\",\n   \"tarot_name\": null,\n   \"upright\": \"Faith and quiet\",\n   \"reversed\": \"The scene happens at the wrong time: after dark, in a storm, or while someone is watching\",\n   \"hides\": \"A confession nobody was meant to hear\",\n   \"prompt\": \"Set a scene at the chapel. What happens when someone uncovers a confession nobody was meant to hear?\"\n  },\n  {\n   \"id\": \"place-7\",\n   \"deck\": \"places\",\n   \"number\": \"7\",\n   \"name\": \"The Library\",\n   \"tarot_name\": null,\n   \"upright\": \"Records and stories\",\n   \"reversed\": \"The scene happens at the wrong time: after dark, in a storm, or while someone is watching\",\n   \"hides\": \"The missing page\",\n   \"prompt\": \"Set a scene at the library. What happens when someone uncovers the missing page?\"\n  },\n  {\n   \"id\": \"place-8\",\n   \"deck\": \"places\",\n   \"number\": \"8\",\n   \"name\": \"The Kitchen\",\n   \"tarot_name\": null,\n   \"upright\": \"Warmth and nourishment\",\n   \"reversed\": \"The scene happens at the wrong time: after dark, in a storm, or while someone is watching\",\n   \"hides\": \"What went into the food\",\n   \"prompt\": \"Set a scene at the kitchen. What happens when someone uncovers what went into the food?\"\n  },\n  {\n   \"id\": \"place-9\",\n   \"deck\": \"places\",\n   \"number\": \"9\",\n   \"name\": \"The Ballroom\",\n   \"tarot_name\": null,\n   \"upright\": \"Display and celebration\",\n   \"reversed\": \"The scene happens at the wrong time: after dark, in a storm, or while someone is watching\",\n   \"hides\": \"Who's dancing with the wrong partner\",\n   \"prompt\": \"Set a scene at the ballroom. What happens when someone uncovers who's dancing with the wrong partner?\"\n  },\n  {\n   \"id\": \"place-10\",\n   \"deck\": \"places\",\n   \"number\": \"10\",\n   \"name\": \"The Cemetery\",\n   \"tarot_name\": null,\n   \"upright\": \"Remembrance\",\n   \"reversed\": \"The scene happens at the wrong time: after dark, in a storm, or while someone is watching\",\n   \"hides\": \"A grave with the wrong story on it\",\n   \"prompt\": \"Set a scene at the cemetery. What happens when someone uncovers a grave with the wrong story on it?\"\n  },\n  {\n   \"id\": \"place-11\",\n   \"deck\": \"places\",\n   \"number\": \"11\",\n   \"name\": \"The Shore\",\n   \"tarot_name\": null,\n   \"upright\": \"Arrivals and departures\",\n   \"reversed\": \"The scene happens at the wrong time: after dark, in a storm, or while someone is watching\",\n   \"hides\": \"What the water brings back\",\n   \"prompt\": \"Set a scene at the shore. What happens when someone uncovers what the water brings back?\"\n  },\n  {\n   \"id\": \"place-12\",\n   \"deck\": \"places\",\n   \"number\": \"12\",\n   \"name\": \"The Woods\",\n   \"tarot_name\": null,\n   \"upright\": \"Wildness and getting lost\",\n   \"reversed\": \"The scene happens at the wrong time: after dark, in a storm, or while someone is watching\",\n   \"hides\": \"The path that wasn't there yesterday\",\n   \"prompt\": \"Set a scene at the woods. What happens when someone uncovers the path that wasn't there yesterday?\"\n  },\n  {\n   \"id\": \"place-13\",\n   \"deck\": \"places\",\n   \"number\": \"13\",\n   \"name\": \"The Town Hall\",\n   \"tarot_name\": null,\n   \"upright\": \"Rules and records\",\n   \"reversed\": \"The scene happens at the wrong time: after dark, in a storm, or while someone is watching\",\n   \"hides\": \"A signature traded for silence\",\n   \"prompt\": \"Set a scene at the town hall. What happens when someone uncovers a signature traded for silence?\"\n  },\n  {\n   \"id\": \"place-14\",\n   \"deck\": \"places\",\n   \"number\": \"14\",\n   \"name\": \"The Bedroom\",\n   \"tarot_name\": null,\n   \"upright\": \"Intimacy and rest\",\n   \"reversed\": \"The scene happens at the wrong time: after dark, in a storm, or while someone is watching\",\n   \"hides\": \"What's said only in the dark\",\n   \"prompt\": \"Set a scene at the bedroom. What happens when someone uncovers what's said only in the dark?\"\n  },\n  {\n   \"id\": \"place-15\",\n   \"deck\": \"places\",\n   \"number\": \"15\",\n   \"name\": \"The Cellar\",\n   \"tarot_name\": null,\n   \"upright\": \"Storage and shadow\",\n   \"reversed\": \"The scene happens at the wrong time: after dark, in a storm, or while someone is watching\",\n   \"hides\": \"The door that stays locked\",\n   \"prompt\": \"Set a scene at the cellar. What happens when someone uncovers the door that stays locked?\"\n  },\n  {\n   \"id\": \"place-16\",\n   \"deck\": \"places\",\n   \"number\": \"16\",\n   \"name\": \"The Road\",\n   \"tarot_name\": null,\n   \"upright\": \"Travel and passing through\",\n   \"reversed\": \"The scene happens at the wrong time: after dark, in a storm, or while someone is watching\",\n   \"hides\": \"Who's following\",\n   \"prompt\": \"Set a scene at the road. What happens when someone uncovers who's following?\"\n  },\n  {\n   \"id\": \"place-17\",\n   \"deck\": \"places\",\n   \"number\": \"17\",\n   \"name\": \"The Workshop\",\n   \"tarot_name\": null,\n   \"upright\": \"Making and craft\",\n   \"reversed\": \"The scene happens at the wrong time: after dark, in a storm, or while someone is watching\",\n   \"hides\": \"An unfinished piece nobody remembers starting\",\n   \"prompt\": \"Set a scene at the workshop. What happens when someone uncovers an unfinished piece nobody remembers starting?\"\n  },\n  {\n   \"id\": \"place-18\",\n   \"deck\": \"places\",\n   \"number\": \"18\",\n   \"name\": \"The Mansion\",\n   \"tarot_name\": null,\n   \"upright\": \"Wealth and family\",\n   \"reversed\": \"The scene happens at the wrong time: after dark, in a storm, or while someone is watching\",\n   \"hides\": \"The room nobody enters\",\n   \"prompt\": \"Set a scene at the mansion. What happens when someone uncovers the room nobody enters?\"\n  },\n  {\n   \"id\": \"place-19\",\n   \"deck\": \"places\",\n   \"number\": \"19\",\n   \"name\": \"The Train or Ship\",\n   \"tarot_name\": null,\n   \"upright\": \"Movement and strangers\",\n   \"reversed\": \"The scene happens at the wrong time: after dark, in a storm, or while someone is watching\",\n   \"hides\": \"A passenger who isn't on the list\",\n   \"prompt\": \"Set a scene at the train or ship. What happens when someone uncovers a passenger who isn't on the list?\"\n  },\n  {\n   \"id\": \"place-20\",\n   \"deck\": \"places\",\n   \"number\": \"20\",\n   \"name\": \"The Inn\",\n   \"tarot_name\": null,\n   \"upright\": \"Shelter for travelers\",\n   \"reversed\": \"The scene happens at the wrong time: after dark, in a storm, or while someone is watching\",\n   \"hides\": \"A guest registered under a false name\",\n   \"prompt\": \"Set a scene at the inn. What happens when someone uncovers a guest registered under a false name?\"\n  },\n  {\n   \"id\": \"place-21\",\n   \"deck\": \"places\",\n   \"number\": \"21\",\n   \"name\": \"The Ruins\",\n   \"tarot_name\": null,\n   \"upright\": \"What was lost\",\n   \"reversed\": \"The scene happens at the wrong time: after dark, in a storm, or while someone is watching\",\n   \"hides\": \"Why it really fell\",\n   \"prompt\": \"Set a scene at the ruins. What happens when someone uncovers why it really fell?\"\n  },\n  {\n   \"id\": \"place-22\",\n   \"deck\": \"places\",\n   \"number\": \"22\",\n   \"name\": \"The Shop\",\n   \"tarot_name\": null,\n   \"upright\": \"Wares and customers\",\n   \"reversed\": \"The scene happens at the wrong time: after dark, in a storm, or while someone is watching\",\n   \"hides\": \"What's sold only to some customers\",\n   \"prompt\": \"Set a scene at the shop. What happens when someone uncovers what's sold only to some customers?\"\n  },\n  {\n   \"id\": \"place-23\",\n   \"deck\": \"places\",\n   \"number\": \"23\",\n   \"name\": \"The Bridge\",\n   \"tarot_name\": null,\n   \"upright\": \"Crossing over\",\n   \"reversed\": \"The scene happens at the wrong time: after dark, in a storm, or while someone is watching\",\n   \"hides\": \"What can't cross back\",\n   \"prompt\": \"Set a scene at the bridge. What happens when someone uncovers what can't cross back?\"\n  },\n  {\n   \"id\": \"place-24\",\n   \"deck\": \"places\",\n   \"number\": \"24\",\n   \"name\": \"The Threshold\",\n   \"tarot_name\": null,\n   \"upright\": \"A doorway, a gate, an edge\",\n   \"reversed\": \"The scene happens at the wrong time: after dark, in a storm, or while someone is watching\",\n   \"hides\": \"Who decides who comes in\",\n   \"prompt\": \"Set a scene at the threshold. What happens when someone uncovers who decides who comes in?\"\n  }\n ],\n \"spreads\": [\n  {\n   \"id\": \"twist\",\n   \"name\": \"The Twist\",\n   \"based_on\": \"One-Card Pull\",\n   \"use\": \"A scene is stuck.\",\n   \"positions\": [\n    {\n     \"label\": \"The twist\",\n     \"deck\": \"majors\"\n    }\n   ]\n  },\n  {\n   \"id\": \"seed\",\n   \"name\": \"The Scene Seed\",\n   \"based_on\": \"Situation, Action, Outcome\",\n   \"use\": \"You need a scene from nothing.\",\n   \"positions\": [\n    {\n     \"label\": \"What happens\",\n     \"deck\": \"majors\"\n    },\n    {\n     \"label\": \"How someone feels\",\n     \"deck\": \"suits\"\n    },\n    {\n     \"label\": \"Where it happens\",\n     \"deck\": \"places\"\n    }\n   ]\n  },\n  {\n   \"id\": \"stf\",\n   \"name\": \"Setup, Twist, Fallout\",\n   \"based_on\": \"Past, Present, Future\",\n   \"use\": \"Plotting a turning point.\",\n   \"positions\": [\n    {\n     \"label\": \"Setup: what the reader believes\",\n     \"deck\": \"any\"\n    },\n    {\n     \"label\": \"Twist: what is really happening\",\n     \"deck\": \"majors\"\n    },\n    {\n     \"label\": \"Fallout: who pays, and how they feel\",\n     \"deck\": \"any\"\n    }\n   ]\n  },\n  {\n   \"id\": \"hearts\",\n   \"name\": \"Two Hearts\",\n   \"based_on\": \"Relationship Spread\",\n   \"use\": \"Two characters share a scene.\",\n   \"positions\": [\n    {\n     \"label\": \"What Character A brings\",\n     \"deck\": \"courts\"\n    },\n    {\n     \"label\": \"What Character B brings\",\n     \"deck\": \"courts\"\n    },\n    {\n     \"label\": \"What pulls them together\",\n     \"deck\": \"any\"\n    },\n    {\n     \"label\": \"What stands between them\",\n     \"deck\": \"any\"\n    },\n    {\n     \"label\": \"Where it's heading\",\n     \"deck\": \"majors\"\n    }\n   ]\n  },\n  {\n   \"id\": \"arc\",\n   \"name\": \"The Story Arc\",\n   \"based_on\": \"Five-card line\",\n   \"use\": \"Outlining a short story or one character's journey.\",\n   \"positions\": [\n    {\n     \"label\": \"Origin: the wound or wisdom they start with\",\n     \"deck\": \"any\"\n    },\n    {\n     \"label\": \"Catalyst: what sets the change in motion\",\n     \"deck\": \"any\"\n    },\n    {\n     \"label\": \"Omen: the promise or threat ahead\",\n     \"deck\": \"any\"\n    },\n    {\n     \"label\": \"Collision: the forces that meet head-on\",\n     \"deck\": \"any\"\n    },\n    {\n     \"label\": \"Transformation: what is learned, lost or reborn\",\n     \"deck\": \"any\"\n    }\n   ]\n  },\n  {\n   \"id\": \"profile\",\n   \"name\": \"The Character Profile\",\n   \"based_on\": \"Horseshoe Spread\",\n   \"use\": \"Building or deepening a character.\",\n   \"positions\": [\n    {\n     \"label\": \"What shaped them\",\n     \"deck\": \"any\"\n    },\n    {\n     \"label\": \"What they show the world\",\n     \"deck\": \"any\"\n    },\n    {\n     \"label\": \"What they secretly want\",\n     \"deck\": \"any\"\n    },\n    {\n     \"label\": \"What they fear\",\n     \"deck\": \"any\"\n    },\n    {\n     \"label\": \"Who or what has power over them\",\n     \"deck\": \"any\"\n    },\n    {\n     \"label\": \"What they truly need\",\n     \"deck\": \"any\"\n    },\n    {\n     \"label\": \"What it will cost them\",\n     \"deck\": \"any\"\n    }\n   ]\n  },\n  {\n   \"id\": \"cross\",\n   \"name\": \"The Novel Cross\",\n   \"based_on\": \"Celtic Cross\",\n   \"use\": \"Outlining a novel or a major plot line.\",\n   \"positions\": [\n    {\n     \"label\": \"Where the protagonist starts\",\n     \"deck\": \"any\"\n    },\n    {\n     \"label\": \"The central conflict\",\n     \"deck\": \"any\"\n    },\n    {\n     \"label\": \"Backstory: what's buried beneath them\",\n     \"deck\": \"any\"\n    },\n    {\n     \"label\": \"The inciting incident\",\n     \"deck\": \"any\"\n    },\n    {\n     \"label\": \"What they consciously want\",\n     \"deck\": \"any\"\n    },\n    {\n     \"label\": \"The next big turn\",\n     \"deck\": \"any\"\n    },\n    {\n     \"label\": \"How they see themselves\",\n     \"deck\": \"any\"\n    },\n    {\n     \"label\": \"Allies, enemies, the world around them\",\n     \"deck\": \"any\"\n    },\n    {\n     \"label\": \"The emotional stakes\",\n     \"deck\": \"any\"\n    },\n    {\n     \"label\": \"How the story ends\",\n     \"deck\": \"any\"\n    }\n   ]\n  },\n  {\n   \"id\": \"masq\",\n   \"name\": \"The Masquerade\",\n   \"based_on\": \"Significator (one per character)\",\n   \"use\": \"Crowded scenes: a party, a funeral, a trial.\",\n   \"positions\": \"one suit card per character, plus one place\"\n  }\n ]\n}", "WritingProjects/StoryDeck Readings/Example Novel/2026-12-14 Two Hearts.md": "---\ntype: storydeck-reading\nproject: \"Example Novel\"\nspread: \"Two Hearts\"\ndate: 2026-12-14\ncards:\n  - \"Queen of Quills\"\n  - \"King of Roots (reversed)\"\n  - \"The Secret\"\n  - \"Five of Flames\"\n  - \"The Storm (reversed)\"\ntags:\n  - storydeck\n---\n# Two Hearts · Example Novel\n\n*2026-12-14 · Based on Relationship Spread*\n\n## 1. What Character A brings: Queen of Quills\n*“Queen of Swords” · Quills · Upright*\n\nSample reading for the preview.\n\n> How does this character act when the feeling of dread gets too strong?\n\n**Notes:** Violet, when she counts the ledger out loud.\n"};
+// SymbioteOS orchid app icons: a plum tile with faint mycelium strands, a glowing node and one light glyph.
+const ORCHID = { ink: '#f8e8f6', soft: 'rgba(248,232,246,.55)', berry: '#e0359a', red: '#ff4f6d', violet: '#b98af0' };
+function orchidTile(g, S = 256) {
+  const k = S / 256; g.save(); g.scale(k, k);
+  const r = 56, m = 8;
+  g.beginPath(); g.moveTo(m + r, m); g.arcTo(256 - m, m, 256 - m, 256 - m, r); g.arcTo(256 - m, 256 - m, m, 256 - m, r); g.arcTo(m, 256 - m, m, m, r); g.arcTo(m, m, 256 - m, m, r); g.closePath();
+  const bg = g.createLinearGradient(0, 0, 256, 256); bg.addColorStop(0, '#85004f'); bg.addColorStop(.45, '#3a0033'); bg.addColorStop(1, '#1f1330');
+  g.fillStyle = bg; g.fill(); g.save(); g.clip();
+  const gl = g.createRadialGradient(70, 60, 4, 70, 60, 170); gl.addColorStop(0, 'rgba(224,53,154,.45)'); gl.addColorStop(1, 'rgba(224,53,154,0)'); g.fillStyle = gl; g.fillRect(0, 0, 256, 256);
+  g.lineCap = 'round'; g.strokeStyle = 'rgba(185,138,240,.22)'; g.lineWidth = 2.5;
+  for (const [a, b, c, d] of [[[-10, 210], [60, 170], [120, 230], [270, 180]], [[0, 120], [40, 90], [30, 40], [90, -10]], [[180, 270], [200, 210], [250, 190], [270, 120]]]) { g.beginPath(); g.moveTo(...a); g.bezierCurveTo(...b, ...c, ...d); g.stroke(); }
+  g.restore(); g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.10)'; g.stroke();
+  return () => g.restore();
+}
+function glow(g, x, y, r, c = ORCHID.red) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r * 3); gr.addColorStop(0, c); gr.addColorStop(.35, c + '88'); gr.addColorStop(1, c + '00');
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r * 3, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, r * .55, 0, 7); g.fill();
+}
+const ICONS = {
+  journal(g) { // open page with three ticked lines and a rising sun
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.roundRect(62, 52, 132, 156, 16); g.fill();
+    g.fillStyle = I.berry; g.beginPath(); g.arc(128, 98, 16, 0, 7); g.fill(); g.strokeStyle = I.berry; g.lineWidth = 6; for (let a = 0; a < 8; a++) { const c = Math.cos(a * Math.PI / 4), d = Math.sin(a * Math.PI / 4); g.beginPath(); g.moveTo(128 + c * 24, 98 + d * 24); g.lineTo(128 + c * 31, 98 + d * 31); g.stroke(); }
+    g.strokeStyle = I.berry; g.lineWidth = 9; [140, 164, 188].forEach((y, i) => { g.beginPath(); g.moveTo(84, y - 2); g.lineTo(90, y + 4); g.lineTo(100, y - 8); g.stroke(); g.strokeStyle = '#3a0033'; g.lineWidth = 8; g.beginPath(); g.moveTo(114, y - 2); g.lineTo(i === 2 ? 150 : 172, y - 2); g.stroke(); g.strokeStyle = I.berry; g.lineWidth = 9; });
+    glow(g, 194, 58, 9);
+  },
+  protocols(g) { // checklist with a play head
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    [72, 128, 184].forEach((y, i) => { g.lineWidth = 10; g.strokeStyle = i < 2 ? I.violet : I.ink; g.strokeRect(54, y - 20, 40, 40);
+      if (i < 2) { g.strokeStyle = I.ink; g.beginPath(); g.moveTo(62, y); g.lineTo(72, y + 10); g.lineTo(88, y - 12); g.stroke(); }
+      g.strokeStyle = i < 2 ? I.soft : I.ink; g.lineWidth = 12; g.beginPath(); g.moveTo(i === 2 ? 132 : 116, y); g.lineTo(204, y); g.stroke(); });
+    g.fillStyle = I.red; g.beginPath(); g.moveTo(124, 184); g.lineTo(106, 170); g.lineTo(106, 198); g.closePath(); g.fill();
+  },
+  network(g) { // a strand through phases, the current one glowing
+    const I = ORCHID; g.lineCap = 'round'; g.lineWidth = 9; g.strokeStyle = I.soft;
+    const P = [[52, 190], [100, 150], [150, 124], [204, 70]];
+    g.beginPath(); g.moveTo(...P[0]); g.bezierCurveTo(80, 160, 120, 150, 150, 124); g.bezierCurveTo(176, 102, 186, 86, 204, 70); g.stroke();
+    g.strokeStyle = I.violet; g.lineWidth = 9; g.beginPath(); g.moveTo(...P[0]); g.bezierCurveTo(70, 170, 86, 158, 100, 150); g.stroke();
+    P.forEach(([x, y], i) => { if (i === 2) return glow(g, x, y, 14); g.fillStyle = i < 2 ? I.violet : I.ink; g.beginPath(); g.arc(x, y, 15, 0, 7); g.fill(); });
+  },
+  clipper(g) { // a tray catching a falling bookmark
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.moveTo(48, 150); g.lineTo(90, 150); g.lineTo(104, 172); g.lineTo(152, 172); g.lineTo(166, 150); g.lineTo(208, 150); g.lineTo(208, 200); g.quadraticCurveTo(208, 212, 196, 212); g.lineTo(60, 212); g.quadraticCurveTo(48, 212, 48, 200); g.closePath(); g.fill();
+    g.fillStyle = I.berry; g.beginPath(); g.moveTo(104, 44); g.lineTo(152, 44); g.lineTo(152, 136); g.lineTo(128, 116); g.lineTo(104, 136); g.closePath(); g.fill();
+    glow(g, 200, 56, 8);
+  },
+  mailroute(g) { // envelope whose line splits to two folders
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.roundRect(36, 74, 112, 80, 12); g.fill();
+    g.strokeStyle = '#3a0033'; g.lineWidth = 8; g.beginPath(); g.moveTo(46, 86); g.lineTo(92, 120); g.lineTo(138, 86); g.stroke();
+    g.strokeStyle = I.berry; g.lineWidth = 10; g.beginPath(); g.moveTo(150, 114); g.lineTo(170, 114); g.bezierCurveTo(186, 114, 186, 70, 202, 70); g.moveTo(170, 114); g.bezierCurveTo(186, 114, 186, 178, 202, 178); g.stroke();
+    g.fillStyle = I.violet; g.beginPath(); g.arc(210, 70, 14, 0, 7); g.fill(); glow(g, 210, 178, 12);
+  },
+  projects(g) { // staggered timeline bars and a deadline marker
+    const I = ORCHID; g.lineCap = 'round';
+    [[52, 76, 96, I.violet], [84, 124, 104, I.ink], [120, 172, 72, I.berry]].forEach(([x, y, w, c]) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y - 15, w, 30, 15); g.fill(); });
+    g.strokeStyle = I.soft; g.lineWidth = 5; g.setLineDash([2, 12]); g.beginPath(); g.moveTo(206, 48); g.lineTo(206, 214); g.stroke(); g.setLineDash([]);
+    g.fillStyle = I.red; g.beginPath(); g.moveTo(206, 194); g.lineTo(222, 210); g.lineTo(206, 226); g.lineTo(190, 210); g.closePath(); g.fill();
+  },
+  notes(g) { // linked notes: a small graph with one glowing note
+    const I = ORCHID, P = [[74, 172], [124, 74], [186, 140], [120, 200]]; g.lineCap = 'round';
+    g.strokeStyle = I.soft; g.lineWidth = 9; [[0, 1], [1, 2], [2, 3], [3, 0], [1, 3]].forEach(([a, b]) => { g.beginPath(); g.moveTo(...P[a]); g.lineTo(...P[b]); g.stroke(); });
+    P.forEach(([x, y], i) => { if (i === 1) return glow(g, x, y, 15, ORCHID.berry); g.fillStyle = i === 2 ? I.violet : I.ink; g.beginPath(); g.arc(x, y, 19, 0, 7); g.fill(); });
+  },
+  workspace(g) { // notebook page with a linked-source graph beside it
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.roundRect(54, 52, 110, 152, 14); g.fill();
+    g.fillStyle = I.berry; g.fillRect(74, 82, 70, 9); g.fillStyle = I.violet; [108, 130, 152].forEach(y => g.fillRect(74, y, y === 130 ? 52 : 70, 8));
+    g.fillStyle = '#3a0033'; [76, 112, 148, 184].forEach(y => { g.beginPath(); g.arc(54, y, 6, 0, 7); g.fill(); });
+    const P = [[196, 88], [214, 140], [190, 190]]; g.strokeStyle = I.soft; g.lineWidth = 8;
+    g.beginPath(); g.moveTo(...P[0]); g.lineTo(...P[1]); g.lineTo(...P[2]); g.stroke(); g.beginPath(); g.moveTo(...P[0]); g.lineTo(150, 120); g.stroke();
+    P.forEach(([x, y], i) => { if (i === 1) return glow(g, x, y, 13, ORCHID.berry); g.fillStyle = i ? I.violet : I.ink; g.beginPath(); g.arc(x, y, 14, 0, 7); g.fill(); });
+  },
+  mail(g) { // calendar page with an envelope tucked in front
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.roundRect(48, 54, 140, 124, 16); g.fill();
+    g.fillStyle = I.berry; g.beginPath(); g.roundRect(48, 54, 140, 34, [16, 16, 0, 0]); g.fill();
+    g.fillStyle = '#3a0033'; g.fillRect(78, 40, 12, 30); g.fillRect(146, 40, 12, 30);
+    g.fillStyle = 'rgba(58,0,51,.55)'; for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) g.fillRect(64 + c * 30, 102 + r * 28, 18, 14);
+    g.fillStyle = I.violet; g.beginPath(); g.roundRect(118, 138, 100, 70, 10); g.fill();
+    g.strokeStyle = '#1f1330'; g.lineWidth = 7; g.beginPath(); g.moveTo(128, 148); g.lineTo(168, 176); g.lineTo(208, 148); g.stroke();
+    glow(g, 206, 52, 8);
+  },
+  manuscript(g) { // a stack of pages with ordered lines and a bookmark
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.violet; g.beginPath(); g.roundRect(84, 40, 120, 156, 12); g.fill();
+    g.fillStyle = I.ink; g.beginPath(); g.roundRect(56, 60, 124, 160, 12); g.fill();
+    g.fillStyle = '#3a0033'; [96, 120, 144, 168, 192].forEach((y, i) => { g.fillRect(76, y, i === 4 ? 46 : 84, 8); });
+    g.fillStyle = I.berry; g.beginPath(); g.moveTo(150, 60); g.lineTo(172, 60); g.lineTo(172, 104); g.lineTo(161, 94); g.lineTo(150, 104); g.closePath(); g.fill();
+    glow(g, 206, 206, 9);
+  },
+  bible(g) { // three linked faces: characters joined by threads
+    const I = ORCHID, P = [[78, 92], [178, 86], [128, 182]]; g.lineCap = 'round';
+    g.strokeStyle = I.soft; g.lineWidth = 8; g.beginPath(); g.moveTo(...P[0]); g.lineTo(...P[1]); g.lineTo(...P[2]); g.closePath(); g.stroke();
+    P.forEach(([x, y], i) => { g.fillStyle = [I.ink, I.violet, I.berry][i]; g.beginPath(); g.arc(x, y - 10, 17, 0, 7); g.fill(); g.beginPath(); g.ellipse(x, y + 24, 28, 18, 0, Math.PI, 0); g.fill(); });
+    glow(g, 210, 196, 8);
+  },
+  sprints(g) { // a stopwatch with a pen stroke
+    const I = ORCHID; g.lineCap = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.arc(120, 140, 70, 0, 7); g.fill(); g.fillRect(108, 52, 24, 20);
+    g.strokeStyle = '#3a0033'; g.lineWidth = 9; g.beginPath(); g.moveTo(120, 140); g.lineTo(120, 96); g.moveTo(120, 140); g.lineTo(150, 158); g.stroke();
+    g.strokeStyle = I.berry; g.lineWidth = 12; g.beginPath(); g.arc(120, 140, 56, -Math.PI / 2, Math.PI * .4); g.stroke();
+    g.strokeStyle = I.violet; g.lineWidth = 10; g.beginPath(); g.moveTo(170, 214); g.bezierCurveTo(190, 196, 204, 222, 226, 200); g.stroke();
+    glow(g, 206, 62, 9);
+  },
+  decks(g) { // fanned index cards, one pinned
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    [[-0.28, I.violet], [0.0, I.berry], [0.28, I.ink]].forEach(([a, c]) => { g.save(); g.translate(128, 196); g.rotate(a); g.fillStyle = c; g.beginPath(); g.roundRect(-46, -146, 92, 128, 10); g.fill(); g.restore(); });
+    g.fillStyle = '#3a0033'; g.save(); g.translate(128, 196); g.rotate(.28); [-120, -100, -80].forEach(y => g.fillRect(-30, y, 60, 7)); g.restore();
+    glow(g, 160, 66, 10);
+  },
+  storydeck(g) { // a tarot-style card with a star, one card behind
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.save(); g.translate(128, 132); g.rotate(-0.22); g.fillStyle = I.violet; g.beginPath(); g.roundRect(-62, -88, 112, 168, 12); g.fill(); g.restore();
+    g.fillStyle = I.ink; g.beginPath(); g.roundRect(92, 52, 112, 168, 12); g.fill();
+    g.strokeStyle = '#3a0033'; g.lineWidth = 4; g.beginPath(); g.roundRect(102, 62, 92, 148, 8); g.stroke();
+    g.fillStyle = I.berry; g.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 14 : 34, a = -Math.PI / 2 + i * Math.PI / 5; g.lineTo(148 + r * Math.cos(a), 136 + r * Math.sin(a)); } g.closePath(); g.fill();
+    glow(g, 60, 206, 9);
+  },
+  publish(g) { // a letter page with a seal, sending out three lines
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.roundRect(46, 48, 120, 160, 12); g.fill();
+    g.fillStyle = '#3a0033'; g.fillRect(66, 74, 80, 10); g.fillStyle = 'rgba(58,0,51,.5)'; [100, 120, 140, 160].forEach((y, i) => g.fillRect(66, y, i === 3 ? 48 : 80, 7));
+    g.fillStyle = I.berry; g.beginPath(); g.arc(150, 190, 22, 0, 7); g.fill();
+    g.strokeStyle = I.violet; g.lineWidth = 9; [[180, 92, 222, 72], [184, 122, 230, 122], [180, 152, 222, 172]].forEach(([a, b, c, d]) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); });
+    glow(g, 214, 206, 8);
+  },
+};
+function orchidIcon(name, S = 256) {
+  const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  const done = orchidTile(g, S); ICONS[name](g); done();
+  return c;
+}
+
+// Shared vault core for the Small Business Vault writing apps. No network calls: everything is local files.
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const ymd = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const hm = (d = new Date()) => pad(d.getHours()) + ':' + pad(d.getMinutes());
+const parseYmd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const safeName = s => String(s).replace(/[\\/:*?"<>|#^\[\]]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Untitled';
+let toastT;
+function toast(m) { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 4200); }
+
+// Inside Symbiote Notes the apps run in a frame and borrow its desktop access.
+const EMB = (() => { try { return window.parent !== window && !!window.parent.document; } catch { return false; } })();
+if (EMB) document.documentElement.classList.add('emb');
+const VAULT_DEFAULT = '/home/user/Writing';
+const Vault = {
+  live: false, dk: null, root: VAULT_DEFAULT, mem: {},
+  abs(rel) { return this.root.replace(/\/+$/, '') + (rel ? '/' + rel.replace(/^\/+/, '') : ''); },
+  dirOf(rel) { const i = rel.lastIndexOf('/'); return i < 0 ? '' : rel.slice(0, i); },
+  async read(rel) {
+    if (!this.live) return rel in this.mem ? this.mem[rel] : null;
+    try { return await this.dk.fs.readFile(this.abs(rel), 'utf8'); } catch (e) { if (String(e.message).startsWith('ENOENT')) return null; throw e; }
+  },
+  async exists(rel) {
+    if (!this.live) return rel in this.mem || Object.keys(this.mem).some(k => k.startsWith(rel + '/')) || (this.mem.__dirs || []).includes(rel);
+    return this.dk.fs.exists(this.abs(rel));
+  },
+  async list(dir) {
+    if (!this.live) {
+      const pre = dir ? dir + '/' : '', seen = new Map();
+      for (const k of [...Object.keys(this.mem).filter(k => k !== '__dirs'), ...(this.mem.__dirs || [])]) {
+        if (!k.startsWith(pre)) continue; const rest = k.slice(pre.length); if (!rest) continue;
+        const [first, ...more] = rest.split('/');
+        const isDir = more.length > 0 || (this.mem.__dirs || []).includes(k);
+        if (!seen.has(first) || isDir) seen.set(first, { name: first, isFile: !isDir, isDirectory: isDir });
+      }
+      return [...seen.values()];
+    }
+    try { return (await this.dk.fs.readdir(this.abs(dir))).filter(e => !e.name.startsWith('.')); } catch { return []; }
+  },
+  async walk(dir, ext = '.md', depth = 6) {
+    const out = [];
+    for (const e of await this.list(dir)) {
+      const rel = dir ? dir + '/' + e.name : e.name;
+      if (e.isDirectory && depth > 0) out.push(...await this.walk(rel, ext, depth - 1));
+      else if (e.isFile && (!ext || e.name.toLowerCase().endsWith(ext))) out.push(rel);
+    }
+    return out;
+  },
+  async mkdir(rel) {
+    if (!this.live) { (this.mem.__dirs ||= []).includes(rel) || this.mem.__dirs.push(rel); return; }
+    await this.dk.fs.mkdir(this.abs(rel), { recursive: true });
+  },
+  // Creates a new note. Never replaces an existing file.
+  async create(rel, text) {
+    if (await this.exists(rel)) throw new Error('EEXIST: ' + rel + ' already exists');
+    const d = this.dirOf(rel); if (d) await this.mkdir(d);
+    if (!this.live) { this.mem[rel] = text; return; }
+    await this.dk.fs.writeFile(this.abs(rel), text, 'utf8');
+  },
+  // Adds text to the end of a note (creating it if missing). Existing text is untouched.
+  async append(rel, text) {
+    const cur = await this.read(rel);
+    if (cur === null) return this.create(rel, text);
+    const sep = cur.endsWith('\n') ? '' : '\n';
+    if (!this.live) { this.mem[rel] = cur + sep + text; return; }
+    await this.dk.fs.appendFile(this.abs(rel), sep + text, 'utf8');
+  },
+  // Changes one line, only if it still reads exactly as expected (so edits made elsewhere are never overwritten).
+  async replaceLine(rel, idx, oldLine, newLine) {
+    const cur = await this.read(rel); if (cur === null) throw new Error('That note is gone: ' + rel);
+    const lines = cur.split('\n');
+    if (lines[idx] !== oldLine) throw new Error('The note changed since it was loaded. Reload and try again.');
+    lines[idx] = newLine; const txt = lines.join('\n');
+    if (!this.live) { this.mem[rel] = txt; return txt; }
+    await this.dk.fs.writeFile(this.abs(rel), txt, 'utf8'); return txt;
+  },
+  // Moves a note. Refuses to replace anything already at the destination.
+  async move(a, b) {
+    if (await this.exists(b)) throw new Error('EEXIST: ' + b + ' already exists');
+    const d = this.dirOf(b); if (d) await this.mkdir(d);
+    if (!this.live) { this.mem[b] = this.mem[a]; delete this.mem[a]; return; }
+    await this.dk.fs.rename(this.abs(a), this.abs(b));
+  },
+  async writeBinary(rel, b64) {
+    if (await this.exists(rel)) throw new Error('EEXIST: ' + rel + ' already exists');
+    const d = this.dirOf(rel); if (d) await this.mkdir(d);
+    if (!this.live) { this.mem[rel] = '(audio file)'; return; }
+    await this.dk.fs.writeFile(this.abs(rel), b64, 'base64');
+  },
+  async uniquePath(rel) {
+    if (!await this.exists(rel)) return rel;
+    const dot = rel.lastIndexOf('.'), base = rel.slice(0, dot), ext = rel.slice(dot);
+    for (let i = 2; i < 200; i++) { const p = base + ' ' + i + ext; if (!await this.exists(p)) return p; }
+    throw new Error('Too many notes with that name');
+  },
+};
+
+// Parse "- [ ] task" lines with their headings and line numbers.
+function parseTasks(text) {
+  const out = []; let h2 = '', h3 = '';
+  text.split('\n').forEach((l, i) => {
+    let m;
+    if ((m = l.match(/^##\s+(.*)/)) && !l.startsWith('###')) { h2 = m[1].trim(); h3 = ''; return; }
+    if ((m = l.match(/^###\s+(.*)/))) { h3 = m[1].trim(); return; }
+    if ((m = l.match(/^(\s*)[-*+]\s+\[([ xX?\/-])\]\s?(.*)$/))) out.push({ line: i, raw: l, indent: m[1].length, done: /[xX]/.test(m[2]), mark: m[2], text: m[3], h2, h3 });
+  });
+  return out;
+}
+const toggleLine = (raw, done) => raw.replace(/\[([ xX?\/-])\]/, done ? '[x]' : '[ ]');
+// Inline Markdown to safe HTML: bold, code, [[links]] shown as text. Input is escaped first.
+function inl(s) {
+  return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\\?\|([^\]]+))?\]\]/g, (_, a, b) => '<u>' + (b || a.split('/').pop()) + '</u>');
+}
+function stripFront(text) { return text.replace(/^---\n[\s\S]*?\n---\n?/, ''); }
+function frontmatter(text) {
+  const m = text.match(/^---\n([\s\S]*?)\n---/); const o = {};
+  if (m) for (const l of m[1].split('\n')) { const k = l.match(/^([\w-]+):\s*(.*)$/); if (k) o[k[1]] = k[2].replace(/^["']|["']$/g, ''); }
+  return o;
+}
+
+// Boot: install button outside the app, vault folder access inside it.
+async function boot(cfg) {
+  const banner = (html, btn, fn) => { $('banner').hidden = false; $('bmsg').innerHTML = html; const b = $('bbtn'); b.hidden = !btn; if (btn) { b.textContent = btn; b.onclick = fn; } };
+  const hide = () => $('banner').hidden = true;
+  const showRoot = () => { $('vpath').textContent = Vault.live ? Vault.root : 'sample vault (preview)'; };
+  $('vchange').onclick = () => { $('vform').hidden = !$('vform').hidden; $('vinput').value = Vault.root; };
+  $('vform').onsubmit = async e => { e.preventDefault(); const v = $('vinput').value.trim(); if (!v) return; Vault.root = v; try { localStorage.setItem('gun.vault', v); } catch { } $('vform').hidden = true; if (Vault.dk?.fs) await open(); };
+  let dk = null; if (EMB) dk = window.parent.__sosDk || null; else { try { dk = await claude.use('desktop'); } catch { } }
+  Vault.dk = dk;
+  if (cfg.iconName) { const hi = $('hicon'); if (hi) hi.getContext('2d').drawImage(orchidIcon(cfg.iconName, 128), 0, 0, hi.width, hi.height); }
+  if (!EMB && dk?.app && cfg.iconName) dk.app.dock.setIcon(orchidIcon(cfg.iconName).toDataURL('image/png')).catch(() => { });
+  async function open() {
+    try {
+      const st = await dk.fs.stat(Vault.root);
+      if (!st.isDirectory) throw new Error('That path is a file, not a folder.');
+      Vault.live = true; hide(); showRoot(); await cfg.ready();
+    } catch (e) {
+      // The vault folder may have moved (its folders can sit straight in the home folder): look there before giving up.
+      if (!open.tried && /ENOENT/.test(String(e.message || e))) {
+        open.tried = true;
+        try {
+          const home = await dk.os.homedir();
+          for (const c of [home + '/Writing']) {
+            if (c !== Vault.root && await dk.fs.exists(c)) { Vault.root = c; try { localStorage.setItem('gun.vault', c); } catch { } return open(); }
+          }
+        } catch { }
+      }
+      Vault.live = false; showRoot();
+      const m = String(e.message || e);
+      if (m.startsWith('EPERM')) banner('This app needs permission to read and write your vault folder.', 'Allow folder access', async () => { try { await dk.permissions.request(['full-access']); } catch { } open(); });
+      else banner('Couldn\'t open <code>' + esc(Vault.root) + '</code>: ' + esc(m) + '. Use <b>Change</b> to pick the vault folder.', 'Try again', open);
+    }
+  }
+  if (dk?.fs) {
+    try { Vault.root = localStorage.getItem('gun.vault') || VAULT_DEFAULT; } catch { }
+    showRoot();
+    let st = 'prompt'; try { st = await dk.permissions.state('full-access'); } catch { }
+    if (st === 'granted') return open();
+    banner('Open your Writing vault to start. Notes are only added to, never deleted.', 'Open vault', open);
+    return;
+  }
+  // Browser preview: a small sample vault kept in memory.
+  Vault.mem = JSON.parse(JSON.stringify(cfg.sample || {})); showRoot(); $('vchange').hidden = true;
+  await cfg.ready();
+  if (EMB) return banner('Preview with sample notes; nothing is saved. Open Small Business Vault Notes as the installed app to use your real vault.');
+  const st = await dk?.install?.state().catch(() => 'unavailable');
+  const pre = 'Preview with sample notes; nothing is saved. ';
+  if (st === 'available') banner(pre + 'Install it to work on your real vault.', 'Install as app', async () => {
+    let r; try { r = await dk.install.request(); } catch (e) { r = 'failed: ' + (e.message || e); }
+    banner(pre + ({ installed: 'Installing. Look for it in your apps.', cancelled: 'Install cancelled.' }[r] || 'Install answered: ' + esc(r) + '. Try Install as app from this artifact\'s menu in the Claude desktop app.'), r === 'installed' ? null : 'Install as app', $('bbtn').onclick);
+  });
+  else if (st === 'installed' && dk.install.open) banner(pre + 'It\'s installed on this computer.', 'Open app', () => dk.install.open().catch(() => { }));
+  else banner(pre + 'Install it from the Claude desktop app to work on your real vault.');
+}
+function refreshOnFocus(fn) { let last = 0; window.addEventListener('focus', () => { if (Vault.live && Date.now() - last > 3000) { last = Date.now(); fn(); } }); }
+
+// ---- Writing helpers ----
+const words = t => (stripFront(t).replace(/```[\s\S]*?```/g, ' ').replace(/%%[\s\S]*?%%/g, ' ').replace(/!?\[\[([^\]|]*\|)?([^\]]*)\]\]/g, '$2').replace(/[#>*_`~\-\[\]()|]/g, ' ').match(/[\p{L}\p{N}'’]+/gu) || []).length;
+const baseName = p => p.split('/').pop().replace(/\.md$/i, '');
+const fmt = n => n.toLocaleString();
+const pick = (k, d) => { try { const v = localStorage.getItem('gun.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } };
+const keep = (k, v) => { try { localStorage.setItem('gun.' + k, JSON.stringify(v)); } catch { } };
+async function topFolders() { return (await Vault.list('')).filter(e => e.isDirectory).map(e => e.name).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })); }
+async function subFolders(dir, depth = 3) {
+  const out = []; for (const e of await Vault.list(dir)) { if (!e.isDirectory) continue; const r = dir ? dir + '/' + e.name : e.name; out.push(r); if (depth > 1) out.push(...await subFolders(r, depth - 1)); }
+  return out;
+}
+// A select of folders, remembered per app. Calls onChange(folder) now and on every change.
+async function folderPicker(sel, key, onChange, opts = {}) {
+  const list = opts.deep ? await subFolders('', opts.depth || 3) : await topFolders();
+  const all = opts.allowRoot ? ['', ...list] : list;
+  let cur = pick(key, null); if (cur === null || !all.includes(cur)) cur = [].concat(opts.prefer || []).map(f => all.find(f)).find(x => x !== undefined) ?? all[0] ?? '';
+  $(sel).innerHTML = all.map(f => `<option value="${esc(f)}" ${f === cur ? 'selected' : ''}>${esc(f || '(whole vault)')}</option>`).join('') || '<option value="">(no folders yet)</option>';
+  $(sel).onchange = () => { keep(key, $(sel).value); onChange($(sel).value); };
+  return onChange(cur);
+}
+// Rewrites a file this app owns, only if it still reads as when it was loaded.
+async function rewriteOwned(rel, expected, text) {
+  const cur = await Vault.read(rel);
+  if (cur !== null && expected !== undefined && cur !== expected) throw new Error('That file changed since it was loaded. Reload and try again.');
+  if (cur === null) return Vault.create(rel, text);
+  if (!Vault.live) { Vault.mem[rel] = text; return; }
+  await Vault.dk.fs.writeFile(Vault.abs(rel), text, 'utf8');
+}
+async function dailyDir() { return (await Vault.exists('5.Journal/Daily')) ? '5.Journal/Daily' : 'Daily'; }
+// Front matter with lists: "key: [a, b]" and "key:\n  - a" both give arrays.
+function yaml(text) {
+  const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/); const o = {}; if (!m) return o; let last = null;
+  for (const l of m[1].split(/\r?\n/)) {
+    let k;
+    if ((k = l.match(/^([\w-]+):\s*(.*)$/))) { last = k[1]; let v = k[2].trim(); if (/^\[.*\]$/.test(v)) o[last] = v.slice(1, -1).split(',').map(x => x.trim().replace(/^["']|["']$/g, '')).filter(Boolean); else o[last] = v.replace(/^["']|["']$/g, ''); }
+    else if (last && (k = l.match(/^\s+-\s*(.*)$/))) { if (!Array.isArray(o[last])) o[last] = o[last] ? [o[last]] : []; o[last].push(k[1].trim().replace(/^["']|["']$/g, '')); }
+  }
+  return o;
+}
+const asList = v => Array.isArray(v) ? v : v ? [v] : [];
+const NUMW = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, 'twenty-one': 21, 'twenty-two': 22, 'twenty-three': 23, 'twenty-four': 24, 'twenty-five': 25, thirty: 30 };
+// Chapter number from a name like "Chapter Seven — Scene 3" or "Ch. 5"; Infinity when none.
+function chapterNo(name) { const m = name.match(/\b(?:chapter|ch\.?)\s+([\w-]+)/i); if (!m) return Infinity; const w = m[1].toLowerCase(); return /^\d+$/.test(w) ? +w : NUMW[w] ?? Infinity; }
+function sceneNo(name) { const m = name.match(/\bscene\s+(\d+)([a-z]?)/i); return m ? +m[1] + (m[2] ? (m[2].charCodeAt(0) - 96) / 10 : 0) : 0; }
+
+// StoryDeck: tarot-inspired spreads for writers. Reads the deck from the vault, saves readings as new notes.
+const DATA_PATH = 'WritingProjects/StoryDeck Printables/App/storydeck-cards.json';
+const READ_DEFAULT = 'WritingProjects/StoryDeck Readings';
+const SUITS = {
+  Majors: ['#8a6a22', '#efe2c2', 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z'],
+  Hearts: ['#9e3a55', '#f2dcdc', 'M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z'],
+  Flames: ['#96520f', '#f3e0c6', 'M12 21c-4 0-6-2.8-6-6 0-4 4-6 4-11 3 2 8 6 8 11 0 3.2-2 6-6 6zm0 0c-1.7 0-3-1.2-3-3 0-2 3-4 3-4s3 2 3 4c0 1.8-1.3 3-3 3z'],
+  Quills: ['#41597a', '#dfe3ea', 'M20 4C12 5 7 10 5 19M20 4c-1 6-5 10-11 11M9 15l-4 4'],
+  Roots: ['#46653a', '#e0e6d2', 'M12 3v18M12 13c0 3-3 5-6 6M12 13c0 3 3 5 6 6M7 7c2 0 5 1 5 4M17 7c-2 0-5 1-5 4'],
+  Places: ['#665c53', '#e8e2da', 'M12 21s-6-6.2-6-11a6 6 0 0112 0c0 4.8-6 11-6 11zm0-8.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z']
+};
+const DOTS = { Majors: '#c9a45c', Hearts: '#c96a84', Flames: '#d9913f', Quills: '#7f9bc0', Roots: '#87a86f', Places: '#a99d90' };
+const COURTS = ['Page', 'Knight', 'Queen', 'King'];
+const RANKNO = { Ace: 'A', Two: '2', Three: '3', Four: '4', Five: '5', Six: '6', Seven: '7', Eight: '8', Nine: '9', Ten: '10', Page: 'P', Knight: 'Kn', Queen: 'Q', King: 'K' };
+let DECK = [], SPREADS = [], spreadIx = 1, dealt = [], libFilter = 'All', readFolder = pick('storydeck.readings', READ_DEFAULT), readings = [], openRead = null;
+
+const suitOf = c => c.deck === 'majors' ? 'Majors' : c.deck === 'places' ? 'Places' : c.suit;
+const style = c => { const s = SUITS[suitOf(c)] || SUITS.Majors; return `--sc:${s[0]};--st:${s[1]}`; };
+const icon = (c, n = 40) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="${(SUITS[suitOf(c)] || SUITS.Majors)[0]}" stroke-width="1.3" aria-hidden="true"><path d="${(SUITS[suitOf(c)] || SUITS.Majors)[2]}"/></svg>`;
+const corner = c => c.deck === 'suits' ? RANKNO[c.rank] || '' : c.number || '';
+const tarot = c => c.tarot_name ? '“' + c.tarot_name + '”' : c.hides ? 'Hides: ' + c.hides : '';
+const tidy = s => String(s || '').replace(/\bThe the\b/g, 'The');
+function rand(n) { return crypto.getRandomValues(new Uint32Array(1))[0] % n; }
+
+function faceHTML(c, rev) {
+  return `<div class="sdcard${rev ? ' rev' : ''}" style="${style(c)}"><div class="frame">
+<div class="art"><span class="no">${esc(corner(c))}</span>${icon(c, 46)}<span class="su">${esc(suitOf(c))}</span></div>
+<div class="txt"><div class="nm"><span>${esc(c.name)}</span><span class="tag">${rev ? 'Reversed' : 'Upright'}</span></div>
+${tarot(c) ? `<div class="tn">${esc(tarot(c))}</div>` : ''}<div class="mean">${esc(tidy(rev ? c.reversed : c.upright))}</div><div class="pr">${esc(c.prompt)}</div></div></div></div>`;
+}
+
+// ---- Deck ----
+async function loadDeck() {
+  let txt = null, src = 'built-in copy';
+  try { txt = await Vault.read(DATA_PATH); if (txt) src = Vault.live ? DATA_PATH.split('/').pop() + ' in your vault' : 'sample'; } catch { }
+  let d; try { d = JSON.parse(txt || SAMPLE[DATA_PATH]); } catch { d = JSON.parse(SAMPLE[DATA_PATH]); src = 'built-in copy (the vault file could not be read)'; }
+  DECK = d.cards || []; SPREADS = d.spreads || [];
+  $('dsrc').textContent = DECK.length + ' cards · ' + src;
+  renderSpreads(); renderLib();
+}
+function pool(deck) {
+  if (deck === 'majors') return DECK.filter(c => c.deck === 'majors');
+  if (deck === 'suits') return DECK.filter(c => c.deck === 'suits');
+  if (deck === 'places') return DECK.filter(c => c.deck === 'places');
+  if (deck === 'courts') return DECK.filter(c => c.deck === 'suits' && COURTS.includes(c.rank));
+  return DECK.filter(c => c.deck !== 'places');
+}
+function positions(sp) {
+  if (Array.isArray(sp.positions)) return sp.positions;
+  // The Masquerade: one suit card per character, plus one place.
+  const names = $('masq').value.split(',').map(s => s.trim()).filter(Boolean).slice(0, 10);
+  return names.map(label => ({ label, deck: 'suits' })).concat([{ label: 'The place', deck: 'places' }]);
+}
+
+// ---- Draw ----
+function renderSpreads() {
+  $('spreads').innerHTML = SPREADS.map((s, i) => `<button data-sp="${i}" aria-pressed="${i === spreadIx}">${esc(s.name)}</button>`).join('');
+  const sp = SPREADS[spreadIx]; if (!sp) return;
+  $('spname').textContent = sp.name; $('spbased').textContent = 'Based on: ' + sp.based_on; $('spuse').textContent = 'Use it when: ' + sp.use;
+  $('masqw').hidden = Array.isArray(sp.positions);
+}
+$('spreads').onclick = e => { const b = e.target.closest('[data-sp]'); if (!b) return; spreadIx = +b.dataset.sp; keep('storydeck.spread', spreadIx); renderSpreads(); };
+$('draw').onclick = () => {
+  const sp = SPREADS[spreadIx], used = new Set();
+  const pos = positions(sp); if (!pos.length) return toast('Type at least one character name.');
+  dealt = pos.map(p => {
+    const opts = pool(p.deck).filter(c => !used.has(c.id)); const c = opts[rand(opts.length)]; used.add(c.id);
+    return { label: p.label, c, rev: $('revs').checked && rand(100) < 30, up: false, note: '' };
+  });
+  renderDealt(); $('saveform').hidden = false; $('flipall').disabled = false;
+};
+$('flipall').onclick = () => { dealt.forEach(d => d.up = true); document.querySelectorAll('.flip').forEach(b => b.setAttribute('aria-pressed', 'true')); };
+function renderDealt() {
+  $('spread').innerHTML = dealt.map((d, i) => `<div class="slot"><div class="pos">${i + 1} · ${esc(d.label)}</div>
+<button class="flip" data-fl="${i}" aria-pressed="${d.up}" aria-label="Card ${i + 1}, ${esc(d.label)}: turn over"><div class="in"><div class="back">${icon({ deck: 'majors' }, 44).replace(/stroke="[^"]*"/, 'stroke="#c9a45c"')}<span>TAP TO TURN</span></div><div class="face">${faceHTML(d.c, d.rev)}</div></div></button>
+<label class="mut small">Notes<textarea rows="2" data-nt="${i}" placeholder="What does this card mean for your story?">${esc(d.note)}</textarea></label></div>`).join('');
+}
+$('spread').addEventListener('click', e => { const b = e.target.closest('[data-fl]'); if (!b) return; const d = dealt[+b.dataset.fl]; d.up = !d.up; b.setAttribute('aria-pressed', d.up); if (d.up) b.setAttribute('aria-label', d.c.name + (d.rev ? ', reversed' : '')); });
+$('spread').addEventListener('input', e => { const t = e.target.closest('[data-nt]'); if (t) dealt[+t.dataset.nt].note = t.value; });
+
+function readingText(project) {
+  const sp = SPREADS[spreadIx], date = ymd();
+  const q = s => '"' + String(s).replace(/"/g, '\\"') + '"';
+  let t = `---\ntype: storydeck-reading\nproject: ${q(project)}\nspread: ${q(sp.name)}\ndate: ${date}\ncards:\n${dealt.map(d => '  - ' + q(d.c.name + (d.rev ? ' (reversed)' : ''))).join('\n')}\ntags:\n  - storydeck\n---\n# ${sp.name} · ${project}\n\n*${date} · Based on ${sp.based_on}*\n`;
+  dealt.forEach((d, i) => {
+    t += `\n## ${i + 1}. ${d.label}: ${d.c.name}\n*${[tarot(d.c), suitOf(d.c), d.rev ? 'Reversed' : 'Upright'].filter(Boolean).join(' · ')}*\n\n${tidy(d.rev ? d.c.reversed : d.c.upright)}\n\n> ${d.c.prompt}\n`;
+    if (d.note.trim()) t += `\n**Notes:** ${d.note.trim().replace(/\n+/g, ' ')}\n`;
+  });
+  return t;
+}
+$('saveform').onsubmit = async e => {
+  e.preventDefault(); if (!dealt.length) return;
+  const project = $('proj').value.trim() || 'Untitled'; keep('storydeck.project', project);
+  try {
+    const rel = await Vault.uniquePath(`${readFolder}/${safeName(project)}/${ymd()} ${safeName(SPREADS[spreadIx].name)}.md`);
+    await Vault.create(rel, readingText(project));
+    toast('Saved to ' + rel + (Vault.live ? '' : ' (preview only)'));
+    await loadReadings();
+  } catch (er) { toast(er.message); }
+};
+
+// ---- Library ----
+function renderLib() {
+  const F = ['All', 'Majors', 'Hearts', 'Flames', 'Quills', 'Roots', 'Places'];
+  $('filters').innerHTML = F.map(f => `<button data-f="${f}" aria-pressed="${f === libFilter}">${f === 'All' ? '' : `<span class="dot" style="background:${DOTS[f]}"></span>`}${f}</button>`).join('');
+  const q = $('q').value.toLowerCase().trim();
+  const list = DECK.filter(c => (libFilter === 'All' || suitOf(c) === libFilter) && (!q || Object.values(c).join(' ').toLowerCase().includes(q)));
+  $('lcount').textContent = list.length + ' card' + (list.length === 1 ? '' : 's');
+  $('lib').innerHTML = list.map(c => `<button class="sdcard" data-card="${esc(c.id)}" style="${style(c)}" aria-label="${esc(c.name)}"><div class="frame"><div class="art"><span class="no">${esc(corner(c))}</span>${icon(c, 40)}<span class="su">${esc(suitOf(c))}</span></div><div class="txt"><div class="nm"><span>${esc(c.name)}</span></div>${tarot(c) ? `<div class="tn">${esc(tarot(c))}</div>` : ''}<div class="mean">${esc(c.upright)}</div><div class="pr">${esc(c.prompt)}</div></div></div></button>`).join('') || '<div class="empty">No cards match that search.</div>';
+}
+$('filters').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; libFilter = b.dataset.f; renderLib(); };
+$('q').oninput = renderLib;
+$('lib').onclick = e => { const b = e.target.closest('[data-card]'); if (b) showCard(DECK.find(c => c.id === b.dataset.card), b); };
+let sheetFrom = null;
+function showCard(c, from) {
+  if (!c) return; sheetFrom = from;
+  const extra = c.character_type ? ['Character type', c.character_type] : c.hides ? ['What it hides', c.hides] : null;
+  const sub = [c.tarot_name ? 'Tarot: “' + c.tarot_name + '”' : '', c.deck === 'suits' ? c.suit + ' · ' + (c.emotion || '') : c.deck === 'majors' ? 'Major card' : 'Place card'].filter(Boolean).join(' · ');
+  $('sheet').querySelector('.sheetin').setAttribute('style', style(c));
+  $('sheet').querySelector('.sheetin').innerHTML = `<div class="hd">${icon(c, 38)}<div><h2 id="shname">${esc(c.name)}</h2><div class="small" style="color:#5c5168;margin-top:4px">${esc(sub)}</div></div><button class="x" id="shx" aria-label="Close card">Close</button></div>
+<div class="bd"><div><div class="lb">Upright</div>${esc(c.upright)}</div><div><div class="lb">Reversed</div>${esc(tidy(c.reversed))}</div>${extra ? `<div><div class="lb">${extra[0]}</div>${esc(extra[1])}</div>` : ''}<div class="pq"><div class="lb" style="font:650 11px system-ui,sans-serif;letter-spacing:.12em">Writing prompt</div>${esc(c.prompt)}</div></div>`;
+  $('sheet').hidden = false; $('shx').focus();
+}
+const closeSheet = () => { $('sheet').hidden = true; sheetFrom?.focus(); };
+$('sheet').onclick = e => { if (e.target === $('sheet') || e.target.closest('#shx')) closeSheet(); };
+$('sheet').addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+// ---- Readings ----
+async function loadReadings() {
+  $('rfolder').value = readFolder; $('rfolder1').textContent = readFolder + '/<project>/';
+  const out = [];
+  for (const p of await Vault.walk(readFolder, '.md', 3)) {
+    const t = await Vault.read(p) ?? ''; const fm = yaml(t);
+    if (String(fm.type) !== 'storydeck-reading') continue;
+    out.push({ p, t, project: fm.project || 'Untitled', spread: fm.spread || baseName(p), date: fm.date || '', cards: asList(fm.cards) });
+  }
+  readings = out.sort((a, b) => String(b.date).localeCompare(String(a.date)) || b.p.localeCompare(a.p));
+  $('projlist').innerHTML = [...new Set(readings.map(r => r.project))].map(p => `<option value="${esc(p)}">`).join('');
+  renderReadings();
+}
+function chipFor(name) { const c = DECK.find(x => x.name === name.replace(/ \(reversed\)$/, '')); return `<span style="${c ? style(c) : ''}">${esc(name)}</span>`; }
+function renderReadings() {
+  if (!readings.length) { $('reads').innerHTML = `<div class="empty">No saved readings in <code>${esc(readFolder)}</code> yet. Draw a spread and press Save reading.</div>`; return; }
+  const groups = [...new Set(readings.map(r => r.project))];
+  $('reads').innerHTML = groups.map(g => { const rs = readings.filter(r => r.project === g); return `<div class="rgroup"><h2>${esc(g)} <span class="mut small" style="font-family:system-ui">${rs.length} reading${rs.length === 1 ? '' : 's'}</span></h2>${rs.map(r => {
+    const open = r.p === openRead;
+    const secs = stripFront(r.t).split(/^## /m).slice(1).map(s => { const [h, ...b] = s.split('\n'); return `<div class="rc"><h3>${esc(h)}</h3>${b.join('\n').trim().split('\n').filter(Boolean).map(l => `<div class="small">${inl(l.replace(/^>\s*/, '').replace(/^\*(.*)\*$/, '$1'))}</div>`).join('')}</div>`; }).join('');
+    return `<div class="rcard"><button data-rd="${esc(r.p)}" aria-expanded="${open}"><span class="top"><span>${esc(r.spread)}</span><span class="mut small">${esc(r.date)}</span></span><span class="chipsr">${r.cards.map(chipFor).join('')}</span></button>${open ? `<div class="rbody">${secs}<div class="acts"><textarea rows="2" id="addnote" aria-label="Add a note" placeholder="Add a note to this reading"></textarea><button class="pri" data-addn="${esc(r.p)}">Add note</button><button data-copy="${esc(r.p)}">Copy as text</button></div><p class="mut small">Note: <code>${esc(r.p)}</code>. Notes are added to the end; to edit or delete it, open it in Notes.</p></div>` : ''}</div>`; }).join('')}</div>`; }).join('');
+}
+$('reads').onclick = async e => {
+  const b = e.target.closest('[data-rd]'); if (b) { openRead = openRead === b.dataset.rd ? null : b.dataset.rd; return renderReadings(); }
+  const c = e.target.closest('[data-copy]'); if (c) { const r = readings.find(x => x.p === c.dataset.copy); try { await navigator.clipboard.writeText(stripFront(r.t)); toast('Copied'); } catch { toast('Copy is not allowed here'); } return; }
+  const a = e.target.closest('[data-addn]'); if (a) { const v = $('addnote').value.trim(); if (!v) return; try { await Vault.append(a.dataset.addn, `\n**Note (${ymd()}):** ${v.replace(/\n+/g, ' ')}\n`); toast('Note added' + (Vault.live ? '' : ' (preview only)')); await loadReadings(); } catch (er) { toast(er.message); } }
+};
+$('rreload').onclick = () => { readFolder = $('rfolder').value.trim().replace(/^\/+|\/+$/g, '') || READ_DEFAULT; keep('storydeck.readings', readFolder); loadReadings(); };
+
+// ---- Tabs ----
+document.querySelector('.sdtabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; document.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-selected', x === b)); ['draw', 'lib', 'reads'].forEach(t => $('t-' + t).hidden = t !== b.dataset.tab); };
+
+refreshOnFocus(loadReadings);
+boot({ sample: SAMPLE, iconName: 'storydeck', ready: async () => { spreadIx = pick('storydeck.spread', 1); $('proj').value = pick('storydeck.project', ''); await loadDeck(); if (spreadIx >= SPREADS.length) spreadIx = 0; renderSpreads(); await loadReadings(); } });
+
+</script>
+</body></html>

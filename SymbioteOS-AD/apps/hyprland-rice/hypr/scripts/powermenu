@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Lock, log out, restart, power off
+choice=$(printf '%s\n' "Lock" "Log out" "Suspend" "Restart" "Power off" \
+  | fuzzel --dmenu --prompt "symbiote  " --lines 5 --width 24) || exit 0
+case "$choice" in
+  Lock)      loginctl lock-session ;;
+  "Log out") hyprctl dispatch exit ;;
+  Suspend)   systemctl suspend ;;
+  Restart)   systemctl reboot ;;
+  "Power off") systemctl poweroff ;;
+esac

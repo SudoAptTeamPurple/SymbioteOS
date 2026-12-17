@@ -1,0 +1,3 @@
+{"6.Templates/Daily Template.md":"# {{date}}\n\n## 🎯 Top 3\n- [ ]\n- [ ]\n- [ ]\n\n## 📝 Captures\n-\n\n## 🔁 Reflection\n**Win:** \n**Friction:** \n**Tomorrow:** \n",
+"5.Journal/Journal Index.md":"# Journal Index\n\nDaily notes live in `5.Journal/Daily/YYYY-MM-DD.md`.\n",
+"__dirs":["5.Journal/Daily"]}

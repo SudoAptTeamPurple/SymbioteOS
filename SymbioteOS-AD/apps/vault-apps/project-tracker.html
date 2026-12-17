@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SymbioteOS Project Tracker</title>
+<meta name="claude:search" content="A project status board for a personal Markdown wiki. It reads a projects table and a calendar export, then shows each project's status, open tasks, blockers and upcoming dates in one view, with the next deadline counted down at the top and a week-by-week schedule. Like a lightweight project dashboard or roadmap.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fcf8fc,#150c1d);--ink:light-dark(#22122a,#f3e6f3);--mut:light-dark(#6b5570,#b9a2bd);--line:light-dark(#ead9e8,#372442);--soft:light-dark(#f6ecf5,#21132b);
+--band:#1f1330;--bandink:#f5e4f5;--acc:#c41f80;--accink:light-dark(#85004f,#ff7ab8);--moss:light-dark(#6a2fb0,#b98af0);--mosssoft:light-dark(#efe4fb,#2c1a45);--warn:light-dark(#8a1030,#ff8a9a);--warnsoft:light-dark(#fde6ee,#3a1426)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,Cantarell,sans-serif;overflow-x:clip}
+header.top{background:linear-gradient(120deg,#3a0033 0%,#1f1330 70%);color:var(--bandink);padding:14px clamp(16px,4vw,40px) 18px;app-region:drag}
+header.top *{app-region:no-drag}
+header.top .row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;max-width:1240px;margin:0 auto}
+header.top h1{margin:0;font-size:clamp(26px,4vw,38px);line-height:1.05;font-weight:750;letter-spacing:-.01em}
+header.top .sub{color:#c9a9cb;font-size:14px;margin-top:4px}
+main{max-width:1240px;margin:0 auto;padding:18px clamp(16px,4vw,40px) 48px}
+button,.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:650}
+button.ghost{background:transparent}
+header.top button{background:#2e1a3d;border-color:#4a2d58;color:var(--bandink)}
+header.top button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
+h2{font-size:21px;line-height:1.2;margin:26px 0 10px}
+h3{font-size:17px;margin:18px 0 6px}
+.mut{color:var(--mut)}.small{font-size:14px}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;min-height:44px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.bar>i{display:block;height:100%;background:var(--moss)}
+.task{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.task:first-child{border-top:0}
+.task input[type=checkbox]{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--moss)}
+.task.done span{color:var(--mut);text-decoration:line-through}
+#banner{background:var(--warnsoft);color:var(--ink);border-bottom:1px solid var(--line)}
+#banner .row{max-width:1240px;margin:0 auto;padding:10px clamp(16px,4vw,40px);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;font-size:15px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--band);color:var(--bandink);padding:10px 18px;border-radius:12px;font-size:15px;max-width:90vw;z-index:9}
+.vault{font-size:13px;color:#c9a9cb;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vault code{color:var(--bandink)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+.empty{padding:28px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:14px}
+@media (prefers-reduced-motion:no-preference){.bar>i{transition:width .3s}}
+
+.emb header.top{padding:10px 20px 12px}.emb header.top h1{font-size:24px}.emb main{padding-top:12px}
+header.top .ttl{display:flex;gap:14px;align-items:center}#hicon{width:56px;height:56px;flex:none}.emb #hicon{width:40px;height:40px}
+header.top .sub{color:#d9b8d6}.vault{color:#d9b8d6}
+
+.hero{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;background:linear-gradient(120deg,#5e0035,#1f1330 75%);color:var(--bandink);border-radius:18px;padding:22px 24px;margin-top:4px;align-items:center}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}}
+.k{font-size:14px;color:#c9a9cb}.big{font-size:60px;font-weight:800;line-height:1}.nt{font-size:18px;font-weight:600;margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px}
+.stats div{background:#2e1a3d;border-radius:12px;padding:12px 14px}.stats b{display:block;font-size:30px;line-height:1.1}.stats span{font-size:13px;color:#c9a9cb}
+.stats .hot b{color:#ff7ab8}
+#cards{align-items:start}
+.pc{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.pc h3{margin:0;font-size:18px;line-height:1.25}
+.pill{display:inline-block;font-size:13px;font-weight:650;padding:2px 10px;border-radius:999px;background:var(--mosssoft);color:var(--moss)}
+.pill.warn{background:var(--warnsoft);color:var(--warn)}
+.pc .meta{font-size:13px;color:var(--mut)}
+.pc ul{margin:0;padding-left:20px;font-size:15px}.pc .bk{color:var(--accink)}
+.two{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.wk{font-size:13px;font-weight:650;color:var(--mut);margin:14px 0 4px}
+.ev{display:grid;grid-template-columns:88px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.ev .d{color:var(--mut);font-variant-numeric:tabular-nums}
+.ev .c{font-size:12px;font-weight:700;border-radius:5px;padding:1px 6px;margin-right:6px;color:#fff}
+.c.build{background:#2f5d8a}.c.ship{background:#8a6a12}.c.deadline{background:#a14a1f}.c.review{background:#5b4f8a}.c.other{background:#5b605b}
+.ev.late .d{color:var(--accink);font-weight:650}.ev.done{opacity:.55}
+.bitem{border-top:1px solid var(--line);padding:8px 0;font-size:15px}.bitem .meta{font-size:13px;color:var(--mut)}
+.cal{margin-top:28px}.cal summary{cursor:pointer;font-weight:650;min-height:32px}
+
+</style></head><body>
+<header class="top"><div class="row"><div class="ttl"><canvas id="hicon" width="112" height="112" aria-hidden="true"></canvas><div><h1>Project tracker</h1><div class="sub">Status, deadlines and blockers from your Projects note and the SymbioteOS calendar</div></div></div>
+<div class="vault">Vault: <code id="vpath">…</code><button id="vchange" class="ghost">Change</button></div></div>
+<form id="vform" class="row" hidden style="margin-top:10px;gap:8px;flex-wrap:nowrap"><input id="vinput" aria-label="Vault folder path"><button class="pri">Use</button></form></header>
+<div id="banner" hidden><div class="row"><span id="bmsg"></span><button id="bbtn" class="pri" hidden></button></div></div>
+<main>
+<section class="hero">
+ <div class="nd"><div class="k">Next deadline</div><div class="big" id="ndays">–</div><div id="ndt" class="nt"></div></div>
+ <div class="stats" id="stats"></div>
+</section>
+<h2>Projects</h2>
+<div id="cards" class="grid"></div>
+<div class="two">
+ <section><h2>Coming up</h2><div id="sched"></div></section>
+ <section><h2>Blockers</h2><div id="blk"></div></section>
+</div>
+<details class="cal card" id="calbox"><summary>Calendar source</summary>
+ <p class="small">The SymbioteOS calendar lives inside Content Calendar &amp; Mail. Export it there (SymbioteOS tab, then Export), and this app reads the file. It looks for <code>symbioteos-projects.ics</code> in your Downloads folder unless you set another path.</p>
+ <form id="icsf" style="display:flex;gap:8px;flex-wrap:wrap"><input id="icsp" aria-label="Calendar file path" style="flex:1 1 280px"><button>Use path</button></form>
+ <label for="icsfile">Or pick the exported file</label><input type="file" id="icsfile" accept=".ics,text/calendar">
+ <p id="icsst" class="mut small"></p>
+</details>
+<p class="mut small" id="src"></p>
+
+</main>
+<div id="toast" hidden role="status"></div>
+<script>
+const SAMPLE={"1.Home/Projects.md": "---\ntype: moc\n---\n\n# Projects & Areas\n\nSample copy for the preview.\n\n| Project | Location | Status | Vault mirror |\n|---|---|---|---|\n| SymbioteOS | external GitHub repos | 📝 doc-first | [[SymbioteOS System]] |\n| Home network | server + admin desktop | 🟡 in progress | [[Network Phase Tracker]] |\n| Second brain | this vault | 🟢 active | — (this vault) |\n", "2.Systems/SymbioteOS System.md": "# SymbioteOS System\n\nSample.\n\n## Next\n- [x] Merge the blueprints into one master note\n- [ ] Pick the server hardware\n- [ ] Waiting on: ISP router admin access (blocked)\n", "2.Systems/Network Phase Tracker.md": "---\nproject: \"[[SymbioteOS System]]\"\n---\n# Network Phase Tracker\n\n## Where I am\n- ⏸️ Phone setup deliberately last\n\n## Phase 3\n- [x] Install Tailscale\n- [ ] Enroll only approved devices\n- [ ] Separate WireGuard keys per peer\n", "__ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:s0\r\nDTSTART;TZID=America/New_York:20261217T090000\r\nSUMMARY:⏳ DEADLINE — Phase 3 firewall rules written down\r\nDESCRIPTION:Sample event\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:s1\r\nDTSTART;TZID=America/New_York:20261214T090000\r\nSUMMARY:🛠 BUILD — Tailscale ACL draft\r\nDESCRIPTION:Sample event\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:s2\r\nDTSTART;TZID=America/New_York:20261220T090000\r\nSUMMARY:🔍 REVIEW — Weekly vault review\r\nDESCRIPTION:Sample event\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:s3\r\nDTSTART;TZID=America/New_York:20261224T090000\r\nSUMMARY:🚀 SHIP — Private DNS live\r\nDESCRIPTION:Sample event\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:s4\r\nDTSTART;TZID=America/New_York:20261212T090000\r\nSUMMARY:✓ 🛠 BUILD — Install Tailscale on server\r\nDESCRIPTION:Sample event\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:s5\r\nDTSTART;TZID=America/New_York:20261231T090000\r\nSUMMARY:⏳ DEADLINE — Backups with a tested restore\r\nDESCRIPTION:Sample event\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"};
+// SymbioteOS orchid app icons: a plum tile with faint mycelium strands, a glowing node and one light glyph.
+const ORCHID = { ink: '#f8e8f6', soft: 'rgba(248,232,246,.55)', berry: '#e0359a', red: '#ff4f6d', violet: '#b98af0' };
+function orchidTile(g, S = 256) {
+  const k = S / 256; g.save(); g.scale(k, k);
+  const r = 56, m = 8;
+  g.beginPath(); g.moveTo(m + r, m); g.arcTo(256 - m, m, 256 - m, 256 - m, r); g.arcTo(256 - m, 256 - m, m, 256 - m, r); g.arcTo(m, 256 - m, m, m, r); g.arcTo(m, m, 256 - m, m, r); g.closePath();
+  const bg = g.createLinearGradient(0, 0, 256, 256); bg.addColorStop(0, '#85004f'); bg.addColorStop(.45, '#3a0033'); bg.addColorStop(1, '#1f1330');
+  g.fillStyle = bg; g.fill(); g.save(); g.clip();
+  const gl = g.createRadialGradient(70, 60, 4, 70, 60, 170); gl.addColorStop(0, 'rgba(224,53,154,.45)'); gl.addColorStop(1, 'rgba(224,53,154,0)'); g.fillStyle = gl; g.fillRect(0, 0, 256, 256);
+  g.lineCap = 'round'; g.strokeStyle = 'rgba(185,138,240,.22)'; g.lineWidth = 2.5;
+  for (const [a, b, c, d] of [[[-10, 210], [60, 170], [120, 230], [270, 180]], [[0, 120], [40, 90], [30, 40], [90, -10]], [[180, 270], [200, 210], [250, 190], [270, 120]]]) { g.beginPath(); g.moveTo(...a); g.bezierCurveTo(...b, ...c, ...d); g.stroke(); }
+  g.restore(); g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.10)'; g.stroke();
+  return () => g.restore();
+}
+function glow(g, x, y, r, c = ORCHID.red) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r * 3); gr.addColorStop(0, c); gr.addColorStop(.35, c + '88'); gr.addColorStop(1, c + '00');
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r * 3, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, r * .55, 0, 7); g.fill();
+}
+const ICONS = {
+  journal(g) { // open page with three ticked lines and a rising sun
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.roundRect(62, 52, 132, 156, 16); g.fill();
+    g.fillStyle = I.berry; g.beginPath(); g.arc(128, 98, 16, 0, 7); g.fill(); g.strokeStyle = I.berry; g.lineWidth = 6; for (let a = 0; a < 8; a++) { const c = Math.cos(a * Math.PI / 4), d = Math.sin(a * Math.PI / 4); g.beginPath(); g.moveTo(128 + c * 24, 98 + d * 24); g.lineTo(128 + c * 31, 98 + d * 31); g.stroke(); }
+    g.strokeStyle = I.berry; g.lineWidth = 9; [140, 164, 188].forEach((y, i) => { g.beginPath(); g.moveTo(84, y - 2); g.lineTo(90, y + 4); g.lineTo(100, y - 8); g.stroke(); g.strokeStyle = '#3a0033'; g.lineWidth = 8; g.beginPath(); g.moveTo(114, y - 2); g.lineTo(i === 2 ? 150 : 172, y - 2); g.stroke(); g.strokeStyle = I.berry; g.lineWidth = 9; });
+    glow(g, 194, 58, 9);
+  },
+  protocols(g) { // checklist with a play head
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    [72, 128, 184].forEach((y, i) => { g.lineWidth = 10; g.strokeStyle = i < 2 ? I.violet : I.ink; g.strokeRect(54, y - 20, 40, 40);
+      if (i < 2) { g.strokeStyle = I.ink; g.beginPath(); g.moveTo(62, y); g.lineTo(72, y + 10); g.lineTo(88, y - 12); g.stroke(); }
+      g.strokeStyle = i < 2 ? I.soft : I.ink; g.lineWidth = 12; g.beginPath(); g.moveTo(i === 2 ? 132 : 116, y); g.lineTo(204, y); g.stroke(); });
+    g.fillStyle = I.red; g.beginPath(); g.moveTo(124, 184); g.lineTo(106, 170); g.lineTo(106, 198); g.closePath(); g.fill();
+  },
+  network(g) { // a strand through phases, the current one glowing
+    const I = ORCHID; g.lineCap = 'round'; g.lineWidth = 9; g.strokeStyle = I.soft;
+    const P = [[52, 190], [100, 150], [150, 124], [204, 70]];
+    g.beginPath(); g.moveTo(...P[0]); g.bezierCurveTo(80, 160, 120, 150, 150, 124); g.bezierCurveTo(176, 102, 186, 86, 204, 70); g.stroke();
+    g.strokeStyle = I.violet; g.lineWidth = 9; g.beginPath(); g.moveTo(...P[0]); g.bezierCurveTo(70, 170, 86, 158, 100, 150); g.stroke();
+    P.forEach(([x, y], i) => { if (i === 2) return glow(g, x, y, 14); g.fillStyle = i < 2 ? I.violet : I.ink; g.beginPath(); g.arc(x, y, 15, 0, 7); g.fill(); });
+  },
+  clipper(g) { // a tray catching a falling bookmark
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.moveTo(48, 150); g.lineTo(90, 150); g.lineTo(104, 172); g.lineTo(152, 172); g.lineTo(166, 150); g.lineTo(208, 150); g.lineTo(208, 200); g.quadraticCurveTo(208, 212, 196, 212); g.lineTo(60, 212); g.quadraticCurveTo(48, 212, 48, 200); g.closePath(); g.fill();
+    g.fillStyle = I.berry; g.beginPath(); g.moveTo(104, 44); g.lineTo(152, 44); g.lineTo(152, 136); g.lineTo(128, 116); g.lineTo(104, 136); g.closePath(); g.fill();
+    glow(g, 200, 56, 8);
+  },
+  mailroute(g) { // envelope whose line splits to two folders
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.roundRect(36, 74, 112, 80, 12); g.fill();
+    g.strokeStyle = '#3a0033'; g.lineWidth = 8; g.beginPath(); g.moveTo(46, 86); g.lineTo(92, 120); g.lineTo(138, 86); g.stroke();
+    g.strokeStyle = I.berry; g.lineWidth = 10; g.beginPath(); g.moveTo(150, 114); g.lineTo(170, 114); g.bezierCurveTo(186, 114, 186, 70, 202, 70); g.moveTo(170, 114); g.bezierCurveTo(186, 114, 186, 178, 202, 178); g.stroke();
+    g.fillStyle = I.violet; g.beginPath(); g.arc(210, 70, 14, 0, 7); g.fill(); glow(g, 210, 178, 12);
+  },
+  projects(g) { // staggered timeline bars and a deadline marker
+    const I = ORCHID; g.lineCap = 'round';
+    [[52, 76, 96, I.violet], [84, 124, 104, I.ink], [120, 172, 72, I.berry]].forEach(([x, y, w, c]) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y - 15, w, 30, 15); g.fill(); });
+    g.strokeStyle = I.soft; g.lineWidth = 5; g.setLineDash([2, 12]); g.beginPath(); g.moveTo(206, 48); g.lineTo(206, 214); g.stroke(); g.setLineDash([]);
+    g.fillStyle = I.red; g.beginPath(); g.moveTo(206, 194); g.lineTo(222, 210); g.lineTo(206, 226); g.lineTo(190, 210); g.closePath(); g.fill();
+  },
+};
+function orchidIcon(name, S = 256) {
+  const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  const done = orchidTile(g, S); ICONS[name](g); done();
+  return c;
+}
+
+// Shared vault core for the SymbioteOS apps. No network calls: everything is local files.
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const ymd = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const hm = (d = new Date()) => pad(d.getHours()) + ':' + pad(d.getMinutes());
+const parseYmd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const safeName = s => String(s).replace(/[\\/:*?"<>|#^\[\]]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Untitled';
+let toastT;
+function toast(m) { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 4200); }
+
+// Inside Symbiote Notes the apps run in a frame and borrow its desktop access.
+const EMB = (() => { try { return window.parent !== window && !!window.parent.document; } catch { return false; } })();
+if (EMB) document.documentElement.classList.add('emb');
+const VAULT_DEFAULT = '/home/user/SymioteOSSystem';
+const Vault = {
+  live: false, dk: null, root: VAULT_DEFAULT, mem: {},
+  abs(rel) { return this.root.replace(/\/+$/, '') + (rel ? '/' + rel.replace(/^\/+/, '') : ''); },
+  dirOf(rel) { const i = rel.lastIndexOf('/'); return i < 0 ? '' : rel.slice(0, i); },
+  async read(rel) {
+    if (!this.live) return rel in this.mem ? this.mem[rel] : null;
+    try { return await this.dk.fs.readFile(this.abs(rel), 'utf8'); } catch (e) { if (String(e.message).startsWith('ENOENT')) return null; throw e; }
+  },
+  async exists(rel) {
+    if (!this.live) return rel in this.mem || Object.keys(this.mem).some(k => k.startsWith(rel + '/')) || (this.mem.__dirs || []).includes(rel);
+    return this.dk.fs.exists(this.abs(rel));
+  },
+  async list(dir) {
+    if (!this.live) {
+      const pre = dir ? dir + '/' : '', seen = new Map();
+      for (const k of [...Object.keys(this.mem).filter(k => k !== '__dirs'), ...(this.mem.__dirs || [])]) {
+        if (!k.startsWith(pre)) continue; const rest = k.slice(pre.length); if (!rest) continue;
+        const [first, ...more] = rest.split('/');
+        const isDir = more.length > 0 || (this.mem.__dirs || []).includes(k);
+        if (!seen.has(first) || isDir) seen.set(first, { name: first, isFile: !isDir, isDirectory: isDir });
+      }
+      return [...seen.values()];
+    }
+    try { return (await this.dk.fs.readdir(this.abs(dir))).filter(e => !e.name.startsWith('.')); } catch { return []; }
+  },
+  async walk(dir, ext = '.md', depth = 6) {
+    const out = [];
+    for (const e of await this.list(dir)) {
+      const rel = dir ? dir + '/' + e.name : e.name;
+      if (e.isDirectory && depth > 0) out.push(...await this.walk(rel, ext, depth - 1));
+      else if (e.isFile && (!ext || e.name.toLowerCase().endsWith(ext))) out.push(rel);
+    }
+    return out;
+  },
+  async mkdir(rel) {
+    if (!this.live) { (this.mem.__dirs ||= []).includes(rel) || this.mem.__dirs.push(rel); return; }
+    await this.dk.fs.mkdir(this.abs(rel), { recursive: true });
+  },
+  // Creates a new note. Never replaces an existing file.
+  async create(rel, text) {
+    if (await this.exists(rel)) throw new Error('EEXIST: ' + rel + ' already exists');
+    const d = this.dirOf(rel); if (d) await this.mkdir(d);
+    if (!this.live) { this.mem[rel] = text; return; }
+    await this.dk.fs.writeFile(this.abs(rel), text, 'utf8');
+  },
+  // Adds text to the end of a note (creating it if missing). Existing text is untouched.
+  async append(rel, text) {
+    const cur = await this.read(rel);
+    if (cur === null) return this.create(rel, text);
+    const sep = cur.endsWith('\n') ? '' : '\n';
+    if (!this.live) { this.mem[rel] = cur + sep + text; return; }
+    await this.dk.fs.appendFile(this.abs(rel), sep + text, 'utf8');
+  },
+  // Changes one line, only if it still reads exactly as expected (so edits made elsewhere are never overwritten).
+  async replaceLine(rel, idx, oldLine, newLine) {
+    const cur = await this.read(rel); if (cur === null) throw new Error('That note is gone: ' + rel);
+    const lines = cur.split('\n');
+    if (lines[idx] !== oldLine) throw new Error('The note changed since it was loaded. Reload and try again.');
+    lines[idx] = newLine; const txt = lines.join('\n');
+    if (!this.live) { this.mem[rel] = txt; return txt; }
+    await this.dk.fs.writeFile(this.abs(rel), txt, 'utf8'); return txt;
+  },
+  // Moves a note. Refuses to replace anything already at the destination.
+  async move(a, b) {
+    if (await this.exists(b)) throw new Error('EEXIST: ' + b + ' already exists');
+    const d = this.dirOf(b); if (d) await this.mkdir(d);
+    if (!this.live) { this.mem[b] = this.mem[a]; delete this.mem[a]; return; }
+    await this.dk.fs.rename(this.abs(a), this.abs(b));
+  },
+  async writeBinary(rel, b64) {
+    if (await this.exists(rel)) throw new Error('EEXIST: ' + rel + ' already exists');
+    const d = this.dirOf(rel); if (d) await this.mkdir(d);
+    if (!this.live) { this.mem[rel] = '(audio file)'; return; }
+    await this.dk.fs.writeFile(this.abs(rel), b64, 'base64');
+  },
+  async uniquePath(rel) {
+    if (!await this.exists(rel)) return rel;
+    const dot = rel.lastIndexOf('.'), base = rel.slice(0, dot), ext = rel.slice(dot);
+    for (let i = 2; i < 200; i++) { const p = base + ' ' + i + ext; if (!await this.exists(p)) return p; }
+    throw new Error('Too many notes with that name');
+  },
+};
+
+// Parse "- [ ] task" lines with their headings and line numbers.
+function parseTasks(text) {
+  const out = []; let h2 = '', h3 = '';
+  text.split('\n').forEach((l, i) => {
+    let m;
+    if ((m = l.match(/^##\s+(.*)/)) && !l.startsWith('###')) { h2 = m[1].trim(); h3 = ''; return; }
+    if ((m = l.match(/^###\s+(.*)/))) { h3 = m[1].trim(); return; }
+    if ((m = l.match(/^(\s*)[-*+]\s+\[([ xX?\/-])\]\s?(.*)$/))) out.push({ line: i, raw: l, indent: m[1].length, done: /[xX]/.test(m[2]), mark: m[2], text: m[3], h2, h3 });
+  });
+  return out;
+}
+const toggleLine = (raw, done) => raw.replace(/\[([ xX?\/-])\]/, done ? '[x]' : '[ ]');
+// Inline Markdown to safe HTML: bold, code, [[links]] shown as text. Input is escaped first.
+function inl(s) {
+  return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\\?\|([^\]]+))?\]\]/g, (_, a, b) => '<u>' + (b || a.split('/').pop()) + '</u>');
+}
+function stripFront(text) { return text.replace(/^---\n[\s\S]*?\n---\n?/, ''); }
+function frontmatter(text) {
+  const m = text.match(/^---\n([\s\S]*?)\n---/); const o = {};
+  if (m) for (const l of m[1].split('\n')) { const k = l.match(/^([\w-]+):\s*(.*)$/); if (k) o[k[1]] = k[2].replace(/^["']|["']$/g, ''); }
+  return o;
+}
+
+// Boot: install button outside the app, vault folder access inside it.
+async function boot(cfg) {
+  const banner = (html, btn, fn) => { $('banner').hidden = false; $('bmsg').innerHTML = html; const b = $('bbtn'); b.hidden = !btn; if (btn) { b.textContent = btn; b.onclick = fn; } };
+  const hide = () => $('banner').hidden = true;
+  const showRoot = () => { $('vpath').textContent = Vault.live ? Vault.root : 'sample vault (preview)'; };
+  $('vchange').onclick = () => { $('vform').hidden = !$('vform').hidden; $('vinput').value = Vault.root; };
+  $('vform').onsubmit = async e => { e.preventDefault(); const v = $('vinput').value.trim(); if (!v) return; Vault.root = v; try { localStorage.setItem('symbioteos.vault', v); } catch { } $('vform').hidden = true; if (Vault.dk?.fs) await open(); };
+  let dk = null; if (EMB) dk = window.parent.__sosDk || null; else { try { dk = await claude.use('desktop'); } catch { } }
+  Vault.dk = dk;
+  if (cfg.iconName) { const hi = $('hicon'); if (hi) hi.getContext('2d').drawImage(orchidIcon(cfg.iconName, 128), 0, 0, hi.width, hi.height); }
+  if (!EMB && dk?.app && cfg.iconName) dk.app.dock.setIcon(orchidIcon(cfg.iconName).toDataURL('image/png')).catch(() => { });
+  async function open() {
+    try {
+      const st = await dk.fs.stat(Vault.root);
+      if (!st.isDirectory) throw new Error('That path is a file, not a folder.');
+      Vault.live = true; hide(); showRoot(); await cfg.ready();
+    } catch (e) {
+      Vault.live = false; showRoot();
+      const m = String(e.message || e);
+      if (m.startsWith('EPERM')) banner('This app needs permission to read and write your vault folder.', 'Allow folder access', async () => { try { await dk.permissions.request(['full-access']); } catch { } open(); });
+      else banner('Couldn\'t open <code>' + esc(Vault.root) + '</code>: ' + esc(m) + '. Use <b>Change</b> to pick the vault folder.', 'Try again', open);
+    }
+  }
+  if (dk?.fs) {
+    try { Vault.root = localStorage.getItem('symbioteos.vault') || VAULT_DEFAULT; } catch { }
+    showRoot();
+    let st = 'prompt'; try { st = await dk.permissions.state('full-access'); } catch { }
+    if (st === 'granted') return open();
+    banner('Open your SymbioteOS vault to start. Notes are only added to, never deleted.', 'Open vault', open);
+    return;
+  }
+  // Browser preview: a small sample vault kept in memory.
+  Vault.mem = JSON.parse(JSON.stringify(cfg.sample || {})); showRoot(); $('vchange').hidden = true;
+  await cfg.ready();
+  if (EMB) return banner('Preview with sample notes; nothing is saved. Open Symbiote Notes as the installed app to use your real vault.');
+  const st = await dk?.install?.state().catch(() => 'unavailable');
+  const pre = 'Preview with sample notes; nothing is saved. ';
+  if (st === 'available') banner(pre + 'Install it to work on your real vault.', 'Install as app', async () => {
+    let r; try { r = await dk.install.request(); } catch (e) { r = 'failed: ' + (e.message || e); }
+    banner(pre + ({ installed: 'Installing. Look for it in your apps.', cancelled: 'Install cancelled.' }[r] || 'Install answered: ' + esc(r) + '. Try Install as app from this artifact\'s menu in the Claude desktop app.'), r === 'installed' ? null : 'Install as app', $('bbtn').onclick);
+  });
+  else if (st === 'installed' && dk.install.open) banner(pre + 'It\'s installed on this computer.', 'Open app', () => dk.install.open().catch(() => { }));
+  else banner(pre + 'Install it from the Claude desktop app to work on your real vault.');
+}
+function refreshOnFocus(fn) { let last = 0; window.addEventListener('focus', () => { if (Vault.live && Date.now() - last > 3000) { last = Date.now(); fn(); } }); }
+
+const PROJ = '1.Home/Projects.md';
+let ics = null, icsName = '';
+const LSP = 'symbioteos.icspath';
+const CAT = { BUILD: 'build', SHIP: 'ship', DEADLINE: 'deadline', REVIEW: 'review' };
+// Archived chapters (e.g. "## 12. Chapter archive") are history, not live work: ignore them.
+const live = t => { const i = (t || '').search(/^#{1,2}\s.*\barchive/im); return i < 0 ? (t || '') : t.slice(0, i); };
+const linkName = s => (s.match(/\[\[([^\]|#]+)/) || [])[1]?.trim();
+function parseProjects(t) {
+  const out = []; let hdr = null;
+  for (const l of t.split('\n')) {
+    if (!/^\s*\|/.test(l)) { hdr = null; continue; }
+    const c = l.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map(x => x.trim());
+    if (c.every(x => /^:?-+:?$/.test(x))) continue;
+    if (!hdr) { hdr = c.map(x => x.toLowerCase()); if (hdr.some(h => /project/.test(h))) continue; hdr = ['project', 'location', 'status', 'vault mirror']; }
+    const g = k => c[hdr.findIndex(h => h.includes(k))] || '';
+    if (g('project')) out.push({ name: g('project'), loc: g('location'), status: g('status'), mirror: g('mirror') });
+  }
+  return out;
+}
+function parseIcs(t) {
+  const lines = t.replace(/\r\n[ \t]/g, '').split(/\r?\n/), out = []; let e = null;
+  const un = s => s.replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1');
+  for (const l of lines) {
+    if (l === 'BEGIN:VEVENT') e = {}; else if (l === 'END:VEVENT') { if (e.d) out.push(e); e = null; }
+    else if (e) { const i = l.indexOf(':'); const k = l.slice(0, i).split(';')[0], v = l.slice(i + 1);
+      if (k === 'DTSTART') { const m = v.match(/(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d))?/); if (m) { e.d = `${m[1]}-${m[2]}-${m[3]}`; e.t = m[4] ? m[4] + ':' + m[5] : ''; } }
+      if (k === 'SUMMARY') { let s = un(v); e.done = s.startsWith('✓'); s = s.replace(/^✓\s*/, ''); const m = s.match(/([A-Z]+)\s+—\s+(.*)$/); e.cat = m && CAT[m[1]] || 'other'; e.title = m ? m[2] : s; }
+      if (k === 'DESCRIPTION') e.desc = un(v); }
+  }
+  return out.sort((a, b) => (a.d + a.t).localeCompare(b.d + b.t));
+}
+async function loadIcs() {
+  if (!Vault.live) { ics = parseIcs(Vault.mem.__ics || ''); icsName = 'sample calendar'; return; }
+  let p; try { p = localStorage.getItem(LSP); } catch { }
+  const home = await Vault.dk.os.homedir().catch(() => '');
+  const tries = p ? [p] : ['Downloads/symbioteos-projects.ics', 'Downloads/symbioteos-projects (1).ics', 'symbioteos-projects.ics'].map(x => home + '/' + x).concat([Vault.abs('symbioteos-projects.ics')]);
+  let best = null;
+  for (const f of tries) { try { const s = await Vault.dk.fs.stat(f); if (!best || s.mtimeMs > best.m) best = { f, m: s.mtimeMs }; } catch { } }
+  $('icsp').value = p || best?.f || home + '/Downloads/symbioteos-projects.ics';
+  if (!best) { ics = ics && icsName.startsWith('picked') ? ics : null; return; }
+  ics = parseIcs(await Vault.dk.fs.readFile(best.f, 'utf8')); icsName = best.f + ' (exported ' + new Date(best.m).toLocaleDateString() + ')';
+}
+async function findNote(name) {
+  if (!name) return null; const all = await Vault.walk('');
+  const hits = all.filter(p => p.split('/').pop().replace(/\.md$/, '').toLowerCase() === name.toLowerCase() || p.toLowerCase() === (name + '.md').toLowerCase());
+  return hits.find(p => !p.startsWith('SymbioteOS-AD/') && !p.startsWith('7.Archive/')) || hits[0] || null;
+}
+function blockers(t, path) {
+  const out = [];
+  t.split('\n').forEach(l => { if (/^\s*[-*]\s+\[[xX]\]/.test(l)) return;
+    if (/blocked|blocker|waiting on|⏸️|on hold/i.test(l) && /^\s*[-*]/.test(l)) out.push({ text: l.replace(/^\s*[-*]\s+(\[.\]\s*)?/, '').replace(/^\|\s*/, '').trim(), path }); });
+  return out;
+}
+async function load() {
+  const t = await Vault.read(PROJ);
+  await loadIcs().catch(e => { ics = null; icsName = 'unreadable: ' + e.message; });
+  $('icsst').textContent = ics ? `Using ${icsName}: ${ics.length} items.` : 'No calendar file found yet.';
+  $('src').textContent = `Reads ${PROJ}, each project's mirror note and notes that name it as their project. Nothing here changes your notes.`;
+  if (t === null) { $('cards').innerHTML = '<div class="empty">No Projects note found at 1.Home/Projects.md.</div>'; return; }
+  const projs = parseProjects(t); const all = (await Vault.walk('')).filter(p => !p.startsWith('SymbioteOS-AD/') && !p.startsWith('7.Archive/'));
+  // Notes that declare `project: "[[X]]"` in front matter.
+  const linked = [];
+  for (const p of all) { const x = await Vault.read(p); const f = x && frontmatter(x); if (f?.project) linked.push({ p, proj: linkName(f.project) || f.project, t: x }); }
+  const today = ymd(); let tOpen = 0; const allBlk = [];
+  for (const pr of projs) {
+    const mname = linkName(pr.mirror); pr.notes = [];
+    const mp = await findNote(mname); if (mp) pr.notes.push({ p: mp, t: live(await Vault.read(mp)) });
+    const key0 = pr.name.toLowerCase().split(/[\s(]/)[0];
+    for (const l of linked) if (l.proj && (l.proj === mname || l.proj.toLowerCase() === pr.name.toLowerCase() || l.proj.toLowerCase().split(/\s/)[0] === key0) && !pr.notes.some(n => n.p === l.p)) pr.notes.push({ ...l, t: live(l.t) });
+    pr.tasks = pr.notes.flatMap(n => parseTasks(n.t || '').map(x => ({ ...x, p: n.p })));
+    pr.open = pr.tasks.filter(x => !x.done && x.text.trim()); tOpen += pr.open.length;
+    pr.blk = pr.notes.flatMap(n => blockers(n.t || '', n.p)); allBlk.push(...pr.blk.map(b => ({ ...b, proj: pr.name })));
+    const key = pr.name.split(/[\s(]/)[0].toLowerCase();
+    pr.ev = (ics || []).filter(e => !e.done && e.d >= today && (e.title.toLowerCase().includes(key) || (mname && e.title.toLowerCase().includes(mname.toLowerCase()))));
+  }
+  const up = (ics || []).filter(e => !e.done && e.d >= today), late = (ics || []).filter(e => !e.done && e.d < today);
+  const nd = up.find(e => e.cat === 'deadline');
+  if (nd) { const n = Math.round((parseYmd(nd.d) - parseYmd(today)) / 864e5); $('ndays').textContent = n === 0 ? 'Today' : n + (n === 1 ? ' day' : ' days'); $('ndt').textContent = nd.title + ' · ' + parseYmd(nd.d).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }); }
+  else { $('ndays').textContent = '–'; $('ndt').textContent = ics ? 'No upcoming deadlines in the calendar.' : 'Export the SymbioteOS calendar to see deadlines.'; }
+  const st = [['Projects', projs.length], ['Open tasks', tOpen], ['Blockers', allBlk.length, allBlk.length], ['Overdue', late.length, late.length], ['Next 14 days', up.filter(e => e.d <= ymd(new Date(Date.now() + 14 * 864e5))).length]];
+  $('stats').innerHTML = st.map(([l, v, hot]) => `<div class="${hot ? 'hot' : ''}"><b>${v}</b><span>${l}</span></div>`).join('');
+  $('cards').innerHTML = projs.map(pr => { const dn = pr.tasks.filter(x => x.done).length;
+    return `<article class="pc"><div><span class="pill ${/🟡|🔴|⏸|blocked|hold/i.test(pr.status) ? 'warn' : ''}">${inl(pr.status || 'No status')}</span></div><h3>${inl(pr.name)}</h3>
+    <div class="meta">${inl(pr.loc)}${pr.notes.length ? ' · ' + pr.notes.map(n => esc(n.p.split('/').pop().replace(/\.md$/, ''))).join(', ') : ''}</div>
+    ${pr.tasks.length ? `<div class="bar"><i style="width:${100 * dn / pr.tasks.length}%"></i></div><div class="meta">${dn} of ${pr.tasks.length} tasks done</div>` : '<div class="meta">No tasks in its notes.</div>'}
+    ${pr.open.length ? `<div class="small"><b>Next</b><ul>${pr.open.slice(0, 3).map(x => `<li>${inl(x.text)}</li>`).join('')}</ul></div>` : ''}
+    ${pr.blk.length ? `<div class="small bk"><b>Blocked</b><ul>${pr.blk.slice(0, 3).map(b => `<li>${inl(b.text)}</li>`).join('')}</ul></div>` : ''}
+    ${pr.ev.length ? `<div class="small"><b>Dates</b><ul>${pr.ev.slice(0, 3).map(e => `<li>${esc(e.d)} · ${esc(e.title)}</li>`).join('')}</ul></div>` : ''}</article>`; }).join('') || '<div class="empty">No project rows in the Projects table.</div>';
+  // Schedule: overdue, then next 6 weeks grouped by week.
+  const horizon = ymd(new Date(Date.now() + 42 * 864e5)); const list = [...late, ...up.filter(e => e.d <= horizon)];
+  let wk = '', h = '';
+  for (const e of list) { const d = parseYmd(e.d), mon = new Date(d); mon.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    const w = e.d < today ? 'Overdue' : 'Week of ' + mon.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+    if (w !== wk) { h += `<div class="wk">${w}</div>`; wk = w; }
+    h += `<div class="ev ${e.d < today ? 'late' : ''}"><span class="d">${d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}</span><span><span class="c ${e.cat}">${e.cat === 'other' ? 'Item' : e.cat[0].toUpperCase() + e.cat.slice(1)}</span>${esc(e.title)}</span></div>`; }
+  $('sched').innerHTML = h || `<div class="empty">${ics ? 'Nothing on the SymbioteOS calendar for the next six weeks.' : 'No calendar yet. Open “Calendar source” below.'}</div>`;
+  $('blk').innerHTML = allBlk.length ? allBlk.map(b => `<div class="bitem">${inl(b.text)}<div class="meta">${esc(b.proj)} · ${esc(b.path)}</div></div>`).join('') : '<div class="empty">Nothing marked blocked, waiting or on hold.</div>';
+  $('calbox').open = !ics;
+}
+$('icsf').onsubmit = e => { e.preventDefault(); try { localStorage.setItem(LSP, $('icsp').value.trim()); } catch { } load(); };
+$('icsfile').onchange = async () => { const f = $('icsfile').files[0]; if (!f) return; ics = parseIcs(await f.text()); icsName = 'picked file ' + f.name; if (!Vault.live) Vault.mem.__ics = await f.text(); else try { localStorage.removeItem(LSP); } catch { } await load(); if (Vault.live) { ics = parseIcs(await f.text()); icsName = 'picked file ' + f.name; } };
+refreshOnFocus(load);
+boot({ sample: SAMPLE, ready: load, iconName: 'projects' });
+
+</script>
+</body></html>

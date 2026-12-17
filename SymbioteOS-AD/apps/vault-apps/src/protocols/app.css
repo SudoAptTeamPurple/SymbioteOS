@@ -1,0 +1,16 @@
+.layout{display:grid;gap:24px;grid-template-columns:minmax(0,300px) minmax(0,1fr)}
+@media(max-width:760px){.layout{grid-template-columns:minmax(0,1fr)}}
+.lib{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.lib button{text-align:left;display:flex;justify-content:space-between;gap:8px;background:var(--bg)}
+.lib button[aria-current=true]{border-color:var(--acc);background:var(--mosssoft)}
+.lib .n{color:var(--mut);font-size:14px;flex:none}
+.rhead{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.rbtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.clock{font-variant-numeric:tabular-nums;font-size:22px;font-weight:700;min-width:70px;text-align:right}
+.prog{display:flex;gap:12px;align-items:center;margin:14px 0 4px}.prog .bar{flex:1;height:14px}
+.nextup{margin:14px 0;padding:14px 16px;border-radius:12px;background:linear-gradient(120deg,#5e0035,#1f1330 75%);color:var(--bandink);font-size:17px}
+.nextup b{color:#ff7ab8;font-weight:650;margin-right:6px}
+.sec{margin-top:16px}.sec h3{margin:0 0 4px;font-size:15px;color:var(--mut)}
+.task.cur{background:var(--mosssoft);border-radius:8px;padding-left:6px}
+.hrow{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:8px 0;font-size:15px}
+.hrow:first-child{border-top:0}

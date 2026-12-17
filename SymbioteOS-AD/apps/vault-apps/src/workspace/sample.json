@@ -1,0 +1,13 @@
+{
+ "Workspace/SymbioteOS Launch/Overview.md": "---\ntype: project\nstatus: active\ncreated: 2026-12-10\n---\n\n# SymbioteOS Launch\n\n## Goal\nShip the first SymbioteOS desktop on the admin machine.\n",
+ "Workspace/SymbioteOS Launch/Tasks.md": "# Tasks\n\n- [x] Merge the blueprints\n- [ ] Pick the server hardware\n- [ ] Set up Tailscale on every device\n",
+ "Workspace/SymbioteOS Launch/Log.md": "# Log\n\n- 2026-12-10 Project created\n- 2026-12-14 Chose ProtonVPN for the exit\n",
+ "Workspace/SymbioteOS Launch/Sources/SymbioteOS System.md": "---\ntype: source\norigin: 2.Systems/SymbioteOS System.md\nadded: 2026-12-11\n---\n",
+ "Workspace/SymbioteOS Launch/Sources/Router notes.md": "---\ntype: source\nadded: 2026-12-12\n---\n\nThe ISP router locks the admin page. Plan: bridge mode and a second router.\n",
+ "Workspace/SymbioteOS Launch/Notes/2026-12-14 Kickoff.md": "---\ntype: note\n---\n\n# Kickoff\n\nWe agreed to work in phases.\n",
+ "__dirs": [
+  "Workspace/SymbioteOS Launch/Chats"
+ ],
+ "2.Systems/SymbioteOS System.md": "# SymbioteOS System\n\nThe master note.\n\n## Next\n- [ ] Pick the server hardware\n",
+ "1.Home/Home.md": "# Home\n\nStart here.\n"
+}

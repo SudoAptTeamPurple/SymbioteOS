@@ -1,0 +1,2 @@
+#!/bin/sh
+case "$1" in policy) [ -n "$NO_CANDIDATE" ] && grep -q trixie "$SYMBIOTE_ROOT/etc/apt/sources.list.d/jellyfin.sources" && echo "  Candidate: (none)" || echo "  Candidate: 10.11.5+deb13";; search) printf 'libicu72 - x\nlibicu76 - x\n';; esac

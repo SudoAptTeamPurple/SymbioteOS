@@ -1,0 +1,20 @@
+<section class="pick"><label for="fsel">Manuscript folder</label><select id="fsel"></select></section>
+<section class="stats" id="stats"></section>
+<div class="cols">
+<section class="card">
+ <div class="hrow"><h2 style="margin:0">Reading order</h2><span id="dirty" class="mut small"></span><button id="saveo" class="pri" disabled>Save order</button></div>
+ <p class="mut small">Drag a row, or use the arrows, to move it. The order is kept in <code id="ofile"></code>, a note this app owns.</p>
+ <ol id="list" class="list"></ol>
+</section>
+<section class="card">
+ <h2 style="margin-top:0">Target</h2>
+ <label for="target">Words for the finished draft</label><input id="target" type="number" min="0" step="1000" inputmode="numeric">
+ <div class="bar big" style="margin-top:12px"><i id="tbar"></i></div><p id="tline" class="mut small"></p>
+ <h2>Status</h2><div id="sbars"></div>
+ <h2>Compile</h2>
+ <p class="mut small">Joins every chapter, in order, into one new Markdown file in <code>Exports/</code>. Your chapter notes are not changed.</p>
+ <label class="chk"><input type="checkbox" id="headings" checked> Start each chapter with its title</label>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button id="compile" class="pri">Compile draft</button><button id="copy">Copy draft</button></div>
+ <p id="cout" class="mut small"></p>
+</section>
+</div>

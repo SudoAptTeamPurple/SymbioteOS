@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Story decks</title>
+<meta name="claude:search" content="Story decks turns a folder of short Markdown notes into index cards. Shuffle and deal a hand of cards for ideas, browse a deck by pile, add new cards, and pin cards onto a board of lanes such as Act One, Two and Three, which is saved as a note. Like a corkboard of index cards for plotting a story.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fcf8fc,#150c1d);--ink:light-dark(#22122a,#f3e6f3);--mut:light-dark(#6b5570,#b9a2bd);--line:light-dark(#ead9e8,#372442);--soft:light-dark(#f6ecf5,#21132b);
+--band:#1f1330;--bandink:#f5e4f5;--acc:#c41f80;--accink:light-dark(#85004f,#ff7ab8);--moss:light-dark(#6a2fb0,#b98af0);--mosssoft:light-dark(#efe4fb,#2c1a45);--warn:light-dark(#8a1030,#ff8a9a);--warnsoft:light-dark(#fde6ee,#3a1426)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,Cantarell,sans-serif;overflow-x:clip}
+header.top{background:linear-gradient(120deg,#3a0033 0%,#1f1330 70%);color:var(--bandink);padding:14px clamp(16px,4vw,40px) 18px;app-region:drag}
+header.top *{app-region:no-drag}
+header.top .row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;max-width:1240px;margin:0 auto}
+header.top h1{margin:0;font-size:clamp(26px,4vw,38px);line-height:1.05;font-weight:750;letter-spacing:-.01em}
+header.top .sub{color:#c9a9cb;font-size:14px;margin-top:4px}
+main{max-width:1240px;margin:0 auto;padding:18px clamp(16px,4vw,40px) 48px}
+button,.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:650}
+button.ghost{background:transparent}
+header.top button{background:#2e1a3d;border-color:#4a2d58;color:var(--bandink)}
+header.top button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
+h2{font-size:21px;line-height:1.2;margin:26px 0 10px}
+h3{font-size:17px;margin:18px 0 6px}
+.mut{color:var(--mut)}.small{font-size:14px}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;min-height:44px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.bar>i{display:block;height:100%;background:var(--moss)}
+.task{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.task:first-child{border-top:0}
+.task input[type=checkbox]{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--moss)}
+.task.done span{color:var(--mut);text-decoration:line-through}
+#banner{background:var(--warnsoft);color:var(--ink);border-bottom:1px solid var(--line)}
+#banner .row{max-width:1240px;margin:0 auto;padding:10px clamp(16px,4vw,40px);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;font-size:15px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--band);color:var(--bandink);padding:10px 18px;border-radius:12px;font-size:15px;max-width:90vw;z-index:9}
+.vault{font-size:13px;color:#c9a9cb;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vault code{color:var(--bandink)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+.empty{padding:28px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:14px}
+@media (prefers-reduced-motion:no-preference){.bar>i{transition:width .3s}}
+
+.emb header.top{padding:10px 20px 12px}.emb header.top h1{font-size:24px}.emb main{padding-top:12px}
+header.top .ttl{display:flex;gap:14px;align-items:center}#hicon{width:56px;height:56px;flex:none}.emb #hicon{width:40px;height:40px}
+header.top .sub{color:#d9b8d6}.vault{color:#d9b8d6}
+
+.pick{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.pick label{margin:0}.pick select{width:auto;min-width:240px;max-width:100%}
+.dealrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.dealrow label{margin:0}.dealrow select{width:auto}
+.hand{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));margin-top:14px}
+.icard{position:relative;background:light-dark(#fffaf3,#2a1a33);border:1px solid var(--line);border-radius:12px;padding:14px 14px 10px;box-shadow:0 2px 0 var(--line);background-image:repeating-linear-gradient(transparent 0 27px,light-dark(#e9d6ea,#3a2647) 27px 28px);background-position:0 40px;min-height:150px;display:flex;flex-direction:column}
+.icard::before{content:"";position:absolute;left:0;right:0;top:34px;border-top:2px solid light-dark(#f0a8c8,#7a2a55)}
+.icard b{font-size:16px;line-height:1.2;margin-bottom:12px}.icard p{margin:0;font-size:15px;line-height:28px;flex:1}.icard small{color:var(--mut);font-size:13px}
+.icard .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.icard .acts button,.icard .acts select{min-height:36px;padding:4px 10px;font-size:14px;width:auto}
+@media (prefers-reduced-motion:no-preference){.hand .icard{animation:deal .35s ease-out both}.hand .icard:nth-child(2){animation-delay:.08s}.hand .icard:nth-child(3){animation-delay:.16s}.hand .icard:nth-child(4){animation-delay:.24s}}
+@keyframes deal{from{transform:translateY(-14px) rotate(-3deg);opacity:0}}
+.hrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:26px}.hrow h2{flex:1;margin:0}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(240px,1fr);gap:14px;overflow-x:auto;padding-bottom:8px;margin-top:10px}
+.lane{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:180px;display:flex;flex-direction:column;gap:10px}
+.lane.over{outline:3px dashed var(--acc)}.lane h3{margin:2px 4px;display:flex;justify-content:space-between;align-items:center;gap:6px}.lane h3 input{font-weight:700;font-size:16px;padding:4px 8px;border-color:transparent;background:transparent}
+.lane .icard{min-height:110px;cursor:grab}.lane .icard.drag{opacity:.4}
+.all{margin-top:26px}.all summary{cursor:pointer;list-style:none}.all summary::-webkit-details-marker{display:none}
+.nform{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));align-items:end}.nform label{margin-top:0}.nform .wide{grid-column:1/-1}
+
+.chk{display:flex;gap:8px;align-items:center;margin:0;color:var(--ink);font-size:15px}.chk input{width:20px;height:20px}
+.icard p.pr{font-style:italic;color:var(--moss)}.icard .rv{font-style:normal;font-size:12px;background:var(--warnsoft);color:var(--warn);border-radius:999px;padding:1px 8px;margin-right:4px}
+.icard.rev{border-color:var(--warn)}
+
+</style></head><body>
+<header class="top"><div class="row"><div class="ttl"><canvas id="hicon" width="112" height="112" aria-hidden="true"></canvas><div><h1>Story decks</h1><div class="sub">Shuffle your idea cards, deal a hand and pin scenes onto a board</div></div></div>
+<div class="vault">Vault: <code id="vpath">…</code><button id="vchange" class="ghost">Change</button></div></div>
+<form id="vform" class="row" hidden style="margin-top:10px;gap:8px;flex-wrap:nowrap"><input id="vinput" aria-label="Vault folder path"><button class="pri">Use</button></form></header>
+<div id="banner" hidden><div class="row"><span id="bmsg"></span><button id="bbtn" class="pri" hidden></button></div></div>
+<main>
+<section class="pick"><label for="fsel">Deck folder</label><select id="fsel"></select><span id="dinfo" class="mut small"></span></section>
+<div class="chips" id="piles" role="group" aria-label="Decks"></div>
+<p class="mut small">Deck notes (like Deck 1 — The Majors) give one card per ### heading. A new card is added to the end of its deck note; nothing else in the note changes.</p>
+<h2>Deal a hand</h2>
+<div class="dealrow"><label for="hn">Cards</label><select id="hn"><option>1</option><option>2</option><option selected>3</option><option>5</option></select><label class="chk"><input type="checkbox" id="revs" checked> Allow reversed cards</label><button id="deal" class="pri">Shuffle and deal</button></div>
+<div id="hand" class="hand"></div>
+<div class="hrow"><h2>Board</h2><span id="dirty" class="mut small"></span><button id="addlane" class="ghost">Add lane</button><button id="saveb" class="pri" disabled>Save board</button></div>
+<p class="mut small">Drag cards between lanes. The board is kept in <code id="bfile"></code>, a note this app owns.</p>
+<div id="board" class="board"></div>
+<details class="all"><summary><h2 style="display:inline">All cards</h2> <span id="acount" class="mut"></span></summary><div id="all" class="hand"></div></details>
+<h2>New card</h2>
+<form id="nform" class="nform"><div><label for="ntitle">Title</label><input id="ntitle" required placeholder="e.g. The bell rings twice"></div><div><label for="npile" id="npilel">Pile</label><input id="npile" list="pilelist" placeholder="e.g. Act One"><datalist id="pilelist"></datalist></div><div class="wide"><label for="ntext">Card text (the upright meaning, for deck notes)</label><textarea id="ntext" rows="2" placeholder="One or two lines"></textarea></div><button class="pri">Add card</button></form>
+
+</main>
+<div id="toast" hidden role="status"></div>
+<script>
+const SAMPLE={"Example Novel/00 - Dashboard & Canon/README - Start Here.md": "---\ntype: index\n---\n# The Example Novel — Story Bible\n\nSample layout for the preview.\n", "Example Novel/01 - Characters/Violet Brown.md": "---\ntype: character\nstatus: active\nrole: main\ncanon_level: canon\naliases:\n  - Violet\nfirst_appearance: Chapter One\ntags:\n  - character\n  - violet\n---\n# Violet Brown\n\nNarrator. Counts everything. Trusts [[Rose]] less every chapter. Lives near [[Main Street]].\n", "Example Novel/01 - Characters/Ambroisine Sage Baptiste.md": "---\ntype: character\nstatus: active\nrole: supporting\naliases: [Sage, Ambroisine]\ncanon_level: draft\n---\n# Ambroisine Sage Baptiste\n\nKeeps the [[The Wooden Box|wooden box]]. Knows [[SEC-07 - The flood was no accident]].\n", "Example Novel/01 - Characters/Rose.md": "---\ntype: character\nstatus: draft\nrole: minor\n---\n# Rose\n\nWorks the streetcar line at [[Streetcar End of the Line]].\n", "Example Novel/01 - Characters/README.md": "---\ntype: index\n---\n# Characters\n", "Example Novel/02 - Locations/Main Street.md": "---\ntype: location\nlocation_type: street\nstatus: active\n---\n# Main Street\n\nShops shuttered by dusk.\n", "Example Novel/02 - Locations/Streetcar End of the Line.md": "---\ntype: location\nstatus: extracted\n---\n# Streetcar End of the Line\n\nWhere the tracks give up and the bayou begins.\n", "Example Novel/04 - Secrets & Knowledge/SEC-07 - The flood was no accident.md": "---\ntype: secret\nsecret_id: SEC-07\nsecret_status: locked\nwho_knows: Sage\nchapter_seeded: Chapter Two\nchapter_revealed:\ncanon_level:\n---\n# SEC-07 - The flood was no accident\n\nReveal locked until Book One's end.\n", "Example Novel/06 - Supernatural Rules/The Serendipity Rule.md": "---\ntype: supernatural-rule\nstatus: working\n---\n# The Serendipity Rule\n\nWhat is given freely returns doubled; what is taken returns as debt.\n", "Example Novel/07 - Objects & Evidence/The Wooden Box.md": "---\ntype: object\nstatus: active\n---\n# The Wooden Box\n\nCarved lid, never opened on the page. Held by [[Ambroisine Sage Baptiste]].\n", "Example Novel/09 - Chapters & Scenes/Example Novel — Chapter One (revised).md": "---\ntype: chapter\nchapter: 1\n---\n# Chapter One\n\nThe fog came up off the bayou before the bells did. Violet counted them anyway. Rose was already at the end of the line, and Main Street had gone dark.\n", "Example Novel/09 - Chapters & Scenes/Chapter Two - What We Keep (revised).md": "---\ntype: chapter\nchapter: 2\n---\n# Chapter Two\n\nSage did not look up when Violet came in. The wooden box sat on the table between them.\n", "Example Novel/09 - Chapters & Scenes/Chapter Eight — Outline (working).md": "---\ntype: chapter\nstatus: working\n---\n# Chapter Eight\n\n- Violet returns to Main Street\n- Sage lies about the flood\n", "Example Novel/09 - Chapters & Scenes/Chapter Index.md": "", "Example Novel/16 - Story Decks/Story Decks — Start Here.md": "---\ntype: index\n---\n# Story Decks — Start Here\n\nDraw a card, write the prompt.\n", "Example Novel/16 - Story Decks/Deck 1 — The Majors.md": "---\ntype: story-deck\ndeck: majors\ncards: 4\nstatus: draft\ncanon_level: noncanon\n---\n# Deck 1 — The Majors\n\n### 0 · The Newcomer (\"The Fool\")\n- **Upright:** Arrival, wide eyes, the town notices.\n- **Reversed:** Ignoring the warning signs.\n- **Prompt:** Who sees Violet arrive, and what do they decide?\n- **Anchor:** Chapter One\n\n### I · The Conjurer (\"The Magician\")\n- **Upright:** Skill, a bargain offered.\n- **Reversed:** A trick that costs too much.\n- **Prompt:** Sage shows what the box can do.\n- **Anchor:** Chapter Two\n\n### II · The Keeper (\"The High Priestess\")\n- **Upright:** Hidden knowledge, a locked door.\n- **Reversed:** A secret leaks.\n- **Prompt:** Someone almost says SEC-07 out loud.\n- **Anchor:** Chapter Five\n\n### III · The Mother (\"The Empress\")\n- **Upright:** Care, growth, debt.\n- **Reversed:** Smothering.\n- **Prompt:** A gift that becomes a hook.\n- **Anchor:** Chapter Six\n", "Example Novel/16 - Story Decks/Deck 3 — Places.md": "---\ntype: story-deck\ndeck: places\n---\n# Deck 3 — Places\n\n### The End of the Line\n- **Upright:** Threshold.\n- **Reversed:** No way back.\n- **Prompt:** What waits past the last stop?\n- **Anchor:** Chapter One\n\n### Main Street at Dusk\n- **Upright:** Watching windows.\n- **Reversed:** Empty street.\n- **Prompt:** Who closes their shutters first?\n- **Anchor:** Chapter Eight\n", "Example Novel/99 - Templates/Template - Character.md": "---\ntype: character\nstatus: draft\nrole:\ncanon_level:\naliases: []\nsource:\nsource_notes:\ncreated: {{date}}\n---\n# {{title}}\n\n## Summary\n\n## Relationships\n", "__dirs": ["Daily"]};
+// SymbioteOS orchid app icons: a plum tile with faint mycelium strands, a glowing node and one light glyph.
+const ORCHID = { ink: '#f8e8f6', soft: 'rgba(248,232,246,.55)', berry: '#e0359a', red: '#ff4f6d', violet: '#b98af0' };
+function orchidTile(g, S = 256) {
+  const k = S / 256; g.save(); g.scale(k, k);
+  const r = 56, m = 8;
+  g.beginPath(); g.moveTo(m + r, m); g.arcTo(256 - m, m, 256 - m, 256 - m, r); g.arcTo(256 - m, 256 - m, m, 256 - m, r); g.arcTo(m, 256 - m, m, m, r); g.arcTo(m, m, 256 - m, m, r); g.closePath();
+  const bg = g.createLinearGradient(0, 0, 256, 256); bg.addColorStop(0, '#85004f'); bg.addColorStop(.45, '#3a0033'); bg.addColorStop(1, '#1f1330');
+  g.fillStyle = bg; g.fill(); g.save(); g.clip();
+  const gl = g.createRadialGradient(70, 60, 4, 70, 60, 170); gl.addColorStop(0, 'rgba(224,53,154,.45)'); gl.addColorStop(1, 'rgba(224,53,154,0)'); g.fillStyle = gl; g.fillRect(0, 0, 256, 256);
+  g.lineCap = 'round'; g.strokeStyle = 'rgba(185,138,240,.22)'; g.lineWidth = 2.5;
+  for (const [a, b, c, d] of [[[-10, 210], [60, 170], [120, 230], [270, 180]], [[0, 120], [40, 90], [30, 40], [90, -10]], [[180, 270], [200, 210], [250, 190], [270, 120]]]) { g.beginPath(); g.moveTo(...a); g.bezierCurveTo(...b, ...c, ...d); g.stroke(); }
+  g.restore(); g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.10)'; g.stroke();
+  return () => g.restore();
+}
+function glow(g, x, y, r, c = ORCHID.red) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r * 3); gr.addColorStop(0, c); gr.addColorStop(.35, c + '88'); gr.addColorStop(1, c + '00');
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r * 3, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, r * .55, 0, 7); g.fill();
+}
+const ICONS = {
+  journal(g) { // open page with three ticked lines and a rising sun
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.roundRect(62, 52, 132, 156, 16); g.fill();
+    g.fillStyle = I.berry; g.beginPath(); g.arc(128, 98, 16, 0, 7); g.fill(); g.strokeStyle = I.berry; g.lineWidth = 6; for (let a = 0; a < 8; a++) { const c = Math.cos(a * Math.PI / 4), d = Math.sin(a * Math.PI / 4); g.beginPath(); g.moveTo(128 + c * 24, 98 + d * 24); g.lineTo(128 + c * 31, 98 + d * 31); g.stroke(); }
+    g.strokeStyle = I.berry; g.lineWidth = 9; [140, 164, 188].forEach((y, i) => { g.beginPath(); g.moveTo(84, y - 2); g.lineTo(90, y + 4); g.lineTo(100, y - 8); g.stroke(); g.strokeStyle = '#3a0033'; g.lineWidth = 8; g.beginPath(); g.moveTo(114, y - 2); g.lineTo(i === 2 ? 150 : 172, y - 2); g.stroke(); g.strokeStyle = I.berry; g.lineWidth = 9; });
+    glow(g, 194, 58, 9);
+  },
+  protocols(g) { // checklist with a play head
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    [72, 128, 184].forEach((y, i) => { g.lineWidth = 10; g.strokeStyle = i < 2 ? I.violet : I.ink; g.strokeRect(54, y - 20, 40, 40);
+      if (i < 2) { g.strokeStyle = I.ink; g.beginPath(); g.moveTo(62, y); g.lineTo(72, y + 10); g.lineTo(88, y - 12); g.stroke(); }
+      g.strokeStyle = i < 2 ? I.soft : I.ink; g.lineWidth = 12; g.beginPath(); g.moveTo(i === 2 ? 132 : 116, y); g.lineTo(204, y); g.stroke(); });
+    g.fillStyle = I.red; g.beginPath(); g.moveTo(124, 184); g.lineTo(106, 170); g.lineTo(106, 198); g.closePath(); g.fill();
+  },
+  network(g) { // a strand through phases, the current one glowing
+    const I = ORCHID; g.lineCap = 'round'; g.lineWidth = 9; g.strokeStyle = I.soft;
+    const P = [[52, 190], [100, 150], [150, 124], [204, 70]];
+    g.beginPath(); g.moveTo(...P[0]); g.bezierCurveTo(80, 160, 120, 150, 150, 124); g.bezierCurveTo(176, 102, 186, 86, 204, 70); g.stroke();
+    g.strokeStyle = I.violet; g.lineWidth = 9; g.beginPath(); g.moveTo(...P[0]); g.bezierCurveTo(70, 170, 86, 158, 100, 150); g.stroke();
+    P.forEach(([x, y], i) => { if (i === 2) return glow(g, x, y, 14); g.fillStyle = i < 2 ? I.violet : I.ink; g.beginPath(); g.arc(x, y, 15, 0, 7); g.fill(); });
+  },
+  clipper(g) { // a tray catching a falling bookmark
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.moveTo(48, 150); g.lineTo(90, 150); g.lineTo(104, 172); g.lineTo(152, 172); g.lineTo(166, 150); g.lineTo(208, 150); g.lineTo(208, 200); g.quadraticCurveTo(208, 212, 196, 212); g.lineTo(60, 212); g.quadraticCurveTo(48, 212, 48, 200); g.closePath(); g.fill();
+    g.fillStyle = I.berry; g.beginPath(); g.moveTo(104, 44); g.lineTo(152, 44); g.lineTo(152, 136); g.lineTo(128, 116); g.lineTo(104, 136); g.closePath(); g.fill();
+    glow(g, 200, 56, 8);
+  },
+  mailroute(g) { // envelope whose line splits to two folders
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.roundRect(36, 74, 112, 80, 12); g.fill();
+    g.strokeStyle = '#3a0033'; g.lineWidth = 8; g.beginPath(); g.moveTo(46, 86); g.lineTo(92, 120); g.lineTo(138, 86); g.stroke();
+    g.strokeStyle = I.berry; g.lineWidth = 10; g.beginPath(); g.moveTo(150, 114); g.lineTo(170, 114); g.bezierCurveTo(186, 114, 186, 70, 202, 70); g.moveTo(170, 114); g.bezierCurveTo(186, 114, 186, 178, 202, 178); g.stroke();
+    g.fillStyle = I.violet; g.beginPath(); g.arc(210, 70, 14, 0, 7); g.fill(); glow(g, 210, 178, 12);
+  },
+  projects(g) { // staggered timeline bars and a deadline marker
+    const I = ORCHID; g.lineCap = 'round';
+    [[52, 76, 96, I.violet], [84, 124, 104, I.ink], [120, 172, 72, I.berry]].forEach(([x, y, w, c]) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y - 15, w, 30, 15); g.fill(); });
+    g.strokeStyle = I.soft; g.lineWidth = 5; g.setLineDash([2, 12]); g.beginPath(); g.moveTo(206, 48); g.lineTo(206, 214); g.stroke(); g.setLineDash([]);
+    g.fillStyle = I.red; g.beginPath(); g.moveTo(206, 194); g.lineTo(222, 210); g.lineTo(206, 226); g.lineTo(190, 210); g.closePath(); g.fill();
+  },
+  notes(g) { // linked notes: a small graph with one glowing note
+    const I = ORCHID, P = [[74, 172], [124, 74], [186, 140], [120, 200]]; g.lineCap = 'round';
+    g.strokeStyle = I.soft; g.lineWidth = 9; [[0, 1], [1, 2], [2, 3], [3, 0], [1, 3]].forEach(([a, b]) => { g.beginPath(); g.moveTo(...P[a]); g.lineTo(...P[b]); g.stroke(); });
+    P.forEach(([x, y], i) => { if (i === 1) return glow(g, x, y, 15, ORCHID.berry); g.fillStyle = i === 2 ? I.violet : I.ink; g.beginPath(); g.arc(x, y, 19, 0, 7); g.fill(); });
+  },
+  workspace(g) { // notebook page with a linked-source graph beside it
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.roundRect(54, 52, 110, 152, 14); g.fill();
+    g.fillStyle = I.berry; g.fillRect(74, 82, 70, 9); g.fillStyle = I.violet; [108, 130, 152].forEach(y => g.fillRect(74, y, y === 130 ? 52 : 70, 8));
+    g.fillStyle = '#3a0033'; [76, 112, 148, 184].forEach(y => { g.beginPath(); g.arc(54, y, 6, 0, 7); g.fill(); });
+    const P = [[196, 88], [214, 140], [190, 190]]; g.strokeStyle = I.soft; g.lineWidth = 8;
+    g.beginPath(); g.moveTo(...P[0]); g.lineTo(...P[1]); g.lineTo(...P[2]); g.stroke(); g.beginPath(); g.moveTo(...P[0]); g.lineTo(150, 120); g.stroke();
+    P.forEach(([x, y], i) => { if (i === 1) return glow(g, x, y, 13, ORCHID.berry); g.fillStyle = i ? I.violet : I.ink; g.beginPath(); g.arc(x, y, 14, 0, 7); g.fill(); });
+  },
+  mail(g) { // calendar page with an envelope tucked in front
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.roundRect(48, 54, 140, 124, 16); g.fill();
+    g.fillStyle = I.berry; g.beginPath(); g.roundRect(48, 54, 140, 34, [16, 16, 0, 0]); g.fill();
+    g.fillStyle = '#3a0033'; g.fillRect(78, 40, 12, 30); g.fillRect(146, 40, 12, 30);
+    g.fillStyle = 'rgba(58,0,51,.55)'; for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) g.fillRect(64 + c * 30, 102 + r * 28, 18, 14);
+    g.fillStyle = I.violet; g.beginPath(); g.roundRect(118, 138, 100, 70, 10); g.fill();
+    g.strokeStyle = '#1f1330'; g.lineWidth = 7; g.beginPath(); g.moveTo(128, 148); g.lineTo(168, 176); g.lineTo(208, 148); g.stroke();
+    glow(g, 206, 52, 8);
+  },
+  manuscript(g) { // a stack of pages with ordered lines and a bookmark
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.violet; g.beginPath(); g.roundRect(84, 40, 120, 156, 12); g.fill();
+    g.fillStyle = I.ink; g.beginPath(); g.roundRect(56, 60, 124, 160, 12); g.fill();
+    g.fillStyle = '#3a0033'; [96, 120, 144, 168, 192].forEach((y, i) => { g.fillRect(76, y, i === 4 ? 46 : 84, 8); });
+    g.fillStyle = I.berry; g.beginPath(); g.moveTo(150, 60); g.lineTo(172, 60); g.lineTo(172, 104); g.lineTo(161, 94); g.lineTo(150, 104); g.closePath(); g.fill();
+    glow(g, 206, 206, 9);
+  },
+  bible(g) { // three linked faces: characters joined by threads
+    const I = ORCHID, P = [[78, 92], [178, 86], [128, 182]]; g.lineCap = 'round';
+    g.strokeStyle = I.soft; g.lineWidth = 8; g.beginPath(); g.moveTo(...P[0]); g.lineTo(...P[1]); g.lineTo(...P[2]); g.closePath(); g.stroke();
+    P.forEach(([x, y], i) => { g.fillStyle = [I.ink, I.violet, I.berry][i]; g.beginPath(); g.arc(x, y - 10, 17, 0, 7); g.fill(); g.beginPath(); g.ellipse(x, y + 24, 28, 18, 0, Math.PI, 0); g.fill(); });
+    glow(g, 210, 196, 8);
+  },
+  sprints(g) { // a stopwatch with a pen stroke
+    const I = ORCHID; g.lineCap = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.arc(120, 140, 70, 0, 7); g.fill(); g.fillRect(108, 52, 24, 20);
+    g.strokeStyle = '#3a0033'; g.lineWidth = 9; g.beginPath(); g.moveTo(120, 140); g.lineTo(120, 96); g.moveTo(120, 140); g.lineTo(150, 158); g.stroke();
+    g.strokeStyle = I.berry; g.lineWidth = 12; g.beginPath(); g.arc(120, 140, 56, -Math.PI / 2, Math.PI * .4); g.stroke();
+    g.strokeStyle = I.violet; g.lineWidth = 10; g.beginPath(); g.moveTo(170, 214); g.bezierCurveTo(190, 196, 204, 222, 226, 200); g.stroke();
+    glow(g, 206, 62, 9);
+  },
+  decks(g) { // fanned index cards, one pinned
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    [[-0.28, I.violet], [0.0, I.berry], [0.28, I.ink]].forEach(([a, c]) => { g.save(); g.translate(128, 196); g.rotate(a); g.fillStyle = c; g.beginPath(); g.roundRect(-46, -146, 92, 128, 10); g.fill(); g.restore(); });
+    g.fillStyle = '#3a0033'; g.save(); g.translate(128, 196); g.rotate(.28); [-120, -100, -80].forEach(y => g.fillRect(-30, y, 60, 7)); g.restore();
+    glow(g, 160, 66, 10);
+  },
+};
+function orchidIcon(name, S = 256) {
+  const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  const done = orchidTile(g, S); ICONS[name](g); done();
+  return c;
+}
+
+// Shared vault core for the Small Business Vault writing apps. No network calls: everything is local files.
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const ymd = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const hm = (d = new Date()) => pad(d.getHours()) + ':' + pad(d.getMinutes());
+const parseYmd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const safeName = s => String(s).replace(/[\\/:*?"<>|#^\[\]]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Untitled';
+let toastT;
+function toast(m) { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 4200); }
+
+// Inside Symbiote Notes the apps run in a frame and borrow its desktop access.
+const EMB = (() => { try { return window.parent !== window && !!window.parent.document; } catch { return false; } })();
+if (EMB) document.documentElement.classList.add('emb');
+const VAULT_DEFAULT = '/home/user/Writing';
+const Vault = {
+  live: false, dk: null, root: VAULT_DEFAULT, mem: {},
+  abs(rel) { return this.root.replace(/\/+$/, '') + (rel ? '/' + rel.replace(/^\/+/, '') : ''); },
+  dirOf(rel) { const i = rel.lastIndexOf('/'); return i < 0 ? '' : rel.slice(0, i); },
+  async read(rel) {
+    if (!this.live) return rel in this.mem ? this.mem[rel] : null;
+    try { return await this.dk.fs.readFile(this.abs(rel), 'utf8'); } catch (e) { if (String(e.message).startsWith('ENOENT')) return null; throw e; }
+  },
+  async exists(rel) {
+    if (!this.live) return rel in this.mem || Object.keys(this.mem).some(k => k.startsWith(rel + '/')) || (this.mem.__dirs || []).includes(rel);
+    return this.dk.fs.exists(this.abs(rel));
+  },
+  async list(dir) {
+    if (!this.live) {
+      const pre = dir ? dir + '/' : '', seen = new Map();
+      for (const k of [...Object.keys(this.mem).filter(k => k !== '__dirs'), ...(this.mem.__dirs || [])]) {
+        if (!k.startsWith(pre)) continue; const rest = k.slice(pre.length); if (!rest) continue;
+        const [first, ...more] = rest.split('/');
+        const isDir = more.length > 0 || (this.mem.__dirs || []).includes(k);
+        if (!seen.has(first) || isDir) seen.set(first, { name: first, isFile: !isDir, isDirectory: isDir });
+      }
+      return [...seen.values()];
+    }
+    try { return (await this.dk.fs.readdir(this.abs(dir))).filter(e => !e.name.startsWith('.')); } catch { return []; }
+  },
+  async walk(dir, ext = '.md', depth = 6) {
+    const out = [];
+    for (const e of await this.list(dir)) {
+      const rel = dir ? dir + '/' + e.name : e.name;
+      if (e.isDirectory && depth > 0) out.push(...await this.walk(rel, ext, depth - 1));
+      else if (e.isFile && (!ext || e.name.toLowerCase().endsWith(ext))) out.push(rel);
+    }
+    return out;
+  },
+  async mkdir(rel) {
+    if (!this.live) { (this.mem.__dirs ||= []).includes(rel) || this.mem.__dirs.push(rel); return; }
+    await this.dk.fs.mkdir(this.abs(rel), { recursive: true });
+  },
+  // Creates a new note. Never replaces an existing file.
+  async create(rel, text) {
+    if (await this.exists(rel)) throw new Error('EEXIST: ' + rel + ' already exists');
+    const d = this.dirOf(rel); if (d) await this.mkdir(d);
+    if (!this.live) { this.mem[rel] = text; return; }
+    await this.dk.fs.writeFile(this.abs(rel), text, 'utf8');
+  },
+  // Adds text to the end of a note (creating it if missing). Existing text is untouched.
+  async append(rel, text) {
+    const cur = await this.read(rel);
+    if (cur === null) return this.create(rel, text);
+    const sep = cur.endsWith('\n') ? '' : '\n';
+    if (!this.live) { this.mem[rel] = cur + sep + text; return; }
+    await this.dk.fs.appendFile(this.abs(rel), sep + text, 'utf8');
+  },
+  // Changes one line, only if it still reads exactly as expected (so edits made elsewhere are never overwritten).
+  async replaceLine(rel, idx, oldLine, newLine) {
+    const cur = await this.read(rel); if (cur === null) throw new Error('That note is gone: ' + rel);
+    const lines = cur.split('\n');
+    if (lines[idx] !== oldLine) throw new Error('The note changed since it was loaded. Reload and try again.');
+    lines[idx] = newLine; const txt = lines.join('\n');
+    if (!this.live) { this.mem[rel] = txt; return txt; }
+    await this.dk.fs.writeFile(this.abs(rel), txt, 'utf8'); return txt;
+  },
+  // Moves a note. Refuses to replace anything already at the destination.
+  async move(a, b) {
+    if (await this.exists(b)) throw new Error('EEXIST: ' + b + ' already exists');
+    const d = this.dirOf(b); if (d) await this.mkdir(d);
+    if (!this.live) { this.mem[b] = this.mem[a]; delete this.mem[a]; return; }
+    await this.dk.fs.rename(this.abs(a), this.abs(b));
+  },
+  async writeBinary(rel, b64) {
+    if (await this.exists(rel)) throw new Error('EEXIST: ' + rel + ' already exists');
+    const d = this.dirOf(rel); if (d) await this.mkdir(d);
+    if (!this.live) { this.mem[rel] = '(audio file)'; return; }
+    await this.dk.fs.writeFile(this.abs(rel), b64, 'base64');
+  },
+  async uniquePath(rel) {
+    if (!await this.exists(rel)) return rel;
+    const dot = rel.lastIndexOf('.'), base = rel.slice(0, dot), ext = rel.slice(dot);
+    for (let i = 2; i < 200; i++) { const p = base + ' ' + i + ext; if (!await this.exists(p)) return p; }
+    throw new Error('Too many notes with that name');
+  },
+};
+
+// Parse "- [ ] task" lines with their headings and line numbers.
+function parseTasks(text) {
+  const out = []; let h2 = '', h3 = '';
+  text.split('\n').forEach((l, i) => {
+    let m;
+    if ((m = l.match(/^##\s+(.*)/)) && !l.startsWith('###')) { h2 = m[1].trim(); h3 = ''; return; }
+    if ((m = l.match(/^###\s+(.*)/))) { h3 = m[1].trim(); return; }
+    if ((m = l.match(/^(\s*)[-*+]\s+\[([ xX?\/-])\]\s?(.*)$/))) out.push({ line: i, raw: l, indent: m[1].length, done: /[xX]/.test(m[2]), mark: m[2], text: m[3], h2, h3 });
+  });
+  return out;
+}
+const toggleLine = (raw, done) => raw.replace(/\[([ xX?\/-])\]/, done ? '[x]' : '[ ]');
+// Inline Markdown to safe HTML: bold, code, [[links]] shown as text. Input is escaped first.
+function inl(s) {
+  return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\\?\|([^\]]+))?\]\]/g, (_, a, b) => '<u>' + (b || a.split('/').pop()) + '</u>');
+}
+function stripFront(text) { return text.replace(/^---\n[\s\S]*?\n---\n?/, ''); }
+function frontmatter(text) {
+  const m = text.match(/^---\n([\s\S]*?)\n---/); const o = {};
+  if (m) for (const l of m[1].split('\n')) { const k = l.match(/^([\w-]+):\s*(.*)$/); if (k) o[k[1]] = k[2].replace(/^["']|["']$/g, ''); }
+  return o;
+}
+
+// Boot: install button outside the app, vault folder access inside it.
+async function boot(cfg) {
+  const banner = (html, btn, fn) => { $('banner').hidden = false; $('bmsg').innerHTML = html; const b = $('bbtn'); b.hidden = !btn; if (btn) { b.textContent = btn; b.onclick = fn; } };
+  const hide = () => $('banner').hidden = true;
+  const showRoot = () => { $('vpath').textContent = Vault.live ? Vault.root : 'sample vault (preview)'; };
+  $('vchange').onclick = () => { $('vform').hidden = !$('vform').hidden; $('vinput').value = Vault.root; };
+  $('vform').onsubmit = async e => { e.preventDefault(); const v = $('vinput').value.trim(); if (!v) return; Vault.root = v; try { localStorage.setItem('gun.vault', v); } catch { } $('vform').hidden = true; if (Vault.dk?.fs) await open(); };
+  let dk = null; if (EMB) dk = window.parent.__sosDk || null; else { try { dk = await claude.use('desktop'); } catch { } }
+  Vault.dk = dk;
+  if (cfg.iconName) { const hi = $('hicon'); if (hi) hi.getContext('2d').drawImage(orchidIcon(cfg.iconName, 128), 0, 0, hi.width, hi.height); }
+  if (!EMB && dk?.app && cfg.iconName) dk.app.dock.setIcon(orchidIcon(cfg.iconName).toDataURL('image/png')).catch(() => { });
+  async function open() {
+    try {
+      const st = await dk.fs.stat(Vault.root);
+      if (!st.isDirectory) throw new Error('That path is a file, not a folder.');
+      Vault.live = true; hide(); showRoot(); await cfg.ready();
+    } catch (e) {
+      // The vault folder may have moved (its folders can sit straight in the home folder): look there before giving up.
+      if (!open.tried && /ENOENT/.test(String(e.message || e))) {
+        open.tried = true;
+        try {
+          const home = await dk.os.homedir();
+          for (const c of [home + '/Writing']) {
+            if (c !== Vault.root && await dk.fs.exists(c)) { Vault.root = c; try { localStorage.setItem('gun.vault', c); } catch { } return open(); }
+          }
+        } catch { }
+      }
+      Vault.live = false; showRoot();
+      const m = String(e.message || e);
+      if (m.startsWith('EPERM')) banner('This app needs permission to read and write your vault folder.', 'Allow folder access', async () => { try { await dk.permissions.request(['full-access']); } catch { } open(); });
+      else banner('Couldn\'t open <code>' + esc(Vault.root) + '</code>: ' + esc(m) + '. Use <b>Change</b> to pick the vault folder.', 'Try again', open);
+    }
+  }
+  if (dk?.fs) {
+    try { Vault.root = localStorage.getItem('gun.vault') || VAULT_DEFAULT; } catch { }
+    showRoot();
+    let st = 'prompt'; try { st = await dk.permissions.state('full-access'); } catch { }
+    if (st === 'granted') return open();
+    banner('Open your Writing vault to start. Notes are only added to, never deleted.', 'Open vault', open);
+    return;
+  }
+  // Browser preview: a small sample vault kept in memory.
+  Vault.mem = JSON.parse(JSON.stringify(cfg.sample || {})); showRoot(); $('vchange').hidden = true;
+  await cfg.ready();
+  if (EMB) return banner('Preview with sample notes; nothing is saved. Open Small Business Vault Notes as the installed app to use your real vault.');
+  const st = await dk?.install?.state().catch(() => 'unavailable');
+  const pre = 'Preview with sample notes; nothing is saved. ';
+  if (st === 'available') banner(pre + 'Install it to work on your real vault.', 'Install as app', async () => {
+    let r; try { r = await dk.install.request(); } catch (e) { r = 'failed: ' + (e.message || e); }
+    banner(pre + ({ installed: 'Installing. Look for it in your apps.', cancelled: 'Install cancelled.' }[r] || 'Install answered: ' + esc(r) + '. Try Install as app from this artifact\'s menu in the Claude desktop app.'), r === 'installed' ? null : 'Install as app', $('bbtn').onclick);
+  });
+  else if (st === 'installed' && dk.install.open) banner(pre + 'It\'s installed on this computer.', 'Open app', () => dk.install.open().catch(() => { }));
+  else banner(pre + 'Install it from the Claude desktop app to work on your real vault.');
+}
+function refreshOnFocus(fn) { let last = 0; window.addEventListener('focus', () => { if (Vault.live && Date.now() - last > 3000) { last = Date.now(); fn(); } }); }
+
+// ---- Writing helpers ----
+const words = t => (stripFront(t).replace(/```[\s\S]*?```/g, ' ').replace(/%%[\s\S]*?%%/g, ' ').replace(/!?\[\[([^\]|]*\|)?([^\]]*)\]\]/g, '$2').replace(/[#>*_`~\-\[\]()|]/g, ' ').match(/[\p{L}\p{N}'’]+/gu) || []).length;
+const baseName = p => p.split('/').pop().replace(/\.md$/i, '');
+const fmt = n => n.toLocaleString();
+const pick = (k, d) => { try { const v = localStorage.getItem('gun.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } };
+const keep = (k, v) => { try { localStorage.setItem('gun.' + k, JSON.stringify(v)); } catch { } };
+async function topFolders() { return (await Vault.list('')).filter(e => e.isDirectory).map(e => e.name).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })); }
+async function subFolders(dir, depth = 3) {
+  const out = []; for (const e of await Vault.list(dir)) { if (!e.isDirectory) continue; const r = dir ? dir + '/' + e.name : e.name; out.push(r); if (depth > 1) out.push(...await subFolders(r, depth - 1)); }
+  return out;
+}
+// A select of folders, remembered per app. Calls onChange(folder) now and on every change.
+async function folderPicker(sel, key, onChange, opts = {}) {
+  const list = opts.deep ? await subFolders('', opts.depth || 3) : await topFolders();
+  const all = opts.allowRoot ? ['', ...list] : list;
+  let cur = pick(key, null); if (cur === null || !all.includes(cur)) cur = [].concat(opts.prefer || []).map(f => all.find(f)).find(x => x !== undefined) ?? all[0] ?? '';
+  $(sel).innerHTML = all.map(f => `<option value="${esc(f)}" ${f === cur ? 'selected' : ''}>${esc(f || '(whole vault)')}</option>`).join('') || '<option value="">(no folders yet)</option>';
+  $(sel).onchange = () => { keep(key, $(sel).value); onChange($(sel).value); };
+  return onChange(cur);
+}
+// Rewrites a file this app owns, only if it still reads as when it was loaded.
+async function rewriteOwned(rel, expected, text) {
+  const cur = await Vault.read(rel);
+  if (cur !== null && expected !== undefined && cur !== expected) throw new Error('That file changed since it was loaded. Reload and try again.');
+  if (cur === null) return Vault.create(rel, text);
+  if (!Vault.live) { Vault.mem[rel] = text; return; }
+  await Vault.dk.fs.writeFile(Vault.abs(rel), text, 'utf8');
+}
+async function dailyDir() { return (await Vault.exists('5.Journal/Daily')) ? '5.Journal/Daily' : 'Daily'; }
+// Front matter with lists: "key: [a, b]" and "key:\n  - a" both give arrays.
+function yaml(text) {
+  const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/); const o = {}; if (!m) return o; let last = null;
+  for (const l of m[1].split(/\r?\n/)) {
+    let k;
+    if ((k = l.match(/^([\w-]+):\s*(.*)$/))) { last = k[1]; let v = k[2].trim(); if (/^\[.*\]$/.test(v)) o[last] = v.slice(1, -1).split(',').map(x => x.trim().replace(/^["']|["']$/g, '')).filter(Boolean); else o[last] = v.replace(/^["']|["']$/g, ''); }
+    else if (last && (k = l.match(/^\s+-\s*(.*)$/))) { if (!Array.isArray(o[last])) o[last] = o[last] ? [o[last]] : []; o[last].push(k[1].trim().replace(/^["']|["']$/g, '')); }
+  }
+  return o;
+}
+const asList = v => Array.isArray(v) ? v : v ? [v] : [];
+const NUMW = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, 'twenty-one': 21, 'twenty-two': 22, 'twenty-three': 23, 'twenty-four': 24, 'twenty-five': 25, thirty: 30 };
+// Chapter number from a name like "Chapter Seven — Scene 3" or "Ch. 5"; Infinity when none.
+function chapterNo(name) { const m = name.match(/\b(?:chapter|ch\.?)\s+([\w-]+)/i); if (!m) return Infinity; const w = m[1].toLowerCase(); return /^\d+$/.test(w) ? +w : NUMW[w] ?? Infinity; }
+function sceneNo(name) { const m = name.match(/\bscene\s+(\d+)([a-z]?)/i); return m ? +m[1] + (m[2] ? (m[2].charCodeAt(0) - 96) / 10 : 0) : 0; }
+
+const BOARD = 'Board.md';
+let mode = 'notes', deck = '', cards = [], pile = '', lanes = [], boardText, dirty = false;
+const firstLines = t => stripFront(t).replace(/^#\s+.*\n+/, '').trim().split('\n').filter(l => l.trim()).slice(0, 3).join(' ').slice(0, 220);
+const field = (body, k) => (body.match(new RegExp('\\*\\*' + k + ':?\\*\\*:?\\s*(.*)', 'i')) || [])[1]?.trim() || '';
+// A deck note (type: story-deck, or three or more ### headings) holds one card per ### section.
+function deckCards(p, rel, t) {
+  const fm = yaml(t), parts = stripFront(t).split(/^###\s+/m).slice(1);
+  if (!(String(fm.type).toLowerCase() === 'story-deck' || parts.length >= 3) || !parts.length) return null;
+  const deckName = baseName(p).replace(/^Deck\s+\d+\s*[—–-]\s*/i, '');
+  return parts.map(sec => { const [h, ...rest] = sec.split('\n'), body = rest.join('\n'), head = h.trim();
+    return { p, id: rel + '#' + head, name: head, pile: deckName, up: field(body, 'Upright'), rev: field(body, 'Reversed'), prompt: field(body, 'Prompt'), anchor: field(body, 'Anchor'), blurb: body.replace(/^#+.*$/gm, '').replace(/^\s*[-*]\s+\*\*[^*]+\*\*:?.*$/gm, '').trim().split('\n').filter(Boolean).slice(0, 2).join(' ').slice(0, 200) }; });
+}
+function card(c, acts = '', rev = false) {
+  const drag = acts.includes('draggable'); acts = acts.replace('draggable', '');
+  const lines = c.up || c.rev || c.prompt ? `${rev ? `<p><i class="rv">Reversed</i> ${inl(c.rev || c.up)}</p>` : c.up ? `<p>${inl(c.up)}</p>` : ''}${c.prompt ? `<p class="pr">${inl(c.prompt)}</p>` : ''}` : `<p>${inl(c.blurb)}</p>`;
+  return `<div class="icard${rev ? ' rev' : ''}" data-id="${esc(c.id)}" data-rev="${rev ? 1 : ''}" ${drag ? 'draggable="true"' : ''}><b>${esc(c.name)}</b>${lines}<small>${esc([c.pile, c.anchor].filter(Boolean).join(' · '))}</small><div class="acts">${acts}</div></div>`;
+}
+function parseBoard(t) {
+  const L = []; let cur = null;
+  for (const l of (t || '').split('\n')) { let m; if ((m = l.match(/^##\s+(.*)/))) L.push(cur = { name: m[1].trim(), items: [] }); else if (cur && (m = l.match(/^\s*[-*]\s+\[\[([^\]|]+)(?:\|[^\]]*)?\]\](\s*\(reversed\))?/))) cur.items.push({ id: m[1].trim(), rev: !!m[2] }); }
+  return L;
+}
+async function load(f) {
+  deck = f ?? deck; const pre = deck ? deck + '/' : ''; $('bfile').textContent = pre + BOARD;
+  const notes = []; for (const p of await Vault.walk(deck, '.md', 2)) { const r = p.slice(pre.length); if (r === BOARD) continue; notes.push({ p, r, t: await Vault.read(p) ?? '' }); }
+  const fromDecks = notes.flatMap(n => deckCards(n.p, n.r.replace(/\.md$/i, ''), n.t) || []);
+  cards = fromDecks.length ? fromDecks : notes.filter(n => n.t.trim()).map(n => ({ p: n.p, id: n.r.replace(/\.md$/i, ''), name: baseName(n.p), pile: n.r.includes('/') ? n.r.slice(0, n.r.lastIndexOf('/')) : '', blurb: firstLines(n.t) }));
+  mode = fromDecks.length ? 'sections' : 'notes';
+  boardText = await Vault.read(pre + BOARD) ?? undefined;
+  const parsed = parseBoard(boardText);
+  lanes = (parsed.length ? parsed : ['Act One', 'Act Two', 'Act Three'].map(name => ({ name, items: [] }))).map(L => ({ name: L.name, items: L.items.filter(x => cards.some(c => c.id === x.id)) }));
+  dirty = false; if (pile && !cards.some(c => c.pile === pile)) pile = '';
+  const piles = [...new Set(cards.map(c => c.pile))].filter(Boolean);
+  $('pilelist').innerHTML = piles.map(p => `<option value="${esc(p)}">`).join('');
+  $('dinfo').textContent = cards.length + ' card' + (cards.length === 1 ? '' : 's') + (mode === 'sections' ? ' in ' + piles.length + ' deck' + (piles.length === 1 ? '' : 's') : '');
+  $('piles').innerHTML = piles.length ? `<button class="chip" data-pile="" aria-pressed="${!pile}">All decks</button>` + piles.map(p => `<button class="chip" data-pile="${esc(p)}" aria-pressed="${p === pile}">${esc(p)} ${cards.filter(c => c.pile === p).length}</button>`).join('') : '';
+  $('hand').innerHTML = cards.length ? '<div class="empty">Press Shuffle and deal to draw cards.</div>' : '<div class="empty">No cards here yet. Add one below.</div>';
+  $('npilel').textContent = mode === 'sections' ? 'Deck' : 'Pile';
+  renderBoard(); renderAll();
+}
+const pool = () => cards.filter(c => !pile || c.pile === pile);
+const laneSel = (c, rev) => `<select data-pin="${esc(c.id)}" data-rev="${rev ? 1 : ''}" aria-label="Pin to lane"><option value="">Pin to…</option>${lanes.map((L, i) => `<option value="${i}">${esc(L.name)}</option>`).join('')}</select>`;
+function renderAll() { const list = pool(); $('acount').textContent = list.length + ' card' + (list.length === 1 ? '' : 's'); $('all').innerHTML = list.map(c => card(c, laneSel(c))).join(''); }
+function renderBoard() {
+  $('board').innerHTML = lanes.map((L, i) => `<div class="lane" data-l="${i}"><h3><input value="${esc(L.name)}" data-ln="${i}" aria-label="Lane name"><button class="ghost" data-dl="${i}" aria-label="Remove lane" title="Remove lane" style="min-height:32px;padding:0 10px">×</button></h3>${L.items.map(x => { const c = cards.find(y => y.id === x.id); return c ? card(c, `draggable<button data-un="${esc(x.id)}" data-from="${i}">Unpin</button>`, x.rev) : ''; }).join('') || '<p class="mut small" style="margin:4px">Drop cards here</p>'}</div>`).join('');
+  $('saveb').disabled = !dirty; $('dirty').textContent = dirty ? 'Board changed, not saved' : '';
+}
+function change() { dirty = true; renderBoard(); renderAll(); }
+function pin(id, li, rev) { const c = cards.find(x => x.id === id); if (!c || !lanes[li]) return; lanes.forEach(L => L.items = L.items.filter(x => x.id !== id)); lanes[li].items.push({ id, rev }); change(); toast('Pinned to ' + lanes[li].name); }
+document.addEventListener('change', e => { const s = e.target.closest('[data-pin]'); if (s && s.value !== '') { pin(s.dataset.pin, +s.value, !!s.dataset.rev); s.value = ''; } });
+$('piles').onclick = e => { const b = e.target.closest('[data-pile]'); if (!b) return; pile = b.dataset.pile; $('piles').querySelectorAll('[data-pile]').forEach(x => x.setAttribute('aria-pressed', x === b)); renderAll(); };
+$('deal').onclick = () => {
+  const list = pool().slice(), n = Math.min(+$('hn').value, list.length);
+  for (let i = list.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [list[i], list[j]] = [list[j], list[i]]; }
+  $('hand').innerHTML = n ? list.slice(0, n).map(c => { const rev = $('revs').checked && !!c.rev && crypto.getRandomValues(new Uint8Array(1))[0] < 77; return card(c, laneSel(c, rev), rev); }).join('') : '<div class="empty">No cards to deal.</div>';
+};
+$('board').addEventListener('input', e => { const i = e.target.closest('[data-ln]'); if (i) { lanes[+i.dataset.ln].name = i.value.replace(/\n/g, ' ') || 'Lane'; dirty = true; $('saveb').disabled = false; $('dirty').textContent = 'Board changed, not saved'; } });
+$('board').addEventListener('click', e => {
+  const u = e.target.closest('[data-un]'); if (u) { const L = lanes[+u.dataset.from]; L.items = L.items.filter(x => x.id !== u.dataset.un); change(); }
+  const d = e.target.closest('[data-dl]'); if (d) { const L = lanes[+d.dataset.dl]; if (L.items.length && !confirmLane(L)) return; lanes.splice(+d.dataset.dl, 1); change(); }
+});
+function confirmLane(L) { toast('Unpin the cards in ' + L.name + ' first.'); return false; }
+let drag = null;
+$('board').addEventListener('dragstart', e => { const c = e.target.closest('.icard'); if (!c) return; drag = { id: c.dataset.id, rev: !!c.dataset.rev }; c.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; });
+$('board').addEventListener('dragover', e => { const l = e.target.closest('.lane'); if (!l || !drag) return; e.preventDefault(); document.querySelectorAll('.lane.over').forEach(x => x.classList.remove('over')); l.classList.add('over'); });
+$('board').addEventListener('drop', e => {
+  e.preventDefault(); const l = e.target.closest('.lane'); if (!l || !drag) return; const li = +l.dataset.l, it = drag;
+  const before = e.target.closest('.icard'); lanes.forEach(L => L.items = L.items.filter(x => x.id !== it.id));
+  const at = before && before.dataset.id !== it.id ? lanes[li].items.findIndex(x => x.id === before.dataset.id) : -1;
+  if (at >= 0) lanes[li].items.splice(at, 0, it); else lanes[li].items.push(it); drag = null; change();
+});
+$('board').addEventListener('dragend', () => { drag = null; document.querySelectorAll('.drag,.over').forEach(x => x.classList.remove('drag', 'over')); });
+$('addlane').onclick = () => { lanes.push({ name: 'Lane ' + (lanes.length + 1), items: [] }); change(); };
+$('saveb').onclick = async () => {
+  const txt = `---\ntype: story-board\nupdated: ${ymd()}\n---\n# Board\n\nKept by the Story decks app. Each lane is a heading, each card a link.\n\n` + lanes.map(L => `## ${L.name}\n` + L.items.map(x => `- [[${x.id}]]${x.rev ? ' (reversed)' : ''}`).join('\n')).join('\n\n') + '\n';
+  try { await rewriteOwned((deck ? deck + '/' : '') + BOARD, boardText, txt); boardText = txt; dirty = false; renderBoard(); toast('Board saved' + (Vault.live ? '' : ' (preview only)')); } catch (e) { toast(e.message); }
+};
+$('nform').onsubmit = async e => {
+  e.preventDefault(); const t = $('ntitle').value.trim().replace(/\n/g, ' '), body = $('ntext').value.trim(), pl = $('npile').value.trim();
+  try {
+    if (mode === 'sections') {
+      const c = cards.find(x => x.pile === pl) || cards.find(x => x.pile === pile) || cards[0]; if (!c) throw new Error('Pick a deck');
+      if (cards.some(x => x.p === c.p && x.name === t)) throw new Error('EEXIST');
+      await Vault.append(c.p, `\n### ${t}\n- **Upright:** ${body.replace(/\n+/g, ' ')}\n- **Reversed:** \n- **Prompt:** \n- **Anchor:** \n`);
+    } else {
+      const p = (deck ? deck + '/' : '') + (pl ? pl.split('/').map(safeName).join('/') + '/' : '') + safeName(t) + '.md';
+      await Vault.create(p, `# ${t}\n\n${body}\n`);
+    }
+    $('nform').reset(); const keepLanes = dirty ? lanes : null; await load(); if (keepLanes) { lanes = keepLanes; dirty = true; renderBoard(); } toast('Card added' + (Vault.live ? '' : ' (preview only)'));
+  } catch (er) { toast(er.message.startsWith('EEXIST') ? 'A card with that title is already there.' : er.message); }
+};
+refreshOnFocus(() => dirty || load());
+boot({ sample: SAMPLE, iconName: 'decks', ready: () => folderPicker('fsel', 'decks.folder', load, { deep: true, depth: 3, prefer: [f => /^Example/i.test(f) && /deck/i.test(f.split('/').pop()), f => /deck/i.test(f.split('/').pop())] }) });
+
+</script>
+</body></html>

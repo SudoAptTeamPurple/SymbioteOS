@@ -1,0 +1,77 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}
+body{width:1920px;height:1080px;overflow:hidden;background:#0f0918 url(wp.png) center/cover;font-family:Inter,sans-serif;color:#f3e6f3;position:relative}
+.bar{position:absolute;top:10px;left:14px;right:14px;height:38px;border-radius:16px;background:rgba(31,19,48,.78);border:1px solid rgba(196,31,128,.45);display:flex;align-items:center;justify-content:space-between;font-size:13.5px;backdrop-filter:blur(14px)}
+.l,.r{display:flex;align-items:center;gap:6px;height:100%}
+.brand{font-weight:600;letter-spacing:.5px;padding:0 14px 0 16px;margin:5px 2px 5px 5px;height:28px;display:flex;align-items:center;border-radius:12px;background:linear-gradient(120deg,#3a0033,#5e0035 60%,#85004f)}
+.brand b{color:#ff7ab8}
+.ws{display:flex;gap:2px;margin:0 4px}.ws span{color:#b9a2bd;padding:3px 6px;border-radius:10px}.ws .a{color:#ff7ab8;background:rgba(58,0,51,.55);padding:3px 12px}
+.win{color:#b9a2bd;padding:0 10px}
+.clock{position:absolute;left:50%;transform:translateX(-50%);font-weight:600;font-size:14.5px}
+.pill{padding:0 12px;height:26px;display:flex;align-items:center;border-radius:11px;background:rgba(58,0,51,.55)}
+.vpn{color:#b98af0}
+.pw{padding:0 14px;height:28px;margin:5px 5px 5px 2px;display:flex;align-items:center;border-radius:12px;background:linear-gradient(120deg,#85004f,#c41f80);font-size:15px}
+.w{position:absolute;border-radius:14px;overflow:hidden}
+.act{border:2px solid transparent;background:linear-gradient(rgba(21,12,29,.9),rgba(21,12,29,.9)) padding-box,linear-gradient(45deg,rgba(196,31,128,.93),rgba(185,138,240,.93),rgba(255,59,92,.8)) border-box;box-shadow:0 0 26px rgba(133,0,79,.55)}
+.ina{border:2px solid rgba(55,36,66,.67);background:rgba(21,12,29,.82);box-shadow:0 0 20px rgba(15,9,24,.4)}
+.term{font:15px/1.45 "JetBrains Mono","DejaVu Sans Mono",monospace;padding:14px;white-space:pre}
+.tabs{display:flex;font:13px "JetBrains Mono",monospace;background:#0f0918}.tabs span{padding:4px 14px;color:#b9a2bd;background:#1f1330}.tabs .on{background:#85004f;color:#fff;clip-path:polygon(0 0,92% 0,100% 100%,0 100%)}
+.fz{position:absolute;left:50%;top:300px;transform:translateX(-50%);width:540px;border-radius:16px;border:2px solid #c41f80;background:rgba(31,19,48,.92);padding:18px 22px;font-size:17px;box-shadow:0 20px 60px rgba(15,9,24,.6)}
+.fz .p{color:#ff7ab8;margin-bottom:12px}.fz .p i{color:#f3e6f3;font-style:normal}
+.fz .it{padding:8px 10px;border-radius:8px;display:flex;gap:12px;align-items:center}.fz .it.s{background:#85004f;color:#fff}.fz .it m{color:#ff7ab8}.fz .it.s m{color:#ffd0e6}
+.ic{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#b98af0,#c41f80)}
+.nt{position:absolute;right:14px;top:62px;width:380px;border-radius:14px;border:2px solid #b98af0;background:rgba(31,19,48,.91);padding:14px 16px;font-size:14.5px}
+.nt b{display:block;margin-bottom:4px}.nt span{color:#b9a2bd}
+.lbl{position:absolute;font-size:13px;color:#b9a2bd;letter-spacing:.3px}
+</style></head><body>
+<div class="bar">
+ <div class="l"><div class="brand">symbiote<b>OS</b></div><div class="ws"><span>○</span><span class="a">●</span><span>○</span><span>○</span><span>○</span></div><div class="win">~/SymioteOSSystem — kitty</div></div>
+ <div class="clock">07:48</div>
+ <div class="r"><div class="pill vpn">◆ tailscale</div><div class="pill">wifi 82%</div><div class="pill">vol 45%</div><div class="pill">light 70%</div><div class="pill">bat 91%</div><div class="pw">⏻</div></div>
+</div>
+
+<div class="w act" style="left:14px;top:62px;width:1047px;height:1004px">
+ <div class="tabs"><span class="on">1 fastfetch</span><span>2 nvim</span></div>
+ <div class="term"><span style="color:#ff7ab8">user</span><span style="color:#b9a2bd">@</span><span style="color:#b98af0">desktop</span> <span style="color:#b9a2bd">~</span> <span style="color:#ff7ab8">❯</span> fastfetch
+
+<span style="color:#b98af0">        .   *    .        </span><span style="color:#e0479e">.   *   .</span>           <b>symbiote<span style="color:#ff7ab8">OS</span></b>  <span style="color:#b98af0">grow together</span>
+<span style="color:#b98af0">     \  |  /  .           </span><span style="color:#e0479e">  \  |  /</span>           <span style="color:#372442">──────────────────────────────</span>
+<span style="color:#b98af0">   --  ( o )  --     </span><span style="color:#ff3b5c">●</span><span style="color:#e0479e">     --  ( o )  --</span>      <span style="color:#ff7ab8">base </span>  Debian GNU/Linux 13 (trixie)
+<span style="color:#b98af0">     /  |  \    .  ·  ·  </span><span style="color:#e0479e">   /  |  \</span>           <span style="color:#ff7ab8">core </span>  6.12.57-amd64
+<span style="color:#b98af0">        '   .  ·         </span><span style="color:#e0479e">  .   '</span>              <span style="color:#ff7ab8">wm   </span>  Hyprland 0.55.2
+                                              <span style="color:#ff7ab8">term </span>  kitty
+                                              <span style="color:#ff7ab8">pkgs </span>  2041 (dpkg)
+                                              <span style="color:#ff7ab8">up   </span>  3 hours, 12 mins
+                                              <span style="color:#ff7ab8">mem  </span>  5.1 GiB / 31.2 GiB
+
+                                              <span style="color:#2a1a38">●</span> <span style="color:#ff3b5c">●</span> <span style="color:#7fd6a6">●</span> <span style="color:#f2b46b">●</span> <span style="color:#8c7cf2">●</span> <span style="color:#e0479e">●</span> <span style="color:#7cc4e4">●</span> <span style="color:#d8c4dc">●</span>
+
+<span style="color:#ff7ab8">user</span><span style="color:#b9a2bd">@</span><span style="color:#b98af0">desktop</span> <span style="color:#b9a2bd">~</span> <span style="color:#ff7ab8">❯</span> git status
+On branch <span style="color:#b98af0">main</span>
+Changes not staged for commit:
+	<span style="color:#ff3b5c">modified:   2.Projects/SymbioteOS/rice.md</span>
+	<span style="color:#7fd6a6">new file:   1.Home/Desktop.md</span>
+
+<span style="color:#ff7ab8">user</span><span style="color:#b9a2bd">@</span><span style="color:#b98af0">desktop</span> <span style="color:#b9a2bd">~</span> <span style="color:#ff7ab8">❯</span> <span style="background:#ff7ab8"> </span></div>
+</div>
+
+<div class="w ina" style="left:1073px;top:62px;width:833px;height:496px;padding:20px 24px">
+ <div style="font-weight:600;font-size:18px;margin-bottom:12px">Home.md <span style="color:#b9a2bd;font-weight:400;font-size:14px">· Symbiote Notes</span></div>
+ <div style="color:#d8c4dc;font-size:15px;line-height:1.7">Today's focus<br><span style="color:#ff7ab8">☐</span> Install the Orchid rice on the desktop<br><span style="color:#ff7ab8">☑</span> <s style="color:#b9a2bd">Pick the wallpaper</s><br><span style="color:#b98af0">[[Protocols]]</span> · <span style="color:#b98af0">[[Network phases]]</span> · <span style="color:#b98af0">[[Journal]]</span></div>
+</div>
+<div class="w ina" style="left:1073px;top:570px;width:833px;height:496px;padding:0">
+ <div class="term" style="color:#d8c4dc"><span style="color:#ff7ab8">❯</span> btop
+<span style="color:#b98af0">cpu</span> ▁▂▃▅▇▆▄▃▂▂▁▁▂▃▄▅▆▅▃▂ <span style="color:#ff7ab8">23%</span>
+<span style="color:#b98af0">mem</span> ████████░░░░░░░░░░░░ <span style="color:#ff7ab8">16%</span>
+<span style="color:#b98af0">net</span> ▂▂▁▁▃▅▂▁▁▁▂▆▃▁▁▁▁▂▁▁ <span style="color:#7fd6a6">↓ 2.1 MB/s</span></div>
+</div>
+
+<div class="fz"><div class="p">❯  <i>sym</i></div>
+ <div class="it s"><div class="ic"></div><span><m>Sym</m>biote Notes</span></div>
+ <div class="it"><div class="ic"></div><span><m>Sym</m>biote Browser</span></div>
+ <div class="it"><div class="ic"></div><span><m>Sym</m>biote Code</span></div>
+ <div class="it"><div class="ic"></div><span><m>Sym</m>biote Reader</span></div>
+</div>
+
+<div class="nt"><b>symbiote OS</b><span>grow together. Super + / shows every shortcut.</span></div>
+</body></html>

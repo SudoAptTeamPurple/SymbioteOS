@@ -1,0 +1,17 @@
+#!/bin/sh
+echo "curl $*" >> "$HOME/log"
+o=""; u=""; while [ $# -gt 0 ]; do case "$1" in -o) o="$2"; shift;; http*) u="$1";; esac; shift; done
+case "$u" in
+ *example.env) body='UPLOAD_LOCATION=./library
+DB_DATA_LOCATION=./postgres
+# TZ=Etc/UTC
+IMMICH_VERSION=v3
+DB_PASSWORD=postgres
+DB_USERNAME=postgres
+DB_DATABASE_NAME=immich';;
+ *docker-compose.yml) body='name: immich';;
+ *localhost*) exit 0;;
+ *) body='KEY';;
+esac
+[ "$o" = /dev/null ] && exit 0
+if [ -n "$o" ]; then printf '%s\n' "$body" > "$o"; else printf '%s\n' "$body"; fi

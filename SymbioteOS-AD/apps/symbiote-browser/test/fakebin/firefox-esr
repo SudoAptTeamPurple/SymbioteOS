@@ -1,0 +1,4 @@
+#!/bin/sh
+# Fake engine for tests: records its arguments.
+[ "$1" = "--version" ] && { echo "Fake ESR 140.6.0esr"; exit 0; }
+echo "$@" > "$HOME/engine-args"

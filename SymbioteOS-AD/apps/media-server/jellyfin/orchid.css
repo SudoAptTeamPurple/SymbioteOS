@@ -1,0 +1,51 @@
+/* SymbioteOS orchid theme for Jellyfin web (works on top of the built-in Dark theme).
+   Palette: plum #3a0033, indigo #1f1330, wine #5e0035, berry #85004f / #c41f80, orchid violet #b57edc */
+:root {
+  --sos-bg: #1f1330; --sos-bg2: #2a1438; --sos-plum: #3a0033; --sos-wine: #5e0035;
+  --sos-berry: #c41f80; --sos-berry-dk: #85004f; --sos-violet: #b57edc; --sos-text: #f3e6f1; --sos-muted: #c9aecb;
+}
+html, body, .backgroundContainer, .mainAnimatedPage, .dialog, .formDialogContent {
+  background: radial-gradient(1200px 700px at 85% -10%, rgba(196,31,128,.22), transparent 60%),
+              radial-gradient(900px 600px at -10% 110%, rgba(181,126,220,.18), transparent 60%),
+              linear-gradient(160deg, var(--sos-plum), var(--sos-bg) 55%) fixed !important;
+  color: var(--sos-text);
+}
+.backgroundContainer.withBackdrop { background: rgba(31,19,48,.82) !important; }
+.skinHeader, .skinHeader.semiTransparent, .appfooter, .mainDrawer, .drawer-open .mainDrawer {
+  background: rgba(31,19,48,.86) !important; backdrop-filter: blur(14px); border-color: rgba(181,126,220,.15) !important;
+}
+.mainDrawer .navMenuOption:hover, .navMenuOption-selected { background: rgba(196,31,128,.22) !important; color: #fff !important; border-radius: 0 999px 999px 0; }
+.emby-tab-button { color: var(--sos-muted); }
+.emby-tab-button-active, .emby-tab-button:focus, .emby-tab-button-active .emby-button-foreground { color: #fff !important; }
+.emby-tab-button-active { border-bottom: 2px solid var(--sos-berry) !important; }
+.button-submit, .emby-button.button-submit, .btnPlay.detailButton, .raised.emby-button.button-submit {
+  background: linear-gradient(135deg, var(--sos-berry), var(--sos-berry-dk)) !important; color: #fff !important; border-radius: 999px !important;
+}
+.raised, .emby-button.raised { background: rgba(94,0,53,.55) !important; color: var(--sos-text) !important; border-radius: 12px; }
+.paper-icon-button-light:hover:not(:disabled), .listItem:focus, .listItem:hover { color: var(--sos-violet) !important; }
+a, .button-link, .textActionButton:hover, .itemName a:hover { color: var(--sos-violet) !important; }
+.cardScalable, .cardImageContainer, .cardContent { border-radius: 14px !important; }
+.cardBox:hover .cardScalable, .card:focus .cardScalable { box-shadow: 0 0 0 2px var(--sos-berry), 0 10px 30px rgba(196,31,128,.35) !important; }
+.cardImageContainer.defaultCardBackground, [class*="defaultCardBackground"] { background: linear-gradient(135deg, var(--sos-wine), var(--sos-bg2)) !important; }
+.cardText, .sectionTitle, h1, h2, h3 { color: var(--sos-text); }
+.secondary, .cardText-secondary, .fieldDescription { color: var(--sos-muted) !important; }
+.itemProgressBarForeground, .playbackProgress, .mdl-slider-background-lower, .countIndicator, .playedIndicator {
+  background-color: var(--sos-berry) !important;
+}
+.mdl-slider::-webkit-slider-thumb { background: var(--sos-violet) !important; }
+.mdl-slider::-moz-range-thumb { background: var(--sos-violet) !important; }
+.emby-input, .emby-select, .emby-textarea, .emby-select-withcolor {
+  background: rgba(31,19,48,.7) !important; border: 1px solid rgba(181,126,220,.28) !important; border-radius: 10px !important; color: var(--sos-text) !important;
+}
+.emby-input:focus, .emby-select:focus, .emby-textarea:focus { border-color: var(--sos-berry) !important; box-shadow: 0 0 0 3px rgba(196,31,128,.25); }
+.emby-checkbox:checked + span + .checkboxOutline, .emby-checkbox:checked + .checkboxLabel .checkboxOutline { background: var(--sos-berry) !important; border-color: var(--sos-berry) !important; }
+.mdl-switch__input:checked + .mdl-switch__label + .mdl-switch__trackContainer .mdl-switch__track { background: rgba(196,31,128,.55) !important; }
+.mdl-switch__input:checked + .mdl-switch__label + .mdl-switch__trackContainer .mdl-switch__thumb { background: var(--sos-berry) !important; }
+.dialog, .actionSheet, .formDialogHeader { border-radius: 18px !important; border: 1px solid rgba(181,126,220,.2); }
+.toast { background: var(--sos-wine) !important; color: #fff !important; border-radius: 12px; }
+.videoOsdBottom, .osdHeader { background: linear-gradient(0deg, rgba(31,19,48,.9), transparent) !important; }
+.manualLoginForm, .visualLoginForm, .loginDisclaimer { color: var(--sos-muted); }
+.pageTitleWithDefaultLogo { background-image: none !important; }
+.pageTitleWithDefaultLogo::after { content: "symbiote media"; font-weight: 600; letter-spacing: .02em; color: var(--sos-text); }
+::selection { background: rgba(196,31,128,.45); }
+::-webkit-scrollbar-thumb { background: rgba(181,126,220,.35); border-radius: 8px; }

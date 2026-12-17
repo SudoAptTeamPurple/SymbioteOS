@@ -1,0 +1,2 @@
+#!/bin/sh
+[ "$1" = jellyfin ] && exit 0; [ "$1" = -u ] && { echo 0; exit; }; /usr/bin/id "$@"

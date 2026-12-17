@@ -1,0 +1,22 @@
+.hero{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;background:linear-gradient(120deg,#5e0035,#1f1330 75%);color:var(--bandink);border-radius:18px;padding:22px 24px;margin-top:4px;align-items:center}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}}
+.k{font-size:14px;color:#c9a9cb}.big{font-size:60px;font-weight:800;line-height:1}.nt{font-size:18px;font-weight:600;margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px}
+.stats div{background:#2e1a3d;border-radius:12px;padding:12px 14px}.stats b{display:block;font-size:30px;line-height:1.1}.stats span{font-size:13px;color:#c9a9cb}
+.stats .hot b{color:#ff7ab8}
+#cards{align-items:start}
+.pc{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.pc h3{margin:0;font-size:18px;line-height:1.25}
+.pill{display:inline-block;font-size:13px;font-weight:650;padding:2px 10px;border-radius:999px;background:var(--mosssoft);color:var(--moss)}
+.pill.warn{background:var(--warnsoft);color:var(--warn)}
+.pc .meta{font-size:13px;color:var(--mut)}
+.pc ul{margin:0;padding-left:20px;font-size:15px}.pc .bk{color:var(--accink)}
+.two{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.wk{font-size:13px;font-weight:650;color:var(--mut);margin:14px 0 4px}
+.ev{display:grid;grid-template-columns:88px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.ev .d{color:var(--mut);font-variant-numeric:tabular-nums}
+.ev .c{font-size:12px;font-weight:700;border-radius:5px;padding:1px 6px;margin-right:6px;color:#fff}
+.c.build{background:#2f5d8a}.c.ship{background:#8a6a12}.c.deadline{background:#a14a1f}.c.review{background:#5b4f8a}.c.other{background:#5b605b}
+.ev.late .d{color:var(--accink);font-weight:650}.ev.done{opacity:.55}
+.bitem{border-top:1px solid var(--line);padding:8px 0;font-size:15px}.bitem .meta{font-size:13px;color:var(--mut)}
+.cal{margin-top:28px}.cal summary{cursor:pointer;font-weight:650;min-height:32px}

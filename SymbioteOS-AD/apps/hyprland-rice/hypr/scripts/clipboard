@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Clipboard history in the launcher. Needs cliphist and wl-clipboard.
+command -v cliphist >/dev/null || { notify-send -a symbioteOS "Clipboard history needs cliphist" "sudo apt install cliphist"; exit 1; }
+sel=$(cliphist list | fuzzel --dmenu --prompt "clip  " --width 60) || exit 0
+printf '%s' "$sel" | cliphist decode | wl-copy

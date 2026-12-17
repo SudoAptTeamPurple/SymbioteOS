@@ -1,0 +1,37 @@
+<header class="top"><div class="row"><div class="ttl"><img id="hicon" src="@ICON@" alt="" width="56" height="56"><div><h1>Browser</h1><div class="sub">Symbiote Browser, the SymbioteOS web browser for Tailscale, WireGuard and ProtonVPN</div></div></div>
+<button id="btnRefresh" class="ghost">Refresh</button></div></header>
+<div id="banner" hidden><div class="row"><span id="bmsg"></span></div></div>
+<main>
+<div class="grid" id="status"></div>
+<div class="btns">
+ <button id="btnOpen" class="pri">Open Symbiote Browser</button>
+ <form id="urlform"><input id="url" placeholder="Open an address, a tailnet device like nas, or a search" aria-label="Address to open in Symbiote Browser"><button id="btnOpenUrl" type="submit">Open</button></form>
+</div>
+<div class="btns">
+ <button id="btnEngine" hidden>Install the engine (Firefox ESR)</button>
+ <button id="btnInstall">Install Symbiote Browser</button>
+ <button id="btnHook">Enable SymbioteOS look</button>
+ <button id="btnDoctor" class="ghost">Run check</button>
+</div>
+<section id="out" class="card" hidden><b id="outt"></b><pre id="outb"></pre></section>
+
+<h2>Connection</h2>
+<div class="card">
+ <p id="netline" class="lead">Reading network status…</p>
+ <div class="chips" id="chips"></div>
+ <div class="peers" id="peers"></div>
+</div>
+
+<h2>Settings</h2>
+<div class="card">
+ <div class="opt"><input type="checkbox" id="reqvpn"><label for="reqvpn">Ask before opening when no VPN is connected</label></div>
+ <div class="opt"><label for="socks">Tailscale userspace proxy</label><input type="text" id="socks" placeholder="localhost:1055" spellcheck="false"><span class="small mut">Leave empty for normal Tailscale, WireGuard and ProtonVPN.</span></div>
+</div>
+
+<ul class="notes small mut">
+ <li>Web pages are drawn by Mozilla's open source Firefox ESR engine from Debian. Symbiote Browser is not made or endorsed by Mozilla.</li>
+ <li>Enabling the SymbioteOS look adds two small files to the engine folder with a password prompt. They only act on the Symbiote profile.</li>
+ <li>Sites can't be shown inside Notes itself (most refuse to be framed), so the browser opens as its own window.</li>
+</ul>
+</main>
+<div id="toast" hidden role="status"></div>

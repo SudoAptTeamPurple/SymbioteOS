@@ -1,0 +1,62 @@
+<header class="top"><div class="row"><div class="ttl"><canvas id="hicon" width="112" height="112" aria-hidden="true"></canvas><div><h1>Reader</h1><div class="sub">Import a book, press play, follow along</div></div></div>
+<div class="acct"><span id="vstat"></span><button id="vbtn">Voice settings</button></div></div></header>
+<div id="banner" hidden><div class="row"><span id="bmsg"></span><button id="bbtn" class="pri" hidden></button></div></div>
+
+<main id="lib">
+ <div class="tools"><h2 class="h0">Your books</h2>
+  <div class="tbtns"><input id="filter" type="search" placeholder="Filter" aria-label="Filter books"><button id="imp" class="pri">Import a book</button></div></div>
+ <input id="file" type="file" multiple hidden accept=".epub,.pdf,.txt,.text,.md,.markdown,.html,.htm,.xhtml,application/epub+zip,application/pdf,text/plain,text/markdown,text/html">
+ <div id="drop" class="drop" tabindex="0" role="button" aria-label="Import a book: drop files here or press to choose"><strong>Drop EPUB, PDF, TXT, Markdown or HTML files here</strong><span class="mut small">or press to choose. Books stay on this computer.</span></div>
+ <div id="books" class="books"></div>
+</main>
+
+<div id="reader" hidden>
+ <div class="rbar">
+  <button id="back" class="ghost" aria-label="Back to your books">‹ Books</button>
+  <button id="tocbtn" class="ghost" aria-expanded="false" aria-controls="toc">Contents</button>
+  <div class="rtitle"><strong id="rbook"></strong><span id="rch" class="mut"></span></div>
+  <div class="sp"></div>
+  <button id="fminus" class="ghost" aria-label="Smaller text">A−</button>
+  <button id="fplus" class="ghost" aria-label="Larger text">A+</button>
+  <button id="theme" class="ghost" aria-label="Page colour">Page</button>
+ </div>
+ <div class="rbody">
+  <nav id="toc" hidden aria-label="Contents"><h3>Contents</h3><ol id="tocl"></ol></nav>
+  <div id="scroller" tabindex="-1"><article id="page" aria-live="off"></article>
+   <div class="chnav"><button id="chprev2" class="ghost">‹ Previous chapter</button><button id="chnext2" class="ghost">Next chapter ›</button></div></div>
+ </div>
+ <footer id="player" aria-label="Player">
+  <div class="seekrow"><span id="tpos" class="mut small"></span><input id="seek" type="range" min="0" max="0" value="0" aria-label="Position in chapter"><span id="tpct" class="mut small"></span></div>
+  <div class="ctrl">
+   <div class="now"><div id="ncover" class="mini" aria-hidden="true"></div><div class="ntext"><strong id="nbook"></strong><span id="nch" class="mut small"></span></div></div>
+   <div class="btns">
+    <button id="chprev" class="ic" aria-label="Previous chapter"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5l-9 7 9 7z"/></svg></button>
+    <button id="sback" class="ic" aria-label="Back one sentence"><svg viewBox="0 0 24 24"><path d="M11 6l-7 6 7 6zM20 6l-7 6 7 6z"/></svg></button>
+    <button id="play" class="playb" aria-label="Play"><svg id="iplay" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg><svg id="ipause" viewBox="0 0 24 24" hidden><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+    <button id="snext" class="ic" aria-label="Forward one sentence"><svg viewBox="0 0 24 24"><path d="M4 6l7 6-7 6zM13 6l7 6-7 6z"/></svg></button>
+    <button id="chnext" class="ic" aria-label="Next chapter"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l9 7-9 7z"/></svg></button>
+   </div>
+   <div class="opts">
+    <label class="inl">Speed <select id="rate" aria-label="Reading speed"></select></label>
+    <label class="inl">Sleep <select id="sleep" aria-label="Sleep timer"><option value="">Off</option><option value="10">10 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="60">1 hour</option><option value="ch">End of chapter</option></select></label>
+    <button id="vbtn2" class="ghost" aria-label="Voice settings"><span id="vname">Voice</span></button>
+   </div>
+  </div>
+ </footer>
+</div>
+
+<dialog id="vdlg" aria-labelledby="vdh"><div class="dlg">
+ <div class="dh"><h2 id="vdh">Voice</h2><button id="vclose" class="ghost" aria-label="Close">Close</button></div>
+ <p id="vmsg" class="vmsg" hidden></p>
+ <section><h3>Natural voices <span class="mut small">Piper, runs on this computer</span></h3>
+  <div id="pstate"></div>
+  <div id="plist" class="vlist"></div>
+  <div id="pprog" class="prog" hidden><div class="bar"><i id="pbar"></i></div><span id="ptxt" class="small mut"></span></div>
+ </section>
+ <section><h3>System voices <span class="mut small">voices already on this computer</span></h3>
+  <div id="slist"></div>
+ </section>
+ <div class="row2"><input id="sample" value="The quiet orchid opened at dusk, and the whole garden seemed to listen." aria-label="Text to try the voice with"><button id="vtest" class="pri">Try voice</button></div>
+ <p class="mut small">The one-time downloads come from the Piper project (github.com/rhasspy/piper) and its voice library (huggingface.co/rhasspy/piper-voices) into <code id="pdir">~/.local/share/symbiote-reader</code>. After that, reading aloud works offline and your books never leave this computer.</p>
+</div></dialog>
+<div id="toast" hidden role="status"></div>

@@ -1,0 +1,14 @@
+<section class="hero">
+ <div><div class="k">Setup progress</div><div class="big" id="pct">–</div><div id="ptxt" class="m2"></div></div>
+ <form id="testf" class="testbox"><label for="addr" style="color:#b9bfb6;margin-top:0">Where does a sender go?</label><div style="display:flex;gap:8px"><input id="addr" placeholder="someone@example.com" autocomplete="off"><button class="pri">Check</button></div><div id="res" class="res"></div></form>
+</section>
+<nav class="tabs chips" id="tabs"></nav>
+<div id="v-map"><p class="mut small">Each destination folder with the senders its filters send there. Tick a filter once it's built in Proton (Settings, then Filters).</p><div id="map" class="grid"></div></div>
+<div id="v-steps" hidden><div id="steps"></div></div>
+<div id="v-inbox" hidden>
+ <p>This reads the senders of your latest Inbox mail through the Mail app's local helper and Proton Mail Bridge on this computer. It only reads; nothing is moved or labelled.</p>
+ <button id="scan" class="pri">Check my latest 200 senders</button> <span id="scanst" class="mut small"></span>
+ <div id="scanout"></div>
+</div>
+<div id="v-dec" hidden><div id="dec"></div></div>
+<p class="mut small" id="src"></p>

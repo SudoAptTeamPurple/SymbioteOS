@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Symbiote Reader</title>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fcf8fc,#150c1d);--ink:light-dark(#22122a,#f3e6f3);--mut:light-dark(#6b5570,#b9a2bd);--line:light-dark(#ead9e8,#372442);--soft:light-dark(#f6ecf5,#21132b);
+--band:#1f1330;--bandink:#f5e4f5;--acc:#c41f80;--accink:light-dark(#85004f,#ff7ab8);--moss:light-dark(#6a2fb0,#b98af0);--mosssoft:light-dark(#efe4fb,#2c1a45);--warn:light-dark(#8a1030,#ff8a9a);--warnsoft:light-dark(#fde6ee,#3a1426)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,Cantarell,sans-serif;overflow-x:clip}
+header.top{background:linear-gradient(120deg,#3a0033 0%,#1f1330 70%);color:var(--bandink);padding:14px clamp(16px,4vw,40px) 18px;app-region:drag}
+header.top *{app-region:no-drag}
+header.top .row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;max-width:1240px;margin:0 auto}
+header.top h1{margin:0;font-size:clamp(26px,4vw,38px);line-height:1.05;font-weight:750;letter-spacing:-.01em}
+header.top .sub{color:#c9a9cb;font-size:14px;margin-top:4px}
+main{max-width:1240px;margin:0 auto;padding:18px clamp(16px,4vw,40px) 48px}
+button,.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:650}
+button.ghost{background:transparent}
+header.top button{background:#2e1a3d;border-color:#4a2d58;color:var(--bandink)}
+header.top button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
+h2{font-size:21px;line-height:1.2;margin:26px 0 10px}
+h3{font-size:17px;margin:18px 0 6px}
+.mut{color:var(--mut)}.small{font-size:14px}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;min-height:44px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.bar>i{display:block;height:100%;background:var(--moss)}
+.task{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.task:first-child{border-top:0}
+.task input[type=checkbox]{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--moss)}
+.task.done span{color:var(--mut);text-decoration:line-through}
+#banner{background:var(--warnsoft);color:var(--ink);border-bottom:1px solid var(--line)}
+#banner .row{max-width:1240px;margin:0 auto;padding:10px clamp(16px,4vw,40px);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;font-size:15px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--band);color:var(--bandink);padding:10px 18px;border-radius:12px;font-size:15px;max-width:90vw;z-index:9}
+.vault{font-size:13px;color:#c9a9cb;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vault code{color:var(--bandink)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+.empty{padding:28px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:14px}
+@media (prefers-reduced-motion:no-preference){.bar>i{transition:width .3s}}
+
+.emb header.top{padding:10px 20px 12px}.emb header.top h1{font-size:24px}.emb main{padding-top:12px}
+header.top .ttl{display:flex;gap:14px;align-items:center}#hicon{width:56px;height:56px;flex:none}.emb #hicon{width:40px;height:40px}
+header.top .sub{color:#d9b8d6}.vault{color:#d9b8d6}
+
+.acct{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;color:#d9b8d6}
+.tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.tbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tbtns input{width:180px}
+.h0{margin:0}
+.drop{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px;border:2px dashed var(--line);border-radius:16px;text-align:center;cursor:pointer;margin-bottom:18px;background:var(--soft)}
+.drop.over{border-color:var(--acc);background:var(--mosssoft)}
+.books{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr))}
+.book{display:flex;flex-direction:column;gap:6px;position:relative}
+.book .open{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:6px;border-radius:12px}
+.book .open:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.cover{aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:linear-gradient(150deg,#85004f,#3a0033 55%,#1f1330);color:#f8e8f6;display:flex;flex-direction:column;justify-content:flex-end;padding:14px;box-shadow:0 6px 18px rgba(31,19,48,.25);position:relative}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover b{font-size:17px;line-height:1.2;overflow-wrap:anywhere;position:relative}.cover small{opacity:.8;position:relative;margin-top:4px}
+.cover .fmt{position:absolute;top:10px;left:10px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:rgba(0,0,0,.35);padding:2px 7px;border-radius:999px}
+.book .t{font-weight:650;line-height:1.25;overflow-wrap:anywhere}.book .a{font-size:13px;color:var(--mut)}
+.book .bar{height:6px}
+.book .rm{align-self:flex-start;font-size:13px;min-height:36px;padding:4px 10px}
+.book .rm.arm{background:var(--warn);border-color:var(--warn);color:#fff}
+
+/* reading */
+body.reading header.top,body.reading #banner,body.reading #lib{display:none}
+#reader{height:100vh;display:flex;flex-direction:column}
+.rbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 12px;background:linear-gradient(120deg,#3a0033 0%,#1f1330 70%);color:var(--bandink)}
+.rbar button{background:transparent;border-color:transparent;color:var(--bandink);min-height:40px;padding:6px 12px}
+.rbar button:hover{background:#2e1a3d}
+.rtitle{display:flex;flex-direction:column;line-height:1.2;min-width:0;padding:0 6px}.rtitle strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}.rtitle span{color:#d9b8d6;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+.sp{flex:1}
+.rbody{flex:1;display:flex;min-height:0}
+#toc{width:280px;flex:none;overflow:auto;border-right:1px solid var(--line);padding:6px 10px 20px;background:var(--soft)}
+#toc h3{margin:10px 6px}
+#toc ol{list-style:none;margin:0;padding:0}
+#toc button{all:unset;display:block;width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:15px;line-height:1.3}
+#toc button:hover{background:var(--mosssoft)}#toc button[aria-current=true]{background:var(--acc);color:#fff;font-weight:650}
+#toc button:focus-visible{outline:3px solid var(--acc)}
+@media (max-width:760px){#toc{position:absolute;z-index:3;top:52px;bottom:130px;left:0;box-shadow:0 10px 30px rgba(0,0,0,.3)}}
+#scroller{flex:1;overflow:auto;scroll-padding:30vh 0}
+#scroller[data-rt=paper]{--pg:#fffdf9;--pk:#22122a;--hl:#f5e1f0;--wd:#c41f80}
+#scroller[data-rt=sepia]{--pg:#f4ecd8;--pk:#3b2b1a;--hl:#e8d3b0;--wd:#85004f}
+#scroller[data-rt=night]{--pg:#150c1d;--pk:#eadbe9;--hl:#3a1f4a;--wd:#ff7ab8}
+#scroller{background:var(--pg);color:var(--pk)}
+#page{max-width:40em;margin:0 auto;padding:36px clamp(18px,5vw,48px) 30px;font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Noto Serif",Georgia,"DejaVu Serif",serif;font-size:var(--fs,20px);line-height:1.7}
+#page h1,#page h2,#page h3,#page h4,#page h5,#page h6{font-family:system-ui,sans-serif;line-height:1.25;margin:1.4em 0 .6em}
+#page h1{font-size:1.6em}#page h2{font-size:1.35em}#page h3,#page h4,#page h5,#page h6{font-size:1.1em}
+#page p{margin:0 0 .9em}
+#page .chtitle{font-family:system-ui,sans-serif;font-size:13px;letter-spacing:.1em;text-transform:uppercase;opacity:.65;margin:0 0 1.2em}
+.s{cursor:pointer;border-radius:4px;transition:background-color .15s}
+.s:hover{background:color-mix(in srgb,var(--hl) 55%,transparent)}
+.s.on{background:var(--hl);box-shadow:0 0 0 3px var(--hl)}
+.s .w.on{background:var(--wd);color:#fff;border-radius:3px;box-shadow:0 0 0 2px var(--wd)}
+.chnav{display:flex;justify-content:space-between;gap:10px;max-width:40em;margin:0 auto;padding:0 clamp(18px,5vw,48px) 40px}
+.chnav button{background:transparent;color:inherit;border-color:color-mix(in srgb,var(--pk) 25%,transparent)}
+
+#player{border-top:1px solid #4a2d58;background:linear-gradient(120deg,#2a0d2a 0%,#1f1330 70%);color:var(--bandink);padding:6px 14px 10px}
+.seekrow{display:flex;gap:10px;align-items:center}.seekrow .small{color:#d9b8d6;white-space:nowrap;min-width:5.5em}.seekrow .small:last-child{text-align:right}
+#seek{flex:1;padding:0;border:0;background:none;accent-color:var(--acc);min-height:28px}
+.ctrl{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+@media (max-width:820px){.ctrl{grid-template-columns:1fr}.now{display:none!important}.opts{justify-content:center!important}}
+.now{display:flex;gap:10px;align-items:center;min-width:0}
+.mini{width:36px;height:54px;flex:none;border-radius:5px;background:linear-gradient(150deg,#85004f,#3a0033);background-size:cover;background-position:center}
+.ntext{display:flex;flex-direction:column;min-width:0;line-height:1.25}.ntext *{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ntext .small{color:#d9b8d6}
+.btns{display:flex;gap:6px;align-items:center;justify-content:center}
+.btns button{display:grid;place-items:center;background:transparent;border-color:transparent;color:var(--bandink);width:46px;height:46px;padding:0;border-radius:50%}
+.btns button:hover{background:#2e1a3d}
+.btns svg{width:22px;height:22px;fill:currentColor;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.btns .playb{width:60px;height:60px;background:var(--acc);color:#fff}.btns .playb:hover{background:#a8186c}.btns .playb svg{width:26px;height:26px;stroke:none}
+.btns .playb.busy{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.6}}
+@media (prefers-reduced-motion:reduce){.btns .playb.busy{animation:none}.s{transition:none}}
+.opts{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+label.inl{display:flex;gap:6px;align-items:center;margin:0;color:#d9b8d6;font-size:14px}
+.opts select{width:auto;max-width:140px;padding:6px 8px;min-height:40px;background:#2e1a3d;color:var(--bandink);border-color:#4a2d58;font-size:15px}
+.opts button{background:#2e1a3d;border-color:#4a2d58;color:var(--bandink);min-height:40px;padding:6px 12px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* voice dialog */
+dialog{border:1px solid var(--line);border-radius:16px;padding:0;background:var(--bg);color:var(--ink);width:min(640px,94vw);max-height:90vh}
+dialog::backdrop{background:rgba(20,8,26,.6)}
+.dlg{padding:18px 20px 16px;overflow:auto;max-height:90vh}
+.dh{display:flex;justify-content:space-between;align-items:center}.dh h2{margin:0}
+.vmsg{background:var(--warnsoft);border-radius:10px;padding:10px 12px}
+.vlist{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.vrow{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.vrow.cur{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.vrow .vn{flex:1}.vrow .vn b{display:block}.vrow .vn span{font-size:13px;color:var(--mut)}
+.vrow button{min-height:38px;padding:6px 12px;font-size:14px}
+.prog{display:flex;flex-direction:column;gap:4px;margin-top:10px}
+.row2{display:flex;gap:8px;margin-top:16px}.row2 input{flex:1}
+#slist select{margin-top:6px}
+section h3 .small{font-weight:400;margin-left:6px}
+body.reading #toast{bottom:140px}
+
+</style></head><body>
+<header class="top"><div class="row"><div class="ttl"><canvas id="hicon" width="112" height="112" aria-hidden="true"></canvas><div><h1>Reader</h1><div class="sub">Import a book, press play, follow along</div></div></div>
+<div class="acct"><span id="vstat"></span><button id="vbtn">Voice settings</button></div></div></header>
+<div id="banner" hidden><div class="row"><span id="bmsg"></span><button id="bbtn" class="pri" hidden></button></div></div>
+
+<main id="lib">
+ <div class="tools"><h2 class="h0">Your books</h2>
+  <div class="tbtns"><input id="filter" type="search" placeholder="Filter" aria-label="Filter books"><button id="imp" class="pri">Import a book</button></div></div>
+ <input id="file" type="file" multiple hidden accept=".epub,.pdf,.txt,.text,.md,.markdown,.html,.htm,.xhtml,application/epub+zip,application/pdf,text/plain,text/markdown,text/html">
+ <div id="drop" class="drop" tabindex="0" role="button" aria-label="Import a book: drop files here or press to choose"><strong>Drop EPUB, PDF, TXT, Markdown or HTML files here</strong><span class="mut small">or press to choose. Books stay on this computer.</span></div>
+ <div id="books" class="books"></div>
+</main>
+
+<div id="reader" hidden>
+ <div class="rbar">
+  <button id="back" class="ghost" aria-label="Back to your books">‹ Books</button>
+  <button id="tocbtn" class="ghost" aria-expanded="false" aria-controls="toc">Contents</button>
+  <div class="rtitle"><strong id="rbook"></strong><span id="rch" class="mut"></span></div>
+  <div class="sp"></div>
+  <button id="fminus" class="ghost" aria-label="Smaller text">A−</button>
+  <button id="fplus" class="ghost" aria-label="Larger text">A+</button>
+  <button id="theme" class="ghost" aria-label="Page colour">Page</button>
+ </div>
+ <div class="rbody">
+  <nav id="toc" hidden aria-label="Contents"><h3>Contents</h3><ol id="tocl"></ol></nav>
+  <div id="scroller" tabindex="-1"><article id="page" aria-live="off"></article>
+   <div class="chnav"><button id="chprev2" class="ghost">‹ Previous chapter</button><button id="chnext2" class="ghost">Next chapter ›</button></div></div>
+ </div>
+ <footer id="player" aria-label="Player">
+  <div class="seekrow"><span id="tpos" class="mut small"></span><input id="seek" type="range" min="0" max="0" value="0" aria-label="Position in chapter"><span id="tpct" class="mut small"></span></div>
+  <div class="ctrl">
+   <div class="now"><div id="ncover" class="mini" aria-hidden="true"></div><div class="ntext"><strong id="nbook"></strong><span id="nch" class="mut small"></span></div></div>
+   <div class="btns">
+    <button id="chprev" class="ic" aria-label="Previous chapter"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5l-9 7 9 7z"/></svg></button>
+    <button id="sback" class="ic" aria-label="Back one sentence"><svg viewBox="0 0 24 24"><path d="M11 6l-7 6 7 6zM20 6l-7 6 7 6z"/></svg></button>
+    <button id="play" class="playb" aria-label="Play"><svg id="iplay" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg><svg id="ipause" viewBox="0 0 24 24" hidden><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+    <button id="snext" class="ic" aria-label="Forward one sentence"><svg viewBox="0 0 24 24"><path d="M4 6l7 6-7 6zM13 6l7 6-7 6z"/></svg></button>
+    <button id="chnext" class="ic" aria-label="Next chapter"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l9 7-9 7z"/></svg></button>
+   </div>
+   <div class="opts">
+    <label class="inl">Speed <select id="rate" aria-label="Reading speed"></select></label>
+    <label class="inl">Sleep <select id="sleep" aria-label="Sleep timer"><option value="">Off</option><option value="10">10 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="60">1 hour</option><option value="ch">End of chapter</option></select></label>
+    <button id="vbtn2" class="ghost" aria-label="Voice settings"><span id="vname">Voice</span></button>
+   </div>
+  </div>
+ </footer>
+</div>
+
+<dialog id="vdlg" aria-labelledby="vdh"><div class="dlg">
+ <div class="dh"><h2 id="vdh">Voice</h2><button id="vclose" class="ghost" aria-label="Close">Close</button></div>
+ <p id="vmsg" class="vmsg" hidden></p>
+ <section><h3>Natural voices <span class="mut small">Piper, runs on this computer</span></h3>
+  <div id="pstate"></div>
+  <div id="plist" class="vlist"></div>
+  <div id="pprog" class="prog" hidden><div class="bar"><i id="pbar"></i></div><span id="ptxt" class="small mut"></span></div>
+ </section>
+ <section><h3>System voices <span class="mut small">voices already on this computer</span></h3>
+  <div id="slist"></div>
+ </section>
+ <div class="row2"><input id="sample" value="The quiet orchid opened at dusk, and the whole garden seemed to listen." aria-label="Text to try the voice with"><button id="vtest" class="pri">Try voice</button></div>
+ <p class="mut small">The one-time downloads come from the Piper project (github.com/rhasspy/piper) and its voice library (huggingface.co/rhasspy/piper-voices) into <code id="pdir">~/.local/share/symbiote-reader</code>. After that, reading aloud works offline and your books never leave this computer.</p>
+</div></dialog>
+<div id="toast" hidden role="status"></div>
+
+<script>
+// SymbioteOS orchid app icons: a plum tile with faint mycelium strands, a glowing node and one light glyph.
+const ORCHID = { ink: '#f8e8f6', soft: 'rgba(248,232,246,.55)', berry: '#e0359a', red: '#ff4f6d', violet: '#b98af0' };
+function orchidTile(g, S = 256) {
+  const k = S / 256; g.save(); g.scale(k, k);
+  const r = 56, m = 8;
+  g.beginPath(); g.moveTo(m + r, m); g.arcTo(256 - m, m, 256 - m, 256 - m, r); g.arcTo(256 - m, 256 - m, m, 256 - m, r); g.arcTo(m, 256 - m, m, m, r); g.arcTo(m, m, 256 - m, m, r); g.closePath();
+  const bg = g.createLinearGradient(0, 0, 256, 256); bg.addColorStop(0, '#85004f'); bg.addColorStop(.45, '#3a0033'); bg.addColorStop(1, '#1f1330');
+  g.fillStyle = bg; g.fill(); g.save(); g.clip();
+  const gl = g.createRadialGradient(70, 60, 4, 70, 60, 170); gl.addColorStop(0, 'rgba(224,53,154,.45)'); gl.addColorStop(1, 'rgba(224,53,154,0)'); g.fillStyle = gl; g.fillRect(0, 0, 256, 256);
+  g.lineCap = 'round'; g.strokeStyle = 'rgba(185,138,240,.22)'; g.lineWidth = 2.5;
+  for (const [a, b, c, d] of [[[-10, 210], [60, 170], [120, 230], [270, 180]], [[0, 120], [40, 90], [30, 40], [90, -10]], [[180, 270], [200, 210], [250, 190], [270, 120]]]) { g.beginPath(); g.moveTo(...a); g.bezierCurveTo(...b, ...c, ...d); g.stroke(); }
+  g.restore(); g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.10)'; g.stroke();
+  return () => g.restore();
+}
+function glow(g, x, y, r, c = ORCHID.red) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r * 3); gr.addColorStop(0, c); gr.addColorStop(.35, c + '88'); gr.addColorStop(1, c + '00');
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r * 3, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, r * .55, 0, 7); g.fill();
+}
+const ICONS = {
+  journal(g) { // open page with three ticked lines and a rising sun
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.roundRect(62, 52, 132, 156, 16); g.fill();
+    g.fillStyle = I.berry; g.beginPath(); g.arc(128, 98, 16, 0, 7); g.fill(); g.strokeStyle = I.berry; g.lineWidth = 6; for (let a = 0; a < 8; a++) { const c = Math.cos(a * Math.PI / 4), d = Math.sin(a * Math.PI / 4); g.beginPath(); g.moveTo(128 + c * 24, 98 + d * 24); g.lineTo(128 + c * 31, 98 + d * 31); g.stroke(); }
+    g.strokeStyle = I.berry; g.lineWidth = 9; [140, 164, 188].forEach((y, i) => { g.beginPath(); g.moveTo(84, y - 2); g.lineTo(90, y + 4); g.lineTo(100, y - 8); g.stroke(); g.strokeStyle = '#3a0033'; g.lineWidth = 8; g.beginPath(); g.moveTo(114, y - 2); g.lineTo(i === 2 ? 150 : 172, y - 2); g.stroke(); g.strokeStyle = I.berry; g.lineWidth = 9; });
+    glow(g, 194, 58, 9);
+  },
+  protocols(g) { // checklist with a play head
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    [72, 128, 184].forEach((y, i) => { g.lineWidth = 10; g.strokeStyle = i < 2 ? I.violet : I.ink; g.strokeRect(54, y - 20, 40, 40);
+      if (i < 2) { g.strokeStyle = I.ink; g.beginPath(); g.moveTo(62, y); g.lineTo(72, y + 10); g.lineTo(88, y - 12); g.stroke(); }
+      g.strokeStyle = i < 2 ? I.soft : I.ink; g.lineWidth = 12; g.beginPath(); g.moveTo(i === 2 ? 132 : 116, y); g.lineTo(204, y); g.stroke(); });
+    g.fillStyle = I.red; g.beginPath(); g.moveTo(124, 184); g.lineTo(106, 170); g.lineTo(106, 198); g.closePath(); g.fill();
+  },
+  network(g) { // a strand through phases, the current one glowing
+    const I = ORCHID; g.lineCap = 'round'; g.lineWidth = 9; g.strokeStyle = I.soft;
+    const P = [[52, 190], [100, 150], [150, 124], [204, 70]];
+    g.beginPath(); g.moveTo(...P[0]); g.bezierCurveTo(80, 160, 120, 150, 150, 124); g.bezierCurveTo(176, 102, 186, 86, 204, 70); g.stroke();
+    g.strokeStyle = I.violet; g.lineWidth = 9; g.beginPath(); g.moveTo(...P[0]); g.bezierCurveTo(70, 170, 86, 158, 100, 150); g.stroke();
+    P.forEach(([x, y], i) => { if (i === 2) return glow(g, x, y, 14); g.fillStyle = i < 2 ? I.violet : I.ink; g.beginPath(); g.arc(x, y, 15, 0, 7); g.fill(); });
+  },
+  clipper(g) { // a tray catching a falling bookmark
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.moveTo(48, 150); g.lineTo(90, 150); g.lineTo(104, 172); g.lineTo(152, 172); g.lineTo(166, 150); g.lineTo(208, 150); g.lineTo(208, 200); g.quadraticCurveTo(208, 212, 196, 212); g.lineTo(60, 212); g.quadraticCurveTo(48, 212, 48, 200); g.closePath(); g.fill();
+    g.fillStyle = I.berry; g.beginPath(); g.moveTo(104, 44); g.lineTo(152, 44); g.lineTo(152, 136); g.lineTo(128, 116); g.lineTo(104, 136); g.closePath(); g.fill();
+    glow(g, 200, 56, 8);
+  },
+  mailroute(g) { // envelope whose line splits to two folders
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.roundRect(36, 74, 112, 80, 12); g.fill();
+    g.strokeStyle = '#3a0033'; g.lineWidth = 8; g.beginPath(); g.moveTo(46, 86); g.lineTo(92, 120); g.lineTo(138, 86); g.stroke();
+    g.strokeStyle = I.berry; g.lineWidth = 10; g.beginPath(); g.moveTo(150, 114); g.lineTo(170, 114); g.bezierCurveTo(186, 114, 186, 70, 202, 70); g.moveTo(170, 114); g.bezierCurveTo(186, 114, 186, 178, 202, 178); g.stroke();
+    g.fillStyle = I.violet; g.beginPath(); g.arc(210, 70, 14, 0, 7); g.fill(); glow(g, 210, 178, 12);
+  },
+  projects(g) { // staggered timeline bars and a deadline marker
+    const I = ORCHID; g.lineCap = 'round';
+    [[52, 76, 96, I.violet], [84, 124, 104, I.ink], [120, 172, 72, I.berry]].forEach(([x, y, w, c]) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y - 15, w, 30, 15); g.fill(); });
+    g.strokeStyle = I.soft; g.lineWidth = 5; g.setLineDash([2, 12]); g.beginPath(); g.moveTo(206, 48); g.lineTo(206, 214); g.stroke(); g.setLineDash([]);
+    g.fillStyle = I.red; g.beginPath(); g.moveTo(206, 194); g.lineTo(222, 210); g.lineTo(206, 226); g.lineTo(190, 210); g.closePath(); g.fill();
+  },
+  notes(g) { // linked notes: a small graph with one glowing note
+    const I = ORCHID, P = [[74, 172], [124, 74], [186, 140], [120, 200]]; g.lineCap = 'round';
+    g.strokeStyle = I.soft; g.lineWidth = 9; [[0, 1], [1, 2], [2, 3], [3, 0], [1, 3]].forEach(([a, b]) => { g.beginPath(); g.moveTo(...P[a]); g.lineTo(...P[b]); g.stroke(); });
+    P.forEach(([x, y], i) => { if (i === 1) return glow(g, x, y, 15, ORCHID.berry); g.fillStyle = i === 2 ? I.violet : I.ink; g.beginPath(); g.arc(x, y, 19, 0, 7); g.fill(); });
+  },
+  mail(g) { // calendar page with an envelope tucked in front
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.roundRect(48, 54, 140, 124, 16); g.fill();
+    g.fillStyle = I.berry; g.beginPath(); g.roundRect(48, 54, 140, 34, [16, 16, 0, 0]); g.fill();
+    g.fillStyle = '#3a0033'; g.fillRect(78, 40, 12, 30); g.fillRect(146, 40, 12, 30);
+    g.fillStyle = 'rgba(58,0,51,.55)'; for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) g.fillRect(64 + c * 30, 102 + r * 28, 18, 14);
+    g.fillStyle = I.violet; g.beginPath(); g.roundRect(118, 138, 100, 70, 10); g.fill();
+    g.strokeStyle = '#1f1330'; g.lineWidth = 7; g.beginPath(); g.moveTo(128, 148); g.lineTo(168, 176); g.lineTo(208, 148); g.stroke();
+    glow(g, 206, 52, 8);
+  },
+};
+function orchidIcon(name, S = 256) {
+  const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  const done = orchidTile(g, S); ICONS[name](g); done();
+  return c;
+}
+
+// Symbiote Code: angle brackets around a glowing slash, a strand running into the node.
+ICONS.code = function (g) {
+  const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+  g.lineWidth = 20; g.strokeStyle = I.ink;
+  g.beginPath(); g.moveTo(96, 74); g.lineTo(46, 128); g.lineTo(96, 182); g.stroke();
+  g.beginPath(); g.moveTo(160, 74); g.lineTo(210, 128); g.lineTo(160, 182); g.stroke();
+  g.strokeStyle = I.violet; g.lineWidth = 16; g.beginPath(); g.moveTo(144, 64); g.lineTo(112, 192); g.stroke();
+  g.strokeStyle = I.soft; g.lineWidth = 4; g.beginPath(); g.moveTo(112, 192); g.bezierCurveTo(120, 220, 170, 214, 196, 204); g.stroke();
+  glow(g, 198, 202, 10, ORCHID.berry);
+};
+
+// Symbiote Drive: a cloud holding a small padlock, a strand running out to a glowing node.
+ICONS.drive = function (g) {
+  const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+  g.fillStyle = I.ink; g.beginPath();
+  g.moveTo(70, 172); g.bezierCurveTo(40, 172, 34, 128, 66, 120); g.bezierCurveTo(66, 84, 112, 70, 132, 96);
+  g.bezierCurveTo(146, 70, 196, 76, 194, 116); g.bezierCurveTo(226, 118, 228, 172, 192, 172); g.closePath(); g.fill();
+  g.fillStyle = I.berry; g.beginPath(); g.roundRect(106, 128, 46, 36, 7); g.fill();
+  g.strokeStyle = I.berry; g.lineWidth = 8; g.beginPath(); g.arc(129, 128, 14, Math.PI, 0); g.stroke();
+  g.fillStyle = I.ink; g.beginPath(); g.arc(129, 144, 5, 0, 7); g.fill();
+  g.strokeStyle = I.violet; g.lineWidth = 8; g.beginPath(); g.moveTo(129, 172); g.bezierCurveTo(129, 200, 170, 196, 190, 206); g.stroke();
+  glow(g, 194, 208, 10, ORCHID.berry);
+};
+
+// Docs & Sheets: a page with text lines overlapping a small grid, a strand to a glowing node.
+ICONS.docs = function (g) {
+  const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+  g.fillStyle = I.ink; g.beginPath(); g.roundRect(50, 44, 104, 136, 14); g.fill();
+  g.strokeStyle = '#3a0033'; g.lineWidth = 8; [78, 100, 122].forEach((y, i) => { g.beginPath(); g.moveTo(70, y); g.lineTo(i === 2 ? 112 : 134, y); g.stroke(); });
+  g.fillStyle = I.violet; g.beginPath(); g.roundRect(112, 112, 100, 88, 12); g.fill();
+  g.strokeStyle = '#1f1330'; g.lineWidth = 5; g.beginPath(); g.moveTo(112, 141); g.lineTo(212, 141); g.moveTo(112, 170); g.lineTo(212, 170); g.moveTo(145, 112); g.lineTo(145, 200); g.moveTo(178, 112); g.lineTo(178, 200); g.stroke();
+  g.fillStyle = I.berry; g.fillRect(148, 144, 27, 23);
+  g.strokeStyle = I.soft; g.lineWidth = 4; g.beginPath(); g.moveTo(80, 180); g.bezierCurveTo(80, 214, 120, 222, 150, 222); g.stroke();
+  glow(g, 66, 214, 9, ORCHID.berry);
+};
+
+// Symbiote Reader: an open book with sound waves rising from it.
+ICONS.reader = function (g) {
+  const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+  g.fillStyle = I.ink;
+  g.beginPath(); g.moveTo(128, 120); g.bezierCurveTo(104, 104, 72, 100, 44, 106); g.lineTo(44, 204); g.bezierCurveTo(72, 198, 104, 202, 128, 218); g.closePath(); g.fill();
+  g.fillStyle = I.violet;
+  g.beginPath(); g.moveTo(128, 120); g.bezierCurveTo(152, 104, 184, 100, 212, 106); g.lineTo(212, 204); g.bezierCurveTo(184, 198, 152, 202, 128, 218); g.closePath(); g.fill();
+  g.strokeStyle = '#3a0033'; g.lineWidth = 6; [134, 154, 174].forEach(y => { g.beginPath(); g.moveTo(60, y - 6); g.bezierCurveTo(80, y - 10, 100, y - 6, 114, y + 2); g.stroke(); });
+  g.strokeStyle = '#1f1330'; [134, 154, 174].forEach(y => { g.beginPath(); g.moveTo(142, y + 2); g.bezierCurveTo(156, y - 6, 176, y - 10, 196, y - 6); g.stroke(); });
+  g.strokeStyle = I.berry; g.lineWidth = 9;
+  [[24, .9], [44, .75], [64, .6]].forEach(([r, a]) => { g.globalAlpha = a; g.beginPath(); g.arc(128, 96, r, Math.PI * 1.22, Math.PI * 1.78); g.stroke(); });
+  g.globalAlpha = 1; glow(g, 128, 92, 9);
+};
+
+// Turns an imported file into a book: { title, author, cover, format, chapters: [{ title, blocks: [{ h, text }] }] }.
+// EPUB (own zip reader), PDF (bundled pdf.js), TXT, Markdown and HTML. Nothing leaves the computer.
+const Parse = (() => {
+  const dec = new TextDecoder();
+  const clean = s => s.replace(/­/g, '').replace(/[\s ]+/g, ' ').trim();
+
+  /* ---------- zip ---------- */
+  async function inflate(b) {
+    const s = new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new Uint8Array(await new Response(s).arrayBuffer());
+  }
+  async function unzip(buf) {
+    const u = new Uint8Array(buf), v = new DataView(buf), out = new Map();
+    let e = u.length - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < 0) throw new Error('This EPUB file is damaged (no zip directory found).');
+    let n = v.getUint16(e + 10, true), p = v.getUint32(e + 16, true);
+    for (let i = 0; i < n; i++) {
+      if (v.getUint32(p, true) !== 0x02014b50) break;
+      const meth = v.getUint16(p + 10, true), csize = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), off = v.getUint32(p + 42, true);
+      const name = dec.decode(u.subarray(p + 46, p + 46 + nl));
+      const lnl = v.getUint16(off + 26, true), lxl = v.getUint16(off + 28, true), start = off + 30 + lnl + lxl;
+      const raw = u.subarray(start, start + csize);
+      out.set(name, meth === 0 ? raw : meth === 8 ? () => inflate(raw) : null);
+      p += 46 + nl + xl + cl;
+    }
+    return { has: k => out.has(k), async get(k) { let x = out.get(k); if (typeof x === 'function') { x = await x(); out.set(k, x); } return x || null; } };
+  }
+
+  /* ---------- HTML -> blocks ---------- */
+  const BLOCK = 'h1,h2,h3,h4,h5,h6,p,li,blockquote,pre,dd,dt,figcaption,td,th,div,section,article,aside';
+  function htmlBlocks(doc) {
+    const body = doc.body || doc.documentElement; if (!body) return [];
+    body.querySelectorAll('script,style,noscript,nav[epub\\:type=toc],rt').forEach(x => x.remove());
+    body.querySelectorAll('br').forEach(b => b.replaceWith(' '));
+    const out = [];
+    const all = [...body.querySelectorAll(BLOCK)];
+    const leaf = all.filter(el => !el.querySelector(BLOCK));
+    // text sitting directly in a container next to blocks would be lost; treat the body itself as a leaf when nothing matched
+    const els = leaf.length ? leaf : [body];
+    for (const el of els) {
+      const t = clean(el.textContent || ''); if (!t) continue;
+      const h = /^H[1-6]$/i.test(el.tagName) ? +el.tagName[1] : 0;
+      out.push(h ? { h, text: t } : { text: t });
+    }
+    return out;
+  }
+  function parseXml(s, type) {
+    const P = new DOMParser();
+    let d = P.parseFromString(s, type || 'application/xhtml+xml');
+    if (d.querySelector('parsererror')) d = P.parseFromString(s, 'text/html');
+    return d;
+  }
+  const resolve = (base, href) => { try { return decodeURIComponent(new URL(href, 'http://x/' + base).pathname.slice(1)); } catch { return href; } };
+
+  /* ---------- EPUB ---------- */
+  async function epub(buf, name) {
+    const z = await unzip(buf);
+    const txt = async k => { const b = await z.get(k); return b ? dec.decode(b) : null; };
+    const cont = await txt('META-INF/container.xml'); if (!cont) throw new Error('This file is not an EPUB book (container.xml missing).');
+    const opfPath = parseXml(cont, 'application/xml').querySelector('rootfile')?.getAttribute('full-path');
+    const opfTxt = opfPath && await txt(opfPath); if (!opfTxt) throw new Error('This EPUB has no package file.');
+    const opf = parseXml(opfTxt, 'application/xml');
+    const q = (sel) => [...opf.getElementsByTagName('*')].filter(e => e.localName === sel);
+    const title = clean(q('title')[0]?.textContent || '') || name.replace(/\.[^.]+$/, '');
+    const author = q('creator').map(e => clean(e.textContent)).filter(Boolean).join(', ');
+    const man = new Map(); for (const it of q('item')) man.set(it.getAttribute('id'), { href: resolve(opfPath, it.getAttribute('href')), type: it.getAttribute('media-type') || '', props: it.getAttribute('properties') || '' });
+    const spine = q('itemref').map(r => man.get(r.getAttribute('idref'))).filter(Boolean);
+    // chapter names from the EPUB 3 nav or the EPUB 2 ncx
+    const toc = new Map();
+    const navItem = [...man.values()].find(m => /\bnav\b/.test(m.props));
+    if (navItem) { const nd = parseXml(await txt(navItem.href) || ''); const nav = [...nd.querySelectorAll('nav')].find(n => /toc/.test(n.getAttribute('epub:type') || n.getAttributeNS?.('http://www.idpf.org/2007/ops', 'type') || '')) || nd.querySelector('nav'); nav?.querySelectorAll('a[href]').forEach(a => { const k = resolve(navItem.href, a.getAttribute('href')).split('#')[0]; if (!toc.has(k)) toc.set(k, clean(a.textContent)); }); }
+    const ncxItem = [...man.values()].find(m => m.type === 'application/x-dtbncx+xml');
+    if (!toc.size && ncxItem) { const nd = parseXml(await txt(ncxItem.href) || '', 'application/xml'); [...nd.getElementsByTagName('navPoint')].forEach(np => { const src = np.getElementsByTagName('content')[0]?.getAttribute('src'); const lab = np.getElementsByTagName('text')[0]?.textContent; if (src) { const k = resolve(ncxItem.href, src).split('#')[0]; if (!toc.has(k)) toc.set(k, clean(lab || '')); } }); }
+    const chapters = [];
+    for (const it of spine) {
+      if (!/html|xml/.test(it.type) && !/\.x?html?$/i.test(it.href)) continue;
+      const s = await txt(it.href); if (!s) continue;
+      const blocks = htmlBlocks(parseXml(s));
+      if (!blocks.length || (blocks.length === 1 && blocks[0].text.length < 3)) continue;
+      const t = toc.get(it.href) || blocks.find(b => b.h)?.text || '';
+      chapters.push({ title: t.slice(0, 120) || 'Section ' + (chapters.length + 1), blocks });
+    }
+    if (!chapters.length) throw new Error('No readable text was found in this EPUB. It may be image-only or protected with DRM.');
+    // cover
+    let cover = null;
+    const metaCover = q('meta').find(m => m.getAttribute('name') === 'cover')?.getAttribute('content');
+    const cv = [...man.values()].find(m => /cover-image/.test(m.props)) || (metaCover && man.get(metaCover)) || [...man.values()].find(m => /^image\//.test(m.type) && /cover/i.test(m.href));
+    if (cv) { try { const b = await z.get(cv.href); if (b) cover = await thumb(new Blob([b], { type: cv.type || 'image/jpeg' })); } catch { } }
+    return { title, author, cover, format: 'epub', chapters };
+  }
+  async function thumb(blob) {
+    const bm = await createImageBitmap(blob); const W = 320, k = Math.min(1, W / bm.width);
+    const c = document.createElement('canvas'); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k);
+    c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .82);
+  }
+
+  /* ---------- PDF ---------- */
+  let pdfjs = null;
+  async function loadPdfjs() {
+    if (pdfjs) return pdfjs;
+    const base = new URL('.', location.href).href;
+    pdfjs = await import(base + 'pdf.min.js');
+    pdfjs.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.js';
+    return pdfjs;
+  }
+  async function pdf(buf, name, progress) {
+    const lib = await loadPdfjs();
+    const doc = await lib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false, disableFontFace: true, useSystemFonts: false }).promise;
+    const meta = await doc.getMetadata().catch(() => ({}));
+    const title = clean(meta?.info?.Title || '') || name.replace(/\.[^.]+$/, '');
+    const author = clean(meta?.info?.Author || '');
+    const pages = [];
+    for (let i = 1; i <= doc.numPages; i++) {
+      const pg = await doc.getPage(i), tc = await pg.getTextContent();
+      const lines = []; let cur = '', y = null, hgt = 0;
+      for (const it of tc.items) {
+        if (typeof it.str !== 'string') continue;
+        if (y === null) y = it.transform[5];
+        cur += it.str; hgt = Math.max(hgt, it.height || 0);
+        if (it.hasEOL) { lines.push({ t: cur, y, h: hgt }); cur = ''; y = null; hgt = 0; }
+      }
+      if (cur.trim()) lines.push({ t: cur, y: y ?? 0, h: hgt });
+      pages.push(linesToBlocks(lines));
+      pg.cleanup(); progress?.(i / doc.numPages);
+    }
+    // chapters: top level of the outline, or ten pages each
+    let marks = [];
+    try {
+      const ol = await doc.getOutline();
+      for (const o of ol || []) {
+        let dest = o.dest; if (typeof dest === 'string') dest = await doc.getDestination(dest);
+        if (Array.isArray(dest) && dest[0]) { const pi = await doc.getPageIndex(dest[0]).catch(() => null); if (pi !== null) marks.push({ p: pi, title: clean(o.title || '') }); }
+      }
+    } catch { }
+    marks = marks.filter((m, i, a) => i === 0 || m.p > a[i - 1].p);
+    if (!marks.length || marks[0].p > 0) marks.unshift({ p: 0, title: marks.length ? 'Opening' : '' });
+    const chapters = [];
+    if (marks.length > 1) {
+      marks.forEach((m, i) => { const end = i + 1 < marks.length ? marks[i + 1].p : pages.length; const blocks = pages.slice(m.p, end).flat(); if (blocks.length) chapters.push({ title: m.title || 'Section ' + (i + 1), blocks }); });
+    } else if (pages.flat().filter(b => b.h).length > 1 && byHeadings(pages.flat()).length > 1) {
+      chapters.push(...byHeadings(pages.flat()));
+    } else {
+      for (let s = 0; s < pages.length; s += 10) { const blocks = pages.slice(s, s + 10).flat(); if (blocks.length) chapters.push({ title: `Pages ${s + 1}–${Math.min(s + 10, pages.length)}`, blocks }); }
+    }
+    doc.destroy();
+    if (!chapters.length) throw new Error('This PDF has no text layer (it may be scanned pages). Run it through OCR first, then import it again.');
+    return { title, author, cover: null, format: 'pdf', chapters };
+  }
+  function linesToBlocks(lines) {
+    lines = lines.map(l => ({ ...l, t: l.t.replace(/\s+/g, ' ').trim() })).filter(l => l.t && !/^(page\s*)?\d{1,4}$/i.test(l.t));
+    if (!lines.length) return [];
+    const gaps = []; for (let i = 1; i < lines.length; i++) { const g = Math.abs(lines[i - 1].y - lines[i].y); if (g > 0) gaps.push(g); }
+    gaps.sort((a, b) => a - b); const med = gaps[Math.floor(gaps.length / 2)] || 12;
+    const maxLen = Math.max(...lines.map(l => l.t.length));
+    const hs = lines.map(l => l.h).filter(Boolean).sort((a, b) => a - b), medH = hs[Math.floor(hs.length / 2)] || 0;
+    const blocks = []; let para = '';
+    const flush = () => { const t = clean(para); if (t) blocks.push({ text: t }); para = ''; };
+    lines.forEach((l, i) => {
+      if (medH && l.h > medH * 1.2 && l.t.length < 120) { // bigger type: a heading of its own
+        flush(); const prev = blocks[blocks.length - 1], lv = l.h > medH * 1.6 ? 1 : 2;
+        if (prev?.h === lv && Math.abs(lines[i - 1]?.y - l.y) < l.h * 1.6) prev.text += ' ' + l.t; else blocks.push({ h: lv, text: l.t });
+        return;
+      }
+      if (para) { if (para.endsWith('-') && /^[a-z]/.test(l.t)) para = para.slice(0, -1) + l.t; else para += ' ' + l.t; } else para = l.t;
+      const nx = lines[i + 1]; if (!nx) return;
+      const gap = Math.abs(l.y - nx.y);
+      const shortEnd = l.t.length < maxLen * .7 && /[.!?:"”’)]$/.test(l.t);
+      if (gap > med * 1.45 || shortEnd) flush();
+    });
+    flush(); return blocks;
+  }
+
+  /* ---------- plain text, Markdown, HTML ---------- */
+  const CHAP = /^(chapter|part|book|prologue|epilogue|section)\b[\s\dIVXLCDM.:-]*.*$/i;
+  function text(s, name, md) {
+    s = s.replace(/^﻿/, '').replace(/\r\n?/g, '\n');
+    const paras = s.split(/\n\s*\n/);
+    const blocks = [];
+    for (let p of paras) {
+      p = p.trim(); if (!p) continue;
+      if (md) {
+        if (/^```/.test(p)) p = p.replace(/^```.*\n?|```$/g, '');
+        const hm = p.match(/^(#{1,6})\s+(.*)$/m);
+        if (hm && p.split('\n').length === 1) { blocks.push({ h: hm[1].length, text: mdInline(hm[2]) }); continue; }
+        for (const line of p.split('\n')) { const h = line.match(/^(#{1,6})\s+(.*)$/); if (h) { blocks.push({ h: h[1].length, text: mdInline(h[2]) }); p = p.replace(line, ''); } }
+        p = p.split('\n').map(l => l.replace(/^\s*([-*+]|\d+\.)\s+(\[[ xX]\]\s*)?/, '').replace(/^>\s?/, '')).join(' ');
+        p = mdInline(p); if (!p) continue;
+        blocks.push({ text: p }); continue;
+      }
+      const one = clean(p);
+      if (p.split('\n').length <= 2 && one.length < 80 && CHAP.test(one)) blocks.push({ h: 2, text: one }); else blocks.push({ text: one });
+    }
+    return { title: (md && blocks.find(b => b.h === 1)?.text) || name.replace(/\.[^.]+$/, ''), author: '', cover: null, format: md ? 'md' : 'txt', chapters: byHeadings(blocks) };
+  }
+  const mdInline = s => clean(s.replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\[\[([^\]|]*)\|?([^\]]*)\]\]/g, (m, a, b) => b || a).replace(/[*_~`]{1,3}([^*_~`]+)[*_~`]{1,3}/g, '$1').replace(/<[^>]+>/g, ''));
+  function html(s, name) {
+    const d = new DOMParser().parseFromString(s, 'text/html');
+    const t = clean(d.querySelector('title')?.textContent || '');
+    const blocks = htmlBlocks(d);
+    return { title: t || blocks.find(b => b.h === 1)?.text || name.replace(/\.[^.]+$/, ''), author: clean(d.querySelector('meta[name=author]')?.content || ''), cover: null, format: 'html', chapters: byHeadings(blocks) };
+  }
+  // split a flat list of blocks into chapters at the top heading level used, or every 120 paragraphs
+  function byHeadings(blocks) {
+    if (!blocks.length) throw new Error('This file has no text to read.');
+    const lv = Math.min(...blocks.filter(b => b.h).map(b => b.h), 9);
+    const cut = lv < 9 && blocks.filter(b => b.h === lv).length > 1 ? lv : null;
+    const ch = []; let cur = null;
+    for (const b of blocks) {
+      if (cut && b.h === cut) { cur = { title: b.text.slice(0, 120), blocks: [b] }; ch.push(cur); continue; }
+      if (!cur || (!cut && cur.blocks.length >= 120)) { cur = { title: cut ? 'Opening' : 'Part ' + (ch.length + 1), blocks: [] }; ch.push(cur); }
+      cur.blocks.push(b);
+    }
+    if (ch.length === 1 && !cut) ch[0].title = 'Text';
+    return ch.filter(c => c.blocks.length);
+  }
+
+  async function file(f, progress) {
+    const ext = (f.name.match(/\.([^.]+)$/)?.[1] || '').toLowerCase();
+    if (ext === 'epub') return epub(await f.arrayBuffer(), f.name);
+    if (ext === 'pdf') return pdf(await f.arrayBuffer(), f.name, progress);
+    if (ext === 'md' || ext === 'markdown') return text(await f.text(), f.name, true);
+    if (ext === 'html' || ext === 'htm' || ext === 'xhtml') return html(await f.text(), f.name);
+    if (ext === 'txt' || ext === 'text' || !ext || f.type.startsWith('text/')) return text(await f.text(), f.name, false);
+    throw new Error('Reader opens EPUB, PDF, TXT, Markdown and HTML files. "' + f.name + '" is none of these.');
+  }
+  return { file, text, html, epub, unzip };
+})();
+
+// Voices. Two engines, both on this computer:
+//  - Piper: natural neural voices, run as one long-lived `piper` process from ~/.local/share/symbiote-reader
+//    (fetched once, on request, from the Piper project's GitHub release and its voice library).
+//  - System: the browser's speechSynthesis, local voices only (online "Google"/"Microsoft … Online" voices are hidden
+//    because they send the text away).
+const PIPER_REL = 'https://github.com/rhasspy/piper/releases/download/2023.11.14-2/piper_linux_';
+const HF = 'https://huggingface.co/rhasspy/piper-voices/resolve/main/';
+const PIPER_VOICES = [
+  { id: 'en_US-lessac-medium', label: 'Lessac', note: 'US English, clear and even', mb: 63 },
+  { id: 'en_US-amy-medium', label: 'Amy', note: 'US English, warm', mb: 63 },
+  { id: 'en_US-ryan-high', label: 'Ryan', note: 'US English, deep, best quality', mb: 116 },
+  { id: 'en_US-hfc_female-medium', label: 'Hazel', note: 'US English, bright', mb: 63 },
+  { id: 'en_US-hfc_male-medium', label: 'Hal', note: 'US English, relaxed', mb: 63 },
+  { id: 'en_GB-alba-medium', label: 'Alba', note: 'Scottish English', mb: 63 },
+  { id: 'en_GB-northern_english_male-medium', label: 'Northern', note: 'Northern English', mb: 63 },
+];
+const voiceUrl = id => { const [lang, name, q] = id.split('-'); return HF + lang.split('_')[0] + '/' + lang + '/' + name + '/' + q + '/' + id + '.onnx'; };
+
+const Piper = {
+  dk: null, dir: '', proc: null, model: '', buf: '', err: '', waiters: [], queue: Promise.resolve(),
+  init(dk, home) { this.dk = dk; this.dir = home + '/.local/share/symbiote-reader'; },
+  get bin() { return (conf.piperBin || this.dir + '/piper/piper'); },
+  async installed() { return !!this.dk && this.dk.fs.exists(this.bin); },
+  async voices() { // every downloaded voice, ours or one the person dropped in
+    if (!this.dk) return [];
+    const ents = await this.dk.fs.readdir(this.dir + '/voices').catch(() => []);
+    const names = new Set(ents.map(e => e.name));
+    return ents.filter(e => e.name.endsWith('.onnx') && names.has(e.name + '.json')).map(e => e.name.slice(0, -5));
+  },
+  spk: new Map(), // voice id -> { style name: speaker id } for voices with several speakers
+  bad: new Map(), // voice id -> true when its config needs the newer Piper (multi-character phonemes, e.g. Cori)
+  async compatible(id) {
+    if (!this.bad.has(id)) {
+      let ok = true;
+      try { const c = JSON.parse(await this.dk.fs.readFile(this.dir + '/voices/' + id + '.onnx.json', 'utf8')); ok = !Object.keys(c.phoneme_id_map || {}).some(k => [...k].length !== 1); if ((c.num_speakers || 1) > 1) this.spk.set(id, c.speaker_id_map && Object.keys(c.speaker_id_map).length ? c.speaker_id_map : Object.fromEntries([...Array(c.num_speakers).keys()].map(i => ['Speaker ' + (i + 1), i]))); } catch { }
+      this.bad.set(id, !ok);
+    }
+    return !this.bad.get(id);
+  },
+  run(script, args, onLine) { // fixed scripts only, values passed as positional arguments
+    return new Promise((res, rej) => {
+      let p; try { p = this.dk.childProcess.spawn('bash', ['-c', script, 'symbiote-reader', ...args]); } catch (e) { return rej(e); }
+      let err = '';
+      const feed = d => { err = (err + d).slice(-3000); const m = String(d).match(/(\d{1,3}(?:[.,]\d)?)\s*%/g); if (m && onLine) onLine(parseFloat(m[m.length - 1].replace(',', '.'))); };
+      p.stdout.on('data', feed); p.stderr.on('data', feed);
+      p.on('error', rej);
+      p.on('exit', c => c === 0 ? res() : rej(new Error((err.split(/[\r\n]/).map(s => s.replace(/[#=O-]{3,}.*$/, '').trim()).filter(Boolean).pop() || 'stopped') + ' (code ' + c + ')')));
+    });
+  },
+  GET: 'get(){ if command -v curl >/dev/null 2>&1; then curl -fL --retry 2 --progress-bar -o "$2" "$1"; elif command -v wget >/dev/null 2>&1; then wget -q --show-progress --progress=bar:force -O "$2" "$1"; else echo "Neither curl nor wget is installed. Install one: sudo apt install curl" >&2; exit 4; fi; }; ',
+  installEngine(progress) {
+    return this.run('set -e; ' + this.GET + 'D="$1"; mkdir -p "$D/voices" "$D/tmp"; cd "$D"; case "$(uname -m)" in x86_64|amd64) A=x86_64;; aarch64|arm64) A=aarch64;; armv7l) A=armv7l;; *) echo "Piper has no build for this CPU ($(uname -m))" >&2; exit 3;; esac; get "$2$A.tar.gz" piper.tgz.part; rm -rf piper; tar -xzf piper.tgz.part; rm -f piper.tgz.part; test -x piper/piper', [this.dir, PIPER_REL], progress);
+  },
+  installVoice(id, progress) {
+    return this.run('set -e; ' + this.GET + 'D="$1"; mkdir -p "$D/voices"; cd "$D/voices"; get "$2.json" "$3.onnx.json.part"; get "$2" "$3.onnx.part"; mv "$3.onnx.json.part" "$3.onnx.json"; mv "$3.onnx.part" "$3.onnx"', [this.dir, voiceUrl(id), id], progress);
+  },
+  async found() { // voice models the person downloaded by hand into ~/Downloads
+    const dl = this.dir.replace(/\/\.local\/share\/symbiote-reader$/, '') + '/Downloads';
+    const ents = await this.dk.fs.readdir(dl).catch(() => []), names = new Set(ents.map(e => e.name)), have = await this.voices();
+    return ents.filter(e => e.isFile && /\.onnx$/.test(e.name) && !have.includes(e.name.slice(0, -5))).map(e => ({ id: e.name.slice(0, -5), path: dl + '/' + e.name, json: names.has(e.name + '.json') }));
+  },
+  adoptVoice(f, progress) { // copy (never move) a downloaded model into our voices folder; fetch its small config if it isn't beside it
+    return this.run('set -e; ' + this.GET + 'D="$1"; mkdir -p "$D/voices"; cd "$D/voices"; if [ -f "$2.json" ]; then cp "$2.json" "$3.onnx.json.part"; else get "$4" "$3.onnx.json.part"; fi; cp "$2" "$3.onnx.part"; mv "$3.onnx.json.part" "$3.onnx.json"; mv "$3.onnx.part" "$3.onnx"', [this.dir, f.path, f.id, voiceUrl(f.id) + '.json'], progress);
+  },
+  removeVoice(id) { return Promise.all([this.dk.shell.trashItem(this.dir + '/voices/' + id + '.onnx'), this.dk.shell.trashItem(this.dir + '/voices/' + id + '.onnx.json')]); },
+  stop() {
+    if (this.proc) { try { this.proc.kill(); } catch { } }
+    this.proc = null; this.model = ''; this.buf = '';
+    const w = this.waiters; this.waiters = []; w.forEach(x => x.rej(new Error('Voice stopped')));
+  },
+  start(id) {
+    const sp = this.spk.has(id) ? String(conf.speakers?.[id] ?? Object.values(this.spk.get(id))[0]) : '';
+    if (this.proc && this.model === id + '#' + sp) return;
+    this.stop();
+    const model = this.dir + '/voices/' + id + '.onnx';
+    const p = this.dk.childProcess.spawn(this.bin, ['-m', model, '--output_dir', this.dir + '/tmp', '--sentence_silence', '0.1', ...(sp ? ['-s', sp] : [])], { cwd: this.bin.replace(/\/[^/]+$/, '') });
+    this.proc = p; this.model = id + '#' + sp; this.err = '';
+    p.stdout.on('data', d => {
+      this.buf += d; let k;
+      while ((k = this.buf.indexOf('\n')) >= 0) { const line = this.buf.slice(0, k).trim(); this.buf = this.buf.slice(k + 1); if (line.endsWith('.wav')) this.waiters.shift()?.res(line); }
+    });
+    p.stderr.on('data', d => { this.err = (this.err + d).slice(-2000); });
+    const dead = msg => { if (this.proc !== p) return; this.proc = null; this.model = ''; const w = this.waiters; this.waiters = []; w.forEach(x => x.rej(new Error(msg))); };
+    p.on('error', e => dead(/ENOENT/.test(e.message) ? 'Piper isn\'t installed yet.' : e.message));
+    p.on('exit', c => dead('Piper stopped' + (c ? ' (code ' + c + ')' : '') + (this.err ? ': ' + this.err.trim().split('\n').pop().replace(/^\[[^\]]*\]\s*/g, '') : '')));
+  },
+  // one sentence -> a blob URL of its WAV; requests are serialized so stdout lines match in order
+  synth(id, text) {
+    const job = this.queue.then(async () => {
+      this.start(id);
+      const path = await new Promise((res, rej) => { this.waiters.push({ res, rej }); this.proc.stdin.write(text.replace(/[\r\n]+/g, ' ') + '\n').catch(rej); });
+      const bytes = await this.dk.fs.readFile(path);
+      this.dk.fs.rm(path).catch(() => { });
+      return URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }));
+    });
+    this.queue = job.catch(() => { }); return job;
+  },
+  async cleanTmp() { // remove leftovers of an earlier run from our own temp folder
+    const ents = await this.dk.fs.readdir(this.dir + '/tmp').catch(() => []);
+    for (const e of ents) if (e.isFile && e.name.endsWith('.wav')) this.dk.fs.rm(this.dir + '/tmp/' + e.name).catch(() => { });
+  },
+};
+
+const SysVoice = {
+  ok: 'speechSynthesis' in window,
+  list() {
+    if (!this.ok) return [];
+    return speechSynthesis.getVoices().filter(v => v.localService && !/online|natural|google/i.test(v.name)).sort((a, b) => (b.lang.startsWith('en') - a.lang.startsWith('en')) || a.name.localeCompare(b.name));
+  },
+  ready() { return new Promise(res => { if (!this.ok) return res([]); const l = this.list(); if (l.length) return res(l); let done = false; const f = () => { if (!done) { done = true; res(this.list()); } }; speechSynthesis.addEventListener('voiceschanged', f, { once: true }); setTimeout(f, 1500); }); },
+};
+
+// The player speaks one sentence at a time through whichever engine is chosen.
+// speak() resolves when the sentence has been heard to the end, rejects 'cancelled' when stopped.
+const Speaker = {
+  audio: new Audio(), cache: new Map(), cur: null,
+  engine() { return conf.engine === 'piper' && S.piperOk && conf.piperVoice ? 'piper' : 'system'; },
+  key: (ch, i) => conf.piperVoice + '#' + (conf.speakers?.[conf.piperVoice] ?? '') + '|' + S.book?.id + '|' + ch + '|' + i,
+  prefetch(ch, i) { // keep the next sentences synthesized ahead of time
+    if (this.engine() !== 'piper') return;
+    for (const [c, j] of nextSentences(ch, i, 3)) {
+      const k = this.key(c, j); if (this.cache.has(k)) continue;
+      const t = sentenceText(c, j); if (!t) continue;
+      const p = Piper.synth(conf.piperVoice, t); p.catch(() => this.cache.delete(k)); this.cache.set(k, p);
+    }
+    if (this.cache.size > 12) for (const [k, p] of [...this.cache].slice(0, this.cache.size - 12)) { this.cache.delete(k); p.then(u => URL.revokeObjectURL(u), () => { }); }
+  },
+  flush() { for (const p of this.cache.values()) p.then(u => URL.revokeObjectURL(u), () => { }); this.cache.clear(); },
+  speak(ch, i, text, onWord) {
+    this.cancel();
+    const me = this.cur = {};
+    if (this.engine() === 'piper') {
+      const k = this.key(ch, i);
+      let p = this.cache.get(k); if (!p) { p = Piper.synth(conf.piperVoice, text); this.cache.set(k, p); }
+      this.prefetch(ch, i);
+      return p.then(url => new Promise((res, rej) => {
+        if (this.cur !== me) return rej(new Error('cancelled'));
+        const a = this.audio; a.src = url; a.playbackRate = conf.rate; a.preservesPitch = true;
+        const words = wordStarts(text); let raf = 0;
+        const tick = () => { if (this.cur !== me) return; if (a.duration) onWord(words.at(Math.min(words.length - 1, words.findLastIndex(w => w.f <= a.currentTime / a.duration)))); raf = requestAnimationFrame(tick); };
+        me.stop = () => { cancelAnimationFrame(raf); a.pause(); rej(new Error('cancelled')); };
+        a.onended = () => { cancelAnimationFrame(raf); this.cache.delete(k); URL.revokeObjectURL(url); if (this.cur === me) res(); };
+        a.onerror = () => { cancelAnimationFrame(raf); rej(new Error('The voice audio could not be played.')); };
+        a.play().then(() => { raf = requestAnimationFrame(tick); }, e => rej(e));
+      }));
+    }
+    return new Promise((res, rej) => {
+      if (!SysVoice.ok) return rej(new Error('No voice is available here. Open Voice settings to install a natural voice.'));
+      const u = new SpeechSynthesisUtterance(text);
+      const v = SysVoice.list().find(x => x.voiceURI === conf.sysVoice) || SysVoice.list()[0];
+      if (!v) return rej(new Error('No local system voice was found. Open Voice settings to install a natural voice.'));
+      u.voice = v; u.lang = v.lang; u.rate = conf.rate;
+      const words = wordStarts(text);
+      u.onboundary = e => { if (e.name === 'word' || e.name === undefined) onWord(words.findLast(w => w.c <= e.charIndex) || words[0]); };
+      u.onend = () => { if (this.cur === me) res(); };
+      u.onerror = e => { if (e.error === 'interrupted' || e.error === 'canceled') rej(new Error('cancelled')); else rej(new Error('The system voice failed (' + e.error + ').')); };
+      me.stop = () => { speechSynthesis.cancel(); rej(new Error('cancelled')); };
+      speechSynthesis.speak(u);
+    });
+  },
+  cancel() { const c = this.cur; this.cur = null; c?.stop?.(); if (SysVoice.ok && speechSynthesis.speaking) speechSynthesis.cancel(); },
+  setRate(r) { this.audio.playbackRate = r; },
+};
+// word i starts at char c and (by length) at fraction f of the sentence: good enough to follow Piper's audio
+function wordStarts(text) {
+  const out = [], re = /\S+/g; let m; while ((m = re.exec(text))) out.push({ i: out.length, c: m.index });
+  const L = text.length || 1; out.forEach(w => w.f = w.c / L * .97);
+  return out.length ? out : [{ i: 0, c: 0, f: 0 }];
+}
+
+// Symbiote Reader: import a book, read it on screen, have it read aloud with the current sentence and word lit up.
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const EMB = (() => { try { return window.parent !== window && !!window.parent.document; } catch { return false; } })();
+if (EMB) document.documentElement.classList.add('emb');
+const CONF_KEY = 'symbiote-reader.v1';
+const conf = Object.assign({ engine: 'piper', piperVoice: '', sysVoice: '', rate: 1, fs: 20, rt: 'paper' }, (() => { try { return JSON.parse(localStorage.getItem(CONF_KEY)) || {}; } catch { return {}; } })());
+const saveConf = () => { try { localStorage.setItem(CONF_KEY, JSON.stringify(conf)); } catch { } };
+const S = { dk: null, home: '', book: null, ch: 0, i: 0, playing: false, run: 0, sents: [], piperOk: false, piperVoices: [], sleepAt: 0, sleepCh: false, userScroll: 0, busy: false };
+
+function toast(m, ms = 3200) { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, ms); }
+function banner(m, btn, fn) { $('banner').hidden = !m; $('bmsg').textContent = m || ''; $('bbtn').hidden = !btn; if (btn) { $('bbtn').textContent = btn; $('bbtn').onclick = fn; } }
+
+/* ---------- library storage (IndexedDB, this computer only) ---------- */
+const DB = {
+  db: null,
+  open() { return this.db ||= new Promise((res, rej) => { const r = indexedDB.open('symbiote-reader', 1); r.onupgradeneeded = () => { r.result.createObjectStore('meta', { keyPath: 'id' }); r.result.createObjectStore('books', { keyPath: 'id' }); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
+  async tx(store, mode, fn) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction(store, mode), s = t.objectStore(store); const r = fn(s); t.oncomplete = () => res(r?.result); t.onerror = () => rej(t.error); }); },
+  all: () => DB.tx('meta', 'readonly', s => s.getAll()),
+  get: id => DB.tx('books', 'readonly', s => s.get(id)),
+  meta: id => DB.tx('meta', 'readonly', s => s.get(id)),
+  putMeta: m => DB.tx('meta', 'readwrite', s => s.put(m)),
+  async add(book) {
+    const db = await this.open();
+    return new Promise((res, rej) => { const t = db.transaction(['meta', 'books'], 'readwrite'); t.objectStore('books').put({ id: book.id, chapters: book.chapters }); t.objectStore('meta').put(metaOf(book)); t.oncomplete = res; t.onerror = () => rej(t.error); });
+  },
+  async remove(id) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction(['meta', 'books'], 'readwrite'); t.objectStore('books').delete(id); t.objectStore('meta').delete(id); t.oncomplete = res; t.onerror = () => rej(t.error); }); },
+};
+const metaOf = b => ({ id: b.id, title: b.title, author: b.author, cover: b.cover, format: b.format, added: b.added, last: b.last || 0, pos: b.pos || { ch: 0, i: 0 }, pct: b.pct || 0, lens: b.chapters.map(c => c.blocks.length), titles: b.chapters.map(c => c.title) });
+
+/* ---------- sentences ---------- */
+const SEG = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: 'sentence' }) : null;
+function splitSentences(t) {
+  let parts = SEG ? [...SEG.segment(t)].map(s => s.segment) : t.match(/[^.!?…]+[.!?…]+["'”’)\]]*\s*|[^.!?…]+$/g) || [t];
+  const out = [];
+  for (let p of parts) {
+    if (out.length && p.trim().length < 4) { out[out.length - 1] += p; continue; }
+    while (p.length > 320) { const cut = Math.max(p.lastIndexOf(', ', 260), p.lastIndexOf('; ', 260), p.lastIndexOf(' ', 300)); if (cut < 60) break; out.push(p.slice(0, cut + 1)); p = p.slice(cut + 1); }
+    out.push(p);
+  }
+  return out.filter(s => s.trim());
+}
+const chCache = new Map();
+function chapterSents(ch) { // [{ text, b }] for chapter ch of the open book
+  const k = S.book.id + ':' + ch; if (chCache.has(k)) return chCache.get(k);
+  const out = []; (S.book.chapters[ch]?.blocks || []).forEach((bl, b) => splitSentences(bl.text).forEach(t => out.push({ text: t, b })));
+  if (chCache.size > 6) chCache.delete(chCache.keys().next().value);
+  chCache.set(k, out); return out;
+}
+const sentenceText = (ch, i) => chapterSents(ch)[i]?.text?.trim();
+function nextSentences(ch, i, n) {
+  const out = []; let c = ch, j = i + 1;
+  while (out.length < n && c < S.book.chapters.length) { const L = chapterSents(c).length; if (j < L) out.push([c, j++]); else { c++; j = 0; } }
+  return out;
+}
+
+/* ---------- library view ---------- */
+async function showLib() {
+  pause(); S.book = null; document.body.classList.remove('reading'); $('reader').hidden = true; $('lib').hidden = false;
+  const list = (await DB.all()).sort((a, b) => (b.last || b.added) - (a.last || a.added));
+  const f = $('filter').value.trim().toLowerCase();
+  const shown = list.filter(b => !f || (b.title + ' ' + b.author).toLowerCase().includes(f));
+  $('books').innerHTML = shown.length ? shown.map(b => `<div class="book" data-id="${esc(b.id)}">
+    <button class="open" aria-label="${esc((b.pct ? 'Continue ' : 'Start ') + b.title)}"><div class="cover">${b.cover && /^data:image\//.test(b.cover) ? `<img alt="" src="${esc(b.cover)}">` : ''}<span class="fmt">${esc(b.format)}</span>${b.cover ? '' : `<b>${esc(b.title)}</b><small>${esc(b.author)}</small>`}</div>
+    <span class="t">${esc(b.title)}</span>${b.author ? `<span class="a">${esc(b.author)}</span>` : ''}</button>
+    <div class="bar" title="${Math.round(b.pct * 100)}% read"><i style="width:${(b.pct * 100).toFixed(1)}%"></i></div>
+    <button class="rm ghost">Remove</button></div>`).join('') : `<div class="empty">${list.length ? 'No books match the filter.' : 'No books yet. Import an EPUB, PDF or text file to start listening.'}</div>`;
+}
+$('books').onclick = e => {
+  const card = e.target.closest('.book'); if (!card) return;
+  if (e.target.closest('.open')) return openBook(card.dataset.id);
+  const rm = e.target.closest('.rm'); if (!rm) return;
+  if (!rm.classList.contains('arm')) { rm.classList.add('arm'); rm.textContent = 'Press again to remove from library'; setTimeout(() => { rm.classList.remove('arm'); rm.textContent = 'Remove'; }, 4000); return; }
+  DB.remove(card.dataset.id).then(() => { toast('Removed from your library. The original file is untouched.'); showLib(); });
+};
+$('filter').oninput = () => showLib();
+
+async function importFiles(files) {
+  for (const f of files) {
+    toast('Opening ' + f.name + '…', 60000);
+    try {
+      const b = await Parse.file(f, p => toast('Reading ' + f.name + ': ' + Math.round(p * 100) + '%', 60000));
+      b.id = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); b.added = Date.now();
+      await DB.add(b);
+      const words = b.chapters.reduce((n, c) => n + c.blocks.reduce((m, x) => m + x.text.split(/\s+/).length, 0), 0);
+      const mins = Math.max(1, Math.round(words / 155)); toast(`Added "${b.title}": ${b.chapters.length} chapter${b.chapters.length === 1 ? '' : 's'}, about ${mins < 60 ? mins + ' minute' + (mins === 1 ? '' : 's') : Math.round(mins / 6) / 10 + ' hours'} of listening.`, 5000);
+    } catch (e) { console.error(e); toast(e.message || String(e), 8000); }
+  }
+  showLib();
+}
+$('imp').onclick = () => $('file').click();
+$('drop').onclick = () => $('file').click();
+$('drop').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } };
+$('file').onchange = () => { const fl = [...$('file').files]; $('file').value = ''; importFiles(fl); };
+for (const ev of ['dragenter', 'dragover']) document.addEventListener(ev, e => { if (S.book) return; e.preventDefault(); $('drop').classList.add('over'); });
+for (const ev of ['dragleave', 'drop']) document.addEventListener(ev, e => { if (ev === 'dragleave' && e.relatedTarget) return; $('drop').classList.remove('over'); });
+document.addEventListener('drop', e => { if (S.book) return; e.preventDefault(); const fl = [...(e.dataTransfer?.files || [])]; if (fl.length) importFiles(fl); });
+
+/* ---------- reading view ---------- */
+async function openBook(id) {
+  const [m, body] = await Promise.all([DB.meta(id), DB.get(id)]);
+  if (!m || !body) { toast('That book could not be opened.'); return showLib(); }
+  S.book = { ...m, chapters: body.chapters }; S.ch = Math.min(m.pos?.ch || 0, body.chapters.length - 1); S.i = m.pos?.i || 0;
+  document.body.classList.add('reading'); $('lib').hidden = true; $('reader').hidden = false;
+  $('rbook').textContent = $('nbook').textContent = m.title;
+  $('ncover').style.backgroundImage = m.cover && /^data:image\//.test(m.cover) ? `url("${m.cover}")` : '';
+  $('tocl').innerHTML = body.chapters.map((c, i) => `<li><button data-ch="${i}">${esc(c.title)}</button></li>`).join('');
+  renderChapter(S.ch); setCur(S.ch, Math.min(S.i, S.sents.length - 1), true);
+  S.book.last = Date.now(); savePos(true);
+  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: m.title, artist: m.author || '', artwork: m.cover ? [{ src: m.cover }] : [] });
+}
+function renderChapter(ch) {
+  S.ch = ch; const c = S.book.chapters[ch], sents = chapterSents(ch);
+  const byBlock = []; sents.forEach((s, i) => (byBlock[s.b] ||= []).push(i));
+  let html = `<p class="chtitle">${esc(S.book.title)} · ${ch + 1} of ${S.book.chapters.length}</p>`;
+  c.blocks.forEach((bl, b) => { const tag = bl.h ? 'h' + Math.min(6, Math.max(1, bl.h)) : 'p'; html += `<${tag}>${(byBlock[b] || []).map(i => `<span class="s" data-i="${i}">${esc(sents[i].text)}</span>`).join('')}</${tag}>`; });
+  $('page').innerHTML = html;
+  S.sents = sents.map((s, i) => ({ text: s.text, el: $('page').querySelector(`.s[data-i="${i}"]`) }));
+  S.onEl = null;
+  $('rch').textContent = $('nch').textContent = c.title;
+  $('seek').max = Math.max(0, S.sents.length - 1);
+  $('tocl').querySelectorAll('button').forEach(b => b.setAttribute('aria-current', +b.dataset.ch === ch));
+  $('chprev').disabled = $('chprev2').disabled = ch === 0; $('chnext').disabled = $('chnext2').disabled = ch >= S.book.chapters.length - 1;
+  $('scroller').scrollTop = 0;
+}
+function setCur(ch, i, jump) {
+  if (ch !== S.ch) renderChapter(ch);
+  i = Math.max(0, Math.min(i, S.sents.length - 1)); S.i = i;
+  if (S.onEl) { S.onEl.classList.remove('on'); S.onEl.textContent = S.onText; }
+  const s = S.sents[i]; if (!s) return;
+  S.onEl = s.el; S.onText = s.text; S.onWord = null;
+  s.el.classList.add('on');
+  s.el.innerHTML = s.text.split(/(\s+)/).map(p => /^\s*$/.test(p) ? p : `<span class="w">${esc(p)}</span>`).join('');
+  S.words = [...s.el.querySelectorAll('.w')];
+  $('seek').value = i; posLabel();
+  if (Date.now() - S.userScroll > 5000 || jump) { const r = s.el.getBoundingClientRect(), sr = $('scroller').getBoundingClientRect(); if (jump || r.top < sr.top + 40 || r.bottom > sr.bottom - 60) s.el.scrollIntoView({ block: 'center', behavior: jump || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+  savePos();
+}
+function markWord(w) { if (!w || !S.words) return; const el = S.words[w.i]; if (el === S.onWord) return; S.onWord?.classList.remove('on'); el?.classList.add('on'); S.onWord = el; }
+function pct() { const lens = S.book.lens || S.book.chapters.map(c => c.blocks.length), tot = lens.reduce((a, b) => a + b, 0) || 1; const before = lens.slice(0, S.ch).reduce((a, b) => a + b, 0); return Math.min(1, (before + (S.sents[S.i] ? chapterSents(S.ch)[S.i].b : 0)) / tot); }
+function posLabel() {
+  const left = S.sents.slice(S.i).reduce((n, s) => n + s.text.split(/\s+/).length, 0) / (155 * conf.rate);
+  $('tpos').textContent = `${S.i + 1} / ${S.sents.length}`;
+  $('tpct').textContent = `${Math.round(pct() * 100)}% · ${left < 1 ? '<1' : Math.round(left)} min left`;
+}
+let saveT = 0;
+function savePos(now) {
+  clearTimeout(saveT);
+  const f = () => { if (!S.book) return; const { chapters, ...m } = S.book; m.pos = { ch: S.ch, i: S.i }; m.pct = pct(); m.last = Date.now(); DB.putMeta(m).catch(() => { }); };
+  now ? f() : saveT = setTimeout(f, 800);
+}
+
+/* ---------- playing ---------- */
+async function play(from) {
+  if (!S.book) return;
+  const eng = Speaker.engine();
+  if (eng === 'system' && !SysVoice.list().length) { openVoices(S.dk?.fs ? 'Choose a voice first: install Piper below, then download a voice (one-time download, then it works offline).' : 'No voice was found in this browser. Natural Piper voices work in the installed Symbiote Notes app.'); return; }
+  const run = ++S.run; S.playing = true; playUi();
+  let ch = S.ch, i = from ?? S.i;
+  while (S.run === run) {
+    const L = chapterSents(ch).length;
+    if (i >= L) {
+      if (ch + 1 >= S.book.chapters.length) { pause(); toast('That\'s the end of the book.'); return; }
+      ch++; i = 0;
+      if (S.sleepCh) { setCur(ch, 0, true); pause(); setSleep(''); toast('Sleep timer: stopped at the end of the chapter.'); return; }
+      setCur(ch, 0, true); continue;
+    }
+    setCur(ch, i);
+    const t = S.sents[i].text.trim();
+    if (!/[\p{L}\p{N}]/u.test(t)) { i++; continue; }
+    $('play').classList.toggle('busy', Speaker.engine() === 'piper' && !Speaker.cache.has(Speaker.key(ch, i)));
+    try { await Speaker.speak(ch, i, t, w => { $('play').classList.remove('busy'); markWord(w); }); }
+    catch (e) { if (S.run !== run || e.message === 'cancelled') return; pause(); showVoiceError(e); return; }
+    $('play').classList.remove('busy');
+    if (S.run !== run) return;
+    if (S.sleepAt && Date.now() >= S.sleepAt) { pause(); setSleep(''); toast('Sleep timer: reading stopped.'); setCur(ch, i + 1); return; }
+    i++;
+  }
+}
+function pause() { S.run++; S.playing = false; Speaker.cancel(); $('play')?.classList.remove('busy'); playUi(); }
+function playUi() { $('iplay').hidden = S.playing; $('ipause').hidden = !S.playing; $('play').setAttribute('aria-label', S.playing ? 'Pause' : 'Play'); if ('mediaSession' in navigator) navigator.mediaSession.playbackState = S.playing ? 'playing' : 'paused'; }
+function goto(ch, i) { const was = S.playing; pause(); Speaker.flush(); setCur(ch, i, true); if (was) play(S.i); }
+function showVoiceError(e) {
+  const m = e?.message || String(e);
+  if (/not installed|ENOENT/i.test(m)) openVoices('The natural voice isn\'t installed yet. Install it below, or pick a system voice.');
+  else openVoices('The voice stopped: ' + m);
+}
+const toggle = () => S.playing ? pause() : play();
+$('play').onclick = toggle;
+$('sback').onclick = () => S.i > 0 ? goto(S.ch, S.i - 1) : S.ch > 0 && goto(S.ch - 1, chapterSents(S.ch - 1).length - 1);
+$('snext').onclick = () => S.i < S.sents.length - 1 ? goto(S.ch, S.i + 1) : S.ch < S.book.chapters.length - 1 && goto(S.ch + 1, 0);
+$('chprev').onclick = $('chprev2').onclick = () => S.i > 2 ? goto(S.ch, 0) : S.ch > 0 && goto(S.ch - 1, 0);
+$('chnext').onclick = $('chnext2').onclick = () => S.ch < S.book.chapters.length - 1 && goto(S.ch + 1, 0);
+$('seek').oninput = () => { const was = S.playing; pause(); setCur(S.ch, +$('seek').value, true); S.resume = was; };
+$('seek').onchange = () => { if (S.resume) play(S.i); S.resume = false; };
+$('page').onclick = e => { const s = e.target.closest('.s'); if (!s || getSelection().toString()) return; goto(S.ch, +s.dataset.i); if (!S.playing) play(S.i); };
+$('tocl').onclick = e => { const b = e.target.closest('button[data-ch]'); if (!b) return; goto(+b.dataset.ch, 0); if (matchMedia('(max-width:760px)').matches) toggleToc(false); };
+$('back').onclick = () => showLib();
+const toggleToc = v => { $('toc').hidden = !(v ?? $('toc').hidden); $('tocbtn').setAttribute('aria-expanded', !$('toc').hidden); };
+$('tocbtn').onclick = () => toggleToc();
+$('scroller').addEventListener('wheel', () => S.userScroll = Date.now(), { passive: true });
+$('scroller').addEventListener('touchmove', () => S.userScroll = Date.now(), { passive: true });
+const applyLook = () => { $('page').style.setProperty('--fs', conf.fs + 'px'); $('scroller').dataset.rt = conf.rt; $('theme').textContent = { paper: 'Paper', sepia: 'Sepia', night: 'Night' }[conf.rt]; };
+$('fminus').onclick = () => { conf.fs = Math.max(14, conf.fs - 2); saveConf(); applyLook(); };
+$('fplus').onclick = () => { conf.fs = Math.min(34, conf.fs + 2); saveConf(); applyLook(); };
+$('theme').onclick = () => { conf.rt = { paper: 'sepia', sepia: 'night', night: 'paper' }[conf.rt] || 'paper'; saveConf(); applyLook(); };
+const RATES = [0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5];
+$('rate').innerHTML = RATES.map(r => `<option value="${r}">${r}×</option>`).join('');
+$('rate').value = conf.rate;
+$('rate').onchange = () => { conf.rate = +$('rate').value; saveConf(); Speaker.setRate(conf.rate); posLabel(); if (S.playing && Speaker.engine() === 'system') play(S.i); };
+function setSleep(v) {
+  $('sleep').value = v; S.sleepCh = v === 'ch'; S.sleepAt = v && v !== 'ch' ? Date.now() + v * 60000 : 0;
+}
+$('sleep').onchange = () => { setSleep($('sleep').value); if ($('sleep').value) toast($('sleep').value === 'ch' ? 'Reading will stop at the end of this chapter.' : 'Reading will stop in ' + $('sleep').selectedOptions[0].text + '.'); };
+setInterval(() => { if (S.sleepAt && S.playing && Date.now() >= S.sleepAt + 20000) { pause(); setSleep(''); toast('Sleep timer: reading stopped.'); } }, 5000);
+document.addEventListener('keydown', e => {
+  if (!S.book || $('vdlg').open || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.key === ' ' || e.key === 'k') { e.preventDefault(); toggle(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'j') { e.preventDefault(); (e.shiftKey ? $('chprev') : $('sback')).click(); }
+  else if (e.key === 'ArrowRight' || e.key === 'l') { e.preventDefault(); (e.shiftKey ? $('chnext') : $('snext')).click(); }
+});
+if ('mediaSession' in navigator) {
+  const ms = navigator.mediaSession, h = (a, f) => { try { ms.setActionHandler(a, f); } catch { } };
+  h('play', () => play()); h('pause', pause); h('previoustrack', () => $('chprev').click()); h('nexttrack', () => $('chnext').click()); h('seekbackward', () => $('sback').click()); h('seekforward', () => $('snext').click());
+}
+
+/* ---------- voice settings ---------- */
+function voiceLabel() {
+  if (Speaker.engine() === 'piper') { const v = PIPER_VOICES.find(x => x.id === conf.piperVoice); return (v?.label || conf.piperVoice) + ' · natural'; }
+  const v = SysVoice.list().find(x => x.voiceURI === conf.sysVoice) || SysVoice.list()[0];
+  return v ? v.name.replace(/\s*\(.*\)$/, '') + ' · system' : 'No voice yet';
+}
+function voiceUi() { $('vname').textContent = voiceLabel(); $('vstat').textContent = 'Voice: ' + voiceLabel(); }
+async function refreshPiper() {
+  if (!S.dk?.fs) { S.piperOk = false; S.piperVoices = []; return; }
+  S.piperOk = await Piper.installed().catch(() => false);
+  S.piperVoices = S.piperOk ? await Piper.voices() : [];
+  for (const id of [...S.piperVoices]) if (!await Piper.compatible(id)) S.piperVoices.splice(S.piperVoices.indexOf(id), 1);
+  if (conf.piperVoice && !S.piperVoices.includes(conf.piperVoice)) conf.piperVoice = '';
+  if (!conf.piperVoice && S.piperVoices.length) conf.piperVoice = S.piperVoices[0];
+  if (!S.piperVoices.length) S.piperOk = false;
+}
+async function openVoices(msg) {
+  $('vmsg').hidden = !msg; $('vmsg').textContent = msg || '';
+  if (!$('vdlg').open) $('vdlg').showModal();
+  await drawVoices();
+}
+async function drawVoices() {
+  const ps = $('pstate'), pl = $('plist');
+  if (!S.dk?.fs) {
+    ps.innerHTML = `<p class="mut">${EMB || S.dk ? 'Natural voices need access to this computer.' : 'Natural voices work in the installed Symbiote Notes app (Apps, then Reader). This preview can only use system voices.'}</p>${S.dk?.permissions ? '<button class="pri" id="perm">Allow access</button>' : ''}`;
+    pl.innerHTML = '';
+    $('perm') && ($('perm').onclick = async () => { let r = {}; try { r = await S.dk.permissions.request(['full-access']); } catch { } if (r['full-access'] === 'granted') { S.dk = S.dk._full || S.dk; banner(''); await desktopReady(); drawVoices(); } else if (r['full-access'] === 'denied') S.dk.permissions.manage().catch(() => { }); });
+  } else {
+    const eng = await Piper.installed().catch(() => false), have = eng ? await Piper.voices() : [];
+    for (const id of have) await Piper.compatible(id);
+    ps.innerHTML = eng ? `<p class="mut small">Piper is installed. Download a voice, then press <b>Use</b>.</p>` : `<p>Piper reads with natural, human-sounding voices and runs fully on this computer. Install the engine once (about 25 MB), then add one or more voices (about 60 MB each).</p><button class="pri" id="pinst">Install Piper</button>`;
+    const extra = have.filter(id => !PIPER_VOICES.some(v => v.id === id)).map(id => ({ id, label: id, note: Piper.spk.has(id) ? 'Added by you · pick a speaking style' : 'Added by you', mb: 0 }));
+    pl.innerHTML = eng ? [...PIPER_VOICES, ...extra].map(v => {
+      const got = have.includes(v.id), cur = got && conf.engine === 'piper' && conf.piperVoice === v.id;
+      if (got && Piper.bad.get(v.id)) return `<div class="vrow"><div class="vn"><b>${esc(v.label)}</b><span>Made for a newer version of Piper, so it can't play here. Pick another voice.</span></div><button class="ghost" data-rm="${esc(v.id)}">Remove</button></div>`;
+      const sm = got && Piper.spk.get(v.id), spSel = sm ? `<select data-spk="${esc(v.id)}" aria-label="Speaking style" style="width:auto;min-height:38px;padding:4px 8px">${Object.entries(sm).map(([n, k]) => `<option value="${esc(k)}"${String(conf.speakers?.[v.id] ?? Object.values(sm)[0]) === String(k) ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>` : '';
+      return `<div class="vrow${cur ? ' cur' : ''}"><div class="vn"><b>${esc(v.label)}${cur ? ' · in use' : ''}</b><span>${esc(v.note)}${got ? '' : ' · ' + v.mb + ' MB download'}</span></div>${spSel}${got ? `${cur ? '' : `<button class="pri" data-use="${esc(v.id)}">Use</button>`}<button class="ghost" data-rm="${esc(v.id)}">Remove</button>` : `<button data-get="${esc(v.id)}">Download</button>`}</div>`;
+    }).join('') : '';
+    const found = await Piper.found().catch(() => []);
+    if (found.length) pl.innerHTML += `<h3>Found in your Downloads folder</h3>` + found.map(f => `<div class="vrow"><div class="vn"><b>${esc(f.id)}</b><span>${eng ? 'A Piper voice you downloaded. Add copies it into Reader' + (f.json ? '.' : ' and fetches its small settings file.') : 'Install Piper first, then add this voice.'}</span></div>${eng ? `<button class="pri" data-add="${esc(f.id)}">Add</button>` : ''}</div>`).join('');
+    S.found = found;
+    $('pinst') && ($('pinst').onclick = () => withProgress('Installing Piper', p => Piper.installEngine(p)).then(async ok => { if (ok) { toast('Piper is installed. Now download a voice.'); await drawVoices(); } }));
+  }
+  const sv = SysVoice.list();
+  $('slist').innerHTML = sv.length ? `<div class="vrow${conf.engine === 'system' || !S.piperOk ? ' cur' : ''}"><div class="vn"><select id="ssel" aria-label="System voice">${sv.map(v => `<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select></div>${conf.engine === 'system' || !S.piperOk ? '' : '<button class="pri" id="suse">Use</button>'}</div>` : '<p class="mut small">No local system voices were found here (on Linux they come from speech-dispatcher with espeak-ng). Use a natural voice above.</p>';
+  if ($('ssel')) { $('ssel').value = conf.sysVoice || sv[0].voiceURI; $('ssel').onchange = () => { conf.sysVoice = $('ssel').value; conf.engine = 'system'; saveConf(); voiceChanged(); }; }
+  $('suse') && ($('suse').onclick = () => { conf.engine = 'system'; conf.sysVoice = $('ssel').value; saveConf(); voiceChanged(); });
+  $('pdir').textContent = Piper.dir ? Piper.dir.replace(S.home, '~') : '~/.local/share/symbiote-reader';
+  voiceUi();
+}
+$('plist').onchange = e => { const sel = e.target.closest('select[data-spk]'); if (!sel) return; (conf.speakers ||= {})[sel.dataset.spk] = +sel.value; saveConf(); if (conf.piperVoice === sel.dataset.spk) voiceChanged(); };
+$('plist').onclick = async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.use) { conf.engine = 'piper'; conf.piperVoice = b.dataset.use; saveConf(); await refreshPiper(); voiceChanged(); }
+  else if (b.dataset.get) { const id = b.dataset.get; if (await withProgress('Downloading ' + (PIPER_VOICES.find(v => v.id === id)?.label || id), p => Piper.installVoice(id, p))) { conf.engine = 'piper'; conf.piperVoice = id; saveConf(); await refreshPiper(); voiceChanged(); toast('Voice ready.'); } }
+  else if (b.dataset.add) { const f = S.found?.find(x => x.id === b.dataset.add); if (f && await withProgress('Adding ' + f.id, p => Piper.adoptVoice(f, p))) { Piper.bad.delete(f.id); if (!await Piper.compatible(f.id)) { await refreshPiper(); voiceChanged(); $('vmsg').hidden = false; $('vmsg').textContent = f.id + ' was made for a newer version of Piper and can\'t play here. Pick another voice.'; return; } conf.engine = 'piper'; conf.piperVoice = f.id; saveConf(); await refreshPiper(); voiceChanged(); toast('Voice added and in use. The file in Downloads is untouched.'); } }
+  else if (b.dataset.rm) { if (!b.classList.contains('arm')) { b.classList.add('arm', 'pri'); b.textContent = 'Press again'; setTimeout(() => { b.classList.remove('arm', 'pri'); b.textContent = 'Remove'; }, 4000); return; } await Piper.removeVoice(b.dataset.rm).catch(e => toast('Could not move the voice to the Trash: ' + e.message)); if (conf.piperVoice === b.dataset.rm) Piper.stop(); await refreshPiper(); voiceChanged(); }
+};
+async function withProgress(label, fn) {
+  $('pprog').hidden = false; $('pbar').style.width = '0%'; $('ptxt').textContent = label + '…';
+  document.querySelectorAll('#vdlg button').forEach(b => b.disabled = b.id !== 'vclose');
+  try { await fn(p => { $('pbar').style.width = Math.min(100, p) + '%'; $('ptxt').textContent = `${label}… ${Math.round(p)}%`; }); $('pprog').hidden = true; return true; }
+  catch (e) { $('ptxt').textContent = label + ' failed: ' + e.message; return false; }
+  finally { document.querySelectorAll('#vdlg button').forEach(b => b.disabled = false); }
+}
+function voiceChanged() { $('vmsg').hidden = true; const was = S.playing; pause(); Speaker.flush(); if (Speaker.engine() !== 'piper') Piper.stop(); voiceUi(); drawVoices(); if (was) play(S.i); }
+$('vbtn').onclick = $('vbtn2').onclick = () => openVoices();
+$('vclose').onclick = () => $('vdlg').close();
+$('vdlg').addEventListener('close', () => { if (S.testing) { Speaker.cancel(); S.testing = false; } });
+$('vtest').onclick = async () => {
+  if (S.playing) pause();
+  const t = $('sample').value.trim(); if (!t) return;
+  if (Speaker.engine() === 'system' && !SysVoice.list().length) { $('vmsg').hidden = false; $('vmsg').textContent = 'There is no voice to try yet. Install Piper and download a voice.'; return; }
+  $('vtest').disabled = true; $('vtest').textContent = 'Speaking…'; S.testing = true;
+  try { await Speaker.speak(-1, Date.now(), t, () => { }); } catch (e) { if (e.message !== 'cancelled') { $('vmsg').hidden = false; $('vmsg').textContent = 'The voice failed: ' + e.message; } }
+  S.testing = false; $('vtest').disabled = false; $('vtest').textContent = 'Try voice';
+};
+
+/* ---------- sample book for the first visit ---------- */
+const SAMPLE = `# Welcome to Reader
+
+Reader turns your books into something you can listen to. Import an EPUB, a PDF, or a plain text file, then press play.
+
+As the voice reads, the sentence it is on lights up and the current word is marked, so you can follow along with your eyes or look away and just listen.
+
+Click any sentence to start reading from there. The arrow keys move back and forward one sentence at a time, and the space bar plays and pauses.
+
+# Voices
+
+Natural voices come from Piper, a speech engine that runs entirely on your computer. Nothing you read is sent anywhere.
+
+Open Voice settings to install Piper once, then download the voices you like. You can also use any voice your system already has.
+
+# Listening well
+
+Change the speed from three quarters to two and a half times normal. Set a sleep timer to stop after a while, or at the end of a chapter.
+
+Your place is saved as you go. Close the book, come back tomorrow, and Reader picks up where you left off.`;
+
+/* ---------- start ---------- */
+async function desktopReady() {
+  const dk = S.dk; if (!dk?.fs) return;
+  try { S.home = await dk.os.homedir(); Piper.init(dk, S.home); await refreshPiper(); Piper.cleanTmp(); } catch (e) { console.warn(e); }
+  if (!S.piperOk && conf.engine === 'piper' && SysVoice.list().length) conf.engine = 'system';
+  voiceUi();
+}
+(async function boot() {
+  const hi = $('hicon'); hi.getContext('2d').drawImage(orchidIcon('reader', 128), 0, 0, hi.width, hi.height);
+  applyLook(); voiceUi();
+  if (!(await DB.all()).length && !conf.seeded) { const b = Parse.text(SAMPLE, 'Welcome to Reader.md', true); b.id = 'welcome'; b.added = Date.now(); b.author = 'Symbiote Reader'; await DB.add(b); conf.seeded = true; saveConf(); }
+  showLib();
+  SysVoice.ready().then(() => { if (!S.piperOk && conf.engine === 'piper' && SysVoice.list().length && !S.dk?.fs) conf.engine = 'system'; voiceUi(); });
+  let dk = null;
+  if (EMB) { for (let i = 0; i < 30 && !window.parent.__sosDk; i++) await new Promise(r => setTimeout(r, 100)); dk = window.parent.__sosDk || null; }
+  else { try { dk = await window.claude?.use?.('desktop'); } catch { } }
+  S.dk = dk;
+  if (!EMB && dk?.app) dk.app.dock.setIcon(orchidIcon('reader').toDataURL('image/png')).catch(() => { });
+  if (dk?.fs && dk?.permissions) {
+    let st = 'prompt'; try { st = await dk.permissions.state('full-access'); } catch { }
+    if (st === 'granted') return desktopReady();
+    S.dk = { permissions: dk.permissions, _full: dk };
+    banner('Reader can read your books with system voices now. Allow access to add natural Piper voices.', 'Allow access', async () => { let r = {}; try { r = await dk.permissions.request(['full-access']); } catch { } if (r['full-access'] === 'granted') { S.dk = dk; banner(''); desktopReady(); } else if (r['full-access'] === 'denied') dk.permissions.manage().catch(() => { }); });
+    return;
+  }
+  if (!dk?.fs && !EMB) banner('Preview: books and voices work in this browser with its own voices. Natural Piper voices need Symbiote Notes as the installed app (Apps, then Reader).');
+})();
+window.addEventListener('pagehide', () => { Speaker.cancel(); Piper.stop(); });
+
+</script>
+</body></html>

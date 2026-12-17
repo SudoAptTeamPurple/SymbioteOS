@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Writing sprints</title>
+<meta name="claude:search" content="A writing sprint timer for a folder of Markdown notes. Pick a length and the note you are writing in, write until the timer ends, and it counts the words you added and logs the sprint to today's daily note. A daily word goal, a streak and a month of bars keep you going. Like a pomodoro timer for writers or a word-count tracker.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fcf8fc,#150c1d);--ink:light-dark(#22122a,#f3e6f3);--mut:light-dark(#6b5570,#b9a2bd);--line:light-dark(#ead9e8,#372442);--soft:light-dark(#f6ecf5,#21132b);
+--band:#1f1330;--bandink:#f5e4f5;--acc:#c41f80;--accink:light-dark(#85004f,#ff7ab8);--moss:light-dark(#6a2fb0,#b98af0);--mosssoft:light-dark(#efe4fb,#2c1a45);--warn:light-dark(#8a1030,#ff8a9a);--warnsoft:light-dark(#fde6ee,#3a1426)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,Cantarell,sans-serif;overflow-x:clip}
+header.top{background:linear-gradient(120deg,#3a0033 0%,#1f1330 70%);color:var(--bandink);padding:14px clamp(16px,4vw,40px) 18px;app-region:drag}
+header.top *{app-region:no-drag}
+header.top .row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;max-width:1240px;margin:0 auto}
+header.top h1{margin:0;font-size:clamp(26px,4vw,38px);line-height:1.05;font-weight:750;letter-spacing:-.01em}
+header.top .sub{color:#c9a9cb;font-size:14px;margin-top:4px}
+main{max-width:1240px;margin:0 auto;padding:18px clamp(16px,4vw,40px) 48px}
+button,.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:650}
+button.ghost{background:transparent}
+header.top button{background:#2e1a3d;border-color:#4a2d58;color:var(--bandink)}
+header.top button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
+h2{font-size:21px;line-height:1.2;margin:26px 0 10px}
+h3{font-size:17px;margin:18px 0 6px}
+.mut{color:var(--mut)}.small{font-size:14px}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;min-height:44px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.bar>i{display:block;height:100%;background:var(--moss)}
+.task{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.task:first-child{border-top:0}
+.task input[type=checkbox]{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--moss)}
+.task.done span{color:var(--mut);text-decoration:line-through}
+#banner{background:var(--warnsoft);color:var(--ink);border-bottom:1px solid var(--line)}
+#banner .row{max-width:1240px;margin:0 auto;padding:10px clamp(16px,4vw,40px);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;font-size:15px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--band);color:var(--bandink);padding:10px 18px;border-radius:12px;font-size:15px;max-width:90vw;z-index:9}
+.vault{font-size:13px;color:#c9a9cb;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vault code{color:var(--bandink)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+.empty{padding:28px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:14px}
+@media (prefers-reduced-motion:no-preference){.bar>i{transition:width .3s}}
+
+.emb header.top{padding:10px 20px 12px}.emb header.top h1{font-size:24px}.emb main{padding-top:12px}
+header.top .ttl{display:flex;gap:14px;align-items:center}#hicon{width:56px;height:56px;flex:none}.emb #hicon{width:40px;height:40px}
+header.top .sub{color:#d9b8d6}.vault{color:#d9b8d6}
+
+.cols{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}
+.timer{text-align:center}
+.ring{--p:0;width:min(260px,70vw);aspect-ratio:1;margin:6px auto 16px;border-radius:50%;background:conic-gradient(var(--acc) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.ring>div{width:84%;aspect-ratio:1;border-radius:50%;background:var(--soft);display:grid;place-content:center}
+.clock{font-size:clamp(44px,9vw,64px);font-weight:750;font-variant-numeric:tabular-nums;line-height:1}
+.lens{justify-content:center;margin-bottom:8px}.timer label{text-align:left}
+.go{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.donef{text-align:left;border-top:1px solid var(--line);margin-top:16px;padding-top:4px}
+.today{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}.today b{font-size:44px;line-height:1}.today input{width:7em;display:inline-block;padding:6px 8px}
+.bar.big{height:14px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}.kpis div{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg)}.kpis b{display:block;font-size:24px}.kpis span{font-size:13px;color:var(--mut)}
+.sp{border-top:1px solid var(--line);padding:6px 0}.sp:first-child{border-top:0}
+.hist{position:relative;display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:3px;align-items:end;height:160px;border-bottom:1px solid var(--line)}
+.hist i{display:block;background:var(--moss);border-radius:3px 3px 0 0;min-height:2px}.hist i.met{background:var(--acc)}
+.hist .gl{position:absolute;left:0;right:0;border-top:2px dashed var(--accink);opacity:.6}
+
+</style></head><body>
+<header class="top"><div class="row"><div class="ttl"><canvas id="hicon" width="112" height="112" aria-hidden="true"></canvas><div><h1>Writing sprints</h1><div class="sub">Timed sprints, a daily word goal and a streak, logged to your daily note</div></div></div>
+<div class="vault">Vault: <code id="vpath">…</code><button id="vchange" class="ghost">Change</button></div></div>
+<form id="vform" class="row" hidden style="margin-top:10px;gap:8px;flex-wrap:nowrap"><input id="vinput" aria-label="Vault folder path"><button class="pri">Use</button></form></header>
+<div id="banner" hidden><div class="row"><span id="bmsg"></span><button id="bbtn" class="pri" hidden></button></div></div>
+<main>
+<div class="cols">
+<section class="card timer">
+ <div class="ring" id="ring"><div><div id="clock" class="clock">25:00</div><div id="live" class="mut small">Ready</div></div></div>
+ <div class="chips lens" id="lens" role="group" aria-label="Sprint length"></div>
+ <label for="note">Writing in (optional, counts your words for you)</label>
+ <input id="note" list="notes" placeholder="Start typing a note name" autocomplete="off"><datalist id="notes"></datalist>
+ <div class="go"><button id="start" class="pri">Start sprint</button><button id="pause" hidden>Pause</button><button id="stop" hidden>Finish now</button></div>
+ <form id="done" hidden class="donef"><h3>Sprint done</h3><label for="wrote">Words written</label><input id="wrote" type="number" min="0" inputmode="numeric" required><label for="dnote">A line about it (optional)</label><input id="dnote" placeholder="What you got down"><div class="go"><button class="pri">Log it</button><button type="button" id="skip" class="ghost">Don't log</button></div></form>
+</section>
+<section class="card">
+ <h2 style="margin-top:0">Today</h2>
+ <div class="today"><b id="tw">0</b><span>of <input id="goal" type="number" min="50" step="50" inputmode="numeric" aria-label="Daily word goal"> words</span></div>
+ <div class="bar big"><i id="tbar"></i></div>
+ <div class="kpis" id="kpis"></div>
+ <h3>Today's sprints</h3><div id="tlist" class="small"></div>
+ <p class="mut small">Sprints are added to <code id="dfile"></code>.</p>
+</section>
+</div>
+<h2>Last 30 days</h2>
+<div class="hist" id="hist"></div>
+<p class="mut small">Each bar is a day's words. The line is your goal.</p>
+
+</main>
+<div id="toast" hidden role="status"></div>
+<script>
+const SAMPLE={"Example Novel/00 - Dashboard & Canon/README - Start Here.md": "---\ntype: index\n---\n# The Example Novel — Story Bible\n\nSample layout for the preview.\n", "Example Novel/01 - Characters/Violet Brown.md": "---\ntype: character\nstatus: active\nrole: main\ncanon_level: canon\naliases:\n  - Violet\nfirst_appearance: Chapter One\ntags:\n  - character\n  - violet\n---\n# Violet Brown\n\nNarrator. Counts everything. Trusts [[Rose]] less every chapter. Lives near [[Main Street]].\n", "Example Novel/01 - Characters/Ambroisine Sage Baptiste.md": "---\ntype: character\nstatus: active\nrole: supporting\naliases: [Sage, Ambroisine]\ncanon_level: draft\n---\n# Ambroisine Sage Baptiste\n\nKeeps the [[The Wooden Box|wooden box]]. Knows [[SEC-07 - The flood was no accident]].\n", "Example Novel/01 - Characters/Rose.md": "---\ntype: character\nstatus: draft\nrole: minor\n---\n# Rose\n\nWorks the streetcar line at [[Streetcar End of the Line]].\n", "Example Novel/01 - Characters/README.md": "---\ntype: index\n---\n# Characters\n", "Example Novel/02 - Locations/Main Street.md": "---\ntype: location\nlocation_type: street\nstatus: active\n---\n# Main Street\n\nShops shuttered by dusk.\n", "Example Novel/02 - Locations/Streetcar End of the Line.md": "---\ntype: location\nstatus: extracted\n---\n# Streetcar End of the Line\n\nWhere the tracks give up and the bayou begins.\n", "Example Novel/04 - Secrets & Knowledge/SEC-07 - The flood was no accident.md": "---\ntype: secret\nsecret_id: SEC-07\nsecret_status: locked\nwho_knows: Sage\nchapter_seeded: Chapter Two\nchapter_revealed:\ncanon_level:\n---\n# SEC-07 - The flood was no accident\n\nReveal locked until Book One's end.\n", "Example Novel/06 - Supernatural Rules/The Serendipity Rule.md": "---\ntype: supernatural-rule\nstatus: working\n---\n# The Serendipity Rule\n\nWhat is given freely returns doubled; what is taken returns as debt.\n", "Example Novel/07 - Objects & Evidence/The Wooden Box.md": "---\ntype: object\nstatus: active\n---\n# The Wooden Box\n\nCarved lid, never opened on the page. Held by [[Ambroisine Sage Baptiste]].\n", "Example Novel/09 - Chapters & Scenes/Example Novel — Chapter One (revised).md": "---\ntype: chapter\nchapter: 1\n---\n# Chapter One\n\nThe fog came up off the bayou before the bells did. Violet counted them anyway. Rose was already at the end of the line, and Main Street had gone dark.\n", "Example Novel/09 - Chapters & Scenes/Chapter Two - What We Keep (revised).md": "---\ntype: chapter\nchapter: 2\n---\n# Chapter Two\n\nSage did not look up when Violet came in. The wooden box sat on the table between them.\n", "Example Novel/09 - Chapters & Scenes/Chapter Eight — Outline (working).md": "---\ntype: chapter\nstatus: working\n---\n# Chapter Eight\n\n- Violet returns to Main Street\n- Sage lies about the flood\n", "Example Novel/09 - Chapters & Scenes/Chapter Index.md": "", "Example Novel/16 - Story Decks/Story Decks — Start Here.md": "---\ntype: index\n---\n# Story Decks — Start Here\n\nDraw a card, write the prompt.\n", "Example Novel/16 - Story Decks/Deck 1 — The Majors.md": "---\ntype: story-deck\ndeck: majors\ncards: 4\nstatus: draft\ncanon_level: noncanon\n---\n# Deck 1 — The Majors\n\n### 0 · The Newcomer (\"The Fool\")\n- **Upright:** Arrival, wide eyes, the town notices.\n- **Reversed:** Ignoring the warning signs.\n- **Prompt:** Who sees Violet arrive, and what do they decide?\n- **Anchor:** Chapter One\n\n### I · The Conjurer (\"The Magician\")\n- **Upright:** Skill, a bargain offered.\n- **Reversed:** A trick that costs too much.\n- **Prompt:** Sage shows what the box can do.\n- **Anchor:** Chapter Two\n\n### II · The Keeper (\"The High Priestess\")\n- **Upright:** Hidden knowledge, a locked door.\n- **Reversed:** A secret leaks.\n- **Prompt:** Someone almost says SEC-07 out loud.\n- **Anchor:** Chapter Five\n\n### III · The Mother (\"The Empress\")\n- **Upright:** Care, growth, debt.\n- **Reversed:** Smothering.\n- **Prompt:** A gift that becomes a hook.\n- **Anchor:** Chapter Six\n", "Example Novel/16 - Story Decks/Deck 3 — Places.md": "---\ntype: story-deck\ndeck: places\n---\n# Deck 3 — Places\n\n### The End of the Line\n- **Upright:** Threshold.\n- **Reversed:** No way back.\n- **Prompt:** What waits past the last stop?\n- **Anchor:** Chapter One\n\n### Main Street at Dusk\n- **Upright:** Watching windows.\n- **Reversed:** Empty street.\n- **Prompt:** Who closes their shutters first?\n- **Anchor:** Chapter Eight\n", "Example Novel/99 - Templates/Template - Character.md": "---\ntype: character\nstatus: draft\nrole:\ncanon_level:\naliases: []\nsource:\nsource_notes:\ncreated: {{date}}\n---\n# {{title}}\n\n## Summary\n\n## Relationships\n", "__dirs": ["Daily"]};
+// SymbioteOS orchid app icons: a plum tile with faint mycelium strands, a glowing node and one light glyph.
+const ORCHID = { ink: '#f8e8f6', soft: 'rgba(248,232,246,.55)', berry: '#e0359a', red: '#ff4f6d', violet: '#b98af0' };
+function orchidTile(g, S = 256) {
+  const k = S / 256; g.save(); g.scale(k, k);
+  const r = 56, m = 8;
+  g.beginPath(); g.moveTo(m + r, m); g.arcTo(256 - m, m, 256 - m, 256 - m, r); g.arcTo(256 - m, 256 - m, m, 256 - m, r); g.arcTo(m, 256 - m, m, m, r); g.arcTo(m, m, 256 - m, m, r); g.closePath();
+  const bg = g.createLinearGradient(0, 0, 256, 256); bg.addColorStop(0, '#85004f'); bg.addColorStop(.45, '#3a0033'); bg.addColorStop(1, '#1f1330');
+  g.fillStyle = bg; g.fill(); g.save(); g.clip();
+  const gl = g.createRadialGradient(70, 60, 4, 70, 60, 170); gl.addColorStop(0, 'rgba(224,53,154,.45)'); gl.addColorStop(1, 'rgba(224,53,154,0)'); g.fillStyle = gl; g.fillRect(0, 0, 256, 256);
+  g.lineCap = 'round'; g.strokeStyle = 'rgba(185,138,240,.22)'; g.lineWidth = 2.5;
+  for (const [a, b, c, d] of [[[-10, 210], [60, 170], [120, 230], [270, 180]], [[0, 120], [40, 90], [30, 40], [90, -10]], [[180, 270], [200, 210], [250, 190], [270, 120]]]) { g.beginPath(); g.moveTo(...a); g.bezierCurveTo(...b, ...c, ...d); g.stroke(); }
+  g.restore(); g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.10)'; g.stroke();
+  return () => g.restore();
+}
+function glow(g, x, y, r, c = ORCHID.red) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r * 3); gr.addColorStop(0, c); gr.addColorStop(.35, c + '88'); gr.addColorStop(1, c + '00');
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r * 3, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, r * .55, 0, 7); g.fill();
+}
+const ICONS = {
+  journal(g) { // open page with three ticked lines and a rising sun
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.roundRect(62, 52, 132, 156, 16); g.fill();
+    g.fillStyle = I.berry; g.beginPath(); g.arc(128, 98, 16, 0, 7); g.fill(); g.strokeStyle = I.berry; g.lineWidth = 6; for (let a = 0; a < 8; a++) { const c = Math.cos(a * Math.PI / 4), d = Math.sin(a * Math.PI / 4); g.beginPath(); g.moveTo(128 + c * 24, 98 + d * 24); g.lineTo(128 + c * 31, 98 + d * 31); g.stroke(); }
+    g.strokeStyle = I.berry; g.lineWidth = 9; [140, 164, 188].forEach((y, i) => { g.beginPath(); g.moveTo(84, y - 2); g.lineTo(90, y + 4); g.lineTo(100, y - 8); g.stroke(); g.strokeStyle = '#3a0033'; g.lineWidth = 8; g.beginPath(); g.moveTo(114, y - 2); g.lineTo(i === 2 ? 150 : 172, y - 2); g.stroke(); g.strokeStyle = I.berry; g.lineWidth = 9; });
+    glow(g, 194, 58, 9);
+  },
+  protocols(g) { // checklist with a play head
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    [72, 128, 184].forEach((y, i) => { g.lineWidth = 10; g.strokeStyle = i < 2 ? I.violet : I.ink; g.strokeRect(54, y - 20, 40, 40);
+      if (i < 2) { g.strokeStyle = I.ink; g.beginPath(); g.moveTo(62, y); g.lineTo(72, y + 10); g.lineTo(88, y - 12); g.stroke(); }
+      g.strokeStyle = i < 2 ? I.soft : I.ink; g.lineWidth = 12; g.beginPath(); g.moveTo(i === 2 ? 132 : 116, y); g.lineTo(204, y); g.stroke(); });
+    g.fillStyle = I.red; g.beginPath(); g.moveTo(124, 184); g.lineTo(106, 170); g.lineTo(106, 198); g.closePath(); g.fill();
+  },
+  network(g) { // a strand through phases, the current one glowing
+    const I = ORCHID; g.lineCap = 'round'; g.lineWidth = 9; g.strokeStyle = I.soft;
+    const P = [[52, 190], [100, 150], [150, 124], [204, 70]];
+    g.beginPath(); g.moveTo(...P[0]); g.bezierCurveTo(80, 160, 120, 150, 150, 124); g.bezierCurveTo(176, 102, 186, 86, 204, 70); g.stroke();
+    g.strokeStyle = I.violet; g.lineWidth = 9; g.beginPath(); g.moveTo(...P[0]); g.bezierCurveTo(70, 170, 86, 158, 100, 150); g.stroke();
+    P.forEach(([x, y], i) => { if (i === 2) return glow(g, x, y, 14); g.fillStyle = i < 2 ? I.violet : I.ink; g.beginPath(); g.arc(x, y, 15, 0, 7); g.fill(); });
+  },
+  clipper(g) { // a tray catching a falling bookmark
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.moveTo(48, 150); g.lineTo(90, 150); g.lineTo(104, 172); g.lineTo(152, 172); g.lineTo(166, 150); g.lineTo(208, 150); g.lineTo(208, 200); g.quadraticCurveTo(208, 212, 196, 212); g.lineTo(60, 212); g.quadraticCurveTo(48, 212, 48, 200); g.closePath(); g.fill();
+    g.fillStyle = I.berry; g.beginPath(); g.moveTo(104, 44); g.lineTo(152, 44); g.lineTo(152, 136); g.lineTo(128, 116); g.lineTo(104, 136); g.closePath(); g.fill();
+    glow(g, 200, 56, 8);
+  },
+  mailroute(g) { // envelope whose line splits to two folders
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.roundRect(36, 74, 112, 80, 12); g.fill();
+    g.strokeStyle = '#3a0033'; g.lineWidth = 8; g.beginPath(); g.moveTo(46, 86); g.lineTo(92, 120); g.lineTo(138, 86); g.stroke();
+    g.strokeStyle = I.berry; g.lineWidth = 10; g.beginPath(); g.moveTo(150, 114); g.lineTo(170, 114); g.bezierCurveTo(186, 114, 186, 70, 202, 70); g.moveTo(170, 114); g.bezierCurveTo(186, 114, 186, 178, 202, 178); g.stroke();
+    g.fillStyle = I.violet; g.beginPath(); g.arc(210, 70, 14, 0, 7); g.fill(); glow(g, 210, 178, 12);
+  },
+  projects(g) { // staggered timeline bars and a deadline marker
+    const I = ORCHID; g.lineCap = 'round';
+    [[52, 76, 96, I.violet], [84, 124, 104, I.ink], [120, 172, 72, I.berry]].forEach(([x, y, w, c]) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y - 15, w, 30, 15); g.fill(); });
+    g.strokeStyle = I.soft; g.lineWidth = 5; g.setLineDash([2, 12]); g.beginPath(); g.moveTo(206, 48); g.lineTo(206, 214); g.stroke(); g.setLineDash([]);
+    g.fillStyle = I.red; g.beginPath(); g.moveTo(206, 194); g.lineTo(222, 210); g.lineTo(206, 226); g.lineTo(190, 210); g.closePath(); g.fill();
+  },
+  notes(g) { // linked notes: a small graph with one glowing note
+    const I = ORCHID, P = [[74, 172], [124, 74], [186, 140], [120, 200]]; g.lineCap = 'round';
+    g.strokeStyle = I.soft; g.lineWidth = 9; [[0, 1], [1, 2], [2, 3], [3, 0], [1, 3]].forEach(([a, b]) => { g.beginPath(); g.moveTo(...P[a]); g.lineTo(...P[b]); g.stroke(); });
+    P.forEach(([x, y], i) => { if (i === 1) return glow(g, x, y, 15, ORCHID.berry); g.fillStyle = i === 2 ? I.violet : I.ink; g.beginPath(); g.arc(x, y, 19, 0, 7); g.fill(); });
+  },
+  workspace(g) { // notebook page with a linked-source graph beside it
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.roundRect(54, 52, 110, 152, 14); g.fill();
+    g.fillStyle = I.berry; g.fillRect(74, 82, 70, 9); g.fillStyle = I.violet; [108, 130, 152].forEach(y => g.fillRect(74, y, y === 130 ? 52 : 70, 8));
+    g.fillStyle = '#3a0033'; [76, 112, 148, 184].forEach(y => { g.beginPath(); g.arc(54, y, 6, 0, 7); g.fill(); });
+    const P = [[196, 88], [214, 140], [190, 190]]; g.strokeStyle = I.soft; g.lineWidth = 8;
+    g.beginPath(); g.moveTo(...P[0]); g.lineTo(...P[1]); g.lineTo(...P[2]); g.stroke(); g.beginPath(); g.moveTo(...P[0]); g.lineTo(150, 120); g.stroke();
+    P.forEach(([x, y], i) => { if (i === 1) return glow(g, x, y, 13, ORCHID.berry); g.fillStyle = i ? I.violet : I.ink; g.beginPath(); g.arc(x, y, 14, 0, 7); g.fill(); });
+  },
+  mail(g) { // calendar page with an envelope tucked in front
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.roundRect(48, 54, 140, 124, 16); g.fill();
+    g.fillStyle = I.berry; g.beginPath(); g.roundRect(48, 54, 140, 34, [16, 16, 0, 0]); g.fill();
+    g.fillStyle = '#3a0033'; g.fillRect(78, 40, 12, 30); g.fillRect(146, 40, 12, 30);
+    g.fillStyle = 'rgba(58,0,51,.55)'; for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) g.fillRect(64 + c * 30, 102 + r * 28, 18, 14);
+    g.fillStyle = I.violet; g.beginPath(); g.roundRect(118, 138, 100, 70, 10); g.fill();
+    g.strokeStyle = '#1f1330'; g.lineWidth = 7; g.beginPath(); g.moveTo(128, 148); g.lineTo(168, 176); g.lineTo(208, 148); g.stroke();
+    glow(g, 206, 52, 8);
+  },
+  manuscript(g) { // a stack of pages with ordered lines and a bookmark
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.violet; g.beginPath(); g.roundRect(84, 40, 120, 156, 12); g.fill();
+    g.fillStyle = I.ink; g.beginPath(); g.roundRect(56, 60, 124, 160, 12); g.fill();
+    g.fillStyle = '#3a0033'; [96, 120, 144, 168, 192].forEach((y, i) => { g.fillRect(76, y, i === 4 ? 46 : 84, 8); });
+    g.fillStyle = I.berry; g.beginPath(); g.moveTo(150, 60); g.lineTo(172, 60); g.lineTo(172, 104); g.lineTo(161, 94); g.lineTo(150, 104); g.closePath(); g.fill();
+    glow(g, 206, 206, 9);
+  },
+  bible(g) { // three linked faces: characters joined by threads
+    const I = ORCHID, P = [[78, 92], [178, 86], [128, 182]]; g.lineCap = 'round';
+    g.strokeStyle = I.soft; g.lineWidth = 8; g.beginPath(); g.moveTo(...P[0]); g.lineTo(...P[1]); g.lineTo(...P[2]); g.closePath(); g.stroke();
+    P.forEach(([x, y], i) => { g.fillStyle = [I.ink, I.violet, I.berry][i]; g.beginPath(); g.arc(x, y - 10, 17, 0, 7); g.fill(); g.beginPath(); g.ellipse(x, y + 24, 28, 18, 0, Math.PI, 0); g.fill(); });
+    glow(g, 210, 196, 8);
+  },
+  sprints(g) { // a stopwatch with a pen stroke
+    const I = ORCHID; g.lineCap = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.arc(120, 140, 70, 0, 7); g.fill(); g.fillRect(108, 52, 24, 20);
+    g.strokeStyle = '#3a0033'; g.lineWidth = 9; g.beginPath(); g.moveTo(120, 140); g.lineTo(120, 96); g.moveTo(120, 140); g.lineTo(150, 158); g.stroke();
+    g.strokeStyle = I.berry; g.lineWidth = 12; g.beginPath(); g.arc(120, 140, 56, -Math.PI / 2, Math.PI * .4); g.stroke();
+    g.strokeStyle = I.violet; g.lineWidth = 10; g.beginPath(); g.moveTo(170, 214); g.bezierCurveTo(190, 196, 204, 222, 226, 200); g.stroke();
+    glow(g, 206, 62, 9);
+  },
+  decks(g) { // fanned index cards, one pinned
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    [[-0.28, I.violet], [0.0, I.berry], [0.28, I.ink]].forEach(([a, c]) => { g.save(); g.translate(128, 196); g.rotate(a); g.fillStyle = c; g.beginPath(); g.roundRect(-46, -146, 92, 128, 10); g.fill(); g.restore(); });
+    g.fillStyle = '#3a0033'; g.save(); g.translate(128, 196); g.rotate(.28); [-120, -100, -80].forEach(y => g.fillRect(-30, y, 60, 7)); g.restore();
+    glow(g, 160, 66, 10);
+  },
+};
+function orchidIcon(name, S = 256) {
+  const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  const done = orchidTile(g, S); ICONS[name](g); done();
+  return c;
+}
+
+// Shared vault core for the Small Business Vault writing apps. No network calls: everything is local files.
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const ymd = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const hm = (d = new Date()) => pad(d.getHours()) + ':' + pad(d.getMinutes());
+const parseYmd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const safeName = s => String(s).replace(/[\\/:*?"<>|#^\[\]]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Untitled';
+let toastT;
+function toast(m) { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 4200); }
+
+// Inside Symbiote Notes the apps run in a frame and borrow its desktop access.
+const EMB = (() => { try { return window.parent !== window && !!window.parent.document; } catch { return false; } })();
+if (EMB) document.documentElement.classList.add('emb');
+const VAULT_DEFAULT = '/home/user/Writing';
+const Vault = {
+  live: false, dk: null, root: VAULT_DEFAULT, mem: {},
+  abs(rel) { return this.root.replace(/\/+$/, '') + (rel ? '/' + rel.replace(/^\/+/, '') : ''); },
+  dirOf(rel) { const i = rel.lastIndexOf('/'); return i < 0 ? '' : rel.slice(0, i); },
+  async read(rel) {
+    if (!this.live) return rel in this.mem ? this.mem[rel] : null;
+    try { return await this.dk.fs.readFile(this.abs(rel), 'utf8'); } catch (e) { if (String(e.message).startsWith('ENOENT')) return null; throw e; }
+  },
+  async exists(rel) {
+    if (!this.live) return rel in this.mem || Object.keys(this.mem).some(k => k.startsWith(rel + '/')) || (this.mem.__dirs || []).includes(rel);
+    return this.dk.fs.exists(this.abs(rel));
+  },
+  async list(dir) {
+    if (!this.live) {
+      const pre = dir ? dir + '/' : '', seen = new Map();
+      for (const k of [...Object.keys(this.mem).filter(k => k !== '__dirs'), ...(this.mem.__dirs || [])]) {
+        if (!k.startsWith(pre)) continue; const rest = k.slice(pre.length); if (!rest) continue;
+        const [first, ...more] = rest.split('/');
+        const isDir = more.length > 0 || (this.mem.__dirs || []).includes(k);
+        if (!seen.has(first) || isDir) seen.set(first, { name: first, isFile: !isDir, isDirectory: isDir });
+      }
+      return [...seen.values()];
+    }
+    try { return (await this.dk.fs.readdir(this.abs(dir))).filter(e => !e.name.startsWith('.')); } catch { return []; }
+  },
+  async walk(dir, ext = '.md', depth = 6) {
+    const out = [];
+    for (const e of await this.list(dir)) {
+      const rel = dir ? dir + '/' + e.name : e.name;
+      if (e.isDirectory && depth > 0) out.push(...await this.walk(rel, ext, depth - 1));
+      else if (e.isFile && (!ext || e.name.toLowerCase().endsWith(ext))) out.push(rel);
+    }
+    return out;
+  },
+  async mkdir(rel) {
+    if (!this.live) { (this.mem.__dirs ||= []).includes(rel) || this.mem.__dirs.push(rel); return; }
+    await this.dk.fs.mkdir(this.abs(rel), { recursive: true });
+  },
+  // Creates a new note. Never replaces an existing file.
+  async create(rel, text) {
+    if (await this.exists(rel)) throw new Error('EEXIST: ' + rel + ' already exists');
+    const d = this.dirOf(rel); if (d) await this.mkdir(d);
+    if (!this.live) { this.mem[rel] = text; return; }
+    await this.dk.fs.writeFile(this.abs(rel), text, 'utf8');
+  },
+  // Adds text to the end of a note (creating it if missing). Existing text is untouched.
+  async append(rel, text) {
+    const cur = await this.read(rel);
+    if (cur === null) return this.create(rel, text);
+    const sep = cur.endsWith('\n') ? '' : '\n';
+    if (!this.live) { this.mem[rel] = cur + sep + text; return; }
+    await this.dk.fs.appendFile(this.abs(rel), sep + text, 'utf8');
+  },
+  // Changes one line, only if it still reads exactly as expected (so edits made elsewhere are never overwritten).
+  async replaceLine(rel, idx, oldLine, newLine) {
+    const cur = await this.read(rel); if (cur === null) throw new Error('That note is gone: ' + rel);
+    const lines = cur.split('\n');
+    if (lines[idx] !== oldLine) throw new Error('The note changed since it was loaded. Reload and try again.');
+    lines[idx] = newLine; const txt = lines.join('\n');
+    if (!this.live) { this.mem[rel] = txt; return txt; }
+    await this.dk.fs.writeFile(this.abs(rel), txt, 'utf8'); return txt;
+  },
+  // Moves a note. Refuses to replace anything already at the destination.
+  async move(a, b) {
+    if (await this.exists(b)) throw new Error('EEXIST: ' + b + ' already exists');
+    const d = this.dirOf(b); if (d) await this.mkdir(d);
+    if (!this.live) { this.mem[b] = this.mem[a]; delete this.mem[a]; return; }
+    await this.dk.fs.rename(this.abs(a), this.abs(b));
+  },
+  async writeBinary(rel, b64) {
+    if (await this.exists(rel)) throw new Error('EEXIST: ' + rel + ' already exists');
+    const d = this.dirOf(rel); if (d) await this.mkdir(d);
+    if (!this.live) { this.mem[rel] = '(audio file)'; return; }
+    await this.dk.fs.writeFile(this.abs(rel), b64, 'base64');
+  },
+  async uniquePath(rel) {
+    if (!await this.exists(rel)) return rel;
+    const dot = rel.lastIndexOf('.'), base = rel.slice(0, dot), ext = rel.slice(dot);
+    for (let i = 2; i < 200; i++) { const p = base + ' ' + i + ext; if (!await this.exists(p)) return p; }
+    throw new Error('Too many notes with that name');
+  },
+};
+
+// Parse "- [ ] task" lines with their headings and line numbers.
+function parseTasks(text) {
+  const out = []; let h2 = '', h3 = '';
+  text.split('\n').forEach((l, i) => {
+    let m;
+    if ((m = l.match(/^##\s+(.*)/)) && !l.startsWith('###')) { h2 = m[1].trim(); h3 = ''; return; }
+    if ((m = l.match(/^###\s+(.*)/))) { h3 = m[1].trim(); return; }
+    if ((m = l.match(/^(\s*)[-*+]\s+\[([ xX?\/-])\]\s?(.*)$/))) out.push({ line: i, raw: l, indent: m[1].length, done: /[xX]/.test(m[2]), mark: m[2], text: m[3], h2, h3 });
+  });
+  return out;
+}
+const toggleLine = (raw, done) => raw.replace(/\[([ xX?\/-])\]/, done ? '[x]' : '[ ]');
+// Inline Markdown to safe HTML: bold, code, [[links]] shown as text. Input is escaped first.
+function inl(s) {
+  return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\\?\|([^\]]+))?\]\]/g, (_, a, b) => '<u>' + (b || a.split('/').pop()) + '</u>');
+}
+function stripFront(text) { return text.replace(/^---\n[\s\S]*?\n---\n?/, ''); }
+function frontmatter(text) {
+  const m = text.match(/^---\n([\s\S]*?)\n---/); const o = {};
+  if (m) for (const l of m[1].split('\n')) { const k = l.match(/^([\w-]+):\s*(.*)$/); if (k) o[k[1]] = k[2].replace(/^["']|["']$/g, ''); }
+  return o;
+}
+
+// Boot: install button outside the app, vault folder access inside it.
+async function boot(cfg) {
+  const banner = (html, btn, fn) => { $('banner').hidden = false; $('bmsg').innerHTML = html; const b = $('bbtn'); b.hidden = !btn; if (btn) { b.textContent = btn; b.onclick = fn; } };
+  const hide = () => $('banner').hidden = true;
+  const showRoot = () => { $('vpath').textContent = Vault.live ? Vault.root : 'sample vault (preview)'; };
+  $('vchange').onclick = () => { $('vform').hidden = !$('vform').hidden; $('vinput').value = Vault.root; };
+  $('vform').onsubmit = async e => { e.preventDefault(); const v = $('vinput').value.trim(); if (!v) return; Vault.root = v; try { localStorage.setItem('gun.vault', v); } catch { } $('vform').hidden = true; if (Vault.dk?.fs) await open(); };
+  let dk = null; if (EMB) dk = window.parent.__sosDk || null; else { try { dk = await claude.use('desktop'); } catch { } }
+  Vault.dk = dk;
+  if (cfg.iconName) { const hi = $('hicon'); if (hi) hi.getContext('2d').drawImage(orchidIcon(cfg.iconName, 128), 0, 0, hi.width, hi.height); }
+  if (!EMB && dk?.app && cfg.iconName) dk.app.dock.setIcon(orchidIcon(cfg.iconName).toDataURL('image/png')).catch(() => { });
+  async function open() {
+    try {
+      const st = await dk.fs.stat(Vault.root);
+      if (!st.isDirectory) throw new Error('That path is a file, not a folder.');
+      Vault.live = true; hide(); showRoot(); await cfg.ready();
+    } catch (e) {
+      // The vault folder may have moved (its folders can sit straight in the home folder): look there before giving up.
+      if (!open.tried && /ENOENT/.test(String(e.message || e))) {
+        open.tried = true;
+        try {
+          const home = await dk.os.homedir();
+          for (const c of [home + '/Writing']) {
+            if (c !== Vault.root && await dk.fs.exists(c)) { Vault.root = c; try { localStorage.setItem('gun.vault', c); } catch { } return open(); }
+          }
+        } catch { }
+      }
+      Vault.live = false; showRoot();
+      const m = String(e.message || e);
+      if (m.startsWith('EPERM')) banner('This app needs permission to read and write your vault folder.', 'Allow folder access', async () => { try { await dk.permissions.request(['full-access']); } catch { } open(); });
+      else banner('Couldn\'t open <code>' + esc(Vault.root) + '</code>: ' + esc(m) + '. Use <b>Change</b> to pick the vault folder.', 'Try again', open);
+    }
+  }
+  if (dk?.fs) {
+    try { Vault.root = localStorage.getItem('gun.vault') || VAULT_DEFAULT; } catch { }
+    showRoot();
+    let st = 'prompt'; try { st = await dk.permissions.state('full-access'); } catch { }
+    if (st === 'granted') return open();
+    banner('Open your Writing vault to start. Notes are only added to, never deleted.', 'Open vault', open);
+    return;
+  }
+  // Browser preview: a small sample vault kept in memory.
+  Vault.mem = JSON.parse(JSON.stringify(cfg.sample || {})); showRoot(); $('vchange').hidden = true;
+  await cfg.ready();
+  if (EMB) return banner('Preview with sample notes; nothing is saved. Open Small Business Vault Notes as the installed app to use your real vault.');
+  const st = await dk?.install?.state().catch(() => 'unavailable');
+  const pre = 'Preview with sample notes; nothing is saved. ';
+  if (st === 'available') banner(pre + 'Install it to work on your real vault.', 'Install as app', async () => {
+    let r; try { r = await dk.install.request(); } catch (e) { r = 'failed: ' + (e.message || e); }
+    banner(pre + ({ installed: 'Installing. Look for it in your apps.', cancelled: 'Install cancelled.' }[r] || 'Install answered: ' + esc(r) + '. Try Install as app from this artifact\'s menu in the Claude desktop app.'), r === 'installed' ? null : 'Install as app', $('bbtn').onclick);
+  });
+  else if (st === 'installed' && dk.install.open) banner(pre + 'It\'s installed on this computer.', 'Open app', () => dk.install.open().catch(() => { }));
+  else banner(pre + 'Install it from the Claude desktop app to work on your real vault.');
+}
+function refreshOnFocus(fn) { let last = 0; window.addEventListener('focus', () => { if (Vault.live && Date.now() - last > 3000) { last = Date.now(); fn(); } }); }
+
+// ---- Writing helpers ----
+const words = t => (stripFront(t).replace(/```[\s\S]*?```/g, ' ').replace(/%%[\s\S]*?%%/g, ' ').replace(/!?\[\[([^\]|]*\|)?([^\]]*)\]\]/g, '$2').replace(/[#>*_`~\-\[\]()|]/g, ' ').match(/[\p{L}\p{N}'’]+/gu) || []).length;
+const baseName = p => p.split('/').pop().replace(/\.md$/i, '');
+const fmt = n => n.toLocaleString();
+const pick = (k, d) => { try { const v = localStorage.getItem('gun.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } };
+const keep = (k, v) => { try { localStorage.setItem('gun.' + k, JSON.stringify(v)); } catch { } };
+async function topFolders() { return (await Vault.list('')).filter(e => e.isDirectory).map(e => e.name).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })); }
+async function subFolders(dir, depth = 3) {
+  const out = []; for (const e of await Vault.list(dir)) { if (!e.isDirectory) continue; const r = dir ? dir + '/' + e.name : e.name; out.push(r); if (depth > 1) out.push(...await subFolders(r, depth - 1)); }
+  return out;
+}
+// A select of folders, remembered per app. Calls onChange(folder) now and on every change.
+async function folderPicker(sel, key, onChange, opts = {}) {
+  const list = opts.deep ? await subFolders('', opts.depth || 3) : await topFolders();
+  const all = opts.allowRoot ? ['', ...list] : list;
+  let cur = pick(key, null); if (cur === null || !all.includes(cur)) cur = [].concat(opts.prefer || []).map(f => all.find(f)).find(x => x !== undefined) ?? all[0] ?? '';
+  $(sel).innerHTML = all.map(f => `<option value="${esc(f)}" ${f === cur ? 'selected' : ''}>${esc(f || '(whole vault)')}</option>`).join('') || '<option value="">(no folders yet)</option>';
+  $(sel).onchange = () => { keep(key, $(sel).value); onChange($(sel).value); };
+  return onChange(cur);
+}
+// Rewrites a file this app owns, only if it still reads as when it was loaded.
+async function rewriteOwned(rel, expected, text) {
+  const cur = await Vault.read(rel);
+  if (cur !== null && expected !== undefined && cur !== expected) throw new Error('That file changed since it was loaded. Reload and try again.');
+  if (cur === null) return Vault.create(rel, text);
+  if (!Vault.live) { Vault.mem[rel] = text; return; }
+  await Vault.dk.fs.writeFile(Vault.abs(rel), text, 'utf8');
+}
+async function dailyDir() { return (await Vault.exists('5.Journal/Daily')) ? '5.Journal/Daily' : 'Daily'; }
+// Front matter with lists: "key: [a, b]" and "key:\n  - a" both give arrays.
+function yaml(text) {
+  const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/); const o = {}; if (!m) return o; let last = null;
+  for (const l of m[1].split(/\r?\n/)) {
+    let k;
+    if ((k = l.match(/^([\w-]+):\s*(.*)$/))) { last = k[1]; let v = k[2].trim(); if (/^\[.*\]$/.test(v)) o[last] = v.slice(1, -1).split(',').map(x => x.trim().replace(/^["']|["']$/g, '')).filter(Boolean); else o[last] = v.replace(/^["']|["']$/g, ''); }
+    else if (last && (k = l.match(/^\s+-\s*(.*)$/))) { if (!Array.isArray(o[last])) o[last] = o[last] ? [o[last]] : []; o[last].push(k[1].trim().replace(/^["']|["']$/g, '')); }
+  }
+  return o;
+}
+const asList = v => Array.isArray(v) ? v : v ? [v] : [];
+const NUMW = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, 'twenty-one': 21, 'twenty-two': 22, 'twenty-three': 23, 'twenty-four': 24, 'twenty-five': 25, thirty: 30 };
+// Chapter number from a name like "Chapter Seven — Scene 3" or "Ch. 5"; Infinity when none.
+function chapterNo(name) { const m = name.match(/\b(?:chapter|ch\.?)\s+([\w-]+)/i); if (!m) return Infinity; const w = m[1].toLowerCase(); return /^\d+$/.test(w) ? +w : NUMW[w] ?? Infinity; }
+function sceneNo(name) { const m = name.match(/\bscene\s+(\d+)([a-z]?)/i); return m ? +m[1] + (m[2] ? (m[2].charCodeAt(0) - 96) / 10 : 0) : 0; }
+
+const LENS = [10, 15, 25, 45, 60];
+let mins = pick('sprint.mins', 25), left = mins * 60, timer = null, startedAt = null, startWords = null, notePath = null, ddir = 'Daily';
+const goal = () => +$('goal').value || 500;
+const drel = d => ddir + '/' + ymd(d) + '.md';
+const clock = s => pad(Math.floor(s / 60)) + ':' + pad(s % 60);
+// Preview: a few past sprints so the chart has something to show.
+(() => { const t = new Date(); [1, 2, 3, 5, 6, 8, 9, 12].forEach(i => { const d = new Date(t); d.setDate(t.getDate() - i); SAMPLE['Daily/' + ymd(d) + '.md'] = `# ${ymd(d)}\n\n## ✍️ Sprint 09:30\n**Minutes:** 25 · **Words:** ${300 + (i * 137) % 500}\n`; }); })();
+function parseSprints(t) { return [...(t || '').matchAll(/^## ✍️ Sprint (\d\d:\d\d)\n([^\n]*)(?:\n\*\*Note:\*\*\s*([^\n]*))?/gm)].map(m => ({ time: m[1], mins: +(m[2].match(/\*\*Minutes:\*\*\s*(\d+)/) || [])[1] || 0, words: +(m[2].match(/\*\*Words:\*\*\s*(\d+)/) || [])[1] || 0, on: (m[2].match(/\*\*On:\*\*\s*\[\[([^\]|]+)/) || [])[1] || '', note: m[3] || '' })); }
+function lens() { $('lens').innerHTML = LENS.map(m => `<button class="chip" data-m="${m}" aria-pressed="${m === mins}" ${timer ? 'disabled' : ''}>${m} min</button>`).join(''); }
+$('lens').onclick = e => { const b = e.target.closest('[data-m]'); if (!b || timer) return; mins = +b.dataset.m; keep('sprint.mins', mins); left = mins * 60; tick(); lens(); };
+function tick() { $('clock').textContent = clock(left); $('ring').style.setProperty('--p', startedAt ? (1 - left / (mins * 60)) * 100 : 0); }
+async function noteWords() { if (!notePath) return null; const t = await Vault.read(notePath); return t === null ? null : words(t); }
+let lastLive = 0;
+async function step() {
+  left = Math.max(0, left - 1); tick();
+  if (notePath && Date.now() - lastLive > 8000) { lastLive = Date.now(); const w = await noteWords(); if (w !== null && startWords !== null) $('live').textContent = Math.max(0, w - startWords) + ' words so far'; }
+  if (!left) finish(true);
+}
+$('start').onclick = async () => {
+  const n = $('note').value.trim(); notePath = null;
+  if (n) { notePath = [...$('notes').options].map(o => o.value).find(v => v === n || baseName(v) === n) || null; if (!notePath) return toast('No note called that. Pick one from the list, or leave it empty.'); }
+  startWords = await noteWords(); startedAt = new Date(); left = mins * 60; lastLive = Date.now();
+  timer = setInterval(step, 1000); $('start').hidden = true; $('pause').hidden = $('stop').hidden = false; $('done').hidden = true; $('pause').textContent = 'Pause';
+  $('live').textContent = notePath ? 'Counting words in ' + baseName(notePath) : 'Write!'; lens(); tick();
+};
+$('pause').onclick = () => { if (timer) { clearInterval(timer); timer = null; $('pause').textContent = 'Resume'; $('live').textContent = 'Paused'; } else { timer = setInterval(step, 1000); $('pause').textContent = 'Pause'; $('live').textContent = 'Write!'; } };
+$('stop').onclick = () => finish(false);
+function chime() { try { const a = new AudioContext(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = 660; g.gain.setValueAtTime(.2, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + 1.2); o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + 1.2); } catch { } }
+async function finish(rang) {
+  clearInterval(timer); timer = null; if (rang) chime();
+  const w = await noteWords(); $('wrote').value = w !== null && startWords !== null ? Math.max(0, w - startWords) : '';
+  $('pause').hidden = $('stop').hidden = true; $('done').hidden = false; $('live').textContent = rang ? 'Time!' : 'Stopped early'; $('wrote').focus(); lens();
+}
+function reset() { startedAt = null; left = mins * 60; $('done').hidden = true; $('start').hidden = false; $('live').textContent = 'Ready'; $('done').reset(); tick(); lens(); }
+$('skip').onclick = reset;
+$('done').onsubmit = async e => {
+  e.preventDefault(); const spent = Math.max(1, Math.round((Date.now() - startedAt) / 60000)), wn = +$('wrote').value || 0, line = $('dnote').value.trim().replace(/\n+/g, ' ');
+  const block = `\n## ✍️ Sprint ${hm(startedAt)}\n**Minutes:** ${Math.min(spent, mins)} · **Words:** ${wn}${notePath ? ` · **On:** [[${notePath.replace(/\.md$/i, '')}|${baseName(notePath)}]]` : ''}\n${line ? '**Note:** ' + line + '\n' : ''}`;
+  try { const p = drel(new Date()); if (!(await Vault.exists(p))) await Vault.create(p, `# ${ymd()}\n`); await Vault.append(p, block); toast('Sprint logged' + (Vault.live ? '' : ' (preview only)')); reset(); stats(); } catch (er) { toast("Couldn't log it: " + er.message); }
+};
+$('goal').oninput = () => { keep('sprint.goal', goal()); stats(); };
+async function stats() {
+  $('dfile').textContent = drel(new Date());
+  const days = []; for (let i = 29; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const s = parseSprints(await Vault.read(drel(d))); days.push({ d, s, w: s.reduce((a, x) => a + x.words, 0) }); }
+  const today = days[29], g = goal(); $('tw').textContent = fmt(today.w); $('tbar').style.width = Math.min(100, today.w / g * 100) + '%';
+  let streak = 0; for (let i = 29; i >= 0; i--) { if (days[i].w >= g) streak++; else if (i === 29) continue; else break; }
+  const total = days.reduce((a, x) => a + x.w, 0), best = Math.max(...days.map(x => x.w));
+  $('kpis').innerHTML = [[streak, 'day streak at goal'], [fmt(total), 'words in 30 days'], [fmt(best), 'best day']].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
+  $('tlist').innerHTML = today.s.length ? today.s.map(x => `<div class="sp"><b>${esc(x.time)}</b> · ${x.mins} min · ${fmt(x.words)} words${x.on ? ' · ' + esc(baseName(x.on)) : ''}${x.note ? '<br><span class="mut">' + inl(x.note) + '</span>' : ''}</div>`).join('') : '<span class="mut">No sprints yet today.</span>';
+  const max = Math.max(g * 1.2, best, 1);
+  $('hist').innerHTML = days.map(x => `<i class="${x.w >= g ? 'met' : ''}" style="height:${x.w / max * 100}%" title="${esc(ymd(x.d))}: ${x.w} words"></i>`).join('') + `<div class="gl" style="bottom:${g / max * 100}%"></div>`;
+}
+async function ready() {
+  ddir = await dailyDir(); $('goal').value = pick('sprint.goal', 500);
+  $('notes').innerHTML = (await Vault.walk('', '.md', 6)).filter(p => !/^(\d+\.)?\s*(Daily|Journal|Templates?)\b|\/Daily\//i.test(p)).map(p => `<option value="${esc(p)}">${esc(baseName(p))}</option>`).join('');
+  lens(); tick(); stats();
+}
+refreshOnFocus(() => { if (!timer) stats(); });
+boot({ sample: SAMPLE, iconName: 'sprints', ready });
+
+</script>
+</body></html>

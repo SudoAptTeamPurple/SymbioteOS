@@ -1,0 +1,17 @@
+<section class="hero">
+ <div class="nd"><div class="k">Next deadline</div><div class="big" id="ndays">–</div><div id="ndt" class="nt"></div></div>
+ <div class="stats" id="stats"></div>
+</section>
+<h2>Projects</h2>
+<div id="cards" class="grid"></div>
+<div class="two">
+ <section><h2>Coming up</h2><div id="sched"></div></section>
+ <section><h2>Blockers</h2><div id="blk"></div></section>
+</div>
+<details class="cal card" id="calbox"><summary>Calendar source</summary>
+ <p class="small">The SymbioteOS calendar lives inside Content Calendar &amp; Mail. Export it there (SymbioteOS tab, then Export), and this app reads the file. It looks for <code>symbioteos-projects.ics</code> in your Downloads folder unless you set another path.</p>
+ <form id="icsf" style="display:flex;gap:8px;flex-wrap:wrap"><input id="icsp" aria-label="Calendar file path" style="flex:1 1 280px"><button>Use path</button></form>
+ <label for="icsfile">Or pick the exported file</label><input type="file" id="icsfile" accept=".ics,text/calendar">
+ <p id="icsst" class="mut small"></p>
+</details>
+<p class="mut small" id="src"></p>

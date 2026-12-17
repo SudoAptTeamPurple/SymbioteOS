@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SymbioteOS Workspace</title>
+<meta name="claude:search" content="A project workspace for a personal Markdown vault. Each project is a folder with an overview, tasks, sources picked from your notes or pasted text, a chat with Claude that answers from the selected sources, and generators for a briefing, FAQ, timeline, study guide and next steps, all saved as plain Markdown notes. Like a private research notebook or NotebookLM style project space.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fcf8fc,#150c1d);--ink:light-dark(#22122a,#f3e6f3);--mut:light-dark(#6b5570,#b9a2bd);--line:light-dark(#ead9e8,#372442);--soft:light-dark(#f6ecf5,#21132b);
+--band:#1f1330;--bandink:#f5e4f5;--acc:#c41f80;--accink:light-dark(#85004f,#ff7ab8);--moss:light-dark(#6a2fb0,#b98af0);--mosssoft:light-dark(#efe4fb,#2c1a45);--warn:light-dark(#8a1030,#ff8a9a);--warnsoft:light-dark(#fde6ee,#3a1426)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,Cantarell,sans-serif;overflow-x:clip}
+header.top{background:linear-gradient(120deg,#3a0033 0%,#1f1330 70%);color:var(--bandink);padding:14px clamp(16px,4vw,40px) 18px;app-region:drag}
+header.top *{app-region:no-drag}
+header.top .row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;max-width:1240px;margin:0 auto}
+header.top h1{margin:0;font-size:clamp(26px,4vw,38px);line-height:1.05;font-weight:750;letter-spacing:-.01em}
+header.top .sub{color:#c9a9cb;font-size:14px;margin-top:4px}
+main{max-width:1240px;margin:0 auto;padding:18px clamp(16px,4vw,40px) 48px}
+button,.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:650}
+button.ghost{background:transparent}
+header.top button{background:#2e1a3d;border-color:#4a2d58;color:var(--bandink)}
+header.top button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
+h2{font-size:21px;line-height:1.2;margin:26px 0 10px}
+h3{font-size:17px;margin:18px 0 6px}
+.mut{color:var(--mut)}.small{font-size:14px}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;min-height:44px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.bar>i{display:block;height:100%;background:var(--moss)}
+.task{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.task:first-child{border-top:0}
+.task input[type=checkbox]{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--moss)}
+.task.done span{color:var(--mut);text-decoration:line-through}
+#banner{background:var(--warnsoft);color:var(--ink);border-bottom:1px solid var(--line)}
+#banner .row{max-width:1240px;margin:0 auto;padding:10px clamp(16px,4vw,40px);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;font-size:15px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--band);color:var(--bandink);padding:10px 18px;border-radius:12px;font-size:15px;max-width:90vw;z-index:9}
+.vault{font-size:13px;color:#c9a9cb;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vault code{color:var(--bandink)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+.empty{padding:28px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:14px}
+@media (prefers-reduced-motion:no-preference){.bar>i{transition:width .3s}}
+
+.emb header.top{padding:10px 20px 12px}.emb header.top h1{font-size:24px}.emb main{padding-top:12px}
+header.top .ttl{display:flex;gap:14px;align-items:center}#hicon{width:56px;height:56px;flex:none}.emb #hicon{width:40px;height:40px}
+header.top .sub{color:#d9b8d6}.vault{color:#d9b8d6}
+
+.wsx{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:760px){.wsx{grid-template-columns:minmax(0,1fr)}}
+.plist{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px;position:sticky;top:8px}
+.phead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+button.small{min-height:36px;padding:4px 12px}
+#npform{display:flex;gap:6px;margin-bottom:8px}#npform input{padding:8px 10px;font-size:15px}
+.pi{display:block;width:100%;text-align:start;border:1px solid transparent;background:transparent;border-radius:10px;padding:8px 10px;min-height:44px;font-size:15px}
+.pi:hover{background:var(--bg)}.pi[aria-current=true]{background:var(--bg);border-color:var(--moss);font-weight:650}
+.pi small{display:block;color:var(--mut);font-weight:400}
+.ptop{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}.ptop h2{margin:0}
+.stsel{display:flex;align-items:center;gap:8px;margin:0}.stsel select{width:auto;padding:6px 10px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0;border-bottom:1px solid var(--line);padding-bottom:10px}
+.tabs button{border-radius:999px;min-height:40px}.tabs button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:650}
+.md h1,.md h2,.md h3{margin:.9em 0 .3em;line-height:1.25}.md h1{font-size:22px}.md h2{font-size:19px}.md h3{font-size:16px}
+.md p{margin:.5em 0}.md ul{padding-left:22px;margin:.4em 0}.md code{background:var(--bg);border-radius:5px;padding:1px 5px}
+.md blockquote{margin:.6em 0;padding:2px 14px;border-left:3px solid var(--acc);color:var(--mut)}
+.row2{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}.row2 input,.row2 select{flex:1 1 220px;width:auto}
+.src{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.src:first-child{border-top:0}
+.src input[type=checkbox]{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--moss)}
+.src .t{font-weight:650}.src .o{font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.pick{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px 10px;margin:8px 0}
+.pick label{display:flex;gap:10px;align-items:center;margin:0;padding:4px 0;font-size:14px;color:var(--ink)}.pick input{width:20px;height:20px;accent-color:var(--moss)}
+.chat{display:flex;flex-direction:column;gap:12px;margin:8px 0 14px}
+.msg{border-radius:14px;padding:10px 14px;max-width:100%}.msg.u{background:var(--mosssoft);align-self:flex-end}.msg.a{background:var(--soft);border:1px solid var(--line)}
+.msg .acts{display:flex;gap:8px;margin-top:8px}.msg .acts button{min-height:34px;font-size:14px;padding:2px 10px}
+.ask{display:flex;gap:8px;align-items:flex-end}.ask textarea{min-height:60px}
+.gen{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.gen button{text-align:start;min-height:80px;border-radius:14px;display:flex;flex-direction:column;gap:2px}.gen button b{font-size:16px}.gen button span{font-size:13px;color:var(--mut)}
+.nl{display:block;width:100%;text-align:start;border:0;border-top:1px solid var(--line);background:transparent;border-radius:0;padding:10px 4px;min-height:48px}.nl small{color:var(--mut);margin-left:8px}
+.badge{font-size:12px;background:var(--mosssoft);color:var(--moss);border-radius:999px;padding:1px 8px;margin-left:6px}
+.err{color:var(--warn)}
+.pill{display:inline-block;font-size:13px;font-weight:650;padding:2px 10px;border-radius:999px;background:var(--mosssoft);color:var(--moss)}.pill.warn{background:var(--warnsoft);color:var(--warn)}.ptop .pill{align-self:center}
+
+</style></head><body>
+<header class="top"><div class="row"><div class="ttl"><canvas id="hicon" width="112" height="112" aria-hidden="true"></canvas><div><h1>Workspace</h1><div class="sub">Project notebooks in your vault: sources, tasks, chat with Claude, and generated briefings</div></div></div>
+<div class="vault">Vault: <code id="vpath">…</code><button id="vchange" class="ghost">Change</button></div></div>
+<form id="vform" class="row" hidden style="margin-top:10px;gap:8px;flex-wrap:nowrap"><input id="vinput" aria-label="Vault folder path"><button class="pri">Use</button></form></header>
+<div id="banner" hidden><div class="row"><span id="bmsg"></span><button id="bbtn" class="pri" hidden></button></div></div>
+<main>
+<div class="wsx">
+ <aside class="plist" aria-label="Projects">
+  <div class="phead"><b>Projects</b><button id="newp" class="pri small">New</button></div>
+  <form id="npform" hidden><input id="npname" placeholder="Project name" aria-label="Project name"><button class="pri">Create</button></form>
+  <div id="plist"></div>
+ </aside>
+ <section class="pmain" id="pmain">
+  <div id="welcome" class="card"><h2 style="margin-top:0">Start a project</h2><p>A project is a folder in your vault at <code>Workspace/&lt;name&gt;</code>. Inside it you get tasks, sources, a chat with Claude that answers from your sources, and generated briefings.</p>
+   <form id="wform" class="row2"><input id="wname" placeholder="Project name, e.g. SymbioteOS" aria-label="Project name"><button class="pri">Create project</button></form>
+   <p class="small mut" id="wclaude"></p></div>
+  <div id="proj" hidden>
+   <div class="ptop"><div><h2 id="pname"></h2><div class="small mut" id="pmeta"></div></div><span class="pill" id="cstate" title="Claude access"></span><label class="stsel">Status <select id="pstatus"><option>active</option><option>planning</option><option>paused</option><option>done</option></select></label></div>
+   <div class="tabs" role="tablist" id="tabs"></div>
+   <div id="view"></div>
+  </div>
+ </section>
+</div>
+
+</main>
+<div id="toast" hidden role="status"></div>
+<script>
+const SAMPLE={"Workspace/SymbioteOS Launch/Overview.md": "---\ntype: project\nstatus: active\ncreated: 2026-12-10\n---\n\n# SymbioteOS Launch\n\n## Goal\nShip the first SymbioteOS desktop on the admin machine.\n", "Workspace/SymbioteOS Launch/Tasks.md": "# Tasks\n\n- [x] Merge the blueprints\n- [ ] Pick the server hardware\n- [ ] Set up Tailscale on every device\n", "Workspace/SymbioteOS Launch/Log.md": "# Log\n\n- 2026-12-10 Project created\n- 2026-12-14 Chose ProtonVPN for the exit\n", "Workspace/SymbioteOS Launch/Sources/SymbioteOS System.md": "---\ntype: source\norigin: 2.Systems/SymbioteOS System.md\nadded: 2026-12-11\n---\n", "Workspace/SymbioteOS Launch/Sources/Router notes.md": "---\ntype: source\nadded: 2026-12-12\n---\n\nThe ISP router locks the admin page. Plan: bridge mode and a second router.\n", "Workspace/SymbioteOS Launch/Notes/2026-12-14 Kickoff.md": "---\ntype: note\n---\n\n# Kickoff\n\nWe agreed to work in phases.\n", "__dirs": ["Workspace/SymbioteOS Launch/Chats"], "2.Systems/SymbioteOS System.md": "# SymbioteOS System\n\nThe master note.\n\n## Next\n- [ ] Pick the server hardware\n", "1.Home/Home.md": "# Home\n\nStart here.\n"};
+// SymbioteOS orchid app icons: a plum tile with faint mycelium strands, a glowing node and one light glyph.
+const ORCHID = { ink: '#f8e8f6', soft: 'rgba(248,232,246,.55)', berry: '#e0359a', red: '#ff4f6d', violet: '#b98af0' };
+function orchidTile(g, S = 256) {
+  const k = S / 256; g.save(); g.scale(k, k);
+  const r = 56, m = 8;
+  g.beginPath(); g.moveTo(m + r, m); g.arcTo(256 - m, m, 256 - m, 256 - m, r); g.arcTo(256 - m, 256 - m, m, 256 - m, r); g.arcTo(m, 256 - m, m, m, r); g.arcTo(m, m, 256 - m, m, r); g.closePath();
+  const bg = g.createLinearGradient(0, 0, 256, 256); bg.addColorStop(0, '#85004f'); bg.addColorStop(.45, '#3a0033'); bg.addColorStop(1, '#1f1330');
+  g.fillStyle = bg; g.fill(); g.save(); g.clip();
+  const gl = g.createRadialGradient(70, 60, 4, 70, 60, 170); gl.addColorStop(0, 'rgba(224,53,154,.45)'); gl.addColorStop(1, 'rgba(224,53,154,0)'); g.fillStyle = gl; g.fillRect(0, 0, 256, 256);
+  g.lineCap = 'round'; g.strokeStyle = 'rgba(185,138,240,.22)'; g.lineWidth = 2.5;
+  for (const [a, b, c, d] of [[[-10, 210], [60, 170], [120, 230], [270, 180]], [[0, 120], [40, 90], [30, 40], [90, -10]], [[180, 270], [200, 210], [250, 190], [270, 120]]]) { g.beginPath(); g.moveTo(...a); g.bezierCurveTo(...b, ...c, ...d); g.stroke(); }
+  g.restore(); g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.10)'; g.stroke();
+  return () => g.restore();
+}
+function glow(g, x, y, r, c = ORCHID.red) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r * 3); gr.addColorStop(0, c); gr.addColorStop(.35, c + '88'); gr.addColorStop(1, c + '00');
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r * 3, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, r * .55, 0, 7); g.fill();
+}
+const ICONS = {
+  journal(g) { // open page with three ticked lines and a rising sun
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.roundRect(62, 52, 132, 156, 16); g.fill();
+    g.fillStyle = I.berry; g.beginPath(); g.arc(128, 98, 16, 0, 7); g.fill(); g.strokeStyle = I.berry; g.lineWidth = 6; for (let a = 0; a < 8; a++) { const c = Math.cos(a * Math.PI / 4), d = Math.sin(a * Math.PI / 4); g.beginPath(); g.moveTo(128 + c * 24, 98 + d * 24); g.lineTo(128 + c * 31, 98 + d * 31); g.stroke(); }
+    g.strokeStyle = I.berry; g.lineWidth = 9; [140, 164, 188].forEach((y, i) => { g.beginPath(); g.moveTo(84, y - 2); g.lineTo(90, y + 4); g.lineTo(100, y - 8); g.stroke(); g.strokeStyle = '#3a0033'; g.lineWidth = 8; g.beginPath(); g.moveTo(114, y - 2); g.lineTo(i === 2 ? 150 : 172, y - 2); g.stroke(); g.strokeStyle = I.berry; g.lineWidth = 9; });
+    glow(g, 194, 58, 9);
+  },
+  protocols(g) { // checklist with a play head
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    [72, 128, 184].forEach((y, i) => { g.lineWidth = 10; g.strokeStyle = i < 2 ? I.violet : I.ink; g.strokeRect(54, y - 20, 40, 40);
+      if (i < 2) { g.strokeStyle = I.ink; g.beginPath(); g.moveTo(62, y); g.lineTo(72, y + 10); g.lineTo(88, y - 12); g.stroke(); }
+      g.strokeStyle = i < 2 ? I.soft : I.ink; g.lineWidth = 12; g.beginPath(); g.moveTo(i === 2 ? 132 : 116, y); g.lineTo(204, y); g.stroke(); });
+    g.fillStyle = I.red; g.beginPath(); g.moveTo(124, 184); g.lineTo(106, 170); g.lineTo(106, 198); g.closePath(); g.fill();
+  },
+  network(g) { // a strand through phases, the current one glowing
+    const I = ORCHID; g.lineCap = 'round'; g.lineWidth = 9; g.strokeStyle = I.soft;
+    const P = [[52, 190], [100, 150], [150, 124], [204, 70]];
+    g.beginPath(); g.moveTo(...P[0]); g.bezierCurveTo(80, 160, 120, 150, 150, 124); g.bezierCurveTo(176, 102, 186, 86, 204, 70); g.stroke();
+    g.strokeStyle = I.violet; g.lineWidth = 9; g.beginPath(); g.moveTo(...P[0]); g.bezierCurveTo(70, 170, 86, 158, 100, 150); g.stroke();
+    P.forEach(([x, y], i) => { if (i === 2) return glow(g, x, y, 14); g.fillStyle = i < 2 ? I.violet : I.ink; g.beginPath(); g.arc(x, y, 15, 0, 7); g.fill(); });
+  },
+  clipper(g) { // a tray catching a falling bookmark
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.moveTo(48, 150); g.lineTo(90, 150); g.lineTo(104, 172); g.lineTo(152, 172); g.lineTo(166, 150); g.lineTo(208, 150); g.lineTo(208, 200); g.quadraticCurveTo(208, 212, 196, 212); g.lineTo(60, 212); g.quadraticCurveTo(48, 212, 48, 200); g.closePath(); g.fill();
+    g.fillStyle = I.berry; g.beginPath(); g.moveTo(104, 44); g.lineTo(152, 44); g.lineTo(152, 136); g.lineTo(128, 116); g.lineTo(104, 136); g.closePath(); g.fill();
+    glow(g, 200, 56, 8);
+  },
+  mailroute(g) { // envelope whose line splits to two folders
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.roundRect(36, 74, 112, 80, 12); g.fill();
+    g.strokeStyle = '#3a0033'; g.lineWidth = 8; g.beginPath(); g.moveTo(46, 86); g.lineTo(92, 120); g.lineTo(138, 86); g.stroke();
+    g.strokeStyle = I.berry; g.lineWidth = 10; g.beginPath(); g.moveTo(150, 114); g.lineTo(170, 114); g.bezierCurveTo(186, 114, 186, 70, 202, 70); g.moveTo(170, 114); g.bezierCurveTo(186, 114, 186, 178, 202, 178); g.stroke();
+    g.fillStyle = I.violet; g.beginPath(); g.arc(210, 70, 14, 0, 7); g.fill(); glow(g, 210, 178, 12);
+  },
+  projects(g) { // staggered timeline bars and a deadline marker
+    const I = ORCHID; g.lineCap = 'round';
+    [[52, 76, 96, I.violet], [84, 124, 104, I.ink], [120, 172, 72, I.berry]].forEach(([x, y, w, c]) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y - 15, w, 30, 15); g.fill(); });
+    g.strokeStyle = I.soft; g.lineWidth = 5; g.setLineDash([2, 12]); g.beginPath(); g.moveTo(206, 48); g.lineTo(206, 214); g.stroke(); g.setLineDash([]);
+    g.fillStyle = I.red; g.beginPath(); g.moveTo(206, 194); g.lineTo(222, 210); g.lineTo(206, 226); g.lineTo(190, 210); g.closePath(); g.fill();
+  },
+  notes(g) { // linked notes: a small graph with one glowing note
+    const I = ORCHID, P = [[74, 172], [124, 74], [186, 140], [120, 200]]; g.lineCap = 'round';
+    g.strokeStyle = I.soft; g.lineWidth = 9; [[0, 1], [1, 2], [2, 3], [3, 0], [1, 3]].forEach(([a, b]) => { g.beginPath(); g.moveTo(...P[a]); g.lineTo(...P[b]); g.stroke(); });
+    P.forEach(([x, y], i) => { if (i === 1) return glow(g, x, y, 15, ORCHID.berry); g.fillStyle = i === 2 ? I.violet : I.ink; g.beginPath(); g.arc(x, y, 19, 0, 7); g.fill(); });
+  },
+  workspace(g) { // notebook page with a linked-source graph beside it
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.roundRect(54, 52, 110, 152, 14); g.fill();
+    g.fillStyle = I.berry; g.fillRect(74, 82, 70, 9); g.fillStyle = I.violet; [108, 130, 152].forEach(y => g.fillRect(74, y, y === 130 ? 52 : 70, 8));
+    g.fillStyle = '#3a0033'; [76, 112, 148, 184].forEach(y => { g.beginPath(); g.arc(54, y, 6, 0, 7); g.fill(); });
+    const P = [[196, 88], [214, 140], [190, 190]]; g.strokeStyle = I.soft; g.lineWidth = 8;
+    g.beginPath(); g.moveTo(...P[0]); g.lineTo(...P[1]); g.lineTo(...P[2]); g.stroke(); g.beginPath(); g.moveTo(...P[0]); g.lineTo(150, 120); g.stroke();
+    P.forEach(([x, y], i) => { if (i === 1) return glow(g, x, y, 13, ORCHID.berry); g.fillStyle = i ? I.violet : I.ink; g.beginPath(); g.arc(x, y, 14, 0, 7); g.fill(); });
+  },
+  mail(g) { // calendar page with an envelope tucked in front
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.roundRect(48, 54, 140, 124, 16); g.fill();
+    g.fillStyle = I.berry; g.beginPath(); g.roundRect(48, 54, 140, 34, [16, 16, 0, 0]); g.fill();
+    g.fillStyle = '#3a0033'; g.fillRect(78, 40, 12, 30); g.fillRect(146, 40, 12, 30);
+    g.fillStyle = 'rgba(58,0,51,.55)'; for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) g.fillRect(64 + c * 30, 102 + r * 28, 18, 14);
+    g.fillStyle = I.violet; g.beginPath(); g.roundRect(118, 138, 100, 70, 10); g.fill();
+    g.strokeStyle = '#1f1330'; g.lineWidth = 7; g.beginPath(); g.moveTo(128, 148); g.lineTo(168, 176); g.lineTo(208, 148); g.stroke();
+    glow(g, 206, 52, 8);
+  },
+};
+function orchidIcon(name, S = 256) {
+  const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  const done = orchidTile(g, S); ICONS[name](g); done();
+  return c;
+}
+
+// Shared vault core for the SymbioteOS apps. No network calls: everything is local files.
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const ymd = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const hm = (d = new Date()) => pad(d.getHours()) + ':' + pad(d.getMinutes());
+const parseYmd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const safeName = s => String(s).replace(/[\\/:*?"<>|#^\[\]]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Untitled';
+let toastT;
+function toast(m) { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 4200); }
+
+// Inside Symbiote Notes the apps run in a frame and borrow its desktop access.
+const EMB = (() => { try { return window.parent !== window && !!window.parent.document; } catch { return false; } })();
+if (EMB) document.documentElement.classList.add('emb');
+const VAULT_DEFAULT = '/home/user/SymioteOSSystem';
+const Vault = {
+  live: false, dk: null, root: VAULT_DEFAULT, mem: {},
+  abs(rel) { return this.root.replace(/\/+$/, '') + (rel ? '/' + rel.replace(/^\/+/, '') : ''); },
+  dirOf(rel) { const i = rel.lastIndexOf('/'); return i < 0 ? '' : rel.slice(0, i); },
+  async read(rel) {
+    if (!this.live) return rel in this.mem ? this.mem[rel] : null;
+    try { return await this.dk.fs.readFile(this.abs(rel), 'utf8'); } catch (e) { if (String(e.message).startsWith('ENOENT')) return null; throw e; }
+  },
+  async exists(rel) {
+    if (!this.live) return rel in this.mem || Object.keys(this.mem).some(k => k.startsWith(rel + '/')) || (this.mem.__dirs || []).includes(rel);
+    return this.dk.fs.exists(this.abs(rel));
+  },
+  async list(dir) {
+    if (!this.live) {
+      const pre = dir ? dir + '/' : '', seen = new Map();
+      for (const k of [...Object.keys(this.mem).filter(k => k !== '__dirs'), ...(this.mem.__dirs || [])]) {
+        if (!k.startsWith(pre)) continue; const rest = k.slice(pre.length); if (!rest) continue;
+        const [first, ...more] = rest.split('/');
+        const isDir = more.length > 0 || (this.mem.__dirs || []).includes(k);
+        if (!seen.has(first) || isDir) seen.set(first, { name: first, isFile: !isDir, isDirectory: isDir });
+      }
+      return [...seen.values()];
+    }
+    try { return (await this.dk.fs.readdir(this.abs(dir))).filter(e => !e.name.startsWith('.')); } catch { return []; }
+  },
+  async walk(dir, ext = '.md', depth = 6) {
+    const out = [];
+    for (const e of await this.list(dir)) {
+      const rel = dir ? dir + '/' + e.name : e.name;
+      if (e.isDirectory && depth > 0) out.push(...await this.walk(rel, ext, depth - 1));
+      else if (e.isFile && (!ext || e.name.toLowerCase().endsWith(ext))) out.push(rel);
+    }
+    return out;
+  },
+  async mkdir(rel) {
+    if (!this.live) { (this.mem.__dirs ||= []).includes(rel) || this.mem.__dirs.push(rel); return; }
+    await this.dk.fs.mkdir(this.abs(rel), { recursive: true });
+  },
+  // Creates a new note. Never replaces an existing file.
+  async create(rel, text) {
+    if (await this.exists(rel)) throw new Error('EEXIST: ' + rel + ' already exists');
+    const d = this.dirOf(rel); if (d) await this.mkdir(d);
+    if (!this.live) { this.mem[rel] = text; return; }
+    await this.dk.fs.writeFile(this.abs(rel), text, 'utf8');
+  },
+  // Adds text to the end of a note (creating it if missing). Existing text is untouched.
+  async append(rel, text) {
+    const cur = await this.read(rel);
+    if (cur === null) return this.create(rel, text);
+    const sep = cur.endsWith('\n') ? '' : '\n';
+    if (!this.live) { this.mem[rel] = cur + sep + text; return; }
+    await this.dk.fs.appendFile(this.abs(rel), sep + text, 'utf8');
+  },
+  // Changes one line, only if it still reads exactly as expected (so edits made elsewhere are never overwritten).
+  async replaceLine(rel, idx, oldLine, newLine) {
+    const cur = await this.read(rel); if (cur === null) throw new Error('That note is gone: ' + rel);
+    const lines = cur.split('\n');
+    if (lines[idx] !== oldLine) throw new Error('The note changed since it was loaded. Reload and try again.');
+    lines[idx] = newLine; const txt = lines.join('\n');
+    if (!this.live) { this.mem[rel] = txt; return txt; }
+    await this.dk.fs.writeFile(this.abs(rel), txt, 'utf8'); return txt;
+  },
+  // Moves a note. Refuses to replace anything already at the destination.
+  async move(a, b) {
+    if (await this.exists(b)) throw new Error('EEXIST: ' + b + ' already exists');
+    const d = this.dirOf(b); if (d) await this.mkdir(d);
+    if (!this.live) { this.mem[b] = this.mem[a]; delete this.mem[a]; return; }
+    await this.dk.fs.rename(this.abs(a), this.abs(b));
+  },
+  async writeBinary(rel, b64) {
+    if (await this.exists(rel)) throw new Error('EEXIST: ' + rel + ' already exists');
+    const d = this.dirOf(rel); if (d) await this.mkdir(d);
+    if (!this.live) { this.mem[rel] = '(audio file)'; return; }
+    await this.dk.fs.writeFile(this.abs(rel), b64, 'base64');
+  },
+  async uniquePath(rel) {
+    if (!await this.exists(rel)) return rel;
+    const dot = rel.lastIndexOf('.'), base = rel.slice(0, dot), ext = rel.slice(dot);
+    for (let i = 2; i < 200; i++) { const p = base + ' ' + i + ext; if (!await this.exists(p)) return p; }
+    throw new Error('Too many notes with that name');
+  },
+};
+
+// Parse "- [ ] task" lines with their headings and line numbers.
+function parseTasks(text) {
+  const out = []; let h2 = '', h3 = '';
+  text.split('\n').forEach((l, i) => {
+    let m;
+    if ((m = l.match(/^##\s+(.*)/)) && !l.startsWith('###')) { h2 = m[1].trim(); h3 = ''; return; }
+    if ((m = l.match(/^###\s+(.*)/))) { h3 = m[1].trim(); return; }
+    if ((m = l.match(/^(\s*)[-*+]\s+\[([ xX?\/-])\]\s?(.*)$/))) out.push({ line: i, raw: l, indent: m[1].length, done: /[xX]/.test(m[2]), mark: m[2], text: m[3], h2, h3 });
+  });
+  return out;
+}
+const toggleLine = (raw, done) => raw.replace(/\[([ xX?\/-])\]/, done ? '[x]' : '[ ]');
+// Inline Markdown to safe HTML: bold, code, [[links]] shown as text. Input is escaped first.
+function inl(s) {
+  return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\\?\|([^\]]+))?\]\]/g, (_, a, b) => '<u>' + (b || a.split('/').pop()) + '</u>');
+}
+function stripFront(text) { return text.replace(/^---\n[\s\S]*?\n---\n?/, ''); }
+function frontmatter(text) {
+  const m = text.match(/^---\n([\s\S]*?)\n---/); const o = {};
+  if (m) for (const l of m[1].split('\n')) { const k = l.match(/^([\w-]+):\s*(.*)$/); if (k) o[k[1]] = k[2].replace(/^["']|["']$/g, ''); }
+  return o;
+}
+
+// Boot: install button outside the app, vault folder access inside it.
+async function boot(cfg) {
+  const banner = (html, btn, fn) => { $('banner').hidden = false; $('bmsg').innerHTML = html; const b = $('bbtn'); b.hidden = !btn; if (btn) { b.textContent = btn; b.onclick = fn; } };
+  const hide = () => $('banner').hidden = true;
+  const showRoot = () => { $('vpath').textContent = Vault.live ? Vault.root : 'sample vault (preview)'; };
+  $('vchange').onclick = () => { $('vform').hidden = !$('vform').hidden; $('vinput').value = Vault.root; };
+  $('vform').onsubmit = async e => { e.preventDefault(); const v = $('vinput').value.trim(); if (!v) return; Vault.root = v; try { localStorage.setItem('symbioteos.vault', v); } catch { } $('vform').hidden = true; if (Vault.dk?.fs) await open(); };
+  let dk = null; if (EMB) dk = window.parent.__sosDk || null; else { try { dk = await claude.use('desktop'); } catch { } }
+  Vault.dk = dk;
+  if (cfg.iconName) { const hi = $('hicon'); if (hi) hi.getContext('2d').drawImage(orchidIcon(cfg.iconName, 128), 0, 0, hi.width, hi.height); }
+  if (!EMB && dk?.app && cfg.iconName) dk.app.dock.setIcon(orchidIcon(cfg.iconName).toDataURL('image/png')).catch(() => { });
+  async function open() {
+    try {
+      const st = await dk.fs.stat(Vault.root);
+      if (!st.isDirectory) throw new Error('That path is a file, not a folder.');
+      Vault.live = true; hide(); showRoot(); await cfg.ready();
+    } catch (e) {
+      // The vault folder may have moved (its folders can sit straight in the home folder): look there before giving up.
+      if (!open.tried && /ENOENT/.test(String(e.message || e))) {
+        open.tried = true;
+        try {
+          const home = await dk.os.homedir();
+          for (const c of [home + '/SymioteOSSystem', home]) {
+            if (c !== Vault.root && await dk.fs.exists(c + '/1.Home')) { Vault.root = c; try { localStorage.setItem('symbioteos.vault', c); } catch { } return open(); }
+          }
+        } catch { }
+      }
+      Vault.live = false; showRoot();
+      const m = String(e.message || e);
+      if (m.startsWith('EPERM')) banner('This app needs permission to read and write your vault folder.', 'Allow folder access', async () => { try { await dk.permissions.request(['full-access']); } catch { } open(); });
+      else banner('Couldn\'t open <code>' + esc(Vault.root) + '</code>: ' + esc(m) + '. Use <b>Change</b> to pick the vault folder.', 'Try again', open);
+    }
+  }
+  if (dk?.fs) {
+    try { Vault.root = localStorage.getItem('symbioteos.vault') || VAULT_DEFAULT; } catch { }
+    showRoot();
+    let st = 'prompt'; try { st = await dk.permissions.state('full-access'); } catch { }
+    if (st === 'granted') return open();
+    banner('Open your SymbioteOS vault to start. Notes are only added to, never deleted.', 'Open vault', open);
+    return;
+  }
+  // Browser preview: a small sample vault kept in memory.
+  Vault.mem = JSON.parse(JSON.stringify(cfg.sample || {})); showRoot(); $('vchange').hidden = true;
+  await cfg.ready();
+  if (EMB) return banner('Preview with sample notes; nothing is saved. Open Symbiote Notes as the installed app to use your real vault.');
+  const st = await dk?.install?.state().catch(() => 'unavailable');
+  const pre = 'Preview with sample notes; nothing is saved. ';
+  if (st === 'available') banner(pre + 'Install it to work on your real vault.', 'Install as app', async () => {
+    let r; try { r = await dk.install.request(); } catch (e) { r = 'failed: ' + (e.message || e); }
+    banner(pre + ({ installed: 'Installing. Look for it in your apps.', cancelled: 'Install cancelled.' }[r] || 'Install answered: ' + esc(r) + '. Try Install as app from this artifact\'s menu in the Claude desktop app.'), r === 'installed' ? null : 'Install as app', $('bbtn').onclick);
+  });
+  else if (st === 'installed' && dk.install.open) banner(pre + 'It\'s installed on this computer.', 'Open app', () => dk.install.open().catch(() => { }));
+  else banner(pre + 'Install it from the Claude desktop app to work on your real vault.');
+}
+function refreshOnFocus(fn) { let last = 0; window.addEventListener('focus', () => { if (Vault.live && Date.now() - last > 3000) { last = Date.now(); fn(); } }); }
+
+// Workspace: project notebooks inside the vault. Each project is a folder, Workspace/<name>/, of plain Markdown:
+//   Overview.md (goal, status), Tasks.md, Log.md, Sources/ (pointers to vault notes, or pasted text),
+//   Notes/ (notes, saved answers, generated briefings) and Chats/ (saved conversations).
+// Guardrails: nothing is deleted or rewritten. New files are created, Log/Tasks are appended to, and a task tick or a
+// status change edits only that one line, and only if it is unchanged. Claude sees only the sources you tick.
+const WS = 'Workspace', BUDGET = 90000;
+let cur = null, tab = 'overview', sample = null, chat = [], pickCache = null;
+const lsk = k => 'symbioteos.ws.' + k;
+const lget = (k, d) => { try { return JSON.parse(localStorage.getItem(lsk(k))) ?? d; } catch { return d; } };
+const lset = (k, v) => { try { localStorage.setItem(lsk(k), JSON.stringify(v)); } catch { } };
+const P = (...a) => [WS, cur, ...a].join('/');
+
+// small, safe Markdown to HTML (input is escaped first)
+function md(t) {
+  const out = []; let list = false;
+  for (const l of stripFront(t).split('\n')) {
+    let m;
+    if ((m = l.match(/^(#{1,3})\s+(.*)/))) { if (list) { out.push('</ul>'); list = false; } out.push(`<h${m[1].length}>${inl(m[2])}</h${m[1].length}>`); continue; }
+    if ((m = l.match(/^\s*[-*+]\s+(\[[ xX]\]\s+)?(.*)/))) { if (!list) { out.push('<ul>'); list = true; } out.push('<li>' + (m[1] ? (/[xX]/.test(m[1]) ? '☑ ' : '☐ ') : '') + inl(m[2]) + '</li>'); continue; }
+    if (list) { out.push('</ul>'); list = false; }
+    if ((m = l.match(/^>\s?(.*)/))) out.push('<blockquote>' + inl(m[1]) + '</blockquote>');
+    else if (l.trim()) out.push('<p>' + inl(l) + '</p>');
+  }
+  if (list) out.push('</ul>'); return out.join('');
+}
+const today = () => ymd() + ' ' + hm();
+
+// ---------- projects ----------
+async function loadProjects() {
+  const dirs = (await Vault.list(WS)).filter(e => e.isDirectory);
+  const items = [];
+  for (const d of dirs) { const ov = await Vault.read(`${WS}/${d.name}/Overview.md`); const fm = ov ? frontmatter(ov) : {}; items.push({ name: d.name, status: fm.status || '' }); }
+  items.sort((a, b) => a.name.localeCompare(b.name));
+  $('plist').innerHTML = items.length ? items.map(p => `<button class="pi" data-p="${esc(p.name)}" aria-current="${p.name === cur}">${esc(p.name)}<small>${esc(p.status || 'project')}</small></button>`).join('') : '<div class="empty small">No projects yet.</div>';
+  if (cur && !items.some(p => p.name === cur)) { cur = null; show(); }
+}
+$('plist').onclick = e => { const b = e.target.closest('.pi'); if (b) open(b.dataset.p); };
+$('wform').onsubmit = e => { e.preventDefault(); $('npname').value = $('wname').value; $('npform').requestSubmit(); };
+function claudeState() {
+  const t = sample ? 'Claude ready' : 'Claude not available here';
+  if ($('cstate')) { $('cstate').textContent = t; $('cstate').className = 'pill' + (sample ? '' : ' warn'); }
+  if ($('wclaude')) $('wclaude').textContent = sample ? 'Claude is ready for chat and briefings.' : 'Claude isn\'t reachable in this window yet. Open Symbiote Notes from the Claude desktop app while signed in; the first question asks your permission.';
+}
+$('newp').onclick = () => { $('npform').hidden = !$('npform').hidden; $('npname').focus(); };
+$('npform').onsubmit = async e => {
+  e.preventDefault(); const name = safeName($('npname').value); if (!$('npname').value.trim()) return;
+  try {
+    if (await Vault.exists(`${WS}/${name}`)) { toast('A project called ' + name + ' already exists.'); return open(name); }
+    const d = ymd();
+    await Vault.create(`${WS}/${name}/Overview.md`, `---\ntype: project\nstatus: active\ncreated: ${d}\n---\n\n# ${name}\n\n## Goal\nWhat is this project for, and what does done look like?\n`);
+    await Vault.create(`${WS}/${name}/Tasks.md`, `# Tasks\n\n- [ ] Decide the first step\n`);
+    await Vault.create(`${WS}/${name}/Log.md`, `# Log\n\n- ${d} Project created\n`);
+    await Vault.mkdir(`${WS}/${name}/Sources`); await Vault.mkdir(`${WS}/${name}/Notes`); await Vault.mkdir(`${WS}/${name}/Chats`);
+    $('npname').value = ''; $('npform').hidden = true; await loadProjects(); open(name);
+  } catch (x) { toast(x.message); }
+};
+function open(name) { cur = name; chat = []; tab = 'chat'; loadProjects(); show(); }
+const TABS = [['chat', 'Chat with Claude'], ['overview', 'Overview'], ['tasks', 'Tasks'], ['sources', 'Sources'], ['studio', 'Studio'], ['notes', 'Notes']];
+async function show() {
+  claudeState();
+  $('welcome').hidden = !!cur; $('proj').hidden = !cur; if (!cur) return;
+  $('pname').textContent = cur;
+  const ov = await Vault.read(P('Overview.md')) || ''; const fm = frontmatter(ov);
+  $('pstatus').value = fm.status || 'active'; $('pmeta').textContent = fm.created ? 'Started ' + fm.created : '';
+  $('tabs').innerHTML = TABS.map(([k, l]) => `<button role="tab" data-t="${k}" aria-selected="${k === tab}">${l}</button>`).join('');
+  await view();
+}
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.t; show(); } };
+$('pstatus').onchange = async () => {
+  const ov = await Vault.read(P('Overview.md')); if (ov === null) return;
+  const lines = ov.split('\n'), i = lines.findIndex(l => /^status:/.test(l)); if (i < 0) return toast('No status line in Overview.md.');
+  try { await Vault.replaceLine(P('Overview.md'), i, lines[i], 'status: ' + $('pstatus').value); loadProjects(); } catch (x) { toast(x.message); show(); }
+};
+async function view() { const v = $('view'); v.innerHTML = ''; ({ overview: vOverview, tasks: vTasks, sources: vSources, chat: vChat, studio: vStudio, notes: vNotes })[tab](v); }
+
+// ---------- overview ----------
+async function vOverview(v) {
+  const ov = await Vault.read(P('Overview.md')) || '', log = await Vault.read(P('Log.md')) || '';
+  const tasks = parseTasks(await Vault.read(P('Tasks.md')) || ''), open_ = tasks.filter(t => !t.done);
+  const srcs = await sources();
+  v.innerHTML = `<div class="grid"><div class="card md">${md(ov)}</div>
+   <div class="card"><h3 style="margin-top:0">Now</h3><p>${open_.length} open task${open_.length === 1 ? '' : 's'}, ${tasks.length - open_.length} done. ${srcs.length} source${srcs.length === 1 ? '' : 's'}.</p>
+    ${open_.slice(0, 4).map(t => `<div class="task"><span>${inl(t.text)}</span></div>`).join('')}</div></div>
+   <h3>Log</h3><form id="lf" class="row2"><input id="li" placeholder="What happened or what was decided?" aria-label="Add to the log"><button class="pri">Add</button></form>
+   <div class="card md">${md(log)}</div>`;
+  $('lf').onsubmit = async e => { e.preventDefault(); const t = $('li').value.trim(); if (!t) return; try { await Vault.append(P('Log.md'), `- ${ymd()} ${t}\n`); vOverview(v); } catch (x) { toast(x.message); } };
+}
+
+// ---------- tasks ----------
+async function vTasks(v) {
+  const txt = await Vault.read(P('Tasks.md')) || '', tasks = parseTasks(txt);
+  v.innerHTML = `<form id="tf" class="row2"><input id="ti" placeholder="Add a task" aria-label="Add a task"><button class="pri">Add</button></form>
+   <div class="card">${tasks.length ? tasks.map(t => `<label class="task ${t.done ? 'done' : ''}"><input type="checkbox" data-l="${t.line}" ${t.done ? 'checked' : ''}><span>${inl(t.text)}</span></label>`).join('') : '<div class="empty">No tasks yet.</div>'}</div>`;
+  $('tf').onsubmit = async e => { e.preventDefault(); const t = $('ti').value.trim(); if (!t) return; try { await Vault.append(P('Tasks.md'), `- [ ] ${t}\n`); vTasks(v); } catch (x) { toast(x.message); } };
+  v.querySelectorAll('input[type=checkbox]').forEach(cb => cb.onchange = async () => {
+    const t = tasks.find(x => x.line === +cb.dataset.l);
+    try { await Vault.replaceLine(P('Tasks.md'), t.line, t.raw, toggleLine(t.raw, cb.checked)); vTasks(v); } catch (x) { toast(x.message); vTasks(v); }
+  });
+}
+
+// ---------- sources ----------
+async function sources() {
+  const out = [];
+  for (const f of (await Vault.list(P('Sources'))).filter(e => e.isFile && e.name.endsWith('.md'))) {
+    const rel = P('Sources', f.name), txt = await Vault.read(rel) || '', fm = frontmatter(txt);
+    out.push({ rel, title: f.name.replace(/\.md$/, ''), origin: fm.origin || '', body: stripFront(txt).trim() });
+  }
+  return out.sort((a, b) => a.title.localeCompare(b.title));
+}
+const sourceText = async s => s.origin ? stripFront(await Vault.read(s.origin) || '(that note is no longer there)') : s.body;
+const picked = () => new Set(lget('ctx.' + cur, null) || []);
+async function vSources(v) {
+  const list = await sources(); const sel = lget('ctx.' + cur, null); const on = new Set(sel === null ? list.map(s => s.rel) : sel);
+  v.innerHTML = `<p class="small mut">Tick the sources Claude may use in Chat and Studio. Notes from your vault are read live, so edits show up automatically.</p>
+   <div class="card" id="sl">${list.length ? list.map(s => `<div class="src"><input type="checkbox" data-r="${esc(s.rel)}" ${on.has(s.rel) ? 'checked' : ''} aria-label="Use ${esc(s.title)}"><div><div class="t">${esc(s.title)}${s.origin ? '' : '<span class="badge">pasted</span>'}</div><div class="o">${esc(s.origin || (s.body.length + ' characters'))}</div></div></div>`).join('') : '<div class="empty">No sources yet. Add notes from your vault or paste text below.</div>'}</div>
+   <div class="row2"><button id="addv" class="pri">Add notes from the vault</button><button id="addp">Paste text</button></div>
+   <div id="addbox"></div>`;
+  v.querySelectorAll('#sl input').forEach(cb => cb.onchange = () => { const s = new Set([...v.querySelectorAll('#sl input:checked')].map(x => x.dataset.r)); lset('ctx.' + cur, [...s]); });
+  $('addv').onclick = () => addVault(v, list); $('addp').onclick = () => addPaste(v);
+}
+async function addVault(v, have) {
+  const box = $('addbox'); box.innerHTML = '<p class="mut small">Reading the vault…</p>';
+  if (!pickCache) pickCache = (await Vault.walk('', '.md', 6)).filter(p => !p.startsWith(WS + '/') && !p.startsWith('7.Archive/')).sort();
+  const known = new Set(have.map(s => s.origin));
+  box.innerHTML = `<div class="card"><input id="pf" placeholder="Filter notes" aria-label="Filter notes"><div class="pick" id="pk"></div><button id="padd" class="pri">Add selected</button></div>`;
+  const draw = () => { const q = $('pf').value.toLowerCase(); $('pk').innerHTML = pickCache.filter(p => !known.has(p) && p.toLowerCase().includes(q)).slice(0, 150).map(p => `<label><input type="checkbox" data-p="${esc(p)}"> ${esc(p)}</label>`).join('') || '<span class="mut small">Nothing matches.</span>'; };
+  draw(); $('pf').oninput = draw;
+  $('padd').onclick = async () => {
+    const chosen = [...$('pk').querySelectorAll('input:checked')].map(x => x.dataset.p); if (!chosen.length) return toast('Pick at least one note.');
+    let n = 0; for (const p of chosen) { try { const base = p.split('/').pop().replace(/\.md$/, ''); const rel = await Vault.uniquePath(P('Sources', safeName(base) + '.md')); await Vault.create(rel, `---\ntype: source\norigin: ${p}\nadded: ${ymd()}\n---\n`); n++; } catch (x) { toast(x.message); } }
+    const cur2 = lget('ctx.' + cur, null); if (cur2) lset('ctx.' + cur, cur2); toast(n + ' source' + (n === 1 ? '' : 's') + ' added.'); vSources(v);
+  };
+}
+function addPaste(v) {
+  $('addbox').innerHTML = `<div class="card"><label for="pt">Title</label><input id="pt"><label for="px">Text</label><textarea id="px" style="min-height:160px"></textarea><div class="row2"><button id="psave" class="pri">Save as source</button></div></div>`;
+  $('psave').onclick = async () => { const t = $('pt').value.trim(), x = $('px').value.trim(); if (!t || !x) return toast('Add a title and some text.');
+    try { const rel = await Vault.uniquePath(P('Sources', safeName(t) + '.md')); await Vault.create(rel, `---\ntype: source\nadded: ${ymd()}\n---\n\n${x}\n`); toast('Source saved.'); vSources(v); } catch (e) { toast(e.message); } };
+}
+
+// ---------- Claude ----------
+async function context() {
+  const list = await sources(); const sel = lget('ctx.' + cur, null); const on = new Set(sel === null ? list.map(s => s.rel) : sel);
+  const use = list.filter(s => on.has(s.rel)); if (!use.length) return { text: '', names: [] };
+  const share = Math.max(3000, Math.floor(BUDGET / use.length)); let text = '', cut = 0;
+  for (const s of use) { let t = (await sourceText(s)).trim(); if (t.length > share) { t = t.slice(0, share) + '\n[…cut for length]'; cut++; } text += `\n<source name="${s.title}">\n${t}\n</source>\n`; }
+  return { text, names: use.map(s => s.title), cut };
+}
+const SYS = 'You are the research assistant for a project workspace. Answer only from the sources below and the conversation. Quote or cite the source name in square brackets, like [Source name], after each claim. If the sources do not cover something, say so plainly instead of guessing. Be concise and use short Markdown.';
+async function ask(prompt, history, onText, signal) {
+  if (!sample) throw new Error('Claude isn\'t available in this window. Open Symbiote Notes from the Claude desktop app while signed in.');
+  const c = await context(); if (!c.names.length) throw new Error('Tick at least one source first (Sources tab).');
+  const first = `${SYS}\n\nProject: ${cur}\n\nSources:${c.text}\n\n`;
+  const arr = history.length
+    ? [{ role: 'user', content: first + 'Conversation:\n\n' + history[0].content }, ...history.slice(1), { role: 'user', content: prompt }]
+    : [{ role: 'user', content: first + prompt }];
+  const r = await sample(arr, { onText: ({ text }) => onText(text), signal, cache: false, modelTier: 'default' });
+  return { text: r?.text || '', names: c.names, cut: c.cut };
+}
+async function vChat(v) {
+  const list = await sources(); const sel = lget('ctx.' + cur, null); const n = sel === null ? list.length : sel.filter(x => list.some(s => s.rel === x)).length;
+  v.innerHTML = `<p class="small mut">${sample ? `Claude answers from the ${n} ticked source${n === 1 ? '' : 's'} (change them in Sources).` : 'Claude isn\'t available in this window.'}</p>
+   <div class="chat" id="cl"></div>
+   <form class="ask" id="cf"><textarea id="cq" aria-label="Ask about this project" placeholder="Ask about this project…"></textarea><button class="pri" id="cgo">Ask</button><button type="button" id="cstop" hidden>Stop</button></form>
+   <div class="row2"><button id="csave" class="ghost" ${chat.length ? '' : 'disabled'}>Save this chat to the project</button></div>`;
+  drawChat();
+  let ab = null;
+  $('cf').onsubmit = async e => {
+    e.preventDefault(); const q = $('cq').value.trim(); if (!q) return; $('cq').value = ''; $('cgo').disabled = true; $('cstop').hidden = false;
+    const hist = chat.map(m => ({ role: m.role === 'u' ? 'user' : 'assistant', content: m.text }));
+    chat.push({ role: 'u', text: q }); const a = { role: 'a', text: '…', src: [] }; chat.push(a); drawChat();
+    ab = new AbortController(); $('cstop').onclick = () => ab.abort();
+    try { const r = await ask(q, hist, t => { a.text = t; drawChat(); }, ab.signal); a.text = r.text; a.src = r.names; a.q = q; if (r.cut) a.text += `\n\n_${r.cut} long source${r.cut === 1 ? ' was' : 's were'} shortened to fit._`; }
+    catch (x) { a.text = x.name === 'AbortError' ? 'Stopped.' : '⚠ ' + (x.message || 'Claude could not answer.'); a.err = true; }
+    $('cgo').disabled = false; $('cstop').hidden = true; drawChat(); $('csave').disabled = false;
+  };
+  $('csave').onclick = async () => {
+    const body = chat.map(m => m.role === 'u' ? `**You:** ${m.text}\n` : `**Claude:** ${m.text}\n`).join('\n');
+    try { const rel = await Vault.uniquePath(P('Chats', `${ymd()} ${safeName((chat[0]?.text || 'Chat').slice(0, 40))}.md`)); await Vault.create(rel, `---\ntype: chat\ndate: ${ymd()}\nproject: ${cur}\n---\n\n# Chat\n\n${body}`); toast('Chat saved.'); } catch (x) { toast(x.message); }
+  };
+}
+function drawChat() {
+  const el = $('cl'); if (!el) return;
+  el.innerHTML = chat.map((m, i) => m.role === 'u' ? `<div class="msg u">${esc(m.text)}</div>` : `<div class="msg a ${m.err ? 'err' : ''}"><div class="md">${md(m.text)}</div>${m.src?.length && !m.err ? `<div class="small mut">From: ${esc(m.src.join(', '))}</div><div class="acts"><button data-s="${i}">Save as note</button></div>` : ''}</div>`).join('');
+  el.querySelectorAll('[data-s]').forEach(b => b.onclick = async () => { const m = chat[+b.dataset.s];
+    try { const rel = await Vault.uniquePath(P('Notes', `${ymd()} ${safeName((m.q || 'Answer').slice(0, 50))}.md`)); await Vault.create(rel, `---\ntype: note\nsource: chat\ndate: ${ymd()}\n---\n\n# ${(m.q || 'Answer').slice(0, 80)}\n\n${m.text}\n\nSources: ${m.src.map(s => '[[' + s + ']]').join(', ')}\n`); toast('Saved to Notes.'); } catch (x) { toast(x.message); } });
+}
+
+// ---------- studio ----------
+const GENS = [
+  ['Briefing', 'A one page summary of where the project stands', 'Write a briefing document: a short summary, the key facts, decisions already made, risks, and open questions. Use headings and short bullets.'],
+  ['FAQ', 'Questions a newcomer would ask, with answers', 'Write a FAQ of the 8 to 12 most useful questions about this project, each with a short answer from the sources.'],
+  ['Timeline', 'Dated events and what comes next', 'Build a timeline of the dated events and milestones in the sources, oldest first, then a short list of what is coming up. Say clearly where a date is missing.'],
+  ['Study guide', 'Key terms, ideas and a self-test', 'Write a study guide: key terms with definitions, the main ideas, and 6 short self-test questions with answers.'],
+  ['Next steps', 'What to do next, in order', 'Propose the next 5 to 8 concrete steps, ordered, with the reason for each and any blocker. Format them as a Markdown task list using "- [ ]".'],
+  ['Gaps', 'What the sources do not cover', 'List what is missing, unclear or contradictory across the sources, and what to find out or decide to close each gap.'],
+];
+function vStudio(v) {
+  v.innerHTML = `<p class="small mut">Pick what to make from the ticked sources. The result is shown first, and you choose whether to save it to Notes.</p>
+   <div class="gen">${GENS.map((g, i) => `<button data-g="${i}"><b>${g[0]}</b><span>${g[1]}</span></button>`).join('')}</div><div id="gres"></div>`;
+  v.querySelectorAll('[data-g]').forEach(b => b.onclick = async () => {
+    const g = GENS[+b.dataset.g], res = $('gres'); res.innerHTML = `<div class="card md"><p class="mut">Making the ${g[0].toLowerCase()}…</p></div>`; let text = '';
+    try { const r = await ask(g[2], [], t => { text = t; res.firstChild.innerHTML = md(t); }); text = r.text; res.innerHTML = `<div class="card md">${md(text)}</div><div class="row2"><button class="pri" id="gsave">Save to Notes</button><span class="small mut">From: ${esc(r.names.join(', '))}</span></div>`;
+      $('gsave').onclick = async () => { try { const rel = await Vault.uniquePath(P('Notes', `${ymd()} ${g[0]}.md`)); await Vault.create(rel, `---\ntype: note\nsource: studio\ndate: ${ymd()}\n---\n\n# ${g[0]}: ${cur}\n\n${text}\n\nSources: ${r.names.map(s => '[[' + s + ']]').join(', ')}\n`); toast('Saved to Notes.'); } catch (x) { toast(x.message); } };
+    } catch (x) { res.innerHTML = `<div class="card err">⚠ ${esc(x.message || 'Claude could not do that.')}</div>`; }
+  });
+}
+
+// ---------- notes ----------
+async function vNotes(v) {
+  const files = [...(await Vault.list(P('Notes'))).filter(e => e.isFile).map(e => ['Notes', e.name]), ...(await Vault.list(P('Chats'))).filter(e => e.isFile).map(e => ['Chats', e.name])].filter(x => x[1].endsWith('.md')).sort((a, b) => b[1].localeCompare(a[1]));
+  v.innerHTML = `<div class="card"><label for="nt">New note</label><input id="nt" placeholder="Title"><textarea id="nx" placeholder="Write here…" style="min-height:110px"></textarea><div class="row2"><button id="nsave" class="pri">Save note</button></div></div>
+   <h3>Notes and chats</h3><div id="nl">${files.length ? files.map(([d, n]) => `<button class="nl" data-r="${esc(P(d, n))}">${esc(n.replace(/\.md$/, ''))}<small>${d}</small></button>`).join('') : '<div class="empty">Nothing saved yet.</div>'}</div><div id="nv"></div>`;
+  $('nsave').onclick = async () => { const t = $('nt').value.trim(), x = $('nx').value.trim(); if (!t || !x) return toast('Add a title and some text.');
+    try { const rel = await Vault.uniquePath(P('Notes', `${ymd()} ${safeName(t)}.md`)); await Vault.create(rel, `---\ntype: note\ndate: ${ymd()}\n---\n\n# ${t}\n\n${x}\n`); vNotes(v); } catch (e) { toast(e.message); } };
+  v.querySelectorAll('.nl').forEach(b => b.onclick = async () => { $('nv').innerHTML = `<div class="card md">${md(await Vault.read(b.dataset.r) || '')}</div>`; $('nv').scrollIntoView({ block: 'nearest' }); });
+}
+
+async function load() { pickCache = null; await loadProjects(); if (cur) show(); else { const last = lget('last', ''); if (last && await Vault.exists(`${WS}/${last}`)) open(last); } }
+$('plist').addEventListener('click', e => { const b = e.target.closest('.pi'); if (b) lset('last', b.dataset.p); });
+(async () => {
+  if (EMB) { for (let i = 0; i < 40 && !window.parent.__sosSample; i++) await new Promise(r => setTimeout(r, 100)); sample = window.parent.__sosSample || null; }
+  if (!sample) { try { sample = await window.claude?.use?.('sample'); } catch { } }
+  claudeState(); if (cur && tab === 'chat') view();
+})();
+refreshOnFocus(load);
+boot({ sample: SAMPLE, ready: load, iconName: 'workspace' });
+
+</script>
+</body></html>

@@ -1,0 +1,72 @@
+<header class="top"><div class="row"><div class="ttl"><canvas id="hicon" width="112" height="112" aria-hidden="true"></canvas><div><h1>Docs &amp; Sheets</h1><div class="sub">Write and calculate with Claude, keep it in your Proton Drive</div></div></div>
+<div class="acct"><span id="acct"></span><button id="setbtn" class="ghost">Settings</button></div></div></header>
+<div id="banner" hidden><div class="row"><span id="bmsg"></span><button id="bbtn" class="pri" hidden></button></div></div>
+
+<main id="home">
+ <div class="shell">
+  <nav id="nav" aria-label="Sections">
+   <button data-s="lib" aria-current="true">On this computer</button>
+   <button data-s="drive">Proton Drive</button>
+  </nav>
+  <section>
+   <div id="lib">
+    <div class="tools"><h2 class="h0">Your documents</h2>
+     <div class="tbtns"><input id="filter" type="search" placeholder="Filter" aria-label="Filter documents"><button id="newdoc" class="pri">New doc</button><button id="newsheet" class="pri">New sheet</button><button id="import">Import a file</button><button id="showdir" class="ghost">Show folder</button></div></div>
+    <div id="libgrid" class="docgrid"></div>
+    <p id="libwhere" class="mut small"></p>
+   </div>
+   <div id="drv" hidden>
+    <div class="tools"><ol id="crumbs" class="crumbs" aria-label="Folder path"></ol>
+     <div class="tbtns"><button id="usefolder">Save new uploads here</button><a class="btn ghost" href="https://drive.proton.me/" target="_blank" rel="noopener">Open Proton Drive ↗</a><button id="drefresh" class="ghost">Refresh</button></div></div>
+    <div id="drvlist" class="listwrap"></div>
+    <p id="drvnote" class="mut small"></p>
+   </div>
+  </section>
+ </div>
+</main>
+
+<main id="ed" class="ed" hidden>
+ <div class="edbar">
+  <button id="back" class="ghost" aria-label="Back to documents">‹ Documents</button>
+  <input id="title" aria-label="File name" spellcheck="false">
+  <span id="dirty" class="mut small"></span>
+  <span class="sp"></span>
+  <button id="save">Save</button>
+  <button id="toproton" class="pri">Save to Proton Drive</button>
+  <button id="aitoggle" aria-pressed="true">Claude</button>
+ </div>
+ <div class="edbody">
+  <div class="edmain">
+   <div id="docpane" hidden>
+    <div class="fmt" role="toolbar" aria-label="Formatting">
+     <button data-f="b" title="Bold (Ctrl+B)"><b>B</b></button><button data-f="i" title="Italic (Ctrl+I)"><i>I</i></button><button data-f="h1">H1</button><button data-f="h2">H2</button><button data-f="h3">H3</button><button data-f="ul" title="Bulleted list">• List</button><button data-f="ol" title="Numbered list">1. List</button><button data-f="task" title="Checklist">☐ Task</button><button data-f="quote">❝</button><button data-f="link">Link</button><button data-f="table">Table</button><button data-f="hr">―</button>
+     <span class="sp"></span>
+     <div class="seg" role="group" aria-label="View"><button data-v="split" aria-pressed="true">Split</button><button data-v="write" aria-pressed="false">Write</button><button data-v="read" aria-pressed="false">Read</button></div>
+    </div>
+    <div id="docsplit" class="docsplit v-split"><textarea id="src" spellcheck="true" aria-label="Document text (Markdown)"></textarea><div id="prev" class="prev"></div></div>
+    <p id="wc" class="mut small"></p>
+   </div>
+   <div id="sheetpane" hidden>
+    <div class="fbar"><span id="cellname" class="cellname">A1</span><input id="fx" aria-label="Cell contents or formula" spellcheck="false" placeholder="Type a value or a formula like =SUM(A1:A5)"></div>
+    <div class="fmt" role="toolbar" aria-label="Sheet tools">
+     <button data-t="row+">+ Row</button><button data-t="col+">+ Column</button><button data-t="row-">− Row</button><button data-t="col-">− Column</button><button data-t="sortA">Sort A→Z</button><button data-t="sortZ">Sort Z→A</button><button data-t="sum">Σ Sum below</button>
+     <span class="sp"></span><span id="selinfo" class="mut small"></span>
+    </div>
+    <div id="gridwrap" class="gridwrap" tabindex="-1"><table id="grid" class="sgrid" role="grid" aria-label="Spreadsheet"></table></div>
+    <div id="tabs" class="tabsrow" role="tablist" aria-label="Sheets"></div>
+   </div>
+  </div>
+  <aside id="ai" class="ai" aria-label="Claude">
+   <h2>Claude</h2>
+   <div id="aiacts" class="chips"></div>
+   <div id="aiout" class="aiout" aria-live="polite"></div>
+   <form id="aiform"><textarea id="aiq" rows="3" placeholder="Ask Claude about this document, or say what to write"></textarea>
+    <div class="row2"><select id="aitier" aria-label="Claude speed"><option value="quick">Quick</option><option value="default">Balanced</option><option value="complex">Deep</option></select><button id="aistop" type="button" hidden>Stop</button><button class="pri" id="aigo">Ask</button></div></form>
+   <p class="mut small">Claude sees this document (and your selection) only when you ask. Nothing changes until you press Insert or Replace.</p>
+  </aside>
+ </div>
+</main>
+
+<input type="file" id="picker" accept=".md,.markdown,.txt,.csv,.tsv,.xlsx" hidden>
+<dialog id="dlg"><form method="dialog" id="dform"><h2 id="dh"></h2><div id="db"></div><p id="derr" class="err" hidden></p><div class="dr"><button value="cancel" id="dno" formnovalidate>Cancel</button><button value="ok" id="dok" class="pri">OK</button></div></form></dialog>
+<div id="toast" hidden role="status"><span id="tmsg"></span><button id="tbtn" hidden></button></div>

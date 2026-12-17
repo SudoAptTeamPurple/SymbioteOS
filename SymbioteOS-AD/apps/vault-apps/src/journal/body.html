@@ -1,0 +1,22 @@
+<section class="daybar"><button id="prev" class="ghost" aria-label="Previous day">‹</button><div><div id="dname" class="dname"></div><div id="dfile" class="mut small"></div></div><button id="next" class="ghost" aria-label="Next day">›</button><button id="tod" class="ghost">Today</button></section>
+<div class="cols">
+<section class="card">
+ <h2 style="margin-top:0">How are you?</h2>
+ <label id="lmood">Mood</label><div class="scale chips" id="mood" role="group" aria-labelledby="lmood"></div>
+ <label id="lenergy">Energy</label><div class="scale chips" id="energy" role="group" aria-labelledby="lenergy"></div>
+ <label for="t1">Today's three</label>
+ <div class="three"><input id="t1" placeholder="The one that matters most"><input id="t2" placeholder="Second"><input id="t3" placeholder="Third"></div>
+ <label for="note">One line about today (optional)</label>
+ <textarea id="note" rows="2" placeholder="What's on your mind"></textarea>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center"><button id="save" class="pri">Save check-in</button><span id="saved" class="mut small"></span></div>
+</section>
+<section class="card">
+ <h2 style="margin-top:0">Today's three</h2>
+ <div id="tasks"></div>
+ <h3>Check-ins on this day</h3>
+ <div id="checks" class="small"></div>
+</section>
+</div>
+<h2>Last 14 days</h2>
+<div class="hist" id="hist"></div>
+<p class="mut small">Bars show the last check-in of each day: mood in violet, energy in magenta, out of 5. Ticks show how many of the day's three were done.</p>

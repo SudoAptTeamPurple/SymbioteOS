@@ -1,0 +1,2 @@
+#!/bin/sh
+case "$1" in --print-architecture) echo amd64;; -s) exit 1;; esac

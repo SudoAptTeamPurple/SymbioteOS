@@ -1,0 +1,52 @@
+const { chromium } = require('playwright');
+const RSS = `<?xml version="1.0"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Bayou Gazette</title>
+<item><title>Swamp lights return</title><link>https://example.org/a</link><guid>a1</guid><pubDate>Tue, 15 Dec 2026 10:00:00 GMT</pubDate><description>Short summary.</description><content:encoded><![CDATA[<p>The lights came back over the water last night. Fishermen saw them first!</p><p>Nobody knows why.</p><script>alert(1)</script>]]></content:encoded></item>
+<item><title>Second &amp; last</title><link>javascript:alert(1)</link><guid>a2</guid><description>&lt;b&gt;Bold&lt;/b&gt; text</description></item></channel></rss>`;
+const ATOM = `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><title>Atom Blog</title><entry><title>Hello Atom</title><link rel="alternate" href="https://atom.example/1"/><id>x1</id><updated>2026-12-16T09:00:00Z</updated><summary>Atom summary here.</summary></entry></feed>`;
+(async () => {
+  const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'dark' });
+  await ctx.exposeFunction('__feed', u => u.includes('atom') ? ATOM : u.includes('bad') ? '' : RSS);
+  await ctx.addInitScript(() => {
+    localStorage.setItem('toxin.notes', JSON.stringify({ notes: { 'Home.md': { body: '# Home\n\nWelcome to Toxin. This is a short note. It has three sentences.', mtime: 5 }, '3.Resources/Feeds.md': { body: '# Feeds\n\n- https://bayou.example/rss\n- https://atom.example/feed\n- https://bad.example/x\n', mtime: 3 } } }));
+    const ev = () => { const h = {}; return { on: (k, f) => (h[k] = f), h }; };
+    const childProcess = { spawn: (cmd, args) => { const so = ev(), se = ev(), p = ev(); p.stdout = so; p.stderr = se; const url = args[args.length - 1]; window.__spawned = (window.__spawned || []).concat([[cmd, args.join(' ')]]); window.__feed(url).then(x => { if (x) { so.h.data(x); p.h.exit(0); } else { se.h.data && se.h.data('curl: (6) Could not resolve host'); p.h.exit(6); } }); return p; } };
+    window.__spoken = [];
+    const tts = { speak: async t => { window.__spoken.push(t); await new Promise(r => setTimeout(r, 30)); }, stop() {} };
+    window.claude = { use: async n => n === 'desktop' ? { childProcess, fs: null } : n === 'tts' ? tts : null };
+    Object.defineProperty(window, 'speechSynthesis', { value: undefined });
+  });
+  const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
+  const shot = n => p.screenshot({ path: process.argv[2] + '/' + n + '.png' });
+  await p.goto('http://localhost:8766/index.html'); await p.waitForTimeout(400);
+  console.log('early errs', errs); console.log('grid:', await p.$$eval('.grid .lbl', a => a.map(x => x.textContent).join(', ')));
+  await p.click('.grid .app[aria-label=Feeds]'); await p.click('[aria-label="Refresh feeds"]'); await p.waitForTimeout(600);
+  console.log('spawned:', await p.evaluate(() => window.__spawned.map(x => x[0] + ' ' + x[1].slice(0, 40))));
+  console.log('items:', await p.$$eval('.row.feed b', a => a.map(x => x.textContent)));
+  console.log('chips:', await p.$$eval('.crumbs button', a => a.map(x => x.textContent)));
+  await shot('f1-feeds');
+  await p.click('.row.feed:has-text("Swamp lights")'); await p.waitForTimeout(150);
+  console.log('article:', await p.$$eval('.arttext p', a => a.map(x => x.textContent)));
+  console.log('link btn:', await p.$$eval('.arttext a', a => a.map(x => x.href)));
+  await shot('f2-article');
+  await p.click('[aria-label="Read later"]'); await p.waitForTimeout(100);
+  console.log('later:', JSON.stringify(await p.evaluate(() => S.notes.get('3.Resources/Watch & Read.md')?.body)));
+  await p.click('[aria-label=Listen]'); await p.waitForTimeout(200); await p.click('.player .play'); await p.waitForTimeout(400);
+  console.log('ask shown:', await p.$$eval('.ask', a => a.length)); await shot('f3-ask');
+  await p.click('text=Use Claude voice'); await p.waitForTimeout(800);
+  console.log('spoken:', await p.evaluate(() => window.__spoken));
+  await shot('f4-book');
+  await p.click('#back'); await p.click('#back'); await p.click('.row.feed:has-text("Second")'); await p.waitForTimeout(100);
+  console.log('2nd article links:', await p.$$eval('.arttext a', a => a.length), await p.$$eval('.arttext p', a => a.map(x => x.textContent)));
+  await p.click('#home'); await p.click('.grid .app[aria-label=Reader]'); await p.waitForTimeout(300); await shot('f5-reader');
+  await p.setInputFiles('input[type=file]', { name: 'Tale.md', mimeType: 'text/markdown', buffer: Buffer.from('# Chapter One\n\nIt was a dark night. The bayou hummed.\n\n# Chapter Two\n\nMorning came slowly.\n') });
+  await p.waitForTimeout(500);
+  console.log('library:', await p.$$eval('.bookrow b', a => a.map(x => x.textContent)));
+  await p.click('.bookrow .row'); await p.waitForTimeout(200);
+  console.log('chapters:', await p.$$eval('.chsel option', a => a.map(x => x.textContent)));
+  await p.click('.player .play'); await p.waitForTimeout(700); console.log('spoken2:', await p.evaluate(() => window.__spoken.slice(-4)));
+  await shot('f6-book');
+  await p.click('#home'); await p.click('.grid .app[aria-label=Drive]'); await shot('f7-drive');
+  await p.click('#home'); await p.evaluate(() => openNote('Home.md')); console.log('note actions:', await p.$$eval('#aactions button', a => a.map(x => x.getAttribute('aria-label'))));
+  console.log('badge feeds:', await p.evaluate(() => unreadCount()));
+  console.log('errors', errs); await b.close();
+})();

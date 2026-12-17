@@ -1,0 +1,3 @@
+#!/bin/sh
+echo "ProtonVPN CH#12:wireguard:proton0"
+echo "Home Wi-Fi:802-11-wireless:wlp2s0"

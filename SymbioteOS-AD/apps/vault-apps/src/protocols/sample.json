@@ -1,0 +1,4 @@
+{"3.Protocols/Protocols Index.md":"# Protocols Index\n\n- [[Weekly Review]]\n",
+"3.Protocols/Weekly Review.md":"# Weekly Review\n\nSample protocol for the preview.\n\n## Inbox\n1. Empty 0.Inbox: file, link or delete each capture\n2. Clear the Downloads folder\n\n## Calendar\n- [ ] Look back at last week's calendar\n- [ ] Look ahead two weeks and block build time\n\n## Projects\n- [ ] Update the status column in [[Projects]]\n- [ ] Pick next week's three\n",
+"2.Systems/Network Phase Tracker.md":"# Network Phase Tracker\n\nSample copy for the preview.\n\n## Phase 3 — Tailscale & WireGuard\n- [x] Install Tailscale on the server\n- [ ] Enroll only approved devices\n- [ ] Separate WireGuard keys per peer\n\n## Private DNS naming\n- [ ] Choose private DNS names\n- [ ] Test resolution under each VPN\n",
+"__dirs":["3.Protocols/Runs"]}

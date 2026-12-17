@@ -1,0 +1,26 @@
+[Desktop Entry]
+Type=Application
+Name=Symbiote Browser
+GenericName=Web Browser
+Comment=SymbioteOS web browser, tuned for Tailscale, WireGuard and ProtonVPN
+Exec=@BIN@ %u
+Icon=symbiote-browser
+Terminal=false
+StartupNotify=true
+StartupWMClass=SymbioteBrowser
+Categories=Network;WebBrowser;
+MimeType=text/html;text/xml;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;
+Keywords=web;internet;browser;symbioteos;vpn;tailscale;
+Actions=new-window;private-window;no-vpn-check;
+
+[Desktop Action new-window]
+Name=New Window
+Exec=@BIN@ --new-window
+
+[Desktop Action private-window]
+Name=New Private Window
+Exec=@BIN@ --private-window
+
+[Desktop Action no-vpn-check]
+Name=Open Without VPN Check
+Exec=@BIN@ --no-vpn-check

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# screenshot area|screen: saves to ~/Pictures/Screenshots and copies to the clipboard
+dir="${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots"; mkdir -p "$dir"
+f="$dir/symbiote-$(date +%Y-%m-%d_%H-%M-%S).png"
+case "${1:-area}" in
+  area)   g=$(slurp -b '1f133088' -c 'c41f80ff' -s 'ff7ab822' -w 2) || exit 0; grim -g "$g" "$f" ;;
+  screen) grim "$f" ;;
+esac
+wl-copy < "$f"
+notify-send -a symbioteOS -i "$f" "Screenshot saved" "$(basename "$f") · copied"

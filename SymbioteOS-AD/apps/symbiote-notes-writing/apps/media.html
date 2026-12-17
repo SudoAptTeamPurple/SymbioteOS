@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Photos &amp; Video</title>
+<meta name="claude:search" content="A launcher and checklist for two private media servers, a photo library and a video library, reached over a private network. Enter the server address once, copy or open each web address, and tick off setup and verification steps that are remembered in this browser. Like a home media server dashboard or service launcher.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fcf8fc,#150c1d);--ink:light-dark(#22122a,#f3e6f3);--mut:light-dark(#6b5570,#b9a2bd);--line:light-dark(#ead9e8,#372442);--soft:light-dark(#f6ecf5,#21132b);--acc:#c41f80;--accink:light-dark(#85004f,#ff7ab8);--moss:light-dark(#6a2fb0,#b98af0);--warnsoft:light-dark(#fde6ee,#3a1426)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif}
+header{background:linear-gradient(120deg,#3a0033,#1f1330 70%);color:#f5e4f5;padding:14px clamp(16px,4vw,40px) 18px}
+header>div,main{max-width:1100px;margin:0 auto}
+h1{margin:0;font-size:clamp(26px,4vw,36px);line-height:1.1}
+.sub{color:#d9b8d6;font-size:14px;margin-top:4px}
+main{padding:18px clamp(16px,4vw,40px) 48px}
+h2{font-size:21px;margin:0 0 4px}
+button,.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:650}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+label.l{display:block;font-size:14px;color:var(--mut);margin:0 0 4px}
+.mut{color:var(--mut)}.small{font-size:14px}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));margin-top:16px}
+.note{background:var(--warnsoft);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:15px;margin-bottom:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+code{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 6px;overflow-wrap:anywhere}
+.url{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.badge{display:inline-block;font-size:13px;font-weight:650;border-radius:999px;padding:2px 10px;border:1px solid var(--line);background:var(--bg);color:var(--mut)}
+.badge.ok{color:var(--moss);border-color:var(--moss)}
+.task{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.task input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--moss)}
+.task.done span{color:var(--mut);text-decoration:line-through}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0}.bar>i{display:block;height:100%;background:var(--moss)}
+details summary{cursor:pointer;min-height:36px;display:flex;align-items:center;color:var(--mut);font-size:14px}
+ol{padding-left:20px;margin:6px 0}li{margin:4px 0;font-size:15px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1f1330;color:#f5e4f5;padding:10px 18px;border-radius:12px;font-size:15px;max-width:90vw}
+</style></head><body>
+<header><div><h1>Media clients</h1><div class="sub">Immich (photos) and Jellyfin (video) over your tailnet. Planned, not deployed.</div></div></header>
+<main>
+<div class="note"><b>Nothing is deployed yet.</b> This page cannot see your servers, so it never reports a service as running. The badges and ticks below are yours to set, and they stay in this browser only. Addresses open in your browser and work only while the device is on Tailscale.</div>
+<div class="card">
+ <label class="l" for="ip">Tailnet address of the server (from your Tailnet Record)</label>
+ <div class="row" style="margin:0"><input type="text" id="ip" placeholder="100.x.y.z" inputmode="decimal" spellcheck="false" autocomplete="off" style="max-width:320px"><button id="save" class="pri">Save</button></div>
+ <p class="small mut" style="margin:8px 0 0">Pre-filled with the node's address from the Tailnet Record; edits are stored in this browser only. Use the IP, not a name: MagicDNS names do not resolve on the server.</p>
+</div>
+<div class="grid" id="grid"></div>
+<h2 style="margin-top:28px">Reminders</h2>
+<ul class="small mut"><li>Servers must bind to the tailnet IP and <code>127.0.0.1</code>, never <code>0.0.0.0</code>.</li><li>Leave Immich's "delete after upload" off until a backup restore has passed a test.</li><li>New devices need approval in the Tailscale admin console first.</li></ul>
+</main>
+<div id="toast" hidden role="status"></div>
+<script>
+const SVC=[
+ {k:'immich',name:'Immich',what:'Photos and albums',port:2283,steps:['Tailscale is signed in on this device and approved','Container is running and bound to the tailnet IP only','Web UI opens at the address above','Create a per-person account (keep the admin account separate)','Install the Immich mobile app and enter the address','Back up one test album and see it in the web UI','Turn off backup on cellular until storage is sized']},
+ {k:'jellyfin',name:'Jellyfin',what:'Video and media library',port:8096,steps:['Tailscale is signed in on this device and approved','Container is running and bound to the tailnet IP only','Web UI opens at the address above','Create a per-person account','Install a Jellyfin client and enter the address','Play one test file with direct play','Decide on hardware transcoding (ask first, container change)']}
+];
+const $=id=>document.getElementById(id);
+const DEFAULT_IP='127.0.0.1';
+let S={ip:DEFAULT_IP,state:{}};
+try{const v=JSON.parse(localStorage.getItem('gun.media')||'null');if(v&&typeof v==='object')S={ip:typeof v.ip==='string'?v.ip:DEFAULT_IP,state:v.state&&typeof v.state==='object'?v.state:{}}}catch{}
+const persist=()=>{try{localStorage.setItem('gun.media',JSON.stringify(S))}catch{}};
+const toast=m=>{const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3500)};
+const validIp=v=>/^(\d{1,3}\.){3}\d{1,3}$/.test(v)&&v.split('.').every(n=>+n<=255);
+const urlOf=s=>S.ip&&validIp(S.ip)?'http://'+S.ip+':'+s.port:'';
+function draw(){
+ $('ip').value=S.ip;
+ $('grid').innerHTML=SVC.map(s=>{
+  const st=S.state[s.k]||{done:[],deployed:false},u=urlOf(s),n=s.steps.filter((_,i)=>st.done.includes(i)).length;
+  return `<section class="card"><h2>${s.name} <span class="badge ${st.deployed?'ok':''}">${st.deployed?'Marked deployed':'Planned'}</span></h2>
+  <div class="mut small">${s.what} · port ${s.port}</div>
+  <div class="url">${u?`<code>${u}</code><a class="btn pri" href="${u}" target="_blank" rel="noopener">Open</a><button data-copy="${s.k}">Copy</button>`:'<span class="mut small">Save the tailnet address above to get the link.</span>'}</div>
+  <div class="row"><button data-dep="${s.k}">${st.deployed?'Mark as not deployed':'Mark as deployed'}</button></div>
+  <div class="bar"><i style="width:${100*n/s.steps.length}%"></i></div><div class="small mut">${n} of ${s.steps.length} steps ticked</div>
+  <details open><summary>Setup and verification</summary>${s.steps.map((t,i)=>`<label class="task ${st.done.includes(i)?'done':''}"><input type="checkbox" data-s="${s.k}" data-i="${i}" ${st.done.includes(i)?'checked':''}><span>${t}</span></label>`).join('')}</details></section>`}).join('');
+}
+$('save').onclick=()=>{const v=$('ip').value.trim();if(v&&!validIp(v)){toast('That is not an IPv4 address like 100.x.y.z');return}S.ip=v;persist();draw();toast(v?'Saved':'Cleared')};
+document.addEventListener('change',e=>{const k=e.target.dataset?.s;if(!k)return;const i=+e.target.dataset.i,st=S.state[k]||(S.state[k]={done:[],deployed:false});st.done=e.target.checked?[...new Set([...st.done,i])]:st.done.filter(x=>x!==i);persist();draw()});
+document.addEventListener('click',async e=>{
+ const c=e.target.closest('[data-copy]'),d=e.target.closest('[data-dep]');
+ if(d){const k=d.dataset.dep,st=S.state[k]||(S.state[k]={done:[],deployed:false});st.deployed=!st.deployed;persist();draw()}
+ if(c){const s=SVC.find(x=>x.k===c.dataset.copy);try{await navigator.clipboard.writeText(urlOf(s));toast('Copied')}catch{toast('Copy was blocked; select the address and copy it')}}
+});
+draw();
+</script>
+</body></html>

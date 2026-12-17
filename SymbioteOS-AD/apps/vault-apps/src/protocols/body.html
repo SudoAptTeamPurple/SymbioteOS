@@ -1,0 +1,23 @@
+<div class="layout">
+<aside>
+ <h2 style="margin-top:0">Protocols</h2>
+ <input id="q" placeholder="Filter" aria-label="Filter protocols">
+ <div id="lib" class="lib"></div>
+ <p class="mut small">Any note in 3.Protocols or 2.Systems with two or more checklist or numbered steps shows here. Runs are saved in 3.Protocols/Runs.</p>
+</aside>
+<section id="pane">
+ <div id="none" class="empty">Pick a protocol to start a run.</div>
+ <div id="run" hidden>
+  <div class="rhead"><div><h2 id="pname" style="margin:0"></h2><div id="pfile" class="mut small"></div></div>
+   <div class="rbtns"><span id="clock" class="clock">0:00</span><button id="start" class="pri">Start run</button><button id="finish" class="pri" hidden>Finish &amp; save log</button><button id="cancel" class="ghost" hidden>Discard run</button></div></div>
+  <div class="prog"><div class="bar"><i id="pbar" style="width:0"></i></div><span id="ptext" class="mut small"></span></div>
+  <label class="small" style="display:flex;gap:8px;align-items:center;margin:8px 0 0;color:var(--mut)"><input type="checkbox" id="carry" style="width:20px;height:20px"> Start with steps already ticked in the note</label>
+  <div id="next" class="nextup"></div>
+  <div id="steps"></div>
+  <label for="rnote">Run notes</label>
+  <textarea id="rnote" placeholder="Anything that went wrong, changed or needs a follow-up"></textarea>
+  <h2>Past runs</h2>
+  <div id="hist"></div>
+ </div>
+</section>
+</div>
