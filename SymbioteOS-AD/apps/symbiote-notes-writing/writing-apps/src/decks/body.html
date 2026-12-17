@@ -1,0 +1,12 @@
+<section class="pick"><label for="fsel">Deck folder</label><select id="fsel"></select><span id="dinfo" class="mut small"></span></section>
+<div class="chips" id="piles" role="group" aria-label="Decks"></div>
+<p class="mut small">Deck notes (like Deck 1 — The Majors) give one card per ### heading. A new card is added to the end of its deck note; nothing else in the note changes.</p>
+<h2>Deal a hand</h2>
+<div class="dealrow"><label for="hn">Cards</label><select id="hn"><option>1</option><option>2</option><option selected>3</option><option>5</option></select><label class="chk"><input type="checkbox" id="revs" checked> Allow reversed cards</label><button id="deal" class="pri">Shuffle and deal</button></div>
+<div id="hand" class="hand"></div>
+<div class="hrow"><h2>Board</h2><span id="dirty" class="mut small"></span><button id="addlane" class="ghost">Add lane</button><button id="saveb" class="pri" disabled>Save board</button></div>
+<p class="mut small">Drag cards between lanes. The board is kept in <code id="bfile"></code>, a note this app owns.</p>
+<div id="board" class="board"></div>
+<details class="all"><summary><h2 style="display:inline">All cards</h2> <span id="acount" class="mut"></span></summary><div id="all" class="hand"></div></details>
+<h2>New card</h2>
+<form id="nform" class="nform"><div><label for="ntitle">Title</label><input id="ntitle" required placeholder="e.g. The bell rings twice"></div><div><label for="npile" id="npilel">Pile</label><input id="npile" list="pilelist" placeholder="e.g. Act One"><datalist id="pilelist"></datalist></div><div class="wide"><label for="ntext">Card text (the upright meaning, for deck notes)</label><textarea id="ntext" rows="2" placeholder="One or two lines"></textarea></div><button class="pri">Add card</button></form>

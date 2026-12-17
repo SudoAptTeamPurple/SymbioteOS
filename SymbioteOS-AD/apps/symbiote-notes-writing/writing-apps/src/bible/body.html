@@ -1,0 +1,14 @@
+<section class="pick"><label for="fsel">Story</label><select id="fsel"></select><input id="q" type="search" placeholder="Search names, aliases and notes" aria-label="Search the bible"></section>
+<div class="chips" id="canon" role="group" aria-label="Canon level" style="margin-bottom:10px"></div>
+<div class="chips" id="kinds" role="group" aria-label="Kinds"></div>
+<div class="cols">
+<section><div id="cards" class="cards"></div></section>
+<section class="card" id="detail"><div class="empty">Pick an entry to see its details and where it appears.</div></section>
+</div>
+<h2>Relationship map</h2>
+<p class="mut small">Shows the kind you picked above. Lines join entries whose notes link to each other. Click a dot to open it.</p>
+<div class="mapwrap"><svg id="map" role="img" aria-label="Map of linked story bible entries"></svg></div>
+<h2>Add an entry</h2>
+<form id="nform" class="nform"><div><label for="nname">Name</label><input id="nname" required placeholder="e.g. Cousin Lucien"></div><div><label for="nkind">Kind</label><select id="nkind"></select></div><div><label for="nrole">One line summary</label><input id="nrole" placeholder="Role, look, what they want"></div><button class="pri">Add to the bible</button></form>
+<p class="mut small">New entries use your matching template in 99 - Templates when there is one, start as <code>status: draft</code> and leave <code>canon_level</code> blank (unknown), so nothing becomes canon without you.</p>
+<p class="mut small" id="nout"></p>

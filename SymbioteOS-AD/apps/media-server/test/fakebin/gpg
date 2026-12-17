@@ -1,0 +1,2 @@
+#!/bin/sh
+while [ $# -gt 0 ]; do [ "$1" = -o ] && { cat > "$2"; exit 0; }; shift; done

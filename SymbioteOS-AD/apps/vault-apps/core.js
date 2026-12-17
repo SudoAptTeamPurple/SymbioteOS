@@ -1,0 +1,177 @@
+// Shared vault core for the SymbioteOS apps. No network calls: everything is local files.
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const ymd = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const hm = (d = new Date()) => pad(d.getHours()) + ':' + pad(d.getMinutes());
+const parseYmd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const safeName = s => String(s).replace(/[\\/:*?"<>|#^\[\]]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Untitled';
+let toastT;
+function toast(m) { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 4200); }
+
+// Inside Symbiote Notes the apps run in a frame and borrow its desktop access.
+const EMB = (() => { try { return window.parent !== window && !!window.parent.document; } catch { return false; } })();
+if (EMB) document.documentElement.classList.add('emb');
+const VAULT_DEFAULT = '/home/user/SymioteOSSystem';
+const Vault = {
+  live: false, dk: null, root: VAULT_DEFAULT, mem: {},
+  abs(rel) { return this.root.replace(/\/+$/, '') + (rel ? '/' + rel.replace(/^\/+/, '') : ''); },
+  dirOf(rel) { const i = rel.lastIndexOf('/'); return i < 0 ? '' : rel.slice(0, i); },
+  async read(rel) {
+    if (!this.live) return rel in this.mem ? this.mem[rel] : null;
+    try { return await this.dk.fs.readFile(this.abs(rel), 'utf8'); } catch (e) { if (String(e.message).startsWith('ENOENT')) return null; throw e; }
+  },
+  async exists(rel) {
+    if (!this.live) return rel in this.mem || Object.keys(this.mem).some(k => k.startsWith(rel + '/')) || (this.mem.__dirs || []).includes(rel);
+    return this.dk.fs.exists(this.abs(rel));
+  },
+  async list(dir) {
+    if (!this.live) {
+      const pre = dir ? dir + '/' : '', seen = new Map();
+      for (const k of [...Object.keys(this.mem).filter(k => k !== '__dirs'), ...(this.mem.__dirs || [])]) {
+        if (!k.startsWith(pre)) continue; const rest = k.slice(pre.length); if (!rest) continue;
+        const [first, ...more] = rest.split('/');
+        const isDir = more.length > 0 || (this.mem.__dirs || []).includes(k);
+        if (!seen.has(first) || isDir) seen.set(first, { name: first, isFile: !isDir, isDirectory: isDir });
+      }
+      return [...seen.values()];
+    }
+    try { return (await this.dk.fs.readdir(this.abs(dir))).filter(e => !e.name.startsWith('.')); } catch { return []; }
+  },
+  async walk(dir, ext = '.md', depth = 6) {
+    const out = [];
+    for (const e of await this.list(dir)) {
+      const rel = dir ? dir + '/' + e.name : e.name;
+      if (e.isDirectory && depth > 0) out.push(...await this.walk(rel, ext, depth - 1));
+      else if (e.isFile && (!ext || e.name.toLowerCase().endsWith(ext))) out.push(rel);
+    }
+    return out;
+  },
+  async mkdir(rel) {
+    if (!this.live) { (this.mem.__dirs ||= []).includes(rel) || this.mem.__dirs.push(rel); return; }
+    await this.dk.fs.mkdir(this.abs(rel), { recursive: true });
+  },
+  // Creates a new note. Never replaces an existing file.
+  async create(rel, text) {
+    if (await this.exists(rel)) throw new Error('EEXIST: ' + rel + ' already exists');
+    const d = this.dirOf(rel); if (d) await this.mkdir(d);
+    if (!this.live) { this.mem[rel] = text; return; }
+    await this.dk.fs.writeFile(this.abs(rel), text, 'utf8');
+  },
+  // Adds text to the end of a note (creating it if missing). Existing text is untouched.
+  async append(rel, text) {
+    const cur = await this.read(rel);
+    if (cur === null) return this.create(rel, text);
+    const sep = cur.endsWith('\n') ? '' : '\n';
+    if (!this.live) { this.mem[rel] = cur + sep + text; return; }
+    await this.dk.fs.appendFile(this.abs(rel), sep + text, 'utf8');
+  },
+  // Changes one line, only if it still reads exactly as expected (so edits made elsewhere are never overwritten).
+  async replaceLine(rel, idx, oldLine, newLine) {
+    const cur = await this.read(rel); if (cur === null) throw new Error('That note is gone: ' + rel);
+    const lines = cur.split('\n');
+    if (lines[idx] !== oldLine) throw new Error('The note changed since it was loaded. Reload and try again.');
+    lines[idx] = newLine; const txt = lines.join('\n');
+    if (!this.live) { this.mem[rel] = txt; return txt; }
+    await this.dk.fs.writeFile(this.abs(rel), txt, 'utf8'); return txt;
+  },
+  // Moves a note. Refuses to replace anything already at the destination.
+  async move(a, b) {
+    if (await this.exists(b)) throw new Error('EEXIST: ' + b + ' already exists');
+    const d = this.dirOf(b); if (d) await this.mkdir(d);
+    if (!this.live) { this.mem[b] = this.mem[a]; delete this.mem[a]; return; }
+    await this.dk.fs.rename(this.abs(a), this.abs(b));
+  },
+  async writeBinary(rel, b64) {
+    if (await this.exists(rel)) throw new Error('EEXIST: ' + rel + ' already exists');
+    const d = this.dirOf(rel); if (d) await this.mkdir(d);
+    if (!this.live) { this.mem[rel] = '(audio file)'; return; }
+    await this.dk.fs.writeFile(this.abs(rel), b64, 'base64');
+  },
+  async uniquePath(rel) {
+    if (!await this.exists(rel)) return rel;
+    const dot = rel.lastIndexOf('.'), base = rel.slice(0, dot), ext = rel.slice(dot);
+    for (let i = 2; i < 200; i++) { const p = base + ' ' + i + ext; if (!await this.exists(p)) return p; }
+    throw new Error('Too many notes with that name');
+  },
+};
+
+// Parse "- [ ] task" lines with their headings and line numbers.
+function parseTasks(text) {
+  const out = []; let h2 = '', h3 = '';
+  text.split('\n').forEach((l, i) => {
+    let m;
+    if ((m = l.match(/^##\s+(.*)/)) && !l.startsWith('###')) { h2 = m[1].trim(); h3 = ''; return; }
+    if ((m = l.match(/^###\s+(.*)/))) { h3 = m[1].trim(); return; }
+    if ((m = l.match(/^(\s*)[-*+]\s+\[([ xX?\/-])\]\s?(.*)$/))) out.push({ line: i, raw: l, indent: m[1].length, done: /[xX]/.test(m[2]), mark: m[2], text: m[3], h2, h3 });
+  });
+  return out;
+}
+const toggleLine = (raw, done) => raw.replace(/\[([ xX?\/-])\]/, done ? '[x]' : '[ ]');
+// Inline Markdown to safe HTML: bold, code, [[links]] shown as text. Input is escaped first.
+function inl(s) {
+  return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\\?\|([^\]]+))?\]\]/g, (_, a, b) => '<u>' + (b || a.split('/').pop()) + '</u>');
+}
+function stripFront(text) { return text.replace(/^---\n[\s\S]*?\n---\n?/, ''); }
+function frontmatter(text) {
+  const m = text.match(/^---\n([\s\S]*?)\n---/); const o = {};
+  if (m) for (const l of m[1].split('\n')) { const k = l.match(/^([\w-]+):\s*(.*)$/); if (k) o[k[1]] = k[2].replace(/^["']|["']$/g, ''); }
+  return o;
+}
+
+// Boot: install button outside the app, vault folder access inside it.
+async function boot(cfg) {
+  const banner = (html, btn, fn) => { $('banner').hidden = false; $('bmsg').innerHTML = html; const b = $('bbtn'); b.hidden = !btn; if (btn) { b.textContent = btn; b.onclick = fn; } };
+  const hide = () => $('banner').hidden = true;
+  const showRoot = () => { $('vpath').textContent = Vault.live ? Vault.root : 'sample vault (preview)'; };
+  $('vchange').onclick = () => { $('vform').hidden = !$('vform').hidden; $('vinput').value = Vault.root; };
+  $('vform').onsubmit = async e => { e.preventDefault(); const v = $('vinput').value.trim(); if (!v) return; Vault.root = v; try { localStorage.setItem('symbioteos.vault', v); } catch { } $('vform').hidden = true; if (Vault.dk?.fs) await open(); };
+  let dk = null; if (EMB) dk = window.parent.__sosDk || null; else { try { dk = await claude.use('desktop'); } catch { } }
+  Vault.dk = dk;
+  if (cfg.iconName) { const hi = $('hicon'); if (hi) hi.getContext('2d').drawImage(orchidIcon(cfg.iconName, 128), 0, 0, hi.width, hi.height); }
+  if (!EMB && dk?.app && cfg.iconName) dk.app.dock.setIcon(orchidIcon(cfg.iconName).toDataURL('image/png')).catch(() => { });
+  async function open() {
+    try {
+      const st = await dk.fs.stat(Vault.root);
+      if (!st.isDirectory) throw new Error('That path is a file, not a folder.');
+      Vault.live = true; hide(); showRoot(); await cfg.ready();
+    } catch (e) {
+      // The vault folder may have moved (its folders can sit straight in the home folder): look there before giving up.
+      if (!open.tried && /ENOENT/.test(String(e.message || e))) {
+        open.tried = true;
+        try {
+          const home = await dk.os.homedir();
+          for (const c of [home + '/SymioteOSSystem', home]) {
+            if (c !== Vault.root && await dk.fs.exists(c + '/1.Home')) { Vault.root = c; try { localStorage.setItem('symbioteos.vault', c); } catch { } return open(); }
+          }
+        } catch { }
+      }
+      Vault.live = false; showRoot();
+      const m = String(e.message || e);
+      if (m.startsWith('EPERM')) banner('This app needs permission to read and write your vault folder.', 'Allow folder access', async () => { try { await dk.permissions.request(['full-access']); } catch { } open(); });
+      else banner('Couldn\'t open <code>' + esc(Vault.root) + '</code>: ' + esc(m) + '. Use <b>Change</b> to pick the vault folder.', 'Try again', open);
+    }
+  }
+  if (dk?.fs) {
+    try { Vault.root = localStorage.getItem('symbioteos.vault') || VAULT_DEFAULT; } catch { }
+    showRoot();
+    let st = 'prompt'; try { st = await dk.permissions.state('full-access'); } catch { }
+    if (st === 'granted') return open();
+    banner('Open your SymbioteOS vault to start. Notes are only added to, never deleted.', 'Open vault', open);
+    return;
+  }
+  // Browser preview: a small sample vault kept in memory.
+  Vault.mem = JSON.parse(JSON.stringify(cfg.sample || {})); showRoot(); $('vchange').hidden = true;
+  await cfg.ready();
+  if (EMB) return banner('Preview with sample notes; nothing is saved. Open Symbiote Notes as the installed app to use your real vault.');
+  const st = await dk?.install?.state().catch(() => 'unavailable');
+  const pre = 'Preview with sample notes; nothing is saved. ';
+  if (st === 'available') banner(pre + 'Install it to work on your real vault.', 'Install as app', async () => {
+    let r; try { r = await dk.install.request(); } catch (e) { r = 'failed: ' + (e.message || e); }
+    banner(pre + ({ installed: 'Installing. Look for it in your apps.', cancelled: 'Install cancelled.' }[r] || 'Install answered: ' + esc(r) + '. Try Install as app from this artifact\'s menu in the Claude desktop app.'), r === 'installed' ? null : 'Install as app', $('bbtn').onclick);
+  });
+  else if (st === 'installed' && dk.install.open) banner(pre + 'It\'s installed on this computer.', 'Open app', () => dk.install.open().catch(() => { }));
+  else banner(pre + 'Install it from the Claude desktop app to work on your real vault.');
+}
+function refreshOnFocus(fn) { let last = 0; window.addEventListener('focus', () => { if (Vault.live && Date.now() - last > 3000) { last = Date.now(); fn(); } }); }

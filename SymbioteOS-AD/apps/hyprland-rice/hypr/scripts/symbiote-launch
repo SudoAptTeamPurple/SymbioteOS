@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Opens a SymbioteOS app by role, falling back to sensible defaults.
+#   symbiote-launch browser | notes | files | <Desktop entry name>
+have() { command -v "$1" >/dev/null 2>&1; }
+
+# Find an installed .desktop file whose Name= matches, and start it
+by_name() {
+  local want="$1" f
+  for d in "$HOME/.local/share/applications" /usr/local/share/applications /usr/share/applications; do
+    [ -d "$d" ] || continue
+    f=$(grep -l -i -m1 -E "^Name=$want\$" "$d"/*.desktop 2>/dev/null | head -n1)
+    if [ -n "$f" ]; then
+      if have gtk-launch; then gtk-launch "$(basename "$f" .desktop)" >/dev/null 2>&1 & return 0; fi
+      if have gio; then gio launch "$f" >/dev/null 2>&1 & return 0; fi
+    fi
+  done
+  return 1
+}
+
+case "${1:-}" in
+  browser)
+    if have symbiote-browser; then exec symbiote-browser
+    elif [ -x "$HOME/.local/bin/symbiote-browser" ]; then exec "$HOME/.local/bin/symbiote-browser"
+    elif have firefox-esr; then exec firefox-esr
+    else exec xdg-open about:blank; fi ;;
+  notes)
+    # Symbiote Notes is installed from the Claude desktop app as "Symbiote Notes"
+    by_name "Symbiote Notes" && exit 0
+    notify-send -a symbioteOS "Symbiote Notes isn't installed" "Open it in the Claude desktop app and choose Install as app." ;;
+  files)
+    for fm in nautilus thunar nemo pcmanfm-qt pcmanfm dolphin; do have $fm && exec $fm; done
+    exec kitty -e sh -c 'command -v yazi >/dev/null && yazi || ${SHELL:-bash}' ;;
+  "") echo "usage: symbiote-launch browser|notes|files|<App Name>" >&2; exit 2 ;;
+  *) by_name "$1" || notify-send -a symbioteOS "Can't find $1" ;;
+esac

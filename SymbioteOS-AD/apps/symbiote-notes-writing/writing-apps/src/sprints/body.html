@@ -1,0 +1,21 @@
+<div class="cols">
+<section class="card timer">
+ <div class="ring" id="ring"><div><div id="clock" class="clock">25:00</div><div id="live" class="mut small">Ready</div></div></div>
+ <div class="chips lens" id="lens" role="group" aria-label="Sprint length"></div>
+ <label for="note">Writing in (optional, counts your words for you)</label>
+ <input id="note" list="notes" placeholder="Start typing a note name" autocomplete="off"><datalist id="notes"></datalist>
+ <div class="go"><button id="start" class="pri">Start sprint</button><button id="pause" hidden>Pause</button><button id="stop" hidden>Finish now</button></div>
+ <form id="done" hidden class="donef"><h3>Sprint done</h3><label for="wrote">Words written</label><input id="wrote" type="number" min="0" inputmode="numeric" required><label for="dnote">A line about it (optional)</label><input id="dnote" placeholder="What you got down"><div class="go"><button class="pri">Log it</button><button type="button" id="skip" class="ghost">Don't log</button></div></form>
+</section>
+<section class="card">
+ <h2 style="margin-top:0">Today</h2>
+ <div class="today"><b id="tw">0</b><span>of <input id="goal" type="number" min="50" step="50" inputmode="numeric" aria-label="Daily word goal"> words</span></div>
+ <div class="bar big"><i id="tbar"></i></div>
+ <div class="kpis" id="kpis"></div>
+ <h3>Today's sprints</h3><div id="tlist" class="small"></div>
+ <p class="mut small">Sprints are added to <code id="dfile"></code>.</p>
+</section>
+</div>
+<h2>Last 30 days</h2>
+<div class="hist" id="hist"></div>
+<p class="mut small">Each bar is a day's words. The line is your goal.</p>

@@ -1,0 +1,43 @@
+<header class="top"><div class="row"><div class="ttl"><canvas id="hicon" width="112" height="112" aria-hidden="true"></canvas><div><h1>Drive</h1><div class="sub">Your Proton Drive, end-to-end encrypted, through Proton's own drive tool</div></div></div>
+<div class="acct"><span id="acct">Not connected</span><button id="signout" class="ghost" hidden>Sign out</button><button id="setbtn" class="ghost">Settings</button></div></div></header>
+<div id="banner" hidden><div class="row"><span id="bmsg"></span><button id="bbtn" class="pri" hidden></button></div></div>
+
+<main>
+<section id="setup" hidden></section>
+
+<div id="app" class="shell" hidden>
+ <nav id="nav" aria-label="Drive sections">
+  <button data-s="my-files">My files</button>
+  <button data-s="shared-with-me">Shared with me</button>
+  <button data-s="shared-by-me">Shared by me</button>
+  <button data-s="devices">Computers</button>
+  <button data-s="trash">Trash</button>
+ </nav>
+ <section class="pane">
+  <div class="tools">
+   <ol id="crumbs" class="crumbs" aria-label="Folder path"></ol>
+   <div class="tbtns">
+    <input id="filter" type="search" placeholder="Filter this folder" aria-label="Filter this folder">
+    <button id="upbtn" class="pri">Upload files</button>
+    <button id="uppath">Upload from a path</button>
+    <button id="mkdir">New folder</button>
+    <button id="empty" hidden>Empty trash</button>
+    <button id="refresh" class="ghost" aria-label="Refresh">Refresh</button>
+   </div>
+  </div>
+  <div id="selbar" class="selbar" hidden><span id="selcount"></span><span class="sp"></span><span id="selacts"></span><button id="selclear" class="ghost">Clear</button></div>
+  <div id="drop" class="listwrap">
+   <table class="files"><thead><tr><th class="ck"><input type="checkbox" id="ckall" aria-label="Select all"></th><th>Name</th><th class="num">Size</th><th>Modified</th><th class="acts"><span class="vh">Actions</span></th></tr></thead><tbody id="rows"></tbody></table>
+   <div id="emptymsg" class="empty" hidden></div>
+   <div id="dropmsg" class="dropmsg" hidden>Drop to upload here</div>
+  </div>
+  <p id="where" class="mut small"></p>
+ </section>
+</div>
+
+<section id="jobs" class="jobs" hidden aria-live="polite"><h2>Transfers</h2><div id="joblist"></div></section>
+</main>
+
+<input type="file" id="picker" multiple hidden>
+<dialog id="dlg"><form method="dialog" id="dform"><h2 id="dh"></h2><div id="db"></div><p id="derr" class="err" hidden></p><div class="dr"><button value="cancel" id="dno" formnovalidate>Cancel</button><button value="ok" id="dok" class="pri">OK</button></div></form></dialog>
+<div id="toast" hidden role="status"><span id="tmsg"></span><button id="tbtn" hidden></button></div>

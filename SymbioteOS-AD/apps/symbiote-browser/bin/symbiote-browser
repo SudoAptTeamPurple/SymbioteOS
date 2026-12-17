@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+# Symbiote Browser launcher (SymbioteOS).
+# Runs the system's Firefox ESR engine with its own Symbiote profile, theme
+# and start page, and keeps the start page's VPN status fresh while it runs.
+set -u
+
+DATA="${XDG_DATA_HOME:-$HOME/.local/share}/symbiote-browser"
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}/symbiote-browser"
+PROFILE="$DATA/profile"
+STATUS="$DATA/start/status.js"
+
+# Settings (all optional), see ~/.config/symbiote-browser/config
+SYMBIOTE_ENGINE="${SYMBIOTE_ENGINE:-}"
+SYMBIOTE_SOCKS="${SYMBIOTE_SOCKS:-}"
+SYMBIOTE_REQUIRE_VPN="${SYMBIOTE_REQUIRE_VPN:-0}"
+SYMBIOTE_STATUS_SECONDS="${SYMBIOTE_STATUS_SECONDS:-15}"
+# shellcheck disable=SC1091
+[ -f "$CONF/config" ] && . "$CONF/config"
+
+say() { printf 'symbiote-browser: %s\n' "$*" >&2; }
+alert() {
+  if command -v zenity >/dev/null; then zenity --error --title="Symbiote Browser" --text="$1" 2>/dev/null
+  elif command -v notify-send >/dev/null; then notify-send "Symbiote Browser" "$1"; fi
+  say "$1"
+}
+
+if [ ! -d "$DATA/defaults" ]; then
+  alert "Symbiote Browser isn't installed yet. Run ./install.sh from its folder."
+  exit 1
+fi
+
+engine=""
+for c in $SYMBIOTE_ENGINE firefox-esr firefox; do
+  if command -v "$c" >/dev/null; then engine="$c"; break; fi
+done
+if [ -z "$engine" ]; then
+  alert "The browser engine is missing. Install it with: sudo apt install firefox-esr"
+  exit 1
+fi
+
+if [ "${1:-}" = "--doctor" ]; then
+  echo "Engine: $(command -v firefox-esr || command -v firefox || echo missing)"
+  A="$(dirname "$(readlink -f "$(command -v firefox-esr || command -v firefox)")" 2>/dev/null)"
+  for d in /usr/lib/firefox-esr "$A"; do [ -f "$d/symbiote.cfg" ] && { echo "System hook: installed in $d"; found=1; break; }; done
+  [ "${found:-0}" = 1 ] || echo "System hook: NOT installed (run: sudo bash install.sh --system-hook)"
+  if [ -f "$DATA/hook.log" ]; then echo "--- hook.log"; cat "$DATA/hook.log"; else echo "hook.log: none yet (start the browser once after installing the hook)"; fi
+  exit 0
+fi
+
+net_status() { "$DATA/bin/symbiote-netstatus" "$STATUS" 2>/dev/null || true; }
+net_status
+
+vpn_up() {
+  # True when a Tailscale, WireGuard, ProtonVPN or other tunnel interface is up.
+  grep -Eq '"group": "(tailscale|wireguard|proton|tunnel)"' "$STATUS" 2>/dev/null
+}
+
+force=0
+args=()
+for a in "$@"; do
+  if [ "$a" = "--no-vpn-check" ]; then force=1; else args+=("$a"); fi
+done
+if [ "$SYMBIOTE_REQUIRE_VPN" = "1" ] && [ "$force" = 0 ] && ! vpn_up; then
+  msg="No VPN is connected (Tailscale, WireGuard or ProtonVPN). Connect one first, or open anyway."
+  if command -v zenity >/dev/null; then
+    zenity --question --title="Symbiote Browser" --text="$msg" --ok-label="Open anyway" --cancel-label="Cancel" 2>/dev/null || exit 0
+  else
+    say "$msg Start with --no-vpn-check to skip this check."
+    exit 2
+  fi
+fi
+
+# Refresh the profile from the installed defaults on every start, so theme
+# and preference updates apply. Everything else in the profile is kept.
+mkdir -p "$PROFILE/chrome"
+cp -f "$DATA/defaults/chrome/"*.css "$PROFILE/chrome/"
+{
+  sed "s#SYMBIOTE_HOME#$DATA#g" "$DATA/defaults/user.js"
+  if [ -n "$SYMBIOTE_SOCKS" ]; then
+    host="${SYMBIOTE_SOCKS%:*}"; port="${SYMBIOTE_SOCKS##*:}"
+    printf '\n// SYMBIOTE_SOCKS from config\n'
+    printf 'user_pref("network.proxy.type", 1);\n'
+    printf 'user_pref("network.proxy.socks", "%s");\n' "$host"
+    printf 'user_pref("network.proxy.socks_port", %s);\n' "$port"
+    printf 'user_pref("network.proxy.socks_version", 5);\n'
+    printf 'user_pref("network.proxy.socks_remote_dns", true);\n'
+    printf 'user_pref("network.proxy.no_proxies_on", "localhost, 127.0.0.1");\n'
+  fi
+  [ -f "$CONF/user-overrides.js" ] && { printf '\n// user-overrides.js\n'; cat "$CONF/user-overrides.js"; }
+} > "$PROFILE/user.js.new" && mv -f "$PROFILE/user.js.new" "$PROFILE/user.js"
+
+# Keep the start page status fresh while the browser runs.
+( while sleep "$SYMBIOTE_STATUS_SECONDS"; do
+    kill -0 $$ 2>/dev/null || exit 0
+    net_status
+  done ) &
+loop=$!
+trap 'kill $loop 2>/dev/null' EXIT
+
+export MOZ_APP_REMOTINGNAME=SymbioteBrowser
+"$engine" --profile "$PROFILE" --name SymbioteBrowser --class SymbioteBrowser "${args[@]}"

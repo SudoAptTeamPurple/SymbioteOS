@@ -1,0 +1,14 @@
+#!/bin/sh
+case "$*" in
+ "-j -d addr") cat <<'J'
+[{"ifname":"lo","flags":["LOOPBACK","UP"],"operstate":"UNKNOWN","addr_info":[{"local":"127.0.0.1"}]},
+ {"ifname":"wlp2s0","flags":["UP"],"operstate":"UP","addr_info":[{"local":"192.168.1.50"}]},
+ {"ifname":"tailscale0","flags":["POINTOPOINT","UP"],"operstate":"UNKNOWN","linkinfo":{"info_kind":"tun"},"addr_info":[{"local":"100.88.12.4"}]},
+ {"ifname":"proton0","flags":["POINTOPOINT","UP"],"operstate":"UNKNOWN","linkinfo":{"info_kind":"wireguard"},"addr_info":[{"local":"10.2.0.2"}]},
+ {"ifname":"pvpnksintrf0","flags":["UP"],"operstate":"UNKNOWN","linkinfo":{"info_kind":"dummy"},"addr_info":[]},
+ {"ifname":"wg-home","flags":["POINTOPOINT"],"operstate":"DOWN","linkinfo":{"info_kind":"wireguard"},"addr_info":[{"local":"10.8.0.3"}]}]
+J
+;;
+ "-j route get 1.1.1.1") echo '[{"dst":"1.1.1.1","dev":"proton0","prefsrc":"10.2.0.2"}]';;
+ *) exit 1;;
+esac

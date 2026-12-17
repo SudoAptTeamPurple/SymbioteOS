@@ -1,0 +1,15 @@
+.pick{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.pick label{margin:0}.pick select{width:auto;min-width:260px;max-width:100%}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stats div{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.stats b{display:block;font-size:28px;line-height:1.1}.stats span{color:var(--mut);font-size:14px}
+.cols{display:grid;gap:16px;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+.hrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.hrow h2{flex:1}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 6px;border-top:1px solid var(--line);border-radius:8px;cursor:grab;background:var(--soft)}
+.list li:first-child{border-top:0}.list li.drag{opacity:.4}.list li.over{box-shadow:inset 0 3px 0 var(--acc)}
+.list .n{color:var(--mut);font-variant-numeric:tabular-nums;text-align:right}
+.list .t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.list .t small{color:var(--mut);font-size:13px}
+.list .w{font-variant-numeric:tabular-nums;font-size:14px;text-align:right;min-width:5em}.list .w .bar{height:6px;margin-top:4px}
+.list .mv{display:flex;gap:4px}.list .mv button{min-height:36px;min-width:36px;padding:0 8px}
+.st{display:inline-block;border-radius:999px;padding:1px 9px;font-size:13px;background:var(--mosssoft);color:var(--moss);margin-left:6px}
+.bar.big{height:14px}.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px}.chk input{width:20px;height:20px}
+.srow{display:grid;grid-template-columns:7em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px;margin:6px 0}

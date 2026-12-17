@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Symbiote Browser</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="start.css">
+</head>
+<body>
+<header class="top">
+  <div class="row">
+    <div class="ttl"><img src="icon.png" alt="" width="52" height="52"><div><h1>Symbiote Browser</h1><div class="sub" id="greet">SymbioteOS</div></div></div>
+    <div class="clock"><div id="time">--:--</div><div class="sub" id="date"></div></div>
+  </div>
+</header>
+<div id="banner" hidden><div class="row"><span id="bannerText"></span></div></div>
+<main>
+  <form id="search" role="search" class="search">
+    <label for="q" class="vh">Search or type an address</label>
+    <input id="q" name="q" autocomplete="off" placeholder="Search, or type an address or tailnet host" autofocus>
+    <select id="engine" aria-label="Search engine"></select>
+    <button class="pri" type="submit">Go</button>
+  </form>
+
+  <section class="grid">
+    <div class="card" id="netCard">
+      <h2>Connection</h2>
+      <p id="route" class="lead">Reading network status…</p>
+      <div class="chips" id="vpnChips"></div>
+      <dl class="facts" id="facts"></dl>
+      <div class="acts">
+        <button type="button" id="ipBtn">Check public IP</button>
+        <span class="mut small" id="ipOut">Asks ipinfo.io only when you press it.</span>
+      </div>
+      <p class="mut small" id="updated"></p>
+    </div>
+    <div class="card">
+      <h2>Shortcuts</h2>
+      <ul class="links" id="links"></ul>
+      <details class="add"><summary>Add or remove shortcuts</summary>
+        <form id="addLink" class="addrow">
+          <input id="lnName" placeholder="Name" required>
+          <input id="lnUrl" placeholder="https://… or tailnet host" required>
+          <button type="submit">Add</button>
+        </form>
+        <button type="button" class="ghost" id="resetLinks">Restore default shortcuts</button>
+      </details>
+    </div>
+  </section>
+
+  <section id="tailnet" hidden>
+    <h2>Tailnet devices <span class="mut small" id="tnName"></span></h2>
+    <div class="peers" id="peers"></div>
+  </section>
+
+  <details class="card tips">
+    <summary><h2>VPN tips</h2></summary>
+    <ul>
+      <li><b>DNS stays with your VPN.</b> The browser uses the system resolver and never its own DNS over HTTPS, so Tailscale MagicDNS names, WireGuard <code>DNS =</code> servers and ProtonVPN's DNS leak protection all apply.</li>
+      <li><b>Short names work.</b> Type a tailnet device name such as <code>nas</code> and it opens as <code>http://nas</code>, the same way <code>nas.your-tailnet.ts.net</code> does.</li>
+      <li><b>WebRTC can't leak your real address.</b> Video calls only see the VPN's address.</li>
+      <li><b>Tailscale with ProtonVPN.</b> Both want to own the default route and DNS. Run one as the main tunnel: either ProtonVPN on, Tailscale for tailnet addresses only (don't use a Tailscale exit node at the same time), or a Tailscale exit node with ProtonVPN off. If tailnet names stop resolving while ProtonVPN is on, turn off ProtonVPN's kill switch "advanced" mode or allow LAN connections.</li>
+      <li><b>Tailscale userspace mode.</b> Set <code>SYMBIOTE_SOCKS=localhost:1055</code> in <code>~/.config/symbiote-browser/config</code> and the browser goes through Tailscale's SOCKS proxy.</li>
+      <li><b>Require a VPN.</b> Set <code>SYMBIOTE_REQUIRE_VPN=1</code> in the same file and the browser asks before opening when no tunnel is up.</li>
+    </ul>
+  </details>
+</main>
+<script src="start.js"></script>
+</body>
+</html>

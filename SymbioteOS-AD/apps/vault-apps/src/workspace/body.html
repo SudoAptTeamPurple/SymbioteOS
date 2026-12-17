@@ -1,0 +1,17 @@
+<div class="wsx">
+ <aside class="plist" aria-label="Projects">
+  <div class="phead"><b>Projects</b><button id="newp" class="pri small">New</button></div>
+  <form id="npform" hidden><input id="npname" placeholder="Project name" aria-label="Project name"><button class="pri">Create</button></form>
+  <div id="plist"></div>
+ </aside>
+ <section class="pmain" id="pmain">
+  <div id="welcome" class="card"><h2 style="margin-top:0">Start a project</h2><p>A project is a folder in your vault at <code>Workspace/&lt;name&gt;</code>. Inside it you get tasks, sources, a chat with Claude that answers from your sources, and generated briefings.</p>
+   <form id="wform" class="row2"><input id="wname" placeholder="Project name, e.g. SymbioteOS" aria-label="Project name"><button class="pri">Create project</button></form>
+   <p class="small mut" id="wclaude"></p></div>
+  <div id="proj" hidden>
+   <div class="ptop"><div><h2 id="pname"></h2><div class="small mut" id="pmeta"></div></div><span class="pill" id="cstate" title="Claude access"></span><label class="stsel">Status <select id="pstatus"><option>active</option><option>planning</option><option>paused</option><option>done</option></select></label></div>
+   <div class="tabs" role="tablist" id="tabs"></div>
+   <div id="view"></div>
+  </div>
+ </section>
+</div>

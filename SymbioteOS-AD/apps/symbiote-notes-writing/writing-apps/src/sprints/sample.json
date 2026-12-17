@@ -1,0 +1,23 @@
+{
+"Example Novel/00 - Dashboard & Canon/README - Start Here.md": "---\ntype: index\n---\n# The Example Novel — Story Bible\n\nSample layout for the preview.\n",
+"Example Novel/01 - Characters/Violet Brown.md": "---\ntype: character\nstatus: active\nrole: main\ncanon_level: canon\naliases:\n  - Violet\nfirst_appearance: Chapter One\ntags:\n  - character\n  - violet\n---\n# Violet Brown\n\nNarrator. Counts everything. Trusts [[Rose]] less every chapter. Lives near [[Main Street]].\n",
+"Example Novel/01 - Characters/Ambroisine Sage Baptiste.md": "---\ntype: character\nstatus: active\nrole: supporting\naliases: [Sage, Ambroisine]\ncanon_level: draft\n---\n# Ambroisine Sage Baptiste\n\nKeeps the [[The Wooden Box|wooden box]]. Knows [[SEC-07 - The flood was no accident]].\n",
+"Example Novel/01 - Characters/Rose.md": "---\ntype: character\nstatus: draft\nrole: minor\n---\n# Rose\n\nWorks the streetcar line at [[Streetcar End of the Line]].\n",
+"Example Novel/01 - Characters/README.md": "---\ntype: index\n---\n# Characters\n",
+"Example Novel/02 - Locations/Main Street.md": "---\ntype: location\nlocation_type: street\nstatus: active\n---\n# Main Street\n\nShops shuttered by dusk.\n",
+"Example Novel/02 - Locations/Streetcar End of the Line.md": "---\ntype: location\nstatus: extracted\n---\n# Streetcar End of the Line\n\nWhere the tracks give up and the bayou begins.\n",
+"Example Novel/04 - Secrets & Knowledge/SEC-07 - The flood was no accident.md": "---\ntype: secret\nsecret_id: SEC-07\nsecret_status: locked\nwho_knows: Sage\nchapter_seeded: Chapter Two\nchapter_revealed:\ncanon_level:\n---\n# SEC-07 - The flood was no accident\n\nReveal locked until Book One's end.\n",
+"Example Novel/06 - Supernatural Rules/The Serendipity Rule.md": "---\ntype: supernatural-rule\nstatus: working\n---\n# The Serendipity Rule\n\nWhat is given freely returns doubled; what is taken returns as debt.\n",
+"Example Novel/07 - Objects & Evidence/The Wooden Box.md": "---\ntype: object\nstatus: active\n---\n# The Wooden Box\n\nCarved lid, never opened on the page. Held by [[Ambroisine Sage Baptiste]].\n",
+"Example Novel/09 - Chapters & Scenes/Example Novel — Chapter One (revised).md": "---\ntype: chapter\nchapter: 1\n---\n# Chapter One\n\nThe fog came up off the bayou before the bells did. Violet counted them anyway. Rose was already at the end of the line, and Main Street had gone dark.\n",
+"Example Novel/09 - Chapters & Scenes/Chapter Two - What We Keep (revised).md": "---\ntype: chapter\nchapter: 2\n---\n# Chapter Two\n\nSage did not look up when Violet came in. The wooden box sat on the table between them.\n",
+"Example Novel/09 - Chapters & Scenes/Chapter Eight — Outline (working).md": "---\ntype: chapter\nstatus: working\n---\n# Chapter Eight\n\n- Violet returns to Main Street\n- Sage lies about the flood\n",
+"Example Novel/09 - Chapters & Scenes/Chapter Index.md": "",
+"Example Novel/16 - Story Decks/Story Decks — Start Here.md": "---\ntype: index\n---\n# Story Decks — Start Here\n\nDraw a card, write the prompt.\n",
+"Example Novel/16 - Story Decks/Deck 1 — The Majors.md": "---\ntype: story-deck\ndeck: majors\ncards: 4\nstatus: draft\ncanon_level: noncanon\n---\n# Deck 1 — The Majors\n\n### 0 · The Newcomer (\"The Fool\")\n- **Upright:** Arrival, wide eyes, the town notices.\n- **Reversed:** Ignoring the warning signs.\n- **Prompt:** Who sees Violet arrive, and what do they decide?\n- **Anchor:** Chapter One\n\n### I · The Conjurer (\"The Magician\")\n- **Upright:** Skill, a bargain offered.\n- **Reversed:** A trick that costs too much.\n- **Prompt:** Sage shows what the box can do.\n- **Anchor:** Chapter Two\n\n### II · The Keeper (\"The High Priestess\")\n- **Upright:** Hidden knowledge, a locked door.\n- **Reversed:** A secret leaks.\n- **Prompt:** Someone almost says SEC-07 out loud.\n- **Anchor:** Chapter Five\n\n### III · The Mother (\"The Empress\")\n- **Upright:** Care, growth, debt.\n- **Reversed:** Smothering.\n- **Prompt:** A gift that becomes a hook.\n- **Anchor:** Chapter Six\n",
+"Example Novel/16 - Story Decks/Deck 3 — Places.md": "---\ntype: story-deck\ndeck: places\n---\n# Deck 3 — Places\n\n### The End of the Line\n- **Upright:** Threshold.\n- **Reversed:** No way back.\n- **Prompt:** What waits past the last stop?\n- **Anchor:** Chapter One\n\n### Main Street at Dusk\n- **Upright:** Watching windows.\n- **Reversed:** Empty street.\n- **Prompt:** Who closes their shutters first?\n- **Anchor:** Chapter Eight\n",
+"Example Novel/99 - Templates/Template - Character.md": "---\ntype: character\nstatus: draft\nrole:\ncanon_level:\naliases: []\nsource:\nsource_notes:\ncreated: {{date}}\n---\n# {{title}}\n\n## Summary\n\n## Relationships\n",
+"__dirs": [
+"Daily"
+]
+}

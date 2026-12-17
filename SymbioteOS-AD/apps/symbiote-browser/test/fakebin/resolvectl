@@ -1,0 +1,5 @@
+#!/bin/sh
+echo "Global:"
+echo "Link 3 (wlp2s0): 192.168.1.1"
+echo "Link 5 (tailscale0): 100.100.100.100"
+echo "Link 6 (proton0): 10.2.0.1"

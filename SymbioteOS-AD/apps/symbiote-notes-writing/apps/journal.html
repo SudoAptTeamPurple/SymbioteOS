@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SymbioteOS Journal</title>
+<meta name="claude:search" content="A daily journal check-in app for a folder of Markdown notes. Pick your mood and energy, write today's three priorities and a line about the day, and it adds them to today's daily note. Tick the three off as you go and see the last two weeks of mood and energy as bars. Like a mood tracker plus a daily planner.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fcf8fc,#150c1d);--ink:light-dark(#22122a,#f3e6f3);--mut:light-dark(#6b5570,#b9a2bd);--line:light-dark(#ead9e8,#372442);--soft:light-dark(#f6ecf5,#21132b);
+--band:#1f1330;--bandink:#f5e4f5;--acc:#c41f80;--accink:light-dark(#85004f,#ff7ab8);--moss:light-dark(#6a2fb0,#b98af0);--mosssoft:light-dark(#efe4fb,#2c1a45);--warn:light-dark(#8a1030,#ff8a9a);--warnsoft:light-dark(#fde6ee,#3a1426)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,Cantarell,sans-serif;overflow-x:clip}
+header.top{background:linear-gradient(120deg,#3a0033 0%,#1f1330 70%);color:var(--bandink);padding:14px clamp(16px,4vw,40px) 18px;app-region:drag}
+header.top *{app-region:no-drag}
+header.top .row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;max-width:1240px;margin:0 auto}
+header.top h1{margin:0;font-size:clamp(26px,4vw,38px);line-height:1.05;font-weight:750;letter-spacing:-.01em}
+header.top .sub{color:#c9a9cb;font-size:14px;margin-top:4px}
+main{max-width:1240px;margin:0 auto;padding:18px clamp(16px,4vw,40px) 48px}
+button,.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:650}
+button.ghost{background:transparent}
+header.top button{background:#2e1a3d;border-color:#4a2d58;color:var(--bandink)}
+header.top button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
+h2{font-size:21px;line-height:1.2;margin:26px 0 10px}
+h3{font-size:17px;margin:18px 0 6px}
+.mut{color:var(--mut)}.small{font-size:14px}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;min-height:44px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.bar>i{display:block;height:100%;background:var(--moss)}
+.task{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.task:first-child{border-top:0}
+.task input[type=checkbox]{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--moss)}
+.task.done span{color:var(--mut);text-decoration:line-through}
+#banner{background:var(--warnsoft);color:var(--ink);border-bottom:1px solid var(--line)}
+#banner .row{max-width:1240px;margin:0 auto;padding:10px clamp(16px,4vw,40px);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;font-size:15px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--band);color:var(--bandink);padding:10px 18px;border-radius:12px;font-size:15px;max-width:90vw;z-index:9}
+.vault{font-size:13px;color:#c9a9cb;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vault code{color:var(--bandink)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+.empty{padding:28px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:14px}
+@media (prefers-reduced-motion:no-preference){.bar>i{transition:width .3s}}
+
+.emb header.top{padding:10px 20px 12px}.emb header.top h1{font-size:24px}.emb main{padding-top:12px}
+header.top .ttl{display:flex;gap:14px;align-items:center}#hicon{width:56px;height:56px;flex:none}.emb #hicon{width:40px;height:40px}
+header.top .sub{color:#d9b8d6}.vault{color:#d9b8d6}
+
+.daybar{display:flex;align-items:center;gap:12px;margin:4px 0 16px}
+.daybar>div{flex:1}.dname{font-size:clamp(22px,3.4vw,30px);font-weight:750;line-height:1.1}
+.cols{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.scale .chip{flex:1 1 0;min-width:72px;text-align:center}
+.three{display:grid;gap:8px}
+.hist{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;align-items:end;height:170px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.hist .d{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;cursor:pointer;border-radius:8px;padding:2px}
+.hist .d.sel{background:var(--mosssoft)}
+.hist .bars{display:flex;gap:2px;align-items:flex-end;height:110px;width:100%;justify-content:center}
+.hist .bars i{display:block;width:40%;max-width:14px;border-radius:4px 4px 0 0;background:var(--moss)}
+.hist .bars i.e{background:var(--acc)}
+.hist .lbl{font-size:13px;color:var(--mut)}.hist .tk{font-size:13px;color:var(--moss);min-height:18px}
+.ci{border-top:1px solid var(--line);padding:8px 0}.ci:first-child{border-top:0}
+
+</style></head><body>
+<header class="top"><div class="row"><div class="ttl"><canvas id="hicon" width="112" height="112" aria-hidden="true"></canvas><div><h1>Daily check-in</h1><div class="sub">Mood, energy and today's three, written to 5.Journal/Daily</div></div></div>
+<div class="vault">Vault: <code id="vpath">…</code><button id="vchange" class="ghost">Change</button></div></div>
+<form id="vform" class="row" hidden style="margin-top:10px;gap:8px;flex-wrap:nowrap"><input id="vinput" aria-label="Vault folder path"><button class="pri">Use</button></form></header>
+<div id="banner" hidden><div class="row"><span id="bmsg"></span><button id="bbtn" class="pri" hidden></button></div></div>
+<main>
+<section class="daybar"><button id="prev" class="ghost" aria-label="Previous day">‹</button><div><div id="dname" class="dname"></div><div id="dfile" class="mut small"></div></div><button id="next" class="ghost" aria-label="Next day">›</button><button id="tod" class="ghost">Today</button></section>
+<div class="cols">
+<section class="card">
+ <h2 style="margin-top:0">How are you?</h2>
+ <label id="lmood">Mood</label><div class="scale chips" id="mood" role="group" aria-labelledby="lmood"></div>
+ <label id="lenergy">Energy</label><div class="scale chips" id="energy" role="group" aria-labelledby="lenergy"></div>
+ <label for="t1">Today's three</label>
+ <div class="three"><input id="t1" placeholder="The one that matters most"><input id="t2" placeholder="Second"><input id="t3" placeholder="Third"></div>
+ <label for="note">One line about today (optional)</label>
+ <textarea id="note" rows="2" placeholder="What's on your mind"></textarea>
+ <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center"><button id="save" class="pri">Save check-in</button><span id="saved" class="mut small"></span></div>
+</section>
+<section class="card">
+ <h2 style="margin-top:0">Today's three</h2>
+ <div id="tasks"></div>
+ <h3>Check-ins on this day</h3>
+ <div id="checks" class="small"></div>
+</section>
+</div>
+<h2>Last 14 days</h2>
+<div class="hist" id="hist"></div>
+<p class="mut small">Bars show the last check-in of each day: mood in violet, energy in magenta, out of 5. Ticks show how many of the day's three were done.</p>
+
+</main>
+<div id="toast" hidden role="status"></div>
+<script>
+const SAMPLE={"6.Templates/Daily Template.md": "# {{date}}\n\n## 🎯 Top 3\n- [ ]\n- [ ]\n- [ ]\n\n## 📝 Captures\n-\n\n## 🔁 Reflection\n**Win:** \n**Friction:** \n**Tomorrow:** \n", "5.Journal/Journal Index.md": "# Journal Index\n\nDaily notes live in `5.Journal/Daily/YYYY-MM-DD.md`.\n", "__dirs": ["5.Journal/Daily"]};
+// SymbioteOS orchid app icons: a plum tile with faint mycelium strands, a glowing node and one light glyph.
+const ORCHID = { ink: '#f8e8f6', soft: 'rgba(248,232,246,.55)', berry: '#e0359a', red: '#ff4f6d', violet: '#b98af0' };
+function orchidTile(g, S = 256) {
+  const k = S / 256; g.save(); g.scale(k, k);
+  const r = 56, m = 8;
+  g.beginPath(); g.moveTo(m + r, m); g.arcTo(256 - m, m, 256 - m, 256 - m, r); g.arcTo(256 - m, 256 - m, m, 256 - m, r); g.arcTo(m, 256 - m, m, m, r); g.arcTo(m, m, 256 - m, m, r); g.closePath();
+  const bg = g.createLinearGradient(0, 0, 256, 256); bg.addColorStop(0, '#85004f'); bg.addColorStop(.45, '#3a0033'); bg.addColorStop(1, '#1f1330');
+  g.fillStyle = bg; g.fill(); g.save(); g.clip();
+  const gl = g.createRadialGradient(70, 60, 4, 70, 60, 170); gl.addColorStop(0, 'rgba(224,53,154,.45)'); gl.addColorStop(1, 'rgba(224,53,154,0)'); g.fillStyle = gl; g.fillRect(0, 0, 256, 256);
+  g.lineCap = 'round'; g.strokeStyle = 'rgba(185,138,240,.22)'; g.lineWidth = 2.5;
+  for (const [a, b, c, d] of [[[-10, 210], [60, 170], [120, 230], [270, 180]], [[0, 120], [40, 90], [30, 40], [90, -10]], [[180, 270], [200, 210], [250, 190], [270, 120]]]) { g.beginPath(); g.moveTo(...a); g.bezierCurveTo(...b, ...c, ...d); g.stroke(); }
+  g.restore(); g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.10)'; g.stroke();
+  return () => g.restore();
+}
+function glow(g, x, y, r, c = ORCHID.red) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r * 3); gr.addColorStop(0, c); gr.addColorStop(.35, c + '88'); gr.addColorStop(1, c + '00');
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r * 3, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, r * .55, 0, 7); g.fill();
+}
+const ICONS = {
+  journal(g) { // open page with three ticked lines and a rising sun
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.roundRect(62, 52, 132, 156, 16); g.fill();
+    g.fillStyle = I.berry; g.beginPath(); g.arc(128, 98, 16, 0, 7); g.fill(); g.strokeStyle = I.berry; g.lineWidth = 6; for (let a = 0; a < 8; a++) { const c = Math.cos(a * Math.PI / 4), d = Math.sin(a * Math.PI / 4); g.beginPath(); g.moveTo(128 + c * 24, 98 + d * 24); g.lineTo(128 + c * 31, 98 + d * 31); g.stroke(); }
+    g.strokeStyle = I.berry; g.lineWidth = 9; [140, 164, 188].forEach((y, i) => { g.beginPath(); g.moveTo(84, y - 2); g.lineTo(90, y + 4); g.lineTo(100, y - 8); g.stroke(); g.strokeStyle = '#3a0033'; g.lineWidth = 8; g.beginPath(); g.moveTo(114, y - 2); g.lineTo(i === 2 ? 150 : 172, y - 2); g.stroke(); g.strokeStyle = I.berry; g.lineWidth = 9; });
+    glow(g, 194, 58, 9);
+  },
+  protocols(g) { // checklist with a play head
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    [72, 128, 184].forEach((y, i) => { g.lineWidth = 10; g.strokeStyle = i < 2 ? I.violet : I.ink; g.strokeRect(54, y - 20, 40, 40);
+      if (i < 2) { g.strokeStyle = I.ink; g.beginPath(); g.moveTo(62, y); g.lineTo(72, y + 10); g.lineTo(88, y - 12); g.stroke(); }
+      g.strokeStyle = i < 2 ? I.soft : I.ink; g.lineWidth = 12; g.beginPath(); g.moveTo(i === 2 ? 132 : 116, y); g.lineTo(204, y); g.stroke(); });
+    g.fillStyle = I.red; g.beginPath(); g.moveTo(124, 184); g.lineTo(106, 170); g.lineTo(106, 198); g.closePath(); g.fill();
+  },
+  network(g) { // a strand through phases, the current one glowing
+    const I = ORCHID; g.lineCap = 'round'; g.lineWidth = 9; g.strokeStyle = I.soft;
+    const P = [[52, 190], [100, 150], [150, 124], [204, 70]];
+    g.beginPath(); g.moveTo(...P[0]); g.bezierCurveTo(80, 160, 120, 150, 150, 124); g.bezierCurveTo(176, 102, 186, 86, 204, 70); g.stroke();
+    g.strokeStyle = I.violet; g.lineWidth = 9; g.beginPath(); g.moveTo(...P[0]); g.bezierCurveTo(70, 170, 86, 158, 100, 150); g.stroke();
+    P.forEach(([x, y], i) => { if (i === 2) return glow(g, x, y, 14); g.fillStyle = i < 2 ? I.violet : I.ink; g.beginPath(); g.arc(x, y, 15, 0, 7); g.fill(); });
+  },
+  clipper(g) { // a tray catching a falling bookmark
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.moveTo(48, 150); g.lineTo(90, 150); g.lineTo(104, 172); g.lineTo(152, 172); g.lineTo(166, 150); g.lineTo(208, 150); g.lineTo(208, 200); g.quadraticCurveTo(208, 212, 196, 212); g.lineTo(60, 212); g.quadraticCurveTo(48, 212, 48, 200); g.closePath(); g.fill();
+    g.fillStyle = I.berry; g.beginPath(); g.moveTo(104, 44); g.lineTo(152, 44); g.lineTo(152, 136); g.lineTo(128, 116); g.lineTo(104, 136); g.closePath(); g.fill();
+    glow(g, 200, 56, 8);
+  },
+  mailroute(g) { // envelope whose line splits to two folders
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.roundRect(36, 74, 112, 80, 12); g.fill();
+    g.strokeStyle = '#3a0033'; g.lineWidth = 8; g.beginPath(); g.moveTo(46, 86); g.lineTo(92, 120); g.lineTo(138, 86); g.stroke();
+    g.strokeStyle = I.berry; g.lineWidth = 10; g.beginPath(); g.moveTo(150, 114); g.lineTo(170, 114); g.bezierCurveTo(186, 114, 186, 70, 202, 70); g.moveTo(170, 114); g.bezierCurveTo(186, 114, 186, 178, 202, 178); g.stroke();
+    g.fillStyle = I.violet; g.beginPath(); g.arc(210, 70, 14, 0, 7); g.fill(); glow(g, 210, 178, 12);
+  },
+  projects(g) { // staggered timeline bars and a deadline marker
+    const I = ORCHID; g.lineCap = 'round';
+    [[52, 76, 96, I.violet], [84, 124, 104, I.ink], [120, 172, 72, I.berry]].forEach(([x, y, w, c]) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y - 15, w, 30, 15); g.fill(); });
+    g.strokeStyle = I.soft; g.lineWidth = 5; g.setLineDash([2, 12]); g.beginPath(); g.moveTo(206, 48); g.lineTo(206, 214); g.stroke(); g.setLineDash([]);
+    g.fillStyle = I.red; g.beginPath(); g.moveTo(206, 194); g.lineTo(222, 210); g.lineTo(206, 226); g.lineTo(190, 210); g.closePath(); g.fill();
+  },
+};
+function orchidIcon(name, S = 256) {
+  const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  const done = orchidTile(g, S); ICONS[name](g); done();
+  return c;
+}
+
+// Shared vault core for the SymbioteOS apps. No network calls: everything is local files.
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const ymd = (d = new Date()) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const hm = (d = new Date()) => pad(d.getHours()) + ':' + pad(d.getMinutes());
+const parseYmd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const safeName = s => String(s).replace(/[\\/:*?"<>|#^\[\]]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Untitled';
+let toastT;
+function toast(m) { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 4200); }
+
+// Inside Symbiote Notes the apps run in a frame and borrow its desktop access.
+const EMB = (() => { try { return window.parent !== window && !!window.parent.document; } catch { return false; } })();
+if (EMB) document.documentElement.classList.add('emb');
+const VAULT_DEFAULT = '/home/user/Writing';
+const Vault = {
+  live: false, dk: null, root: VAULT_DEFAULT, mem: {},
+  abs(rel) { return this.root.replace(/\/+$/, '') + (rel ? '/' + rel.replace(/^\/+/, '') : ''); },
+  dirOf(rel) { const i = rel.lastIndexOf('/'); return i < 0 ? '' : rel.slice(0, i); },
+  async read(rel) {
+    if (!this.live) return rel in this.mem ? this.mem[rel] : null;
+    try { return await this.dk.fs.readFile(this.abs(rel), 'utf8'); } catch (e) { if (String(e.message).startsWith('ENOENT')) return null; throw e; }
+  },
+  async exists(rel) {
+    if (!this.live) return rel in this.mem || Object.keys(this.mem).some(k => k.startsWith(rel + '/')) || (this.mem.__dirs || []).includes(rel);
+    return this.dk.fs.exists(this.abs(rel));
+  },
+  async list(dir) {
+    if (!this.live) {
+      const pre = dir ? dir + '/' : '', seen = new Map();
+      for (const k of [...Object.keys(this.mem).filter(k => k !== '__dirs'), ...(this.mem.__dirs || [])]) {
+        if (!k.startsWith(pre)) continue; const rest = k.slice(pre.length); if (!rest) continue;
+        const [first, ...more] = rest.split('/');
+        const isDir = more.length > 0 || (this.mem.__dirs || []).includes(k);
+        if (!seen.has(first) || isDir) seen.set(first, { name: first, isFile: !isDir, isDirectory: isDir });
+      }
+      return [...seen.values()];
+    }
+    try { return (await this.dk.fs.readdir(this.abs(dir))).filter(e => !e.name.startsWith('.')); } catch { return []; }
+  },
+  async walk(dir, ext = '.md', depth = 6) {
+    const out = [];
+    for (const e of await this.list(dir)) {
+      const rel = dir ? dir + '/' + e.name : e.name;
+      if (e.isDirectory && depth > 0) out.push(...await this.walk(rel, ext, depth - 1));
+      else if (e.isFile && (!ext || e.name.toLowerCase().endsWith(ext))) out.push(rel);
+    }
+    return out;
+  },
+  async mkdir(rel) {
+    if (!this.live) { (this.mem.__dirs ||= []).includes(rel) || this.mem.__dirs.push(rel); return; }
+    await this.dk.fs.mkdir(this.abs(rel), { recursive: true });
+  },
+  // Creates a new note. Never replaces an existing file.
+  async create(rel, text) {
+    if (await this.exists(rel)) throw new Error('EEXIST: ' + rel + ' already exists');
+    const d = this.dirOf(rel); if (d) await this.mkdir(d);
+    if (!this.live) { this.mem[rel] = text; return; }
+    await this.dk.fs.writeFile(this.abs(rel), text, 'utf8');
+  },
+  // Adds text to the end of a note (creating it if missing). Existing text is untouched.
+  async append(rel, text) {
+    const cur = await this.read(rel);
+    if (cur === null) return this.create(rel, text);
+    const sep = cur.endsWith('\n') ? '' : '\n';
+    if (!this.live) { this.mem[rel] = cur + sep + text; return; }
+    await this.dk.fs.appendFile(this.abs(rel), sep + text, 'utf8');
+  },
+  // Changes one line, only if it still reads exactly as expected (so edits made elsewhere are never overwritten).
+  async replaceLine(rel, idx, oldLine, newLine) {
+    const cur = await this.read(rel); if (cur === null) throw new Error('That note is gone: ' + rel);
+    const lines = cur.split('\n');
+    if (lines[idx] !== oldLine) throw new Error('The note changed since it was loaded. Reload and try again.');
+    lines[idx] = newLine; const txt = lines.join('\n');
+    if (!this.live) { this.mem[rel] = txt; return txt; }
+    await this.dk.fs.writeFile(this.abs(rel), txt, 'utf8'); return txt;
+  },
+  // Moves a note. Refuses to replace anything already at the destination.
+  async move(a, b) {
+    if (await this.exists(b)) throw new Error('EEXIST: ' + b + ' already exists');
+    const d = this.dirOf(b); if (d) await this.mkdir(d);
+    if (!this.live) { this.mem[b] = this.mem[a]; delete this.mem[a]; return; }
+    await this.dk.fs.rename(this.abs(a), this.abs(b));
+  },
+  async writeBinary(rel, b64) {
+    if (await this.exists(rel)) throw new Error('EEXIST: ' + rel + ' already exists');
+    const d = this.dirOf(rel); if (d) await this.mkdir(d);
+    if (!this.live) { this.mem[rel] = '(audio file)'; return; }
+    await this.dk.fs.writeFile(this.abs(rel), b64, 'base64');
+  },
+  async uniquePath(rel) {
+    if (!await this.exists(rel)) return rel;
+    const dot = rel.lastIndexOf('.'), base = rel.slice(0, dot), ext = rel.slice(dot);
+    for (let i = 2; i < 200; i++) { const p = base + ' ' + i + ext; if (!await this.exists(p)) return p; }
+    throw new Error('Too many notes with that name');
+  },
+};
+
+// Parse "- [ ] task" lines with their headings and line numbers.
+function parseTasks(text) {
+  const out = []; let h2 = '', h3 = '';
+  text.split('\n').forEach((l, i) => {
+    let m;
+    if ((m = l.match(/^##\s+(.*)/)) && !l.startsWith('###')) { h2 = m[1].trim(); h3 = ''; return; }
+    if ((m = l.match(/^###\s+(.*)/))) { h3 = m[1].trim(); return; }
+    if ((m = l.match(/^(\s*)[-*+]\s+\[([ xX?\/-])\]\s?(.*)$/))) out.push({ line: i, raw: l, indent: m[1].length, done: /[xX]/.test(m[2]), mark: m[2], text: m[3], h2, h3 });
+  });
+  return out;
+}
+const toggleLine = (raw, done) => raw.replace(/\[([ xX?\/-])\]/, done ? '[x]' : '[ ]');
+// Inline Markdown to safe HTML: bold, code, [[links]] shown as text. Input is escaped first.
+function inl(s) {
+  return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\\?\|([^\]]+))?\]\]/g, (_, a, b) => '<u>' + (b || a.split('/').pop()) + '</u>');
+}
+function stripFront(text) { return text.replace(/^---\n[\s\S]*?\n---\n?/, ''); }
+function frontmatter(text) {
+  const m = text.match(/^---\n([\s\S]*?)\n---/); const o = {};
+  if (m) for (const l of m[1].split('\n')) { const k = l.match(/^([\w-]+):\s*(.*)$/); if (k) o[k[1]] = k[2].replace(/^["']|["']$/g, ''); }
+  return o;
+}
+
+// Boot: install button outside the app, vault folder access inside it.
+async function boot(cfg) {
+  const banner = (html, btn, fn) => { $('banner').hidden = false; $('bmsg').innerHTML = html; const b = $('bbtn'); b.hidden = !btn; if (btn) { b.textContent = btn; b.onclick = fn; } };
+  const hide = () => $('banner').hidden = true;
+  const showRoot = () => { $('vpath').textContent = Vault.live ? Vault.root : 'sample vault (preview)'; };
+  $('vchange').onclick = () => { $('vform').hidden = !$('vform').hidden; $('vinput').value = Vault.root; };
+  $('vform').onsubmit = async e => { e.preventDefault(); const v = $('vinput').value.trim(); if (!v) return; Vault.root = v; try { localStorage.setItem('gun.vault', v); } catch { } $('vform').hidden = true; if (Vault.dk?.fs) await open(); };
+  let dk = null; if (EMB) dk = window.parent.__sosDk || null; else { try { dk = await claude.use('desktop'); } catch { } }
+  Vault.dk = dk;
+  if (cfg.iconName) { const hi = $('hicon'); if (hi) hi.getContext('2d').drawImage(orchidIcon(cfg.iconName, 128), 0, 0, hi.width, hi.height); }
+  if (!EMB && dk?.app && cfg.iconName) dk.app.dock.setIcon(orchidIcon(cfg.iconName).toDataURL('image/png')).catch(() => { });
+  async function open() {
+    try {
+      const st = await dk.fs.stat(Vault.root);
+      if (!st.isDirectory) throw new Error('That path is a file, not a folder.');
+      Vault.live = true; hide(); showRoot(); await cfg.ready();
+    } catch (e) {
+      Vault.live = false; showRoot();
+      const m = String(e.message || e);
+      if (m.startsWith('EPERM')) banner('This app needs permission to read and write your vault folder.', 'Allow folder access', async () => { try { await dk.permissions.request(['full-access']); } catch { } open(); });
+      else banner('Couldn\'t open <code>' + esc(Vault.root) + '</code>: ' + esc(m) + '. Use <b>Change</b> to pick the vault folder.', 'Try again', open);
+    }
+  }
+  if (dk?.fs) {
+    try { Vault.root = localStorage.getItem('gun.vault') || VAULT_DEFAULT; } catch { }
+    showRoot();
+    let st = 'prompt'; try { st = await dk.permissions.state('full-access'); } catch { }
+    if (st === 'granted') return open();
+    banner('Open your SymbioteOS vault to start. Notes are only added to, never deleted.', 'Open vault', open);
+    return;
+  }
+  // Browser preview: a small sample vault kept in memory.
+  Vault.mem = JSON.parse(JSON.stringify(cfg.sample || {})); showRoot(); $('vchange').hidden = true;
+  await cfg.ready();
+  if (EMB) return banner('Preview with sample notes; nothing is saved. Open Symbiote Notes as the installed app to use your real vault.');
+  const st = await dk?.install?.state().catch(() => 'unavailable');
+  const pre = 'Preview with sample notes; nothing is saved. ';
+  if (st === 'available') banner(pre + 'Install it to work on your real vault.', 'Install as app', async () => {
+    let r; try { r = await dk.install.request(); } catch (e) { r = 'failed: ' + (e.message || e); }
+    banner(pre + ({ installed: 'Installing. Look for it in your apps.', cancelled: 'Install cancelled.' }[r] || 'Install answered: ' + esc(r) + '. Try Install as app from this artifact\'s menu in the Claude desktop app.'), r === 'installed' ? null : 'Install as app', $('bbtn').onclick);
+  });
+  else if (st === 'installed' && dk.install.open) banner(pre + 'It\'s installed on this computer.', 'Open app', () => dk.install.open().catch(() => { }));
+  else banner(pre + 'Install it from the Claude desktop app to work on your real vault.');
+}
+function refreshOnFocus(fn) { let last = 0; window.addEventListener('focus', () => { if (Vault.live && Date.now() - last > 3000) { last = Date.now(); fn(); } }); }
+
+const MOODS = ['Low', 'Flat', 'Okay', 'Good', 'Great'], ENERGY = ['Empty', 'Low', 'Steady', 'Good', 'High'];
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const TEMPLATE_FALLBACK = '# {{date}}\n\n## 🎯 Top 3\n- [ ]\n- [ ]\n- [ ]\n\n## 📝 Captures\n-\n\n## 🔁 Reflection\n**Win:** \n**Friction:** \n**Tomorrow:** \n';
+let day = new Date(), mood = 0, energy = 0, cur = null;
+const rel = d => '5.Journal/Daily/' + ymd(d) + '.md';
+// Sample history so the preview has something to show.
+(() => { const t = new Date(); for (let i = 1; i <= 9; i++) { if (i === 4) continue; const d = new Date(t); d.setDate(t.getDate() - i);
+  const m = 2 + (i * 7) % 4, e = 1 + (i * 3) % 5;
+  SAMPLE['5.Journal/Daily/' + ymd(d) + '.md'] = `# ${ymd(d)} (${DAYS[d.getDay()]})\n\n## 🎯 Top 3\n- [x] Sample priority\n- [${i % 2 ? 'x' : ' '}] Sample errand\n- [ ] Sample stretch goal\n\n## ⚡ Check-in 09:1${i % 10}\n**Mood:** ${m}/5 ${MOODS[m - 1]} · **Energy:** ${e}/5 ${ENERGY[e - 1]}\n`; } })();
+
+function chips(id, labels, get, set) {
+  $(id).innerHTML = labels.map((l, i) => `<button class="chip" data-v="${i + 1}" aria-pressed="${get() === i + 1}" title="${i + 1} of 5">${l}</button>`).join('');
+  $(id).onclick = e => { const b = e.target.closest('button'); if (!b) return; set(+b.dataset.v === get() ? 0 : +b.dataset.v); chips(id, labels, get, set); };
+}
+function parseChecks(text) {
+  const out = [];
+  const lines = text.split('\n'); let i = 0;
+  while (i < lines.length) {
+    const h = lines[i].match(/^## ⚡ Check-in (\d\d:\d\d)/);
+    if (h) { let j = i + 1, body = []; while (j < lines.length && !/^## /.test(lines[j])) body.push(lines[j++]);
+      const b = body.join('\n'), mm = b.match(/\*\*Mood:\*\*\s*(\d)\/5/), ee = b.match(/\*\*Energy:\*\*\s*(\d)\/5/), nn = b.match(/\*\*Note:\*\*\s*(.*)/);
+      out.push({ time: h[1], mood: mm ? +mm[1] : 0, energy: ee ? +ee[1] : 0, note: nn ? nn[1] : '' }); i = j; } else i++;
+  }
+  return out;
+}
+const isThree = t => /Top 3/i.test(t.h2) || /Today's three/i.test(t.h3);
+async function load() {
+  $('dname').textContent = day.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  $('dfile').textContent = rel(day); $('next').disabled = ymd(day) >= ymd();
+  cur = await Vault.read(rel(day));
+  const tasks = cur ? parseTasks(cur).filter(t => isThree(t) && t.text.trim()) : [];
+  $('tasks').innerHTML = tasks.length ? tasks.map((t, i) => `<label class="task ${t.done ? 'done' : ''}"><input type="checkbox" data-i="${i}" ${t.done ? 'checked' : ''}><span>${inl(t.text)}</span></label>`).join('')
+    : `<div class="empty">${cur ? 'No three set for this day yet.' : 'No note for this day yet. Saving a check-in creates it from your Daily Template.'}</div>`;
+  $('tasks').onchange = async e => { const t = tasks[+e.target.dataset.i]; try { await Vault.replaceLine(rel(day), t.line, t.raw, toggleLine(t.raw, e.target.checked)); toast(e.target.checked ? 'Ticked off' : 'Unticked'); } catch (er) { toast(er.message); } load(); };
+  const cs = cur ? parseChecks(cur) : [];
+  $('checks').innerHTML = cs.length ? cs.map(c => `<div class="ci"><b>${esc(c.time)}</b> · mood ${c.mood ? c.mood + '/5 ' + MOODS[c.mood - 1] : '–'} · energy ${c.energy ? c.energy + '/5 ' + ENERGY[c.energy - 1] : '–'}${c.note ? '<br>' + inl(c.note) : ''}</div>`).join('') : '<span class="mut">None yet.</span>';
+  const last = cs[cs.length - 1];
+  if (last && !mood && !energy) { mood = last.mood; energy = last.energy; }
+  chips('mood', MOODS, () => mood, v => mood = v); chips('energy', ENERGY, () => energy, v => energy = v);
+  hist();
+}
+async function hist() {
+  const cells = [];
+  for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i);
+    const t = await Vault.read(rel(d)); const c = t ? parseChecks(t).pop() : null;
+    const th = t ? parseTasks(t).filter(x => isThree(x) && x.text.trim()) : [];
+    cells.push({ d, c, done: th.filter(x => x.done).length, n: th.length }); }
+  $('hist').innerHTML = cells.map((x, i) => `<div class="d ${ymd(x.d) === ymd(day) ? 'sel' : ''}" data-i="${i}" title="${esc(ymd(x.d))}${x.c ? ' · mood ' + x.c.mood + ' · energy ' + x.c.energy : ''}"><div class="tk">${x.n ? x.done + '/' + x.n : ''}</div><div class="bars"><i style="height:${(x.c?.mood || 0) * 20}%"></i><i class="e" style="height:${(x.c?.energy || 0) * 20}%"></i></div><div class="lbl">${DAYS[x.d.getDay()][0]}${x.d.getDate()}</div></div>`).join('');
+  $('hist').onclick = e => { const c = e.target.closest('.d'); if (!c) return; day = cells[+c.dataset.i].d; mood = energy = 0; load(); };
+}
+async function save() {
+  const three = ['t1', 't2', 't3'].map(id => $(id).value.trim()).filter(Boolean), note = $('note').value.trim();
+  if (!mood && !energy && !three.length && !note) return toast('Pick a mood or energy, or write something first.');
+  $('save').disabled = true;
+  try {
+    const p = rel(day), d = day;
+    let text = await Vault.read(p);
+    if (text === null) {
+      const tpl = (await Vault.read('6.Templates/Daily Template.md')) ?? TEMPLATE_FALLBACK;
+      text = tpl.replace(/\{\{date\}\}/g, ymd(d) + ' (' + DAYS[d.getDay()] + ')').replace(/\{\{title\}\}/g, ymd(d)).replace(/\{\{time\}\}/g, hm()).replace(/\{\{content\}\}/g, '');
+      await Vault.create(p, text);
+    }
+    // Fill empty "- [ ]" slots under Top 3; anything left over goes in the check-in.
+    let rest = [...three];
+    for (const t of parseTasks(text)) { if (!rest.length) break; if (/Top 3/i.test(t.h2) && !t.text.trim()) { text = await Vault.replaceLine(p, t.line, t.raw, t.raw.replace(/\]\s*$/, '] ') + rest.shift()); } }
+    const parts = [];
+    if (mood || energy) parts.push([mood ? `**Mood:** ${mood}/5 ${MOODS[mood - 1]}` : '', energy ? `**Energy:** ${energy}/5 ${ENERGY[energy - 1]}` : ''].filter(Boolean).join(' · '));
+    if (note) parts.push('**Note:** ' + note.replace(/\n+/g, ' '));
+    if (rest.length) parts.push("### Today's three\n" + rest.map(x => '- [ ] ' + x).join('\n'));
+    await Vault.append(p, `\n## ⚡ Check-in ${hm()}\n${parts.join('\n')}\n`);
+    ['t1', 't2', 't3', 'note'].forEach(id => $(id).value = '');
+    $('saved').textContent = 'Saved to ' + p + (Vault.live ? '' : ' (preview only)');
+    toast('Check-in saved');
+  } catch (e) { toast('Couldn\'t save: ' + e.message); }
+  $('save').disabled = false; load();
+}
+$('save').onclick = save;
+$('prev').onclick = () => { day = new Date(day); day.setDate(day.getDate() - 1); mood = energy = 0; load(); };
+$('next').onclick = () => { day = new Date(day); day.setDate(day.getDate() + 1); mood = energy = 0; load(); };
+$('tod').onclick = () => { day = new Date(); mood = energy = 0; load(); };
+chips('mood', MOODS, () => mood, v => mood = v); chips('energy', ENERGY, () => energy, v => energy = v);
+refreshOnFocus(load);
+boot({ sample: SAMPLE, ready: load, iconName: 'journal' });
+
+</script>
+</body></html>

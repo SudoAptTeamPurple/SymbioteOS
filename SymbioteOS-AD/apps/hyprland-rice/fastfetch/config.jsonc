@@ -1,0 +1,24 @@
+// SymbioteOS fastfetch
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "file",
+    "source": "~/.config/fastfetch/logo.txt",
+    "color": { "1": "38;2;185;138;240", "2": "38;2;224;71;158", "3": "38;2;255;59;92" },
+    "padding": { "top": 1, "right": 3 }
+  },
+  "display": { "separator": "  ", "color": { "keys": "38;2;255;122;184" } },
+  "modules": [
+    { "type": "custom", "format": "\u001b[1;38;2;243;230;243msymbiote\u001b[38;2;255;122;184mOS\u001b[0m  \u001b[38;2;185;138;240mgrow together\u001b[0m" },
+    { "type": "custom", "format": "\u001b[38;2;55;36;66m──────────────────────────────\u001b[0m" },
+    { "type": "os",       "key": "base " },
+    { "type": "kernel",   "key": "core " },
+    { "type": "wm",       "key": "wm   " },
+    { "type": "terminal", "key": "term " },
+    { "type": "packages", "key": "pkgs " },
+    { "type": "uptime",   "key": "up   " },
+    { "type": "memory",   "key": "mem  " },
+    "break",
+    { "type": "colors", "symbol": "circle" }
+  ]
+}

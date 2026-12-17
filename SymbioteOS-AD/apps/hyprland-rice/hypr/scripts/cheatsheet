@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Shows every SymbioteOS shortcut that has a "#:" description.
+F="$HOME/.config/hypr/symbiote/keybinds.conf"
+grep -E '^bind[a-z]* *=.*#:' "$F" | while IFS= read -r line; do
+  desc=${line##*#: }
+  keys=$(printf '%s' "$line" | sed -E 's/^bind[a-z]* *= *//; s/,.*//; s/\$mod/Super/; s/ +/ + /g; s/^ \+ //')
+  key=$(printf '%s' "$line" | sed -E 's/^bind[a-z]* *= *[^,]*, *([^,]*),.*/\1/')
+  [ -n "$keys" ] && combo="$keys + $key" || combo="$key"
+  printf '%-30s %s\n' "$combo" "$desc"
+done | sed -E 's/mouse:272/left mouse/; s/mouse:273/right mouse/' \
+     | fuzzel --dmenu --prompt "keys  " --width 70 --lines 18 >/dev/null

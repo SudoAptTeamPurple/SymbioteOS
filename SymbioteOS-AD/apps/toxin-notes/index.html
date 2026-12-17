@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Toxin Notes</title>
+<meta name="claude:search" content="A phone notes app with its own home screen launcher. A clock and date, a search bar, an app grid and a dock open Notes, Today's daily note, Quick capture to the inbox, a month Calendar, Mail follow-ups, Tasks gathered from every note, a Calendar kept as a note, Mail follow-ups next to Proton Mail, Pinned notes and Sync. Markdown notes with [[wiki links]] and tags, saved to your account so they follow you, and synced into a vault folder on your computer when installed as a desktop app. A daily check-in journal, Markdown docs and simple spreadsheets, a tarot-style StoryDeck for writers, a Maps shortcut with saved places, an RSS and Atom feed reader, a Proton Drive shortcut, and a reader that imports EPUB, PDF and text books and reads books, notes and articles aloud. Orchid purple theme.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
+<link rel="stylesheet" href="app.css">
+</head><body>
+<main id="launcher" class="screen">
+  <header class="lx-top">
+    <div id="clock" class="clock">--:--</div>
+    <div id="date" class="date"></div>
+    <div id="greet" class="greet"></div>
+  </header>
+  <label class="lx-search"><span class="ico" data-i="search"></span><input id="lsearch" type="search" placeholder="Search notes" autocomplete="off" aria-label="Search notes"></label>
+  <section id="lresults" class="lresults" hidden></section>
+  <section class="grid" id="grid" aria-label="Apps"></section>
+  <section class="widgets">
+    <div class="wcard" id="wcal"><h2>Coming up</h2><ul></ul></div>
+    <div class="wcard" id="wtasks"><h2>Open tasks</h2><ul></ul></div>
+    <div class="wcard" id="wrecent"><h2>Recent</h2><ul></ul></div>
+  </section>
+  <div id="status" class="status" role="status"></div>
+  <nav class="dock" id="dock" aria-label="Dock"></nav>
+</main>
+
+<section id="appview" class="screen" hidden>
+  <header class="abar">
+    <button id="back" class="ib" aria-label="Back"><span class="ico" data-i="back"></span></button>
+    <h1 id="atitle">Notes</h1>
+    <div id="aactions" class="aact"></div>
+  </header>
+  <div id="abody" class="abody"></div>
+  <button id="home" class="homebar" aria-label="Home"><span></span></button>
+</section>
+
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="marked.min.js"></script>
+<script src="purify.min.js"></script>
+<script src="parse.js"></script>
+<script src="app.js"></script>
+<script src="more.js"></script>
+<script src="calc.js"></script>
+<script src="more2.js"></script>
+<script src="more3.js"></script>
+<script src="more4.js"></script>
+<script src="more5.js"></script>
+<script src="android.js"></script>
+</body></html>

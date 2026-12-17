@@ -1,0 +1,4 @@
+{"Clippings/Weekly Privacy News.md":"---\ntitle: \"Weekly Privacy News\"\nsource: \"https://example.org/privacy-weekly\"\ncreated: 2026-11-29\ntags:\n  - \"clippings\"\n---\nSample clipping for the preview.\n",
+"0.Inbox/Router firmware changelog.md":"---\ntitle: \"Router firmware changelog\"\nsource: \"https://example.org/router-notes\"\ncreated: 2026-12-09\ntype: clipping\ntags:\n  - \"inbox\"\n---\nSample: check before the Phase 3 firewall work.\n",
+"0.Inbox/Idea - tailnet status widget.md":"---\ntitle: \"Idea - tailnet status widget\"\ncreated: 2026-12-13\ntype: note\ntags:\n  - \"inbox\"\n---\nSample: a small widget showing which devices are on the tailnet.\n",
+"__dirs":["1.Home","2.Systems","3.Protocols","5.Journal","6.Templates","7.Archive","Audio Notes"]}

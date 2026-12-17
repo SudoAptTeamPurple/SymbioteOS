@@ -1,0 +1,10 @@
+#!/bin/sh
+cat <<'J'
+{"Version":"1.92.1-t","BackendState":"Running","MagicDNSSuffix":"orchid-lab.ts.net",
+ "CurrentTailnet":{"Name":"user@","MagicDNSSuffix":"orchid-lab.ts.net","MagicDNSEnabled":true},
+ "Self":{"HostName":"desktop","DNSName":"desktop.orchid-lab.ts.net.","TailscaleIPs":["100.88.12.4","fd7a:115c:a1e0::e01:c04"],"Online":true},
+ "Peer":{
+  "a":{"HostName":"nas","DNSName":"nas.orchid-lab.ts.net.","TailscaleIPs":["100.101.7.22"],"Online":true,"OS":"linux","ExitNodeOption":true},
+  "b":{"HostName":"pixel","DNSName":"pixel.orchid-lab.ts.net.","TailscaleIPs":["100.64.3.9"],"Online":false,"OS":"android"},
+  "c":{"HostName":"<img src=x onerror=alert(1)>","DNSName":"evil.orchid-lab.ts.net.","TailscaleIPs":["100.70.1.1"],"Online":true,"OS":"linux"}}}
+J

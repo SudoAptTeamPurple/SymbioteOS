@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>About Symbiote Browser</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="start.css"></head>
+<body>
+<header class="top"><div class="row"><div class="ttl"><img src="icon.png" alt="" width="64" height="64"><div><h1>Symbiote Browser</h1><div class="sub">The SymbioteOS web browser · 1.1</div></div></div></div></header>
+<main>
+<div class="grid">
+<div class="card"><h2>What it is</h2>
+<p>A browser made for SymbioteOS: its own look, start page and VPN status, with DNS and WebRTC set up to work with Tailscale, WireGuard and ProtonVPN.</p></div>
+<div class="card"><h2>Engine</h2>
+<p id="eng">Web pages are drawn by the open source Firefox ESR engine from Mozilla, used under the Mozilla Public License 2.0. Security updates for it come through Debian's <code>firefox-esr</code> package. Symbiote Browser is not made or endorsed by Mozilla.</p>
+<p class="mut small">Engine version: <span id="ver">unknown</span></p></div>
+<div class="card"><h2>Your data</h2>
+<p>Profile: <code>~/.local/share/symbiote-browser/profile</code><br>Settings: <code>~/.config/symbiote-browser/</code><br>No telemetry, studies, sponsored tiles or accounts.</p></div>
+</div></main>
+<script>document.getElementById("ver").textContent=(navigator.userAgent.match(/Firefox\/([\d.]+)/)||[])[1]||"unknown";</script>
+</body></html>

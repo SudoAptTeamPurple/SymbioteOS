@@ -1,0 +1,16 @@
+# Symbiote Browser settings. This file is ~/.config/symbiote-browser/config.
+# Changes apply the next time the browser starts.
+
+# 1 = ask before opening when no VPN (Tailscale, WireGuard, ProtonVPN) is up.
+SYMBIOTE_REQUIRE_VPN=0
+
+# Only for Tailscale in userspace mode (tailscaled --tun=userspace-networking
+# --socks5-server=localhost:1055). Leave empty for normal Tailscale,
+# WireGuard and ProtonVPN, which route all traffic at the system level.
+SYMBIOTE_SOCKS=""
+
+# How often the start page's network status refreshes, in seconds.
+SYMBIOTE_STATUS_SECONDS=15
+
+# Engine command, if not firefox-esr (for example: firefox).
+SYMBIOTE_ENGINE=""

@@ -1,0 +1,20 @@
+.pick{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.pick label{margin:0}.pick select{width:auto;min-width:240px;max-width:100%}
+.dealrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.dealrow label{margin:0}.dealrow select{width:auto}
+.hand{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));margin-top:14px}
+.icard{position:relative;background:light-dark(#fffaf3,#2a1a33);border:1px solid var(--line);border-radius:12px;padding:14px 14px 10px;box-shadow:0 2px 0 var(--line);background-image:repeating-linear-gradient(transparent 0 27px,light-dark(#e9d6ea,#3a2647) 27px 28px);background-position:0 40px;min-height:150px;display:flex;flex-direction:column}
+.icard::before{content:"";position:absolute;left:0;right:0;top:34px;border-top:2px solid light-dark(#f0a8c8,#7a2a55)}
+.icard b{font-size:16px;line-height:1.2;margin-bottom:12px}.icard p{margin:0;font-size:15px;line-height:28px;flex:1}.icard small{color:var(--mut);font-size:13px}
+.icard .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.icard .acts button,.icard .acts select{min-height:36px;padding:4px 10px;font-size:14px;width:auto}
+@media (prefers-reduced-motion:no-preference){.hand .icard{animation:deal .35s ease-out both}.hand .icard:nth-child(2){animation-delay:.08s}.hand .icard:nth-child(3){animation-delay:.16s}.hand .icard:nth-child(4){animation-delay:.24s}}
+@keyframes deal{from{transform:translateY(-14px) rotate(-3deg);opacity:0}}
+.hrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:26px}.hrow h2{flex:1;margin:0}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(240px,1fr);gap:14px;overflow-x:auto;padding-bottom:8px;margin-top:10px}
+.lane{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:180px;display:flex;flex-direction:column;gap:10px}
+.lane.over{outline:3px dashed var(--acc)}.lane h3{margin:2px 4px;display:flex;justify-content:space-between;align-items:center;gap:6px}.lane h3 input{font-weight:700;font-size:16px;padding:4px 8px;border-color:transparent;background:transparent}
+.lane .icard{min-height:110px;cursor:grab}.lane .icard.drag{opacity:.4}
+.all{margin-top:26px}.all summary{cursor:pointer;list-style:none}.all summary::-webkit-details-marker{display:none}
+.nform{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));align-items:end}.nform label{margin-top:0}.nform .wide{grid-column:1/-1}
+
+.chk{display:flex;gap:8px;align-items:center;margin:0;color:var(--ink);font-size:15px}.chk input{width:20px;height:20px}
+.icard p.pr{font-style:italic;color:var(--moss)}.icard .rv{font-style:normal;font-size:12px;background:var(--warnsoft);color:var(--warn);border-radius:999px;padding:1px 8px;margin-right:4px}
+.icard.rev{border-color:var(--warn)}

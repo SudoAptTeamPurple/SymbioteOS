@@ -1,0 +1,21 @@
+/* SymbioteOS Orchid tint for GTK 3 apps on Adwaita-dark */
+@define-color theme_bg_color #150c1d;
+@define-color theme_fg_color #f3e6f3;
+@define-color theme_base_color #1f1330;
+@define-color theme_text_color #f3e6f3;
+@define-color theme_selected_bg_color #85004f;
+@define-color theme_selected_fg_color #ffffff;
+@define-color insensitive_bg_color #1a1024;
+@define-color borders #372442;
+@define-color unfocused_borders #2a1a38;
+@define-color accent_color #ff7ab8;
+@define-color accent_bg_color #85004f;
+@define-color accent_fg_color #ffffff;
+@define-color window_bg_color #150c1d;
+@define-color view_bg_color #1f1330;
+@define-color headerbar_bg_color #1f1330;
+@define-color headerbar_backdrop_color #150c1d;
+@define-color sidebar_bg_color #1a1024;
+@define-color card_bg_color rgba(58, 0, 51, 0.35);
+@define-color popover_bg_color #1f1330;
+@define-color dialog_bg_color #1f1330;

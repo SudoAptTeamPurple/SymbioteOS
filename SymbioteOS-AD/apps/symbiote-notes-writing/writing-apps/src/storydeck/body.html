@@ -1,0 +1,34 @@
+<nav class="sdtabs" role="tablist" aria-label="StoryDeck">
+<button role="tab" data-tab="draw" aria-selected="true">Draw</button><button role="tab" data-tab="lib" aria-selected="false">Card library</button><button role="tab" data-tab="reads" aria-selected="false">My readings</button>
+<span id="dsrc" class="mut small"></span>
+</nav>
+
+<section id="t-draw" class="tab">
+  <div class="spreads" id="spreads" role="group" aria-label="Spreads"></div>
+  <div class="spinfo"><h2 id="spname"></h2><div class="based" id="spbased"></div><div class="mut" id="spuse"></div>
+    <label id="masqw" hidden class="masq">Character names, separated by commas<input id="masq" value="Mara, Jonah, The Widow"></label></div>
+  <div class="dealrow">
+    <label class="chk"><input type="checkbox" id="revs" checked> Reversals</label>
+    <button id="draw" class="pri">Shuffle and draw</button>
+    <button id="flipall" class="ghost" disabled>Turn all over</button>
+  </div>
+  <div id="spread" class="sdcards"><div class="empty">Pick a spread and press Shuffle and draw.</div></div>
+  <form id="saveform" class="saveform" hidden>
+    <div><label for="proj">Project</label><input id="proj" list="projlist" required placeholder="e.g. Example Novel"><datalist id="projlist"></datalist></div>
+    <button class="pri">Save reading</button>
+    <span class="mut small">Saved as a new note in <code id="rfolder1"></code></span>
+  </form>
+</section>
+
+<section id="t-lib" class="tab" hidden>
+  <div class="libbar"><input id="q" type="search" placeholder="Search names, meanings, prompts" aria-label="Search cards"><span id="lcount" class="mut small"></span></div>
+  <div class="spreads" id="filters" role="group" aria-label="Filter by suit"></div>
+  <div id="lib" class="libgrid"></div>
+</section>
+
+<section id="t-reads" class="tab" hidden>
+  <div class="libbar"><label for="rfolder">Readings folder</label><input id="rfolder" aria-label="Readings folder"><button id="rreload" class="ghost">Reload</button></div>
+  <div id="reads"></div>
+</section>
+
+<div id="sheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shname"><div class="sheetin"></div></div>

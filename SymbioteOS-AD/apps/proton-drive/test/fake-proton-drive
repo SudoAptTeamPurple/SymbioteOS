@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+import sys, json, os
+a = sys.argv[1:]
+open(os.path.join(os.path.dirname(__file__), 'calls.log'), 'a').write(json.dumps(a) + '\n')
+U = lambda n: 'A'*21 + str(n) + '~' + 'B'*21 + str(n)
+def node(n, name, t, size=None, **k):
+    d = {'uid': U(n), 'name': {'ok': True, 'value': name}, 'type': t, 'isShared': False, 'isSharedByUrl': False, 'directRole': 'admin', 'creationTime': '2026-12-10T10:00:00.000Z', 'modificationTime': '2026-12-12T10:00:00.000Z'}
+    if size is not None: d['activeRevision'] = {'claimedSize': size, 'claimedModificationTime': '2026-12-11T08:00:00.000Z'}
+    d.update(k); return d
+if a[:1] == ['version']: print('proton-drive 1.2.0 (fake)\nSDK 0.9'); sys.exit(0)
+if os.environ.get('FAKE_SIGNED_OUT') or os.path.exists(os.path.join(os.path.dirname(__file__), 'signedout')):
+    if a[:2] != ['auth', 'login']:
+        print('You need to login first', file=sys.stderr); sys.exit(1)
+if a[:2] == ['auth', 'login']:
+    print(json.dumps({'signInUrl': 'https://account.proton.me/fake-login'})); sys.stdout.flush()
+    try: os.remove(os.path.join(os.path.dirname(__file__), 'signedout'))
+    except FileNotFoundError: pass
+    sys.exit(0)
+g, c = a[0], a[1]
+if (g, c) == ('filesystem', 'list'):
+    p = a[2]
+    tree = {'/my-files': [node(1, 'Projects', 'folder'), node(2, 'photo/with slash.jpg', 'file', 2400000, isShared=True, isSharedByUrl=True), node(3, 'notes.md', 'file', 1200)],
+            '/my-files/' + U(1): [node(4, 'Plan.pdf', 'file', 99000)],
+            '/trash': [node(9, 'old.txt', 'file', 10, trashTime='2026-12-15T10:00:00.000Z')],
+            '/devices': [{'uid': 'dev1', 'name': {'ok': True, 'value': 'Laptop'}, 'type': 'linux', 'rootFolderUid': U(7)}],
+            '/devices/Laptop': [node(8, 'Documents', 'folder')]}
+    items = tree.get(p, [])
+    if '--type' in a: items = [i for i in items if i['type'] == 'folder']
+    print('[\n' + ',\n'.join(json.dumps(i) for i in items) + '\n]'); sys.exit(0)
+if (g, c) in (('filesystem', 'download'), ('filesystem', 'upload')):
+    print(json.dumps({'transferredItems': len([x for x in a[2:] if x.startswith('/')]) - 1, 'transferredBytes': 123456, 'skippedItems': 0, 'failedItems': 0, 'failures': []})); sys.exit(0)
+if (g, c) == ('sharing', 'status'):
+    print(json.dumps({'members': [], 'protonInvitations': [], 'nonProtonInvitations': [], 'editorsCanShare': False})); sys.exit(0)
+if (g, c) == ('sharing', 'set-url'):
+    print(json.dumps({'members': [], 'protonInvitations': [], 'nonProtonInvitations': [], 'urlAccess': {'uid': 'x', 'role': 'viewer', 'url': 'https://drive.proton.me/urls/ABC#key', 'numberOfInitializedDownloads': 0, 'creationTime': '2026-12-16T00:00:00Z'}})); sys.exit(0)
+if (g, c) == ('filesystem', 'info'):
+    print(json.dumps(node(3, 'notes.md', 'file', 1200, ownedBy={'email': 'me@proton.me'}))); sys.exit(0)
+if g in ('filesystem', 'sharing'):
+    print(json.dumps([{'uid': 'x', 'ok': True}])); sys.exit(0)
+print('Unknown command', file=sys.stderr); sys.exit(2)

@@ -1,0 +1,13 @@
+.daybar{display:flex;align-items:center;gap:12px;margin:4px 0 16px}
+.daybar>div{flex:1}.dname{font-size:clamp(22px,3.4vw,30px);font-weight:750;line-height:1.1}
+.cols{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.scale .chip{flex:1 1 0;min-width:72px;text-align:center}
+.three{display:grid;gap:8px}
+.hist{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;align-items:end;height:170px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.hist .d{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;cursor:pointer;border-radius:8px;padding:2px}
+.hist .d.sel{background:var(--mosssoft)}
+.hist .bars{display:flex;gap:2px;align-items:flex-end;height:110px;width:100%;justify-content:center}
+.hist .bars i{display:block;width:40%;max-width:14px;border-radius:4px 4px 0 0;background:var(--moss)}
+.hist .bars i.e{background:var(--acc)}
+.hist .lbl{font-size:13px;color:var(--mut)}.hist .tk{font-size:13px;color:var(--moss);min-height:18px}
+.ci{border-top:1px solid var(--line);padding:8px 0}.ci:first-child{border-top:0}

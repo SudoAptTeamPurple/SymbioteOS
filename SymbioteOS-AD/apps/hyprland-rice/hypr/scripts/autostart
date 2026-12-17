@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# SymbioteOS session start. Each piece is skipped quietly if it isn't installed.
+have() { command -v "$1" >/dev/null 2>&1; }
+S="$HOME/.config/hypr/scripts"
+
+dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE HYPRLAND_INSTANCE_SIGNATURE 2>/dev/null &
+
+"$S/wallpaper" restore &
+have waybar   && waybar &
+have mako     && mako &
+have hypridle && hypridle &
+have nm-applet && nm-applet --indicator &
+have wl-paste && have cliphist && wl-paste --watch cliphist store &
+
+# A password prompt for apps that ask for admin rights (first one found wins)
+for agent in hyprpolkitagent \
+  /usr/libexec/hyprpolkitagent \
+  /usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1 \
+  /usr/libexec/polkit-gnome-authentication-agent-1 \
+  /usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1 \
+  /usr/libexec/polkit-mate-authentication-agent-1 \
+  lxpolkit; do
+  if have "$agent" || [ -x "$agent" ]; then "$agent" & break; fi
+done
+
+# Gentle hello
+have notify-send && sleep 2 && notify-send -a symbioteOS "symbiote OS" "grow together. Super + / shows every shortcut." &
+wait

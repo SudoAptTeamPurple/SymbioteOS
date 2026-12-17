@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Symbiote Docs &amp; Sheets</title>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fcf8fc,#150c1d);--ink:light-dark(#22122a,#f3e6f3);--mut:light-dark(#6b5570,#b9a2bd);--line:light-dark(#ead9e8,#372442);--soft:light-dark(#f6ecf5,#21132b);
+--band:#1f1330;--bandink:#f5e4f5;--acc:#c41f80;--accink:light-dark(#85004f,#ff7ab8);--moss:light-dark(#6a2fb0,#b98af0);--mosssoft:light-dark(#efe4fb,#2c1a45);--warn:light-dark(#8a1030,#ff8a9a);--warnsoft:light-dark(#fde6ee,#3a1426)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,Cantarell,sans-serif;overflow-x:clip}
+header.top{background:linear-gradient(120deg,#3a0033 0%,#1f1330 70%);color:var(--bandink);padding:14px clamp(16px,4vw,40px) 18px;app-region:drag}
+header.top *{app-region:no-drag}
+header.top .row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;max-width:1240px;margin:0 auto}
+header.top h1{margin:0;font-size:clamp(26px,4vw,38px);line-height:1.05;font-weight:750;letter-spacing:-.01em}
+header.top .sub{color:#c9a9cb;font-size:14px;margin-top:4px}
+main{max-width:1240px;margin:0 auto;padding:18px clamp(16px,4vw,40px) 48px}
+button,.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:650}
+button.ghost{background:transparent}
+header.top button{background:#2e1a3d;border-color:#4a2d58;color:var(--bandink)}
+header.top button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:90px;resize:vertical}
+label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
+h2{font-size:21px;line-height:1.2;margin:26px 0 10px}
+h3{font-size:17px;margin:18px 0 6px}
+.mut{color:var(--mut)}.small{font-size:14px}
+.card{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;min-height:44px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.bar>i{display:block;height:100%;background:var(--moss)}
+.task{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+.task:first-child{border-top:0}
+.task input[type=checkbox]{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--moss)}
+.task.done span{color:var(--mut);text-decoration:line-through}
+#banner{background:var(--warnsoft);color:var(--ink);border-bottom:1px solid var(--line)}
+#banner .row{max-width:1240px;margin:0 auto;padding:10px clamp(16px,4vw,40px);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;font-size:15px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--band);color:var(--bandink);padding:10px 18px;border-radius:12px;font-size:15px;max-width:90vw;z-index:9}
+.vault{font-size:13px;color:#c9a9cb;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vault code{color:var(--bandink)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+.empty{padding:28px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:14px}
+@media (prefers-reduced-motion:no-preference){.bar>i{transition:width .3s}}
+
+.emb header.top{padding:10px 20px 12px}.emb header.top h1{font-size:24px}.emb main{padding-top:12px}
+header.top .ttl{display:flex;gap:14px;align-items:center}#hicon{width:56px;height:56px;flex:none}.emb #hicon{width:40px;height:40px}
+header.top .sub{color:#d9b8d6}.vault{color:#d9b8d6}
+
+.acct{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;color:#d9b8d6}
+.shell{display:grid;grid-template-columns:190px 1fr;gap:20px;align-items:start}
+@media (max-width:760px){.shell{grid-template-columns:1fr}#nav{flex-direction:row;overflow-x:auto}}
+#nav{display:flex;flex-direction:column;gap:4px;position:sticky;top:12px}
+#nav button{text-align:left;background:transparent;border-color:transparent;white-space:nowrap}
+#nav button[aria-current=true]{background:var(--mosssoft);border-color:var(--line);color:var(--moss);font-weight:650}
+.tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.tbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tbtns input{width:170px}
+.h0{margin:0}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.docgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
+.dcard{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--soft);min-height:120px}
+.dcard:hover{border-color:var(--acc)}
+.dcard .k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:var(--mosssoft);color:var(--moss)}
+.dcard .k.sheet{background:var(--warnsoft);color:var(--accink)}
+.dcard .n{font-weight:650;overflow-wrap:anywhere}.dcard .m{font-size:13px;color:var(--mut)}
+.crumbs{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:2px;align-items:center;font-size:18px;font-weight:650}
+.crumbs li+li::before{content:"›";color:var(--mut);margin:0 6px}
+.crumbs button{background:none;border:0;padding:4px 6px;min-height:36px;font-weight:inherit;font-size:inherit;color:var(--accink)}
+.crumbs li:last-child button{color:var(--ink)}
+.listwrap{border:1px solid var(--line);border-radius:14px;overflow:auto;background:var(--bg)}
+.drow{display:flex;align-items:center;gap:10px;padding:6px 12px;border-top:1px solid var(--line)}.drow:first-child{border-top:0}
+.drow .nm{flex:1;display:flex;gap:10px;align-items:center;overflow-wrap:anywhere}
+.drow .nm button{background:none;border:0;padding:4px 0;text-align:left;color:var(--accink);font-weight:600}
+.drow .tag{font-size:12px;color:var(--mut)}
+.ic{width:22px;height:22px;flex:none}
+/* editor */
+.ed{max-width:none;padding:0;height:100vh;display:flex;flex-direction:column}
+body.editing header.top,body.editing #banner{display:none}
+.edbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 14px;background:linear-gradient(120deg,#3a0033 0%,#1f1330 70%);color:var(--bandink)}
+.edbar button{background:#2e1a3d;border-color:#4a2d58;color:var(--bandink);min-height:40px}
+.edbar button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.edbar button[aria-pressed=false]{opacity:.7}
+.edbar #title{width:min(360px,40vw);background:transparent;color:var(--bandink);border-color:#4a2d58;font-weight:650}
+.edbar #dirty{color:#d9b8d6}
+.sp{flex:1}
+.edbody{flex:1;display:flex;min-height:0}
+.edmain{flex:1;display:flex;flex-direction:column;min-height:0;padding:10px 14px}
+.edmain>div{flex:1;display:flex;flex-direction:column;min-height:0}
+.fmt{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:8px}
+.fmt button{min-height:36px;padding:4px 10px;font-size:14px}
+.seg{display:flex}.seg button{border-radius:0}.seg button:first-child{border-radius:10px 0 0 10px}.seg button:last-child{border-radius:0 10px 10px 0}
+.seg button[aria-pressed=true]{background:var(--mosssoft);color:var(--moss);font-weight:650}
+.docsplit{flex:1;display:grid;gap:12px;min-height:0}
+.docsplit.v-split{grid-template-columns:1fr 1fr}.docsplit.v-write{grid-template-columns:1fr}.docsplit.v-read{grid-template-columns:1fr}
+.docsplit.v-write .prev,.docsplit.v-read #src{display:none}
+@media (max-width:900px){.docsplit.v-split{grid-template-columns:1fr}.docsplit.v-split .prev{display:none}}
+#src{height:100%;min-height:300px;resize:none;font:15px/1.6 ui-monospace,"Cascadia Code","DejaVu Sans Mono",monospace;padding:16px}
+.prev{overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px 22px;background:var(--bg)}
+.v-read .prev{max-width:820px;margin:0 auto;width:100%;font-size:17px}
+.prev table{border-collapse:collapse}.prev td,.prev th{border:1px solid var(--line);padding:4px 10px}
+.prev blockquote{border-left:4px solid var(--acc);margin:0;padding-left:14px;color:var(--mut)}
+.prev pre{background:var(--soft);padding:10px;border-radius:8px}.prev a{color:var(--accink)}
+.prev img{max-width:100%}
+/* sheet */
+.fbar{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.cellname{min-width:64px;text-align:center;font-weight:700;color:var(--moss);font-family:ui-monospace,monospace}
+#fx{font-family:ui-monospace,monospace;padding:8px 10px}
+.gridwrap{flex:1;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg);outline:none}
+table.sgrid{border-collapse:separate;border-spacing:0;font-size:14px;font-variant-numeric:tabular-nums}
+.sgrid th{position:sticky;top:0;background:var(--soft);color:var(--mut);font-weight:600;font-size:12px;padding:4px 6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);z-index:2;min-width:96px;user-select:none}
+.sgrid th.rh{position:sticky;left:0;min-width:44px;z-index:1;text-align:right}
+.sgrid thead th.rh{z-index:3}
+.sgrid td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:3px 6px;height:28px;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:cell}
+.sgrid td.num{text-align:right}.sgrid td.err{color:var(--warn)}
+.sgrid td.in{background:var(--mosssoft)}
+.sgrid td.cur{outline:2px solid var(--acc);outline-offset:-2px}
+.sgrid td.editing{padding:0}.sgrid td.editing input{border:0;border-radius:0;padding:3px 6px;height:27px;min-width:96px;font:inherit;outline:2px solid var(--acc)}
+.sgrid th.hl{background:var(--mosssoft);color:var(--moss)}
+.tabsrow{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.tabsrow button{min-height:34px;padding:2px 12px;font-size:14px}
+.tabsrow button[aria-selected=true]{background:var(--mosssoft);color:var(--moss);font-weight:650}
+/* claude */
+.ai{width:360px;flex:none;border-left:1px solid var(--line);padding:10px 14px;display:flex;flex-direction:column;gap:8px;overflow:auto;background:var(--soft)}
+.ai h2{margin:4px 0 0;font-size:18px}
+.ai .chips .chip{min-height:36px;padding:4px 12px;font-size:14px}
+.aiout{flex:1;min-height:80px;overflow:auto}
+.ans{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:15px}
+.ans .q{font-size:13px;color:var(--mut);margin-bottom:6px}
+.ans .body{overflow-wrap:anywhere}.ans .body pre{white-space:pre-wrap;background:var(--soft);padding:8px;border-radius:8px;font-size:13px}
+.ans .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ans .acts button{min-height:36px;padding:4px 10px;font-size:14px}
+.row2{display:flex;gap:8px;align-items:center;margin-top:6px}.row2 select{width:auto}.row2 .pri{margin-left:auto}
+@media (max-width:1000px){.ai{position:fixed;right:0;top:56px;bottom:0;z-index:5;box-shadow:-8px 0 30px #0005}}
+/* dialog + toast */
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);max-width:min(560px,94vw);padding:20px}
+dialog::backdrop{background:#1f133099}
+dialog h2{margin:0 0 10px}.dr{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.err{color:var(--warn)}
+#toast{display:flex;gap:12px;align-items:center}#toast button{min-height:34px;background:#2e1a3d;color:var(--bandink);border-color:#4a2d58}
+.setupcard{max-width:720px}.setupcard ul{padding-left:20px}
+.prev input[type=checkbox]{width:auto;margin:0 8px 0 0;vertical-align:middle;accent-color:var(--moss)}
+.prev li:has(>input[type=checkbox]){list-style:none;margin-left:-1.2em}
+
+button.danger,button.pri.danger{background:var(--warn);border-color:var(--warn);color:#fff}
+</style></head><body>
+<header class="top"><div class="row"><div class="ttl"><canvas id="hicon" width="112" height="112" aria-hidden="true"></canvas><div><h1>Docs &amp; Sheets</h1><div class="sub">Write and calculate with Claude, keep it in your Proton Drive</div></div></div>
+<div class="acct"><span id="acct"></span><button id="setbtn" class="ghost">Settings</button></div></div></header>
+<div id="banner" hidden><div class="row"><span id="bmsg"></span><button id="bbtn" class="pri" hidden></button></div></div>
+
+<main id="home">
+ <div class="shell">
+  <nav id="nav" aria-label="Sections">
+   <button data-s="lib" aria-current="true">On this computer</button>
+   <button data-s="drive">Proton Drive</button>
+  </nav>
+  <section>
+   <div id="lib">
+    <div class="tools"><h2 class="h0">Your documents</h2>
+     <div class="tbtns"><input id="filter" type="search" placeholder="Filter" aria-label="Filter documents"><button id="newdoc" class="pri">New doc</button><button id="newsheet" class="pri">New sheet</button><button id="import">Import a file</button><button id="showdir" class="ghost">Show folder</button></div></div>
+    <div id="libgrid" class="docgrid"></div>
+    <p id="libwhere" class="mut small"></p>
+   </div>
+   <div id="drv" hidden>
+    <div class="tools"><ol id="crumbs" class="crumbs" aria-label="Folder path"></ol>
+     <div class="tbtns"><button id="usefolder">Save new uploads here</button><a class="btn ghost" href="https://drive.proton.me/" target="_blank" rel="noopener">Open Proton Drive ↗</a><button id="drefresh" class="ghost">Refresh</button></div></div>
+    <div id="drvlist" class="listwrap"></div>
+    <p id="drvnote" class="mut small"></p>
+   </div>
+  </section>
+ </div>
+</main>
+
+<main id="ed" class="ed" hidden>
+ <div class="edbar">
+  <button id="back" class="ghost" aria-label="Back to documents">‹ Documents</button>
+  <input id="title" aria-label="File name" spellcheck="false">
+  <span id="dirty" class="mut small"></span>
+  <span class="sp"></span>
+  <button id="save">Save</button>
+  <button id="toproton" class="pri">Save to Proton Drive</button>
+  <button id="aitoggle" aria-pressed="true">Claude</button>
+ </div>
+ <div class="edbody">
+  <div class="edmain">
+   <div id="docpane" hidden>
+    <div class="fmt" role="toolbar" aria-label="Formatting">
+     <button data-f="b" title="Bold (Ctrl+B)"><b>B</b></button><button data-f="i" title="Italic (Ctrl+I)"><i>I</i></button><button data-f="h1">H1</button><button data-f="h2">H2</button><button data-f="h3">H3</button><button data-f="ul" title="Bulleted list">• List</button><button data-f="ol" title="Numbered list">1. List</button><button data-f="task" title="Checklist">☐ Task</button><button data-f="quote">❝</button><button data-f="link">Link</button><button data-f="table">Table</button><button data-f="hr">―</button>
+     <span class="sp"></span>
+     <div class="seg" role="group" aria-label="View"><button data-v="split" aria-pressed="true">Split</button><button data-v="write" aria-pressed="false">Write</button><button data-v="read" aria-pressed="false">Read</button></div>
+    </div>
+    <div id="docsplit" class="docsplit v-split"><textarea id="src" spellcheck="true" aria-label="Document text (Markdown)"></textarea><div id="prev" class="prev"></div></div>
+    <p id="wc" class="mut small"></p>
+   </div>
+   <div id="sheetpane" hidden>
+    <div class="fbar"><span id="cellname" class="cellname">A1</span><input id="fx" aria-label="Cell contents or formula" spellcheck="false" placeholder="Type a value or a formula like =SUM(A1:A5)"></div>
+    <div class="fmt" role="toolbar" aria-label="Sheet tools">
+     <button data-t="row+">+ Row</button><button data-t="col+">+ Column</button><button data-t="row-">− Row</button><button data-t="col-">− Column</button><button data-t="sortA">Sort A→Z</button><button data-t="sortZ">Sort Z→A</button><button data-t="sum">Σ Sum below</button>
+     <span class="sp"></span><span id="selinfo" class="mut small"></span>
+    </div>
+    <div id="gridwrap" class="gridwrap" tabindex="-1"><table id="grid" class="sgrid" role="grid" aria-label="Spreadsheet"></table></div>
+    <div id="tabs" class="tabsrow" role="tablist" aria-label="Sheets"></div>
+   </div>
+  </div>
+  <aside id="ai" class="ai" aria-label="Claude">
+   <h2>Claude</h2>
+   <div id="aiacts" class="chips"></div>
+   <div id="aiout" class="aiout" aria-live="polite"></div>
+   <form id="aiform"><textarea id="aiq" rows="3" placeholder="Ask Claude about this document, or say what to write"></textarea>
+    <div class="row2"><select id="aitier" aria-label="Claude speed"><option value="quick">Quick</option><option value="default">Balanced</option><option value="complex">Deep</option></select><button id="aistop" type="button" hidden>Stop</button><button class="pri" id="aigo">Ask</button></div></form>
+   <p class="mut small">Claude sees this document (and your selection) only when you ask. Nothing changes until you press Insert or Replace.</p>
+  </aside>
+ </div>
+</main>
+
+<input type="file" id="picker" accept=".md,.markdown,.txt,.csv,.tsv,.xlsx" hidden>
+<dialog id="dlg"><form method="dialog" id="dform"><h2 id="dh"></h2><div id="db"></div><p id="derr" class="err" hidden></p><div class="dr"><button value="cancel" id="dno" formnovalidate>Cancel</button><button value="ok" id="dok" class="pri">OK</button></div></form></dialog>
+<div id="toast" hidden role="status"><span id="tmsg"></span><button id="tbtn" hidden></button></div>
+
+<script src="../marked.min.js"></script>
+<script src="../purify.min.js"></script>
+<script>
+// SymbioteOS orchid app icons: a plum tile with faint mycelium strands, a glowing node and one light glyph.
+const ORCHID = { ink: '#f8e8f6', soft: 'rgba(248,232,246,.55)', berry: '#e0359a', red: '#ff4f6d', violet: '#b98af0' };
+function orchidTile(g, S = 256) {
+  const k = S / 256; g.save(); g.scale(k, k);
+  const r = 56, m = 8;
+  g.beginPath(); g.moveTo(m + r, m); g.arcTo(256 - m, m, 256 - m, 256 - m, r); g.arcTo(256 - m, 256 - m, m, 256 - m, r); g.arcTo(m, 256 - m, m, m, r); g.arcTo(m, m, 256 - m, m, r); g.closePath();
+  const bg = g.createLinearGradient(0, 0, 256, 256); bg.addColorStop(0, '#85004f'); bg.addColorStop(.45, '#3a0033'); bg.addColorStop(1, '#1f1330');
+  g.fillStyle = bg; g.fill(); g.save(); g.clip();
+  const gl = g.createRadialGradient(70, 60, 4, 70, 60, 170); gl.addColorStop(0, 'rgba(224,53,154,.45)'); gl.addColorStop(1, 'rgba(224,53,154,0)'); g.fillStyle = gl; g.fillRect(0, 0, 256, 256);
+  g.lineCap = 'round'; g.strokeStyle = 'rgba(185,138,240,.22)'; g.lineWidth = 2.5;
+  for (const [a, b, c, d] of [[[-10, 210], [60, 170], [120, 230], [270, 180]], [[0, 120], [40, 90], [30, 40], [90, -10]], [[180, 270], [200, 210], [250, 190], [270, 120]]]) { g.beginPath(); g.moveTo(...a); g.bezierCurveTo(...b, ...c, ...d); g.stroke(); }
+  g.restore(); g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.10)'; g.stroke();
+  return () => g.restore();
+}
+function glow(g, x, y, r, c = ORCHID.red) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r * 3); gr.addColorStop(0, c); gr.addColorStop(.35, c + '88'); gr.addColorStop(1, c + '00');
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r * 3, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, r * .55, 0, 7); g.fill();
+}
+const ICONS = {
+  journal(g) { // open page with three ticked lines and a rising sun
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.roundRect(62, 52, 132, 156, 16); g.fill();
+    g.fillStyle = I.berry; g.beginPath(); g.arc(128, 98, 16, 0, 7); g.fill(); g.strokeStyle = I.berry; g.lineWidth = 6; for (let a = 0; a < 8; a++) { const c = Math.cos(a * Math.PI / 4), d = Math.sin(a * Math.PI / 4); g.beginPath(); g.moveTo(128 + c * 24, 98 + d * 24); g.lineTo(128 + c * 31, 98 + d * 31); g.stroke(); }
+    g.strokeStyle = I.berry; g.lineWidth = 9; [140, 164, 188].forEach((y, i) => { g.beginPath(); g.moveTo(84, y - 2); g.lineTo(90, y + 4); g.lineTo(100, y - 8); g.stroke(); g.strokeStyle = '#3a0033'; g.lineWidth = 8; g.beginPath(); g.moveTo(114, y - 2); g.lineTo(i === 2 ? 150 : 172, y - 2); g.stroke(); g.strokeStyle = I.berry; g.lineWidth = 9; });
+    glow(g, 194, 58, 9);
+  },
+  protocols(g) { // checklist with a play head
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    [72, 128, 184].forEach((y, i) => { g.lineWidth = 10; g.strokeStyle = i < 2 ? I.violet : I.ink; g.strokeRect(54, y - 20, 40, 40);
+      if (i < 2) { g.strokeStyle = I.ink; g.beginPath(); g.moveTo(62, y); g.lineTo(72, y + 10); g.lineTo(88, y - 12); g.stroke(); }
+      g.strokeStyle = i < 2 ? I.soft : I.ink; g.lineWidth = 12; g.beginPath(); g.moveTo(i === 2 ? 132 : 116, y); g.lineTo(204, y); g.stroke(); });
+    g.fillStyle = I.red; g.beginPath(); g.moveTo(124, 184); g.lineTo(106, 170); g.lineTo(106, 198); g.closePath(); g.fill();
+  },
+  network(g) { // a strand through phases, the current one glowing
+    const I = ORCHID; g.lineCap = 'round'; g.lineWidth = 9; g.strokeStyle = I.soft;
+    const P = [[52, 190], [100, 150], [150, 124], [204, 70]];
+    g.beginPath(); g.moveTo(...P[0]); g.bezierCurveTo(80, 160, 120, 150, 150, 124); g.bezierCurveTo(176, 102, 186, 86, 204, 70); g.stroke();
+    g.strokeStyle = I.violet; g.lineWidth = 9; g.beginPath(); g.moveTo(...P[0]); g.bezierCurveTo(70, 170, 86, 158, 100, 150); g.stroke();
+    P.forEach(([x, y], i) => { if (i === 2) return glow(g, x, y, 14); g.fillStyle = i < 2 ? I.violet : I.ink; g.beginPath(); g.arc(x, y, 15, 0, 7); g.fill(); });
+  },
+  clipper(g) { // a tray catching a falling bookmark
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.moveTo(48, 150); g.lineTo(90, 150); g.lineTo(104, 172); g.lineTo(152, 172); g.lineTo(166, 150); g.lineTo(208, 150); g.lineTo(208, 200); g.quadraticCurveTo(208, 212, 196, 212); g.lineTo(60, 212); g.quadraticCurveTo(48, 212, 48, 200); g.closePath(); g.fill();
+    g.fillStyle = I.berry; g.beginPath(); g.moveTo(104, 44); g.lineTo(152, 44); g.lineTo(152, 136); g.lineTo(128, 116); g.lineTo(104, 136); g.closePath(); g.fill();
+    glow(g, 200, 56, 8);
+  },
+  mailroute(g) { // envelope whose line splits to two folders
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.roundRect(36, 74, 112, 80, 12); g.fill();
+    g.strokeStyle = '#3a0033'; g.lineWidth = 8; g.beginPath(); g.moveTo(46, 86); g.lineTo(92, 120); g.lineTo(138, 86); g.stroke();
+    g.strokeStyle = I.berry; g.lineWidth = 10; g.beginPath(); g.moveTo(150, 114); g.lineTo(170, 114); g.bezierCurveTo(186, 114, 186, 70, 202, 70); g.moveTo(170, 114); g.bezierCurveTo(186, 114, 186, 178, 202, 178); g.stroke();
+    g.fillStyle = I.violet; g.beginPath(); g.arc(210, 70, 14, 0, 7); g.fill(); glow(g, 210, 178, 12);
+  },
+  projects(g) { // staggered timeline bars and a deadline marker
+    const I = ORCHID; g.lineCap = 'round';
+    [[52, 76, 96, I.violet], [84, 124, 104, I.ink], [120, 172, 72, I.berry]].forEach(([x, y, w, c]) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y - 15, w, 30, 15); g.fill(); });
+    g.strokeStyle = I.soft; g.lineWidth = 5; g.setLineDash([2, 12]); g.beginPath(); g.moveTo(206, 48); g.lineTo(206, 214); g.stroke(); g.setLineDash([]);
+    g.fillStyle = I.red; g.beginPath(); g.moveTo(206, 194); g.lineTo(222, 210); g.lineTo(206, 226); g.lineTo(190, 210); g.closePath(); g.fill();
+  },
+  notes(g) { // linked notes: a small graph with one glowing note
+    const I = ORCHID, P = [[74, 172], [124, 74], [186, 140], [120, 200]]; g.lineCap = 'round';
+    g.strokeStyle = I.soft; g.lineWidth = 9; [[0, 1], [1, 2], [2, 3], [3, 0], [1, 3]].forEach(([a, b]) => { g.beginPath(); g.moveTo(...P[a]); g.lineTo(...P[b]); g.stroke(); });
+    P.forEach(([x, y], i) => { if (i === 1) return glow(g, x, y, 15, ORCHID.berry); g.fillStyle = i === 2 ? I.violet : I.ink; g.beginPath(); g.arc(x, y, 19, 0, 7); g.fill(); });
+  },
+  mail(g) { // calendar page with an envelope tucked in front
+    const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = I.ink; g.beginPath(); g.roundRect(48, 54, 140, 124, 16); g.fill();
+    g.fillStyle = I.berry; g.beginPath(); g.roundRect(48, 54, 140, 34, [16, 16, 0, 0]); g.fill();
+    g.fillStyle = '#3a0033'; g.fillRect(78, 40, 12, 30); g.fillRect(146, 40, 12, 30);
+    g.fillStyle = 'rgba(58,0,51,.55)'; for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) g.fillRect(64 + c * 30, 102 + r * 28, 18, 14);
+    g.fillStyle = I.violet; g.beginPath(); g.roundRect(118, 138, 100, 70, 10); g.fill();
+    g.strokeStyle = '#1f1330'; g.lineWidth = 7; g.beginPath(); g.moveTo(128, 148); g.lineTo(168, 176); g.lineTo(208, 148); g.stroke();
+    glow(g, 206, 52, 8);
+  },
+};
+function orchidIcon(name, S = 256) {
+  const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  const done = orchidTile(g, S); ICONS[name](g); done();
+  return c;
+}
+
+// Symbiote Code: angle brackets around a glowing slash, a strand running into the node.
+ICONS.code = function (g) {
+  const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+  g.lineWidth = 20; g.strokeStyle = I.ink;
+  g.beginPath(); g.moveTo(96, 74); g.lineTo(46, 128); g.lineTo(96, 182); g.stroke();
+  g.beginPath(); g.moveTo(160, 74); g.lineTo(210, 128); g.lineTo(160, 182); g.stroke();
+  g.strokeStyle = I.violet; g.lineWidth = 16; g.beginPath(); g.moveTo(144, 64); g.lineTo(112, 192); g.stroke();
+  g.strokeStyle = I.soft; g.lineWidth = 4; g.beginPath(); g.moveTo(112, 192); g.bezierCurveTo(120, 220, 170, 214, 196, 204); g.stroke();
+  glow(g, 198, 202, 10, ORCHID.berry);
+};
+
+// Symbiote Drive: a cloud holding a small padlock, a strand running out to a glowing node.
+ICONS.drive = function (g) {
+  const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+  g.fillStyle = I.ink; g.beginPath();
+  g.moveTo(70, 172); g.bezierCurveTo(40, 172, 34, 128, 66, 120); g.bezierCurveTo(66, 84, 112, 70, 132, 96);
+  g.bezierCurveTo(146, 70, 196, 76, 194, 116); g.bezierCurveTo(226, 118, 228, 172, 192, 172); g.closePath(); g.fill();
+  g.fillStyle = I.berry; g.beginPath(); g.roundRect(106, 128, 46, 36, 7); g.fill();
+  g.strokeStyle = I.berry; g.lineWidth = 8; g.beginPath(); g.arc(129, 128, 14, Math.PI, 0); g.stroke();
+  g.fillStyle = I.ink; g.beginPath(); g.arc(129, 144, 5, 0, 7); g.fill();
+  g.strokeStyle = I.violet; g.lineWidth = 8; g.beginPath(); g.moveTo(129, 172); g.bezierCurveTo(129, 200, 170, 196, 190, 206); g.stroke();
+  glow(g, 194, 208, 10, ORCHID.berry);
+};
+
+// Docs & Sheets: a page with text lines overlapping a small grid, a strand to a glowing node.
+ICONS.docs = function (g) {
+  const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+  g.fillStyle = I.ink; g.beginPath(); g.roundRect(50, 44, 104, 136, 14); g.fill();
+  g.strokeStyle = '#3a0033'; g.lineWidth = 8; [78, 100, 122].forEach((y, i) => { g.beginPath(); g.moveTo(70, y); g.lineTo(i === 2 ? 112 : 134, y); g.stroke(); });
+  g.fillStyle = I.violet; g.beginPath(); g.roundRect(112, 112, 100, 88, 12); g.fill();
+  g.strokeStyle = '#1f1330'; g.lineWidth = 5; g.beginPath(); g.moveTo(112, 141); g.lineTo(212, 141); g.moveTo(112, 170); g.lineTo(212, 170); g.moveTo(145, 112); g.lineTo(145, 200); g.moveTo(178, 112); g.lineTo(178, 200); g.stroke();
+  g.fillStyle = I.berry; g.fillRect(148, 144, 27, 23);
+  g.strokeStyle = I.soft; g.lineWidth = 4; g.beginPath(); g.moveTo(80, 180); g.bezierCurveTo(80, 214, 120, 222, 150, 222); g.stroke();
+  glow(g, 66, 214, 9, ORCHID.berry);
+};
+
+// Small, dependency-free readers and writers: ZIP (stored write, stored/deflate read), XLSX and CSV.
+const Office = (() => {
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  const enc = new TextEncoder(), dec = new TextDecoder();
+
+  function zip(files) { // files: [[name, string|Uint8Array]]
+    const parts = [], central = []; let off = 0;
+    for (const [name, data] of files) {
+      const nb = enc.encode(name), db = typeof data === 'string' ? enc.encode(data) : data, crc = crc32(db);
+      const h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+      h.setUint16(10, 0, true); h.setUint16(12, 0x21, true); h.setUint32(14, crc, true); h.setUint32(18, db.length, true); h.setUint32(22, db.length, true); h.setUint16(26, nb.length, true);
+      parts.push(new Uint8Array(h.buffer), nb, db);
+      const c = new DataView(new ArrayBuffer(46));
+      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(12, 0, true); c.setUint16(14, 0x21, true);
+      c.setUint32(16, crc, true); c.setUint32(20, db.length, true); c.setUint32(24, db.length, true); c.setUint16(28, nb.length, true); c.setUint32(42, off, true);
+      central.push(new Uint8Array(c.buffer), nb); off += 30 + nb.length + db.length;
+    }
+    const csize = central.reduce((a, b) => a + b.length, 0), e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csize, true); e.setUint32(16, off, true);
+    const all = [...parts, ...central, new Uint8Array(e.buffer)], out = new Uint8Array(all.reduce((a, b) => a + b.length, 0));
+    let p = 0; for (const a of all) { out.set(a, p); p += a.length; } return out;
+  }
+  async function inflate(b) {
+    const s = new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new Uint8Array(await new Response(s).arrayBuffer());
+  }
+  async function unzip(buf) { // -> Map name -> Uint8Array
+    const b = buf instanceof Uint8Array ? buf : new Uint8Array(buf), v = new DataView(b.buffer, b.byteOffset, b.byteLength);
+    let e = -1; for (let i = b.length - 22; i >= Math.max(0, b.length - 65557); i--) if (v.getUint32(i, true) === 0x06054b50) { e = i; break; }
+    if (e < 0) throw new Error('This file isn\'t a valid .xlsx (no zip directory).');
+    const n = v.getUint16(e + 10, true); let p = v.getUint32(e + 16, true); const out = new Map();
+    for (let k = 0; k < n; k++) {
+      if (v.getUint32(p, true) !== 0x02014b50) throw new Error('Damaged .xlsx file.');
+      const meth = v.getUint16(p + 10, true), csz = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), lo = v.getUint32(p + 42, true);
+      const name = dec.decode(b.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
+      const ds = lo + 30 + v.getUint16(lo + 26, true) + v.getUint16(lo + 28, true), raw = b.subarray(ds, ds + csz);
+      if (meth === 0) out.set(name, raw); else if (meth === 8) out.set(name, await inflate(raw)); // others are skipped
+    }
+    return out;
+  }
+
+  // ---- cell refs ----
+  const colName = i => { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = (i - m - 1) / 26; } return s; };
+  const colIndex = s => { let n = 0; for (const ch of s.toUpperCase()) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+  const parseRef = r => { const m = /^\$?([A-Za-z]{1,3})\$?(\d+)$/.exec(r); return m ? { c: colIndex(m[1]), r: +m[2] - 1 } : null; };
+  const xesc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
+
+  // ---- XLSX ----
+  async function readXlsx(buf) {
+    const z = await unzip(buf), txt = n => z.has(n) ? dec.decode(z.get(n)) : null, P = s => new DOMParser().parseFromString(s, 'application/xml');
+    const tx = el => [...el.getElementsByTagName('t')].map(t => t.textContent).join('');
+    const ss = txt('xl/sharedStrings.xml') ? [...P(txt('xl/sharedStrings.xml')).getElementsByTagName('si')].map(tx) : [];
+    const wb = P(txt('xl/workbook.xml') || '<x/>'), rels = P(txt('xl/_rels/workbook.xml.rels') || '<x/>');
+    const rmap = {}; for (const r of rels.getElementsByTagName('Relationship')) rmap[r.getAttribute('Id')] = r.getAttribute('Target');
+    const sheets = [];
+    for (const s of wb.getElementsByTagName('sheet')) {
+      const rid = s.getAttribute('r:id') || s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+      let t = rmap[rid] || ''; t = t.startsWith('/') ? t.slice(1) : 'xl/' + t.replace(/^\.\//, '');
+      const x = txt(t); const cells = [];
+      if (x) for (const c of P(x).getElementsByTagName('c')) {
+        const ref = parseRef(c.getAttribute('r') || ''); if (!ref || ref.r > 20000 || ref.c > 700) continue;
+        const ty = c.getAttribute('t'), f = c.getElementsByTagName('f')[0], vv = c.getElementsByTagName('v')[0];
+        let val;
+        if (f && f.textContent) val = '=' + f.textContent;
+        else if (ty === 's') val = ss[+vv?.textContent] ?? '';
+        else if (ty === 'inlineStr') val = tx(c);
+        else if (ty === 'b') val = vv?.textContent === '1' ? 'TRUE' : 'FALSE';
+        else val = vv?.textContent ?? '';
+        if (val === '') continue;
+        (cells[ref.r] ||= [])[ref.c] = String(val);
+      }
+      sheets.push({ name: s.getAttribute('name') || 'Sheet' + (sheets.length + 1), cells: fill(cells) });
+    }
+    if (!sheets.length) throw new Error('No sheets found in this .xlsx file.');
+    return sheets;
+  }
+  const fill = cells => { const rows = cells.length; let cols = 0; for (let r = 0; r < rows; r++) cols = Math.max(cols, cells[r]?.length || 0); const o = []; for (let r = 0; r < rows; r++) { o[r] = []; for (let c = 0; c < cols; c++) o[r][c] = cells[r]?.[c] ?? ''; } return o; };
+
+  function writeXlsx(sheets, valueOf) { // valueOf(sheetIndex, r, c) -> computed value for formula cells
+    const names = sheets.map((s, i) => (s.name || 'Sheet' + (i + 1)).replace(/[\\\/?*\[\]:]/g, ' ').slice(0, 31));
+    const files = [];
+    files.push(['[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${names.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`]);
+    files.push(['_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`]);
+    files.push(['xl/workbook.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${names.map((n, i) => `<sheet name="${xesc(n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`]);
+    files.push(['xl/_rels/workbook.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${names.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${names.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`]);
+    files.push(['xl/styles.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs></styleSheet>`]);
+    sheets.forEach((s, si) => {
+      let rows = '';
+      s.cells.forEach((row, r) => {
+        let cs = '';
+        row.forEach((raw, c) => {
+          if (raw === '' || raw == null) return; const ref = colName(c) + (r + 1);
+          if (String(raw).startsWith('=') && raw.length > 1) {
+            const v = valueOf(si, r, c);
+            cs += typeof v === 'number' ? `<c r="${ref}"><f>${xesc(raw.slice(1))}</f><v>${v}</v></c>` : typeof v === 'string' && /^#(DIV\/0!|N\/A|NAME\?|NULL!|NUM!|REF!|VALUE!)$/.test(v) ? `<c r="${ref}" t="e"><f>${xesc(raw.slice(1))}</f><v>${xesc(v)}</v></c>` : typeof v === 'boolean' ? `<c r="${ref}" t="b"><f>${xesc(raw.slice(1))}</f><v>${v ? 1 : 0}</v></c>` : `<c r="${ref}" t="str"><f>${xesc(raw.slice(1))}</f><v>${xesc(v ?? '')}</v></c>`;
+          } else if (/^-?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(String(raw).trim())) cs += `<c r="${ref}"><v>${String(raw).trim()}</v></c>`;
+          else if (/^(TRUE|FALSE)$/i.test(raw)) cs += `<c r="${ref}" t="b"><v>${/^t/i.test(raw) ? 1 : 0}</v></c>`;
+          else cs += `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xesc(raw)}</t></is></c>`;
+        });
+        if (cs) rows += `<row r="${r + 1}">${cs}</row>`;
+      });
+      files.push([`xl/worksheets/sheet${si + 1}.xml`, `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${rows}</sheetData></worksheet>`]);
+    });
+    return zip(files);
+  }
+
+  // ---- CSV ----
+  function readCsv(text, delim) {
+    text = text.replace(/^﻿/, '');
+    if (!delim) { const l = text.split('\n', 1)[0]; delim = (l.split('\t').length > l.split(',').length && l.split('\t').length > l.split(';').length) ? '\t' : l.split(';').length > l.split(',').length ? ';' : ','; }
+    const rows = []; let row = [], f = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+      else if (ch === '"' && f === '') q = true;
+      else if (ch === delim) { row.push(f); f = ''; }
+      else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+      else f += ch;
+    }
+    if (f !== '' || row.length) { row.push(f); rows.push(row); }
+    return fill(rows);
+  }
+  const writeCsv = cells => cells.map(r => r.map(v => /[",\n\r]/.test(v ?? '') ? '"' + String(v).replace(/"/g, '""') + '"' : (v ?? '')).join(',')).join('\n') + '\n';
+
+  return { zip, unzip, readXlsx, writeXlsx, readCsv, writeCsv, colName, colIndex, parseRef, crc32 };
+})();
+
+// A small spreadsheet formula engine: numbers, text, cell refs (A1, $A$1, Sheet2!A1, 'My sheet'!A1),
+// ranges, + - * / ^ & = <> < > <= >=, % and common functions. Errors are strings starting with "#".
+const Calc = (() => {
+  const ERR = s => ({ err: s });
+  const isErr = v => v && typeof v === 'object' && 'err' in v;
+  function tokenize(s) {
+    const t = []; let i = 0;
+    while (i < s.length) {
+      const ch = s[i];
+      if (/\s/.test(ch)) { i++; continue; }
+      if (ch === '"') { let j = i + 1, v = ''; while (j < s.length) { if (s[j] === '"') { if (s[j + 1] === '"') { v += '"'; j += 2; continue; } break; } v += s[j++]; } if (j >= s.length) throw '#ERROR!'; t.push({ k: 'str', v }); i = j + 1; continue; }
+      let m;
+      if ((m = /^(?:'((?:[^']|'')+)'|([A-Za-z_][\w.]*))!(\$?[A-Za-z]{1,3}\$?\d+)(?::(\$?[A-Za-z]{1,3}\$?\d+))?/.exec(s.slice(i)))) { t.push({ k: 'ref', sheet: (m[1] || m[2]).replace(/''/g, "'"), a: m[3], b: m[4] }); i += m[0].length; continue; }
+      if ((m = /^(\$?[A-Za-z]{1,3}\$?\d+)(?::(\$?[A-Za-z]{1,3}\$?\d+))?(?![\w(])/.exec(s.slice(i)))) { t.push({ k: 'ref', a: m[1], b: m[2] }); i += m[0].length; continue; }
+      if ((m = /^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/i.exec(s.slice(i)))) { t.push({ k: 'num', v: parseFloat(m[0]) }); i += m[0].length; continue; }
+      if ((m = /^(TRUE|FALSE)(?![\w(])/i.exec(s.slice(i)))) { t.push({ k: 'bool', v: /^t/i.test(m[0]) }); i += m[0].length; continue; }
+      if ((m = /^([A-Za-z_][\w.]*)\s*\(/.exec(s.slice(i)))) { t.push({ k: 'fn', v: m[1].toUpperCase() }); i += m[0].length; continue; }
+      if ((m = /^(<=|>=|<>|[-+*/^&=<>(),:;%])/.exec(s.slice(i)))) { t.push({ k: 'op', v: m[0] === ';' ? ',' : m[0] }); i += m[0].length; continue; }
+      throw '#NAME?';
+    }
+    return t;
+  }
+  function parse(src) {
+    const t = tokenize(src); let p = 0;
+    const peek = () => t[p], eat = v => { if (t[p]?.k === 'op' && t[p].v === v) { p++; return true; } return false; };
+    const bin = (ops, next) => () => { let l = next(); for (;;) { const o = peek(); if (o?.k === 'op' && ops.includes(o.v)) { p++; l = { k: 'bin', o: o.v, l, r: next() }; } else return l; } };
+    const prim = () => {
+      const x = t[p++]; if (!x) throw '#ERROR!';
+      if (x.k === 'num' || x.k === 'str' || x.k === 'bool') return { k: 'lit', v: x.v };
+      if (x.k === 'ref') return x;
+      if (x.k === 'fn') { const args = []; if (!eat(')')) { do { args.push(cmp()); } while (eat(',')); if (!eat(')')) throw '#ERROR!'; } return { k: 'call', f: x.v, args }; }
+      if (x.k === 'op' && x.v === '(') { const e = cmp(); if (!eat(')')) throw '#ERROR!'; return e; }
+      if (x.k === 'op' && (x.v === '-' || x.v === '+')) return { k: 'neg', s: x.v === '-', e: pow() };
+      throw '#ERROR!';
+    };
+    const post = () => { let e = prim(); while (eat('%')) e = { k: 'bin', o: '/', l: e, r: { k: 'lit', v: 100 } }; return e; };
+    const pow = bin(['^'], post), mul = bin(['*', '/'], pow), add = bin(['+', '-'], mul), cat = bin(['&'], add), cmp = bin(['=', '<>', '<', '>', '<=', '>='], cat);
+    const e = cmp(); if (p < t.length) throw '#ERROR!'; return e;
+  }
+  const num = v => { if (isErr(v)) throw v.err; if (typeof v === 'number') return v; if (typeof v === 'boolean') return +v; if (v === '' || v == null) return 0; const n = Number(String(v).trim()); if (isNaN(n)) throw '#VALUE!'; return n; };
+  const str = v => { if (isErr(v)) throw v.err; if (typeof v === 'boolean') return v ? 'TRUE' : 'FALSE'; if (typeof v === 'number') return fmtNum(v); return v ?? ''; };
+  const bool = v => { if (isErr(v)) throw v.err; if (typeof v === 'string') { if (/^true$/i.test(v)) return true; if (/^false$/i.test(v)) return false; if (v === '') return false; throw '#VALUE!'; } return !!v; };
+  const fmtNum = n => Number.isInteger(n) ? String(n) : String(+n.toPrecision(12));
+  const flat = (args) => args.flat(Infinity);
+  const nums = args => flat(args).filter(v => typeof v === 'number' || isErr(v)).map(num); // ranges: numbers only, like spreadsheets
+  const crit = c => { const m = /^(<=|>=|<>|<|>|=)?(.*)$/.exec(String(c)); const op = m[1] || '=', rhs = m[2], rn = Number(rhs); const isn = rhs !== '' && !isNaN(rn);
+    return v => { if (isn && typeof v === 'number') { return op === '=' ? v === rn : op === '<>' ? v !== rn : op === '<' ? v < rn : op === '>' ? v > rn : op === '<=' ? v <= rn : v >= rn; } const a = String(v ?? '').toLowerCase(), b = rhs.toLowerCase(); const re = new RegExp('^' + b.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$'); return op === '=' ? re.test(a) : op === '<>' ? !re.test(a) : false; }; };
+  const F = {
+    SUM: a => nums(a).reduce((x, y) => x + y, 0),
+    AVERAGE: a => { const n = nums(a); if (!n.length) throw '#DIV/0!'; return n.reduce((x, y) => x + y, 0) / n.length; },
+    MIN: a => { const n = nums(a); return n.length ? Math.min(...n) : 0; }, MAX: a => { const n = nums(a); return n.length ? Math.max(...n) : 0; },
+    COUNT: a => flat(a).filter(v => typeof v === 'number').length, COUNTA: a => flat(a).filter(v => v !== '' && v != null).length,
+    COUNTBLANK: a => flat(a).filter(v => v === '' || v == null).length,
+    MEDIAN: a => { const n = nums(a).sort((x, y) => x - y); if (!n.length) throw '#NUM!'; const h = n.length >> 1; return n.length % 2 ? n[h] : (n[h - 1] + n[h]) / 2; },
+    PRODUCT: a => nums(a).reduce((x, y) => x * y, 1),
+    ROUND: ([x, d]) => { const k = 10 ** num(d ?? 0); return Math.round(num(x) * k) / k; }, ROUNDUP: ([x, d]) => { const k = 10 ** num(d ?? 0); return Math.sign(num(x)) * Math.ceil(Math.abs(num(x)) * k) / k; }, ROUNDDOWN: ([x, d]) => { const k = 10 ** num(d ?? 0); return Math.trunc(num(x) * k) / k; },
+    ABS: ([x]) => Math.abs(num(x)), SQRT: ([x]) => { if (num(x) < 0) throw '#NUM!'; return Math.sqrt(num(x)); }, POWER: ([x, y]) => num(x) ** num(y), MOD: ([x, y]) => { if (!num(y)) throw '#DIV/0!'; const r = num(x) % num(y); return r && Math.sign(r) !== Math.sign(num(y)) ? r + num(y) : r; }, INT: ([x]) => Math.floor(num(x)),
+    IF: ([c, a, b]) => bool(c) ? (a ?? true) : (b ?? false), IFERROR: ([a, b]) => isErr(a) ? b : a,
+    AND: a => flat(a).every(bool), OR: a => flat(a).some(bool), NOT: ([x]) => !bool(x),
+    CONCAT: a => flat(a).map(str).join(''), CONCATENATE: a => flat(a).map(str).join(''), TEXTJOIN: ([d, skip, ...r]) => flat(r).map(str).filter(s => !bool(skip) || s !== '').join(str(d)),
+    LEN: ([x]) => str(x).length, UPPER: ([x]) => str(x).toUpperCase(), LOWER: ([x]) => str(x).toLowerCase(), TRIM: ([x]) => str(x).trim().replace(/\s+/g, ' '),
+    LEFT: ([x, n]) => str(x).slice(0, num(n ?? 1)), RIGHT: ([x, n]) => { const s = str(x); return s.slice(Math.max(0, s.length - num(n ?? 1))); }, MID: ([x, s, n]) => str(x).substr(num(s) - 1, num(n)),
+    SUMIF: ([r, c, s]) => { const R = flat([r]), S = s ? flat([s]) : R, ok = crit(c); return R.reduce((t, v, i) => ok(v) && typeof S[i] === 'number' ? t + S[i] : t, 0); },
+    COUNTIF: ([r, c]) => { const ok = crit(c); return flat([r]).filter(ok).length; },
+    AVERAGEIF: ([r, c, s]) => { const R = flat([r]), S = s ? flat([s]) : R, ok = crit(c); const v = R.map((x, i) => ok(x) ? S[i] : null).filter(x => typeof x === 'number'); if (!v.length) throw '#DIV/0!'; return v.reduce((a, b) => a + b, 0) / v.length; },
+    VLOOKUP: ([k, tbl, col, approx]) => { const rows = tbl?.rows; if (!rows) throw '#REF!'; const c = num(col) - 1; if (c < 0 || c >= (rows[0]?.length || 0)) throw '#REF!'; const exact = approx === undefined ? false : !bool(approx); const key = typeof k === 'string' ? k.toLowerCase() : k;
+      { const hit = rows.find(r => (typeof r[0] === 'string' ? r[0].toLowerCase() : r[0]) === key); if (hit) return hit[c]; if (exact) throw '#N/A'; }
+      let best = null; for (const r of rows) if (typeof r[0] === 'number' && typeof k === 'number' && r[0] <= k) best = r; if (!best) throw '#N/A'; return best[c]; },
+    TODAY: () => { const d = new Date(); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(1899, 11, 30)) / 864e5); },
+    NOW: () => { const d = new Date(); return (d.getTime() - d.getTimezoneOffset() * 6e4 - Date.UTC(1899, 11, 30)) / 864e5; },
+    PI: () => Math.PI, RAND: () => Math.random(),
+  };
+  // Workbook evaluation with caching and cycle detection.
+  function Book(sheets) {
+    const cache = new Map(), busy = new Set();
+    const sheetIdx = name => { const i = sheets.findIndex(s => s.name.toLowerCase() === String(name).toLowerCase()); if (i < 0) throw '#REF!'; return i; };
+    function cell(si, r, c) {
+      const key = si + ':' + r + ':' + c; if (cache.has(key)) return cache.get(key);
+      const raw = sheets[si]?.cells[r]?.[c] ?? '';
+      let v;
+      if (typeof raw === 'string' && raw.startsWith('=') && raw.length > 1) {
+        if (busy.has(key)) return ERR('#CIRC!');
+        busy.add(key);
+        try { v = ev(parse(raw.slice(1)), si); if (v && typeof v === 'object' && v.rows) v = v.rows[0]?.[0] ?? ''; if (v === undefined || v === null) v = 0; if (typeof v === 'number' && !isFinite(v)) v = ERR('#NUM!'); }
+        catch (e) { v = ERR(typeof e === 'string' ? e : isErr(e) ? e.err : '#ERROR!'); }
+        busy.delete(key);
+      } else if (raw !== '' && /^\s*-?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?\s*$/i.test(raw)) v = parseFloat(raw);
+      else if (/^(TRUE|FALSE)$/i.test(raw)) v = /^t/i.test(raw);
+      else v = raw;
+      cache.set(key, v); return v;
+    }
+    function range(n, si) {
+      const s = n.sheet != null ? sheetIdx(n.sheet) : si, a = Office.parseRef(n.a), b = n.b ? Office.parseRef(n.b) : a;
+      if (!a || !b) throw '#REF!';
+      const r0 = Math.min(a.r, b.r), r1 = Math.max(a.r, b.r), c0 = Math.min(a.c, b.c), c1 = Math.max(a.c, b.c);
+      if ((r1 - r0 + 1) * (c1 - c0 + 1) > 200000) throw '#REF!';
+      if (!n.b) return cell(s, a.r, a.c);
+      const rows = []; const lastR = Math.min(r1, (sheets[s].cells.length || 1) - 1);
+      for (let r = r0; r <= lastR; r++) { const row = []; for (let c = c0; c <= c1; c++) row.push(cell(s, r, c)); rows.push(row); }
+      return { rows, flat: () => rows.flat() };
+    }
+    function ev(n, si) {
+      switch (n.k) {
+        case 'lit': return n.v;
+        case 'ref': { const v = range(n, si); return v; }
+        case 'neg': { const v = ev(n.e, si); return n.s ? -num(scalar(v)) : num(scalar(v)); }
+        case 'call': {
+          const f = F[n.f]; if (!f) throw '#NAME?';
+          const args = n.args.map(a => { const v = ev(a, si); return v && v.rows ? (n.f === 'VLOOKUP' ? v : v.rows) : v; });
+          if (n.f === 'IFERROR') { try { return f([scalarSafe(n.args[0], si), ev(n.args[1], si)]); } catch (e) { throw e; } }
+          return f(args.map(a => Array.isArray(a) ? a : a && a.rows ? a : isErr(a) ? (() => { throw a.err; })() : a));
+        }
+        case 'bin': {
+          const l = scalar(ev(n.l, si)), r = scalar(ev(n.r, si));
+          if (isErr(l)) throw l.err; if (isErr(r)) throw r.err;
+          switch (n.o) {
+            case '+': return num(l) + num(r); case '-': return num(l) - num(r); case '*': return num(l) * num(r);
+            case '/': { const d = num(r); if (!d) throw '#DIV/0!'; return num(l) / d; }
+            case '^': return num(l) ** num(r); case '&': return str(l) + str(r);
+            default: { const A = typeof l === 'string' && typeof r === 'string' ? l.toLowerCase() : l, B = typeof l === 'string' && typeof r === 'string' ? r.toLowerCase() : r;
+              const a = typeof A === 'string' || typeof B === 'string' ? String(A) : num(A), b = typeof A === 'string' || typeof B === 'string' ? String(B) : num(B);
+              return n.o === '=' ? a === b : n.o === '<>' ? a !== b : n.o === '<' ? a < b : n.o === '>' ? a > b : n.o === '<=' ? a <= b : a >= b; }
+          }
+        }
+      }
+      throw '#ERROR!';
+    }
+    const scalar = v => v && v.rows ? (v.rows[0]?.[0] ?? '') : v;
+    const scalarSafe = (a, si) => { try { const v = scalar(ev(a, si)); return v; } catch (e) { return ERR(typeof e === 'string' ? e : '#ERROR!'); } };
+    return { cell, reset: () => cache.clear() };
+  }
+  const show = v => isErr(v) ? v.err : typeof v === 'boolean' ? (v ? 'TRUE' : 'FALSE') : typeof v === 'number' ? fmtNum(v) : String(v ?? '');
+  const plain = v => isErr(v) ? v.err : v; // for export
+  return { Book, show, isErr, plain, FUNCS: Object.keys(F) };
+})();
+
+// Symbiote Docs & Sheets: Markdown documents and spreadsheets (CSV / XLSX) with Claude, saved on this
+// computer and to Proton Drive through Proton's official `proton-drive` command-line tool.
+// Guardrails: the app makes no network calls of its own; it runs only proton-drive (argument lists, never a
+// shell line). Files are edited only inside the documents folder: imports and Drive downloads are copies.
+// Claude sees a document only when you ask, and nothing changes until you press Insert or Replace.
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const EMB = (() => { try { return window.parent !== window && !!window.parent.document; } catch { return false; } })();
+if (EMB) document.documentElement.classList.add('emb');
+
+const KEY = 'symbiote-docs.v1';
+const conf = Object.assign({ dir: '~/Documents/Symbiote Docs', cli: '', up: { path: '/my-files', name: 'My files' }, tier: 'default', view: 'split', origins: {} }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })());
+const saveConf = () => { try { localStorage.setItem(KEY, JSON.stringify(conf)); } catch { } };
+
+const S = { dk: null, live: false, preview: false, home: '', cli: null, sample: null, files: [], trail: [], doc: null };
+const KIND = { md: 'doc', markdown: 'doc', txt: 'doc', csv: 'sheet', tsv: 'sheet', xlsx: 'sheet' };
+const extOf = n => (/\.([^.\/]+)$/.exec(n)?.[1] || '').toLowerCase();
+const baseOf = p => p.split('/').pop();
+const stem = n => n.replace(/\.[^.]+$/, '');
+const expand = p => p.startsWith('~/') ? S.home + p.slice(1) : p === '~' ? S.home : p;
+const libDir = () => expand(conf.dir).replace(/\/+$/, '');
+const seg = name => String(name).replace(/\//g, '\\/');
+const badName = n => !n || /[\/\\]/.test(n) || n.startsWith('-') || n.startsWith('.') || n.length > 200;
+
+/* ---------- small UI helpers ---------- */
+let toastT;
+function toast(msg, btn, fn) {
+  $('tmsg').textContent = msg; const b = $('tbtn'); b.hidden = !btn;
+  if (btn) { b.textContent = btn; b.onclick = () => { $('toast').hidden = true; fn(); }; }
+  $('toast').hidden = false; clearTimeout(toastT); toastT = setTimeout(() => $('toast').hidden = true, btn ? 9000 : 4500);
+}
+function banner(html, btn, fn) { $('banner').hidden = false; $('bmsg').innerHTML = html; const b = $('bbtn'); b.hidden = !btn; if (btn) { b.textContent = btn; b.onclick = fn; } }
+function fmtDate(ms) { if (!ms) return ''; const d = new Date(ms), now = new Date(); return d.toLocaleDateString(undefined, d.getFullYear() === now.getFullYear() ? { month: 'short', day: 'numeric' } : { year: 'numeric', month: 'short', day: 'numeric' }) + ' ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }); }
+function ask({ title, body, ok = 'OK', danger, run, init }) {
+  const d = $('dlg'); $('dh').textContent = title; $('db').innerHTML = body; $('derr').hidden = true; $('dok').textContent = ok; $('dok').classList.toggle('danger', !!danger); $('dok').hidden = !run;
+  init?.();
+  $('dform').onsubmit = async e => {
+    if (e.submitter?.value !== 'ok' || !run) return; e.preventDefault(); $('dok').disabled = true;
+    try { await run(); d.close(); } catch (er) { $('derr').textContent = er.message || String(er); $('derr').hidden = false; } finally { $('dok').disabled = false; }
+  };
+  d.showModal(); d.querySelector('input,select,textarea')?.focus();
+}
+
+/* ---------- files: real (desktop) or in memory (preview) ---------- */
+const Mem = new Map();
+const FS = {
+  async list(dir) {
+    if (S.preview) return [...Mem.entries()].filter(([p]) => p.startsWith(dir + '/') && !p.slice(dir.length + 1).includes('/')).map(([p, v]) => ({ name: baseOf(p), path: p, size: v.data.length, mtime: v.mtime }));
+    const ents = await S.dk.fs.readdir(dir).catch(e => { if (/^ENOENT/.test(e.message)) return []; throw e; });
+    const out = [];
+    for (const e of ents) if (e.isFile && KIND[extOf(e.name)] && !e.name.startsWith('.')) { const p = dir + '/' + e.name; const st = await S.dk.fs.stat(p).catch(() => null); if (st) out.push({ name: e.name, path: p, size: st.size, mtime: st.mtimeMs }); }
+    return out;
+  },
+  read: (p, bin) => S.preview ? Promise.resolve(Mem.get(p)?.data ?? Promise.reject(new Error('ENOENT'))) : bin ? S.dk.fs.readFile(p) : S.dk.fs.readFile(p, 'utf8'),
+  write: (p, data) => { if (S.preview) { Mem.set(p, { data, mtime: Date.now() }); return Promise.resolve(); } return S.dk.fs.writeFile(p, data); },
+  exists: p => S.preview ? Promise.resolve(Mem.has(p)) : S.dk.fs.exists(p),
+  mkdir: p => S.preview ? Promise.resolve() : S.dk.fs.mkdir(p, { recursive: true }),
+  rename: (a, b) => { if (S.preview) { Mem.set(b, Mem.get(a)); Mem.delete(a); return Promise.resolve(); } return S.dk.fs.rename(a, b); },
+};
+async function freeName(dir, name) {
+  if (!await FS.exists(dir + '/' + name)) return name;
+  const s = stem(name), x = extOf(name);
+  for (let i = 2; i < 1000; i++) { const n = `${s} ${i}.${x}`; if (!await FS.exists(dir + '/' + n)) return n; }
+  throw new Error('Too many files with that name.');
+}
+
+/* ---------- proton-drive ---------- */
+function runCli(args) {
+  return new Promise((res, rej) => {
+    let p; try { p = S.dk.childProcess.spawn(S.cli, args); } catch (e) { return rej(e); }
+    let out = '', err = '';
+    p.stdout.on('data', d => out += d); p.stderr.on('data', d => err += d);
+    p.on('error', e => rej(new Error(/ENOENT/.test(e.message) ? 'The proton-drive program wasn\'t found at ' + S.cli + '.' : e.message)));
+    p.on('exit', code => res({ code, out, err }));
+  });
+}
+function cliError(r) {
+  const lines = (r.err + '\n' + r.out).split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('[') && !l.startsWith('{'));
+  const m = lines.pop() || ('proton-drive stopped (code ' + r.code + ')');
+  const e = new Error(m.replace(/^Error:\s*/, ''));
+  if (/login first|not logged in|unauthori[sz]ed|session.*(expired|invalid)/i.test(m)) { e.auth = true; e.message = 'Proton Drive isn\'t signed in. Sign in from the Drive tab, then try again.'; }
+  return e;
+}
+function parseJson(out) {
+  const t = out.trim(); if (!t) return null;
+  try { return JSON.parse(t); } catch { }
+  const lines = t.split('\n'); for (let i = lines.length - 1; i >= 0; i--) { try { return JSON.parse(lines[i]); } catch { } }
+  throw new Error('proton-drive gave an answer this app couldn\'t read.');
+}
+let queue = Promise.resolve();
+function drive(args) {
+  if (S.preview) return Preview.drive(args);
+  if (!S.cli) return Promise.reject(new Error('Proton\'s drive tool isn\'t set up yet. Open the Drive tab to install and sign in, then come back.'));
+  const p = queue.then(async () => { const r = await runCli([...args, '--json']); if (r.code !== 0) throw cliError(r); return parseJson(r.out); });
+  queue = p.catch(() => { }); return p;
+}
+async function tryCli(path) {
+  try {
+    const r = await new Promise((res, rej) => { const p = S.dk.childProcess.spawn(path, ['version']); let o = ''; p.stdout.on('data', d => o += d); p.stderr.on('data', d => o += d); p.on('error', rej); p.on('exit', c => res({ c, o })); });
+    return r.c === 0 ? (r.o.trim().split('\n')[0] || 'proton-drive') : null;
+  } catch { return null; }
+}
+async function findCli() {
+  let driveConf = {}; try { driveConf = JSON.parse(localStorage.getItem('symbiote-drive.v1')) || {}; } catch { }
+  const cands = [conf.cli, driveConf.cli, S.home + '/.local/bin/proton-drive', S.home + '/bin/proton-drive', '/usr/local/bin/proton-drive', '/usr/bin/proton-drive'].filter(Boolean);
+  for (const c of cands) if (await tryCli(c)) return c;
+  const viaShell = await new Promise(res => { try { const p = S.dk.childProcess.spawn('bash', ['-lc', 'command -v proton-drive']); let o = ''; p.stdout.on('data', d => o += d); p.on('error', () => res('')); p.on('exit', () => res(o.trim().split('\n')[0] || '')); } catch { res(''); } });
+  return viaShell && await tryCli(viaShell) ? viaShell : null;
+}
+const nm = n => n?.name?.ok ? n.name.value : typeof n?.name === 'string' ? n.name : (n?.name?.error?.name || '(name unreadable)');
+function protonKind(n) {
+  const m = String(n.mediaType || '');
+  if (/proton.*(sheet|spreadsheet)/i.test(m)) return 'psheet';
+  if (/proton.*doc/i.test(m)) return 'pdoc';
+  return null;
+}
+function protonUrl(n, k) { // native Proton Docs / Sheets open in the browser
+  const [vol, link] = String(n.uid || '').split('~');
+  if (!vol || !link) return 'https://drive.proton.me/';
+  return `https://docs.proton.me/${k === 'psheet' ? 'sheet' : 'doc'}?mode=open&volumeId=${encodeURIComponent(vol)}&linkId=${encodeURIComponent(link)}`;
+}
+
+/* ---------- library ---------- */
+function setView(v) {
+  document.querySelectorAll('#nav button').forEach(b => b.setAttribute('aria-current', b.dataset.s === v));
+  $('lib').hidden = v !== 'lib'; $('drv').hidden = v !== 'drive';
+  if (v === 'drive') showDrive(); else showLib();
+}
+async function showLib() {
+  const dir = libDir();
+  $('libwhere').textContent = 'Folder: ' + dir.replace(S.home, '~') + (S.preview ? ' (sample, in this window only)' : '');
+  try { S.files = (await FS.list(dir)).sort((a, b) => b.mtime - a.mtime); } catch (e) { $('libgrid').innerHTML = `<div class="empty">Couldn't read the folder: ${esc(e.message)}</div>`; return; }
+  drawLib();
+}
+function drawLib() {
+  const q = $('filter').value.trim().toLowerCase(), fs = S.files.filter(f => !q || f.name.toLowerCase().includes(q));
+  $('libgrid').innerHTML = fs.length ? fs.map((f, i) => { const k = KIND[extOf(f.name)]; return `<button class="dcard" data-i="${S.files.indexOf(f)}"><span class="k ${k}">${k === 'doc' ? 'Doc' : 'Sheet'} · ${esc(extOf(f.name))}</span><span class="n">${esc(stem(f.name))}</span><span class="m">${esc(fmtDate(f.mtime))}${conf.origins[f.path] ? ' · in Proton Drive' : ''}</span></button>`; }).join('')
+    : `<div class="empty">${q ? 'Nothing matches.' : 'No documents yet. Start a new doc or sheet, import a file, or open one from Proton Drive.'}</div>`;
+}
+$('libgrid').onclick = e => { const b = e.target.closest(".dcard"); if (b) openFile(S.files[+b.dataset.i].path); };
+$('filter').oninput = drawLib;
+$('nav').onclick = e => { const b = e.target.closest('button'); if (b) setView(b.dataset.s); };
+$('newdoc').onclick = () => createNew('doc');
+$('newsheet').onclick = () => createNew('sheet');
+$('showdir').onclick = async () => { if (S.preview) return toast('Preview only.'); await FS.mkdir(libDir()); S.dk.shell.openPath(libDir()).catch(() => S.dk.shell.showItemInFolder(libDir()).catch(e => toast(e.message))); };
+async function createNew(kind) {
+  ask({ title: kind === 'doc' ? 'New doc' : 'New sheet', body: `<label for="nn">Name</label><input id="nn" value="${kind === 'doc' ? 'Untitled' : 'Untitled sheet'}">` + (kind === 'sheet' ? `<label for="nx">Format</label><select id="nx"><option value="xlsx">Excel workbook (.xlsx): several sheets, formulas kept</option><option value="csv">CSV (.csv): one sheet, opens anywhere</option></select>` : ''), ok: 'Create',
+    init: () => setTimeout(() => $('nn').select(), 0),
+    run: async () => {
+      const n = $('nn').value.trim(); if (badName(n)) throw new Error('Use a name without / or \\, not starting with . or -.');
+      const ext = kind === 'doc' ? 'md' : $('nx').value; await FS.mkdir(libDir());
+      const name = await freeName(libDir(), n + '.' + ext), p = libDir() + '/' + name;
+      if (kind === 'doc') await FS.write(p, '# ' + n + '\n\n');
+      else await FS.write(p, ext === 'csv' ? '\n' : Office.writeXlsx([{ name: 'Sheet1', cells: [['']] }], () => ''));
+      openFile(p);
+    } });
+}
+$('import').onclick = () => $('picker').click();
+$('picker').onchange = async () => {
+  const f = $('picker').files[0]; $('picker').value = ''; if (!f) return;
+  const ext = extOf(f.name); if (!KIND[ext]) return toast('That kind of file isn\'t supported. Use .md, .txt, .csv or .xlsx.');
+  try {
+    await FS.mkdir(libDir()); const name = await freeName(libDir(), f.name), p = libDir() + '/' + name;
+    await FS.write(p, ext === 'xlsx' ? new Uint8Array(await f.arrayBuffer()) : await f.text());
+    toast('Imported a copy as ' + name); openFile(p);
+  } catch (e) { toast(e.message); }
+};
+
+/* ---------- Proton Drive browser ---------- */
+const drvPath = () => S.trail.length ? '/my-files/' + S.trail[S.trail.length - 1].uid : '/my-files';
+async function showDrive() {
+  $('crumbs').innerHTML = ['My files', ...S.trail.map(t => t.name)].map((n, i) => `<li><button data-i="${i}">${esc(n)}</button></li>`).join('');
+  $('drvnote').textContent = 'New uploads go to: ' + conf.up.name + '. Documents opened from Drive are saved back to the folder they came from, as a new version.';
+  $('drvlist').innerHTML = '<div class="empty">Loading…</div>';
+  if (!S.preview && !S.cli) S.cli = await findCli();
+  let rows;
+  try { rows = await drive(['filesystem', 'list', drvPath()]); }
+  catch (e) { $('drvlist').innerHTML = `<div class="empty">${esc(e.message)}</div>`; return; }
+  rows = (rows || []).map(n => ({ n, name: nm(n), type: n.type, pk: n.type === 'file' ? protonKind(n) : null })).sort((a, b) => (a.type !== 'folder') - (b.type !== 'folder') || a.name.localeCompare(b.name));
+  S.drows = rows;
+  $('drvlist').innerHTML = rows.length ? rows.map((r, i) => {
+    if (r.type === 'folder') return `<div class="drow"><span class="nm">${IC.folder}<button data-open="${i}">${esc(r.name)}</button></span></div>`;
+    if (r.pk) return `<div class="drow"><span class="nm">${r.pk === 'psheet' ? IC.sheet : IC.doc}<span>${esc(r.name)}</span></span><span class="tag">Proton ${r.pk === 'psheet' ? 'Sheet' : 'Doc'}</span><a class="btn" href="${esc(protonUrl(r.n, r.pk))}" target="_blank" rel="noopener">Open in Proton ↗</a></div>`;
+    const k = KIND[extOf(r.name)];
+    return k ? `<div class="drow"><span class="nm">${k === 'sheet' ? IC.sheet : IC.doc}<button data-get="${i}">${esc(r.name)}</button></span><button data-get="${i}">Open here</button></div>`
+      : `<div class="drow"><span class="nm">${IC.file}<span class="mut">${esc(r.name)}</span></span><span class="tag">Open in the Drive tab</span></div>`;
+  }).join('') : '<div class="empty">This folder is empty.</div>';
+}
+$('crumbs').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.trail = S.trail.slice(0, +b.dataset.i); showDrive(); };
+$('drefresh').onclick = showDrive;
+$('usefolder').onclick = () => { conf.up = { path: drvPath(), name: S.trail.length ? S.trail.map(t => t.name).join(' › ') : 'My files' }; saveConf(); showDrive(); toast('New uploads will go to ' + conf.up.name); };
+$('drvlist').onclick = async e => {
+  const o = e.target.closest('[data-open]'), g = e.target.closest('[data-get]');
+  if (o) { const r = S.drows[+o.dataset.open]; S.trail.push({ uid: r.n.uid, name: r.name }); return showDrive(); }
+  if (g) { const r = S.drows[+g.dataset.get]; g.disabled = true; try { await fetchFromDrive(r); } catch (er) { toast(er.message); } g.disabled = false; }
+};
+async function fetchFromDrive(r) {
+  toast('Downloading ' + r.name + '…');
+  await FS.mkdir(libDir());
+  let data;
+  if (S.preview) data = Preview.file(r.name);
+  else {
+    const tmp = S.home + '/.cache/symbiote-docs/dl/' + Date.now(); await FS.mkdir(tmp);
+    await drive(['filesystem', 'download', '/my-files/' + r.n.uid, tmp, '--file-conflict-strategy', 'rename']);
+    const got = (await S.dk.fs.readdir(tmp)).find(x => x.isFile); if (!got) throw new Error('The download finished but no file arrived.');
+    data = await S.dk.fs.readFile(tmp + '/' + got.name, extOf(r.name) === 'xlsx' ? undefined : 'utf8');
+    S.dk.fs.rm(tmp, { recursive: true, force: true }).catch(() => { }); // our own temp folder
+  }
+  const name = await freeName(libDir(), r.name), p = libDir() + '/' + name;
+  await FS.write(p, data);
+  conf.origins[p] = { path: drvPath(), name: S.trail.length ? S.trail.map(t => t.name).join(' › ') : 'My files', remote: r.name }; saveConf();
+  toast('Saved a copy on this computer as ' + name); openFile(p);
+}
+async function uploadToDrive() {
+  const d = S.doc; if (!d) return;
+  await saveNow();
+  const o = conf.origins[d.path], dest = o || conf.up;
+  $('toproton').disabled = true; toast('Uploading to Proton Drive › ' + dest.name + '…');
+  try {
+    if (S.preview) await new Promise(r => setTimeout(r, 500));
+    else {
+      const r = await drive(['filesystem', 'upload', d.path, dest.path, '--file-conflict-strategy', 'create-new-revision', '--folder-conflict-strategy', 'merge']);
+      if (r && r.failedItems > 0) throw new Error((r.failures?.[0]?.error || r.failures?.[0]?.message || 'The upload failed') + '.');
+    }
+    conf.origins[d.path] = { path: dest.path, name: dest.name, remote: d.name }; saveConf();
+    toast('Saved to Proton Drive › ' + dest.name + (o ? ' as a new version' : ''));
+  } catch (e) { toast(e.message); } finally { $('toproton').disabled = false; }
+}
+
+/* ---------- editor shell ---------- */
+async function openFile(path) {
+  const name = baseOf(path), ext = extOf(name), kind = KIND[ext];
+  let doc;
+  try {
+    if (kind === 'doc') doc = { kind, text: await FS.read(path) };
+    else if (ext === 'xlsx') { const raw = await FS.read(path, true); doc = { kind, sheets: await Office.readXlsx(raw) }; }
+    else { const t = await FS.read(path); doc = { kind, sheets: [{ name: stem(name).slice(0, 31) || 'Sheet1', cells: Office.readCsv(t, ext === 'tsv' ? '\t' : undefined) }] }; }
+  } catch (e) { return toast('Couldn\'t open ' + name + ': ' + e.message); }
+  S.doc = Object.assign(doc, { path, name, ext, dirty: false });
+  document.body.classList.add('editing'); $('home').hidden = true; $('ed').hidden = false;
+  $('title').value = stem(name); $('dirty').textContent = '';
+  $('docpane').hidden = kind !== 'doc'; $('sheetpane').hidden = kind !== 'sheet';
+  $('aiout').innerHTML = ''; drawAiActions();
+  if (kind === 'doc') Doc.open(); else Sheet.open();
+}
+let saveT;
+function touched() { if (!S.doc) return; S.doc.dirty = true; $('dirty').textContent = 'Editing…'; clearTimeout(saveT); saveT = setTimeout(() => saveNow().catch(e => toast(e.message)), 1500); }
+async function saveNow() {
+  clearTimeout(saveT); const d = S.doc; if (!d || !d.dirty) return;
+  if (d.kind === 'doc') await FS.write(d.path, $('src').value);
+  else if (d.ext === 'xlsx') await FS.write(d.path, Office.writeXlsx(d.sheets.map(s => ({ name: s.name, cells: trim(s.cells) })), (si, r, c) => Calc.plain(Sheet.book.cell(si, r, c))));
+  else await FS.write(d.path, Office.writeCsv(trim(d.sheets[0].cells)));
+  d.dirty = false; $('dirty').textContent = 'Saved ' + new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+}
+const trim = cells => { let R = cells.length; while (R > 0 && cells[R - 1].every(v => v === '' || v == null)) R--; let C = 0; for (let r = 0; r < R; r++) for (let c = cells[r].length - 1; c >= C; c--) if (cells[r][c] !== '' && cells[r][c] != null) { C = c + 1; break; } return cells.slice(0, R).map(r => r.slice(0, C).map(v => v ?? '')); };
+$('save').onclick = () => { if (S.doc) S.doc.dirty = true; saveNow().then(() => toast('Saved on this computer'), e => toast(e.message)); };
+$('toproton').onclick = uploadToDrive;
+$('back').onclick = async () => { try { await saveNow(); } catch (e) { return toast('Couldn\'t save: ' + e.message); } S.doc = null; document.body.classList.remove('editing'); $('ed').hidden = true; $('home').hidden = false; setView('lib'); };
+$('aitoggle').onclick = () => { const on = $('aitoggle').getAttribute('aria-pressed') !== 'true'; $('aitoggle').setAttribute('aria-pressed', on); $('ai').hidden = !on; };
+$('title').onchange = async () => {
+  const d = S.doc, n = $('title').value.trim(); if (!d) return;
+  if (n === stem(d.name)) return;
+  if (badName(n)) { $('title').value = stem(d.name); return toast('Use a name without / or \\, not starting with . or -.'); }
+  const to = libDir() + '/' + n + '.' + d.ext;
+  if (await FS.exists(to)) { $('title').value = stem(d.name); return toast('A file with that name already exists.'); }
+  await saveNow(); await FS.rename(d.path, to);
+  if (conf.origins[d.path]) { conf.origins[to] = conf.origins[d.path]; delete conf.origins[d.path]; saveConf(); }
+  d.path = to; d.name = baseOf(to); toast('Renamed. Saving to Proton Drive will upload it under the new name.');
+};
+document.addEventListener('keydown', e => {
+  if (!S.doc) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); S.doc.dirty = true; saveNow().then(() => toast('Saved'), er => toast(er.message)); }
+});
+
+/* ---------- documents (Markdown) ---------- */
+const Doc = {
+  open() { $('src').value = S.doc.text; this.view(conf.view); this.render(); $('src').focus(); $('src').setSelectionRange(0, 0); },
+  view(v) { conf.view = v; saveConf(); $('docsplit').className = 'docsplit v-' + v; document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); this.render(); },
+  render() {
+    const t = $('src').value, w = (t.match(/\S+/g) || []).length;
+    $('wc').textContent = `${w} word${w === 1 ? '' : 's'} · ${t.length} characters · Markdown`;
+    $('prev').innerHTML = md(t);
+  },
+  wrap(a, b = a, ph = 'text') { const s = $('src'), x = s.selectionStart, y = s.selectionEnd, sel = s.value.slice(x, y) || ph; this.put(x, y, a + sel + b, x + a.length, x + a.length + sel.length); },
+  lines(fn) { const s = $('src'), v = s.value; let x = v.lastIndexOf('\n', s.selectionStart - 1) + 1, y = v.indexOf('\n', s.selectionEnd); if (y < 0) y = v.length; const out = v.slice(x, y).split('\n').map(fn).join('\n'); this.put(x, y, out, x, x + out.length); },
+  put(x, y, text, s0, s1) { const s = $('src'); s.focus(); s.setSelectionRange(x, y); if (!document.execCommand?.('insertText', false, text)) s.setRangeText(text, x, y, 'end'); if (s0 != null) s.setSelectionRange(s0, s1); this.render(); touched(); },
+  fmt(f) {
+    const L = re => l => l.replace(/^(#{1,6} |[-*] \[[ x]\] |[-*] |\d+\. |> )/, '').replace(/^/, re);
+    switch (f) {
+      case 'b': return this.wrap('**'); case 'i': return this.wrap('*');
+      case 'h1': return this.lines(L('# ')); case 'h2': return this.lines(L('## ')); case 'h3': return this.lines(L('### '));
+      case 'ul': return this.lines(L('- ')); case 'task': return this.lines(L('- [ ] ')); case 'quote': return this.lines(L('> '));
+      case 'ol': { let i = 0; return this.lines(l => L(++i + '. ')(l)); }
+      case 'link': return this.wrap('[', '](https://)', 'link text');
+      case 'hr': { const s = $('src'); return this.put(s.selectionEnd, s.selectionEnd, '\n\n---\n\n'); }
+      case 'table': { const s = $('src'); return this.put(s.selectionEnd, s.selectionEnd, '\n\n| Column | Column |\n| --- | --- |\n|  |  |\n'); }
+    }
+  },
+};
+function md(t) {
+  if (!window.marked || !window.DOMPurify) return '<pre>' + esc(t) + '</pre>';
+  const html = marked.parse(t, { gfm: true, breaks: false });
+  return DOMPurify.sanitize(html, { FORBID_TAGS: ['style', 'form', 'button', 'textarea', 'select', 'iframe'], FORBID_ATTR: ['style', 'color', 'bgcolor'] }).replace(/<input /g, '<input disabled ');
+}
+let rT; $('src').oninput = () => { clearTimeout(rT); rT = setTimeout(() => Doc.render(), 120); touched(); };
+$('src').onkeydown = e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'b' || e.key === 'i')) { e.preventDefault(); Doc.fmt(e.key); } };
+$('docpane').querySelector('.fmt').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.f) Doc.fmt(b.dataset.f); if (b.dataset.v) Doc.view(b.dataset.v); };
+$('prev').addEventListener('click', e => { const a = e.target.closest('a'); if (a && !/^https:\/\//.test(a.getAttribute('href') || '')) e.preventDefault(); else if (a) a.target = '_blank'; });
+
+/* ---------- spreadsheets ---------- */
+const Sheet = {
+  si: 0, a: { r: 0, c: 0 }, f: { r: 0, c: 0 }, editing: null, book: null, undo: [], redo: [],
+  get sh() { return S.doc.sheets[this.si]; },
+  open() { this.si = 0; this.undo = []; this.redo = []; this.a = { r: 0, c: 0 }; this.f = { r: 0, c: 0 }; S.doc.sheets.forEach(s => this.pad(s)); this.recalc(); this.draw(); this.tabs(); this.cursor(); $('gridwrap').focus(); },
+  pad(s, R = 0, C = 0) { const rows = Math.max(s.cells.length + 20, 50, R + 1), cols = Math.max(s.cells.reduce((m, r) => Math.max(m, r.length), 0) + 4, 12, C + 1); while (s.cells.length < rows) s.cells.push([]); s.cells.forEach(r => { while (r.length < cols) r.push(''); }); },
+  recalc() { this.book = Calc.Book(S.doc.sheets); },
+  snap() { this.undo.push(JSON.stringify(S.doc.sheets)); if (this.undo.length > 60) this.undo.shift(); this.redo = []; },
+  changed() { this.recalc(); this.draw(); this.cursor(); touched(); },
+  rect() { return { r0: Math.min(this.a.r, this.f.r), r1: Math.max(this.a.r, this.f.r), c0: Math.min(this.a.c, this.f.c), c1: Math.max(this.a.c, this.f.c) }; },
+  draw() {
+    const s = this.sh, cols = s.cells[0].length, R = this.rect();
+    let h = '<thead><tr><th class="rh"></th>';
+    for (let c = 0; c < cols; c++) h += `<th data-col="${c}" class="${c >= R.c0 && c <= R.c1 ? 'hl' : ''}">${Office.colName(c)}</th>`;
+    h += '</tr></thead><tbody>';
+    s.cells.forEach((row, r) => {
+      h += `<tr><th class="rh${r >= R.r0 && r <= R.r1 ? ' hl' : ''}" data-row="${r}">${r + 1}</th>`;
+      for (let c = 0; c < cols; c++) {
+        const raw = row[c]; let cls = '', txt = '';
+        if (raw !== '') { const v = this.book.cell(this.si, r, c); txt = Calc.show(v); cls = Calc.isErr(v) ? 'err' : typeof v === 'number' ? 'num' : ''; }
+        if (r >= R.r0 && r <= R.r1 && c >= R.c0 && c <= R.c1 && (R.r0 !== R.r1 || R.c0 !== R.c1)) cls += ' in';
+        if (r === this.f.r && c === this.f.c) cls += ' cur';
+        h += `<td data-r="${r}" data-c="${c}" class="${cls}">${esc(txt)}</td>`;
+      }
+      h += '</tr>';
+    });
+    $('grid').innerHTML = h + '</tbody>';
+  },
+  cursor() {
+    const { r, c } = this.f; $('cellname').textContent = Office.colName(c) + (r + 1);
+    if (document.activeElement !== $('fx')) $('fx').value = this.sh.cells[r]?.[c] ?? '';
+    const R = this.rect(); let n = 0, sum = 0, cnt = 0;
+    for (let y = R.r0; y <= R.r1; y++) for (let x = R.c0; x <= R.c1; x++) { if (this.sh.cells[y]?.[x] !== '') cnt++; const v = this.book.cell(this.si, y, x); if (typeof v === 'number') { n++; sum += v; } }
+    $('selinfo').textContent = (R.r0 !== R.r1 || R.c0 !== R.c1) ? `${this.refText()} · Count ${cnt}${n ? ` · Sum ${Calc.show(sum)} · Average ${Calc.show(sum / n)}` : ''}` : '';
+    const td = $('grid').querySelector(`td[data-r="${r}"][data-c="${c}"]`); td?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  },
+  refText() { const R = this.rect(); const a = Office.colName(R.c0) + (R.r0 + 1), b = Office.colName(R.c1) + (R.r1 + 1); return a === b ? a : a + ':' + b; },
+  select(r, c, extend) { r = Math.max(0, r); c = Math.max(0, c); if (r >= this.sh.cells.length - 5 || c >= this.sh.cells[0].length - 2) this.pad(this.sh, r + 10, c + 4); this.f = { r, c }; if (!extend) this.a = { r, c }; this.draw(); this.cursor(); },
+  set(r, c, v, noSnap) { if (!noSnap) this.snap(); this.pad(this.sh, r, c); this.sh.cells[r][c] = v; },
+  edit(initial) {
+    const { r, c } = this.f, td = $('grid').querySelector(`td[data-r="${r}"][data-c="${c}"]`); if (!td) return;
+    const inp = document.createElement('input'); inp.value = initial ?? (this.sh.cells[r][c] ?? ''); inp.setAttribute('aria-label', 'Edit ' + Office.colName(c) + (r + 1));
+    td.className = 'editing'; td.textContent = ''; td.append(inp); inp.focus(); if (initial == null) inp.select(); this.editing = inp;
+    inp.oninput = () => $('fx').value = inp.value;
+    inp.onkeydown = e => {
+      if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); this.commit(inp.value); this.select(e.key === 'Tab' ? r : r + (e.shiftKey ? -1 : 1), e.key === 'Tab' ? c + (e.shiftKey ? -1 : 1) : c); $('gridwrap').focus(); }
+      else if (e.key === 'Escape') { e.preventDefault(); this.editing = null; this.draw(); this.cursor(); $('gridwrap').focus(); }
+    };
+    inp.onblur = () => { if (this.editing === inp) { this.commit(inp.value); } };
+  },
+  commit(v) { const { r, c } = this.f; this.editing = null; if ((this.sh.cells[r][c] ?? '') !== v) { this.set(r, c, v); this.changed(); } else { this.draw(); this.cursor(); } },
+  clear() { const R = this.rect(); this.snap(); for (let y = R.r0; y <= R.r1; y++) for (let x = R.c0; x <= R.c1; x++) this.sh.cells[y][x] = ''; this.changed(); },
+  tsv() { const R = this.rect(), out = []; for (let y = R.r0; y <= R.r1; y++) { const row = []; for (let x = R.c0; x <= R.c1; x++) row.push(Calc.show(this.book.cell(this.si, y, x))); out.push(row.join('\t')); } return out.join('\n'); },
+  pasteGrid(rows, at = this.f) { this.snap(); rows.forEach((row, i) => row.forEach((v, j) => { this.pad(this.sh, at.r + i, at.c + j); this.sh.cells[at.r + i][at.c + j] = v; })); this.a = { ...at }; this.f = { r: at.r + rows.length - 1, c: at.c + Math.max(0, ...rows.map(r => r.length)) - 1 }; this.changed(); },
+  tool(t) {
+    const R = this.rect(), cells = this.sh.cells;
+    if (t === 'row+') { this.snap(); cells.splice(R.r0, 0, Array(cells[0].length).fill('')); }
+    else if (t === 'row-') { this.snap(); cells.splice(R.r0, R.r1 - R.r0 + 1); this.pad(this.sh); this.select(Math.min(R.r0, cells.length - 1), this.f.c); }
+    else if (t === 'col+') { this.snap(); cells.forEach(r => r.splice(R.c0, 0, '')); }
+    else if (t === 'col-') { this.snap(); cells.forEach(r => r.splice(R.c0, R.c1 - R.c0 + 1)); this.pad(this.sh); }
+    else if (t === 'sortA' || t === 'sortZ') {
+      // Sorts the rows of the selection (or the whole used area below row 1 when one cell is picked) by the cursor's column.
+      const used = trim(cells), single = R.r0 === R.r1; const r0 = single ? 1 : R.r0, r1 = single ? used.length - 1 : R.r1, c0 = single ? 0 : R.c0, c1 = single ? (used[0]?.length || 1) - 1 : R.c1;
+      if (r1 <= r0) return toast('Nothing to sort. Select the rows to sort, or put data under a header row.');
+      if (cells.slice(r0, r1 + 1).some(r => r.slice(c0, c1 + 1).some(v => String(v).startsWith('=')))) return toast('Sorting rows that hold formulas would break their references, so it\'s turned off for them.');
+      this.snap(); const k = this.f.c, dir = t === 'sortA' ? 1 : -1;
+      const block = cells.slice(r0, r1 + 1).map(r => r.slice(c0, c1 + 1));
+      const key = v => { const n = Number(v); return v === '' ? null : isNaN(n) ? String(v).toLowerCase() : n; };
+      block.sort((x, y) => { const a = key(x[k - c0]), b = key(y[k - c0]); if (a === null) return 1; if (b === null) return -1; return (typeof a === typeof b ? (a < b ? -1 : a > b ? 1 : 0) : typeof a === 'number' ? -1 : 1) * dir; });
+      block.forEach((row, i) => row.forEach((v, j) => cells[r0 + i][c0 + j] = v));
+    }
+    else if (t === 'sum') {
+      let r = R.r1 + 1; const c = this.f.c; let top = R.r0;
+      if (R.r0 === R.r1) { top = r - 1; while (top > 0 && cells[top - 1][c] !== '' && typeof this.book.cell(this.si, top - 1, c) === 'number') top--; r = R.r0 + 1; if (top === R.r0 && typeof this.book.cell(this.si, R.r0, c) !== 'number') { top = R.r0; while (top > 0 && typeof this.book.cell(this.si, top - 1, c) === 'number') top--; r = R.r0; } }
+      const to = r === R.r0 ? R.r0 - 1 : r - 1; if (to < top) return toast('Pick numbers in a column first.');
+      this.set(r, c, `=SUM(${Office.colName(c)}${top + 1}:${Office.colName(c)}${to + 1})`); this.changed(); return this.select(r, c);
+    }
+    this.changed();
+  },
+  tabs() {
+    $('tabs').innerHTML = S.doc.sheets.map((s, i) => `<button role="tab" aria-selected="${i === this.si}" data-i="${i}" title="Double-click to rename">${esc(s.name)}</button>`).join('') + (S.doc.ext === 'xlsx' ? '<button id="addsheet" class="ghost">+ Sheet</button>' : '<span class="mut small">CSV holds one sheet. Make a new .xlsx sheet for several.</span>');
+  },
+};
+$('tabs').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'addsheet') { let n = S.doc.sheets.length + 1; while (S.doc.sheets.some(s => s.name === 'Sheet' + n)) n++; Sheet.snap(); S.doc.sheets.push({ name: 'Sheet' + n, cells: [[]] }); Sheet.pad(S.doc.sheets.at(-1)); Sheet.si = S.doc.sheets.length - 1; Sheet.recalc(); Sheet.tabs(); Sheet.select(0, 0); return touched(); }
+  Sheet.si = +b.dataset.i; Sheet.tabs(); Sheet.select(0, 0);
+};
+$('tabs').ondblclick = e => {
+  const b = e.target.closest('button[data-i]'); if (!b || S.doc.ext !== 'xlsx') return; const i = +b.dataset.i;
+  ask({ title: 'Sheet', body: `<label for="sn">Name</label><input id="sn" value="${esc(S.doc.sheets[i].name)}" maxlength="31">${S.doc.sheets.length > 1 ? '<label><input type="checkbox" id="sdel" style="width:auto"> Delete this sheet</label>' : ''}`, ok: 'Save',
+    run: async () => {
+      Sheet.snap();
+      if ($('sdel')?.checked) { S.doc.sheets.splice(i, 1); Sheet.si = 0; }
+      else { const n = $('sn').value.trim(); if (!n || /[\\\/?*\[\]:]/.test(n)) throw new Error('Use a name without \\ / ? * [ ] or :.'); if (S.doc.sheets.some((s, j) => j !== i && s.name.toLowerCase() === n.toLowerCase())) throw new Error('Another sheet has that name.'); S.doc.sheets[i].name = n; }
+      Sheet.recalc(); Sheet.tabs(); Sheet.select(0, 0); touched();
+    } });
+};
+let drag = false;
+$('grid').addEventListener('mousedown', e => {
+  const td = e.target.closest('td[data-r]'), ch = e.target.closest('th[data-col]'), rh = e.target.closest('th[data-row]');
+  if (Sheet.editing && td?.classList.contains('editing')) return;
+  if (td) { e.preventDefault(); if (Sheet.editing) Sheet.commit(Sheet.editing.value); Sheet.select(+td.dataset.r, +td.dataset.c, e.shiftKey); drag = true; $('gridwrap').focus(); }
+  else if (ch) { const c = +ch.dataset.col; Sheet.a = { r: Sheet.sh.cells.length - 1, c }; Sheet.f = { r: 0, c }; Sheet.draw(); Sheet.cursor(); $('gridwrap').focus(); }
+  else if (rh) { const r = +rh.dataset.row; Sheet.a = { r, c: Sheet.sh.cells[0].length - 1 }; Sheet.f = { r, c: 0 }; Sheet.draw(); Sheet.cursor(); $('gridwrap').focus(); }
+});
+$('grid').addEventListener('mouseover', e => { if (!drag) return; const td = e.target.closest('td[data-r]'); if (td && (+td.dataset.r !== Sheet.f.r || +td.dataset.c !== Sheet.f.c)) Sheet.select(+td.dataset.r, +td.dataset.c, true); });
+document.addEventListener('mouseup', () => drag = false);
+$('grid').addEventListener('dblclick', e => { const td = e.target.closest('td[data-r]'); if (td) Sheet.edit(); });
+$('gridwrap').addEventListener('keydown', e => {
+  if (Sheet.editing || S.doc?.kind !== 'sheet' || e.target !== $('gridwrap')) return;
+  const { r, c } = Sheet.f, k = e.key, mod = e.ctrlKey || e.metaKey;
+  const mv = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[k];
+  if (mv) { e.preventDefault(); Sheet.select(r + mv[0], c + mv[1], e.shiftKey); }
+  else if (k === 'Enter' || k === 'F2') { e.preventDefault(); Sheet.edit(); }
+  else if (k === 'Tab') { e.preventDefault(); Sheet.select(r, c + (e.shiftKey ? -1 : 1)); }
+  else if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); Sheet.clear(); }
+  else if (mod && k.toLowerCase() === 'z') { e.preventDefault(); const st = e.shiftKey ? Sheet.redo.pop() : Sheet.undo.pop(); if (st) { (e.shiftKey ? Sheet.undo : Sheet.redo).push(JSON.stringify(S.doc.sheets)); S.doc.sheets = JSON.parse(st); Sheet.si = Math.min(Sheet.si, S.doc.sheets.length - 1); Sheet.tabs(); Sheet.changed(); } }
+  else if (mod && k.toLowerCase() === 'y') { e.preventDefault(); const st = Sheet.redo.pop(); if (st) { Sheet.undo.push(JSON.stringify(S.doc.sheets)); S.doc.sheets = JSON.parse(st); Sheet.tabs(); Sheet.changed(); } }
+  else if (mod && k.toLowerCase() === 'a') { e.preventDefault(); Sheet.a = { r: 0, c: 0 }; Sheet.select(Sheet.sh.cells.length - 1, Sheet.sh.cells[0].length - 1, true); }
+  else if (k.length === 1 && !mod && !e.altKey) { e.preventDefault(); Sheet.edit(k); }
+});
+document.addEventListener('copy', e => { if (S.doc?.kind === 'sheet' && document.activeElement === $('gridwrap')) { e.preventDefault(); e.clipboardData.setData('text/plain', Sheet.tsv()); toast('Copied ' + Sheet.refText()); } });
+document.addEventListener('cut', e => { if (S.doc?.kind === 'sheet' && document.activeElement === $('gridwrap')) { e.preventDefault(); e.clipboardData.setData('text/plain', Sheet.tsv()); Sheet.clear(); } });
+document.addEventListener('paste', e => {
+  if (S.doc?.kind !== 'sheet' || document.activeElement !== $('gridwrap')) return;
+  e.preventDefault(); const t = e.clipboardData.getData('text/plain'); if (!t) return;
+  Sheet.pasteGrid(t.includes('\t') || !t.includes(',') ? t.replace(/\r?\n$/, '').split(/\r?\n/).map(l => l.split('\t')) : Office.readCsv(t));
+});
+$('fx').onfocus = () => { $('fx').value = Sheet.sh.cells[Sheet.f.r]?.[Sheet.f.c] ?? ''; };
+$('fx').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); Sheet.set(Sheet.f.r, Sheet.f.c, $('fx').value); Sheet.changed(); $('gridwrap').focus(); Sheet.select(Sheet.f.r + 1, Sheet.f.c); } else if (e.key === 'Escape') { $('fx').value = Sheet.sh.cells[Sheet.f.r][Sheet.f.c]; $('gridwrap').focus(); } };
+$('sheetpane').querySelector('.fmt').onclick = e => { const b = e.target.closest('button[data-t]'); if (b) { Sheet.tool(b.dataset.t); $('gridwrap').focus(); } };
+
+/* ---------- Claude ---------- */
+const AI = { DOC: [['draft', 'Draft from my notes'], ['improve', 'Improve selection'], ['shorter', 'Make it shorter'], ['summary', 'Summarize'], ['continue', 'Continue writing'], ['proof', 'Fix spelling & grammar']],
+  SHEET: [['explain', 'Explain this sheet'], ['table', 'Make a table'], ['formula', 'Write a formula'], ['check', 'Check for problems'], ['chart', 'Summarize the numbers']] };
+let aiAbort = null;
+function drawAiActions() { const k = S.doc.kind === 'doc' ? AI.DOC : AI.SHEET; $('aiacts').innerHTML = k.map(([a, l]) => `<button class="chip" data-a="${a}">${esc(l)}</button>`).join(''); $('aitier').value = conf.tier; delete $('aiq').dataset.a; $('aiq').placeholder = 'Ask Claude about this ' + (S.doc.kind === 'doc' ? 'document, or say what to write' : 'sheet, or say what to add'); }
+$('aitier').onchange = () => { conf.tier = $('aitier').value; saveConf(); };
+$('aiacts').onclick = e => { const b = e.target.closest('button[data-a]'); if (!b) return; const a = b.dataset.a;
+  if (['draft', 'table', 'formula'].includes(a) && !$('aiq').value.trim()) { $('aiq').placeholder = a === 'draft' ? 'What should the document say? Paste notes or describe it, then press Ask.' : a === 'table' ? 'Describe the table, e.g. "monthly budget for 2027 with rent, food, transport".' : 'Describe what the formula should work out.'; $('aiq').dataset.a = a; $('aiq').focus(); return; }
+  runAi(a, $('aiq').value.trim()); };
+$('aiform').onsubmit = e => { e.preventDefault(); const q = $('aiq').value.trim(); const a = $('aiq').dataset.a || 'ask'; if (!q && a === 'ask') return; runAi(a, q); };
+$('aiq').onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('aiform').requestSubmit(); } };
+$('aistop').onclick = () => aiAbort?.abort();
+function sheetContext() {
+  const s = Sheet.sh, used = trim(s.cells), R = Sheet.rect(), rows = used.slice(0, 300), cols = Math.min(used[0]?.length || 0, 40);
+  const lines = rows.map((row, r) => (r + 1) + '\t' + row.slice(0, cols).map((raw, c) => { if (raw === '') return ''; const v = Calc.show(Sheet.book.cell(Sheet.si, r, c)); return String(raw).startsWith('=') ? `${v} {${raw}}` : v; }).join('\t'));
+  return `Sheet "${s.name}" (${used.length} rows × ${used[0]?.length || 0} columns; ${S.doc.sheets.length > 1 ? 'other sheets: ' + S.doc.sheets.filter((_, i) => i !== Sheet.si).map(x => x.name).join(', ') : 'only sheet'}). Tab-separated, first value on each line is the row number; columns are ${Array.from({ length: cols }, (_, c) => Office.colName(c)).join(', ')}. Formula cells show value {formula}.${used.length > 300 ? ' Only the first 300 rows are shown.' : ''}\n${lines.join('\n') || '(empty)'}\n\nSelected: ${Sheet.refText()}. Cursor: ${Office.colName(Sheet.f.c)}${Sheet.f.r + 1}.`;
+}
+function buildPrompt(a, q) {
+  const d = S.doc;
+  if (d.kind === 'doc') {
+    const s = $('src'), sel = s.value.slice(s.selectionStart, s.selectionEnd), full = s.value.slice(0, 60000);
+    const base = `You are a writing assistant inside a Markdown editor. The document "${stem(d.name)}":\n<document>\n${full}\n</document>\n`;
+    const only = '\nReply with only the new Markdown text, no preface, no code fences around it.';
+    const T = {
+      draft: `${base}\nWrite a well-structured Markdown document from these notes or instructions:\n${q}${only}`,
+      improve: `${base}\nRewrite this part to read more clearly, keeping its meaning and the author's voice${q ? ' (' + q + ')' : ''}:\n<part>\n${sel || full}\n</part>${only}`,
+      shorter: `${base}\nRewrite this to about half the length, keeping every key point:\n<part>\n${sel || full}\n</part>${only}`,
+      summary: `${base}\nSummarize ${sel ? 'this part' : 'the document'} in a few bullet points${q ? ' (' + q + ')' : ''}.${sel ? '\n<part>\n' + sel + '\n</part>' : ''}${only}`,
+      continue: `${base}\nContinue the document from where it ends, in the same voice and format, for one or two paragraphs or sections${q ? ' (' + q + ')' : ''}.${only}`,
+      proof: `${base}\nFix spelling, grammar and punctuation only in this text; change nothing else:\n<part>\n${sel || full}\n</part>${only}`,
+      ask: `${base}${sel ? 'Selected text:\n<part>\n' + sel + '\n</part>\n' : ''}\n${q}\n\nIf you write text meant to go into the document, give it as plain Markdown.`,
+    };
+    return { prompt: T[a], sel: sel ? [s.selectionStart, s.selectionEnd] : (['improve', 'shorter', 'proof'].includes(a) ? [0, s.value.length] : null) };
+  }
+  const ctx = sheetContext(), fnote = 'Formulas may use: ' + Calc.FUNCS.join(', ') + ', cell refs like A1, ranges like A1:B9, Sheet2!A1, and + - * / ^ & = <> < > <= >=.';
+  const T = {
+    explain: `${ctx}\n\nExplain briefly what this sheet holds and how it is calculated.${q ? ' ' + q : ''}`,
+    table: `${ctx}\n\nCreate a table: ${q}\nReply with one short sentence, then the table as one \`\`\`csv code block (comma-separated, first line headers). You may use formulas starting with = that refer to cells as they will sit when the table is pasted with its top-left corner at ${Office.colName(Sheet.f.c)}${Sheet.f.r + 1}. ${fnote}`,
+    formula: `${ctx}\n\nWrite one formula for cell ${Office.colName(Sheet.f.c)}${Sheet.f.r + 1} that: ${q}\n${fnote}\nReply with the formula alone in a \`\`\`formula code block starting with =, then one sentence explaining it.`,
+    check: `${ctx}\n\nCheck this sheet for problems: errors, formulas that skip rows, inconsistent units or totals that don't add up. List what you find with cell refs, briefly.${q ? ' ' + q : ''}`,
+    chart: `${ctx}\n\nSummarize what the numbers show in a few bullet points: totals, trends, outliers.${q ? ' ' + q : ''}`,
+    ask: `${ctx}\n\n${q}\nIf you give data to paste into the sheet, use one \`\`\`csv code block; if you give a formula, use a \`\`\`formula block. ${fnote}`,
+  };
+  return { prompt: T[a] };
+}
+async function runAi(a, q) {
+  if (!S.sample) return toast('Claude isn\'t available in this window. Open Symbiote Notes from the Claude desktop app while signed in.');
+  const labels = Object.fromEntries([...AI.DOC, ...AI.SHEET]); delete $('aiq').dataset.a;
+  const { prompt, sel } = buildPrompt(a, q); const at = S.doc.kind === 'sheet' ? { ...Sheet.f } : null;
+  const card = document.createElement('div'); card.className = 'ans';
+  card.innerHTML = `<div class="q">${esc(labels[a] || 'Ask')}${q ? ': ' + esc(q.slice(0, 160)) : ''}</div><div class="body mut">Thinking…</div><div class="acts"></div>`;
+  $('aiout').prepend(card); $('aiq').value = '';
+  aiAbort = new AbortController(); $('aistop').hidden = false; $('aigo').disabled = true;
+  let text = '';
+  try {
+    const r = await S.sample(prompt, { signal: aiAbort.signal, modelTier: conf.tier, cache: false, onText: ({ text: t }) => { text = t; card.querySelector('.body').className = 'body'; card.querySelector('.body').innerHTML = md(t); } });
+    text = r?.text ?? text; card.querySelector('.body').className = 'body'; card.querySelector('.body').innerHTML = md(text);
+    aiButtons(card, a, text.trim(), sel, at);
+  } catch (e) { card.querySelector('.body').innerHTML = `<span class="err">${esc(e.name === 'AbortError' ? 'Stopped.' : (e.message || 'Claude couldn\'t answer.'))}</span>`; }
+  finally { $('aistop').hidden = true; $('aigo').disabled = false; aiAbort = null; }
+}
+function aiButtons(card, a, text, sel, at) {
+  const acts = card.querySelector('.acts'), add = (l, fn, pri) => { const b = document.createElement('button'); b.textContent = l; if (pri) b.className = 'pri'; b.onclick = fn; acts.append(b); };
+  const copy = t => navigator.clipboard?.writeText(t).then(() => toast('Copied'), () => toast('Couldn\'t copy'));
+  if (S.doc?.kind === 'doc') {
+    const clean = text.replace(/^```(?:markdown|md)?\n([\s\S]*?)\n```$/, '$1');
+    if (sel && ['improve', 'shorter', 'proof'].includes(a)) add('Replace ' + (sel[0] === 0 && sel[1] === $('src').value.length ? 'whole document' : 'selection'), () => { Doc.put(sel[0], sel[1], clean); toast('Replaced. Ctrl+Z undoes it.'); }, true);
+    if (a === 'continue') add('Add at end', () => { const v = $('src').value; Doc.put(v.length, v.length, (v.endsWith('\n') ? '\n' : '\n\n') + clean + '\n'); }, true);
+    add('Insert at cursor', () => { const s = $('src'); Doc.put(s.selectionEnd, s.selectionEnd, clean); }, !['improve', 'shorter', 'proof', 'continue'].includes(a));
+    if (a === 'draft' && !$('src').value.replace(/^# .*\n*/, '').trim()) add('Use as document', () => Doc.put(0, $('src').value.length, clean + '\n'));
+    add('Copy', () => copy(clean));
+    return;
+  }
+  const csv = /```(?:csv|tsv)?\n([\s\S]*?)```/.exec(text), fx = /```formula\n\s*(=[^\n]+)\n?```/.exec(text) || /`(=[A-Z]+\([^`]*\))`/.exec(text);
+  if (fx) add('Put in ' + Office.colName(at.c) + (at.r + 1), () => { Sheet.set(at.r, at.c, fx[1].trim()); Sheet.changed(); Sheet.select(at.r, at.c); }, true);
+  if (csv && !fx) {
+    const rows = Office.readCsv(csv[1].replace(/\n+$/, '') + '\n', csv[0].startsWith('```tsv') ? '\t' : undefined);
+    add('Paste at ' + Office.colName(at.c) + (at.r + 1), () => { Sheet.pasteGrid(rows, at); }, true);
+    if (S.doc.ext === 'xlsx') add('Add as new sheet', () => { let n = S.doc.sheets.length + 1; while (S.doc.sheets.some(s => s.name === 'Sheet' + n)) n++; Sheet.snap(); S.doc.sheets.push({ name: 'Sheet' + n, cells: rows }); Sheet.pad(S.doc.sheets.at(-1)); Sheet.si = S.doc.sheets.length - 1; Sheet.recalc(); Sheet.tabs(); Sheet.select(0, 0); touched(); });
+  }
+  add('Copy', () => copy(fx ? fx[1] : csv ? csv[1] : text));
+}
+
+/* ---------- settings ---------- */
+$('setbtn').onclick = () => ask({ title: 'Settings', ok: 'Save',
+  body: `<label for="sdir">Documents folder on this computer</label><input id="sdir" value="${esc(conf.dir)}">
+  <label>New uploads go to (Proton Drive)</label><p style="margin:0">${esc(conf.up.name)} <span class="mut small">· change it from the Proton Drive view</span></p>
+  <label for="scli">proton-drive program</label><input id="scli" value="${esc(S.cli || conf.cli)}" placeholder="found automatically">
+  <p class="small mut">Sign in to Proton and install the drive tool from the Drive tab. Native Proton Docs and Sheets can't be downloaded by Proton's tool, so they open in your browser; you can export them there as .md, .docx, .csv or .xlsx and import them here.</p>`,
+  run: async () => {
+    const d = $('sdir').value.trim(); if (!d.startsWith('/') && !d.startsWith('~')) throw new Error('Give a full path starting with / or ~.');
+    const c = $('scli').value.trim();
+    if (c && c !== S.cli && !S.preview) { if (!await tryCli(expand(c))) throw new Error('That path doesn\'t run as proton-drive.'); S.cli = expand(c); }
+    conf.dir = d; conf.cli = c ? expand(c) : ''; saveConf(); showLib();
+  } });
+
+/* ---------- icons + preview data ---------- */
+const IC = {
+  folder: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" style="color:var(--moss)" d="M3 6.5A2.5 2.5 0 0 1 5.5 4h3.6l2 2h7.4A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>',
+  doc: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" style="color:var(--moss)" d="M6 3h8l4 4v14H6z M14 3v4h4 M9 12h6 M9 15h6 M9 18h4"/></svg>',
+  sheet: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" style="color:var(--accink)" d="M4 4h16v16H4z M4 9h16 M4 14h16 M10 4v16"/></svg>',
+  file: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" style="color:var(--mut)" d="M6 3h8l4 4v14H6z M14 3v4h4"/></svg>',
+};
+const Preview = {
+  seed() {
+    const d = '/home/you/Documents/Symbiote Docs', t = Date.now();
+    Mem.set(d + '/Welcome.md', { mtime: t, data: '# Welcome to Docs & Sheets\n\nWrite in **Markdown** on the left and see it on the right.\n\n## Try this\n\n- [ ] Select a paragraph and press *Improve selection* in the Claude panel\n- [ ] Press **Save to Proton Drive** to keep a copy in your encrypted Drive\n- [ ] Open **Budget** to try the spreadsheet\n\n> Native Proton Docs and Sheets open in your browser from the Proton Drive view.\n' });
+    Mem.set(d + '/Budget.xlsx', { mtime: t - 6e5, data: Office.writeXlsx([{ name: 'Monthly', cells: [['Item', 'Jan', 'Feb', 'Mar', 'Total'], ['Rent', '1200', '1200', '1200', '=SUM(B2:D2)'], ['Food', '420', '385', '460', '=SUM(B3:D3)'], ['Transport', '90', '110', '75', '=SUM(B4:D4)'], ['Internet', '55', '55', '55', '=SUM(B5:D5)'], ['Total', '=SUM(B2:B5)', '=SUM(C2:C5)', '=SUM(D2:D5)', '=SUM(E2:E5)']] }, { name: 'Notes', cells: [['Average month', '=Monthly!E6/3'], ['Biggest cost', '=IF(Monthly!E2>Monthly!E3,"Rent","Food")']] }], () => '') });
+    Mem.set(d + '/Reading list.csv', { mtime: t - 864e5, data: 'Title,Author,Status\nThe Dispossessed,Ursula K. Le Guin,Reading\nBraiding Sweetgrass,Robin Wall Kimmerer,Done\nEntangled Life,Merlin Sheldrake,Next\n' });
+  },
+  node: (uid, name, type, mediaType) => ({ uid: 'VOL~' + uid, name: { ok: true, value: name }, type, mediaType }),
+  drive(args) {
+    const [g, c, p] = args;
+    return new Promise(res => setTimeout(res, 250)).then(() => {
+      if (g === 'filesystem' && c === 'list') return p === '/my-files' ? [this.node('f1', 'Work', 'folder'), this.node('d1', 'Meeting notes', 'file', 'application/vnd.proton.doc'), this.node('s1', 'Q1 numbers', 'file', 'application/vnd.proton.sheet'), this.node('m1', 'Ideas.md', 'file', 'text/markdown'), this.node('x1', 'Holiday photo.jpg', 'file', 'image/jpeg')] : [this.node('c1', 'Clients.csv', 'file', 'text/csv')];
+      throw new Error('Preview only: nothing is uploaded.');
+    });
+  },
+  file: n => n.endsWith('.csv') ? 'Client,City,Since\nOrchid Labs,Lisbon,2024\nMycelium Co,Leeds,2025\n' : '# Ideas\n\n- A garden journal that links to the Protocols app\n- Weekly review template\n',
+};
+
+/* ---------- boot ---------- */
+(async function boot() {
+  const hi = $('hicon'); hi.getContext('2d').drawImage(orchidIcon('docs', 128), 0, 0, hi.width, hi.height);
+  let dk = null;
+  if (EMB) { for (let i = 0; i < 30 && !window.parent.__sosDk; i++) await new Promise(r => setTimeout(r, 100)); dk = window.parent.__sosDk || null; }
+  else { try { dk = await claude.use('desktop'); } catch { } }
+  S.dk = dk;
+  (async () => { // Claude: borrowed from Notes in the Apps panel, or our own when standalone
+    if (EMB) { for (let i = 0; i < 40 && !window.parent.__sosSample; i++) await new Promise(r => setTimeout(r, 100)); S.sample = window.parent.__sosSample || null; }
+    if (!S.sample) { try { S.sample = await window.claude?.use?.('sample'); } catch { } }
+    $('acct').textContent = S.sample ? 'Claude ready' : 'Claude not available here';
+  })();
+  if (!EMB && dk?.app) dk.app.dock.setIcon(orchidIcon('docs').toDataURL('image/png')).catch(() => { });
+  if (dk?.fs && dk?.childProcess) {
+    const begin = async () => { S.home = await dk.os.homedir(); S.live = true; setView('lib'); findCli().then(c => S.cli = c); };
+    let st = 'prompt'; try { st = await dk.permissions.state('full-access'); } catch { }
+    if (st === 'granted') return begin();
+    $('libgrid').innerHTML = '<div class="card setupcard"><h2>Docs &amp; Sheets needs access to your files</h2><p>It keeps your documents in a folder on this computer and runs Proton\'s <code>proton-drive</code> tool to save them to your Drive.</p><ul><li>It only edits files in its own documents folder. Imports and Drive downloads are copies.</li><li>It makes no network connections of its own.</li><li>Claude sees a document only when you ask it something.</li></ul><button class="pri" id="perm">Allow access</button></div>';
+    $('perm').onclick = async () => { let r = {}; try { r = await dk.permissions.request(['full-access']); } catch { } if (r['full-access'] === 'granted') begin(); else if (r['full-access'] === 'denied') dk.permissions.manage().then(begin, () => { }); };
+    return;
+  }
+  S.preview = true; S.home = '/home/you'; Preview.seed(); setView('lib');
+  banner('Preview with sample files; nothing here is saved. Open Symbiote Notes as the installed app to use your own files and Proton Drive.');
+})();
+
+</script>
+</body></html>

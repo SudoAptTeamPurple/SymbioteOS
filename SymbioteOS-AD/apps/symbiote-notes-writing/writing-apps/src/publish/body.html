@@ -1,0 +1,40 @@
+<section class="pick"><label for="fsel">Publication folder</label><select id="fsel"></select><span id="info" class="mut small"></span></section>
+<nav class="tabs" role="tablist" id="tabs"><button role="tab" data-t="over">Overview</button><button role="tab" data-t="pipe">Pipeline</button><button role="tab" data-t="cal">Calendar</button><button role="tab" data-t="new">New idea</button><button role="tab" data-t="lib">Library</button></nav>
+
+<div class="tp" id="t-over">
+<section class="stats" id="stats"></section>
+<div id="alerts"></div>
+<section class="card goal"><div class="grow"><h2 style="margin:0">This month</h2><span class="mut small">Goal <input id="mgoal" type="number" min="1" max="31" inputmode="numeric" aria-label="Articles to publish this month"> Substack articles</span></div><div class="bar big"><i id="gbar"></i></div><div id="gline" class="small" style="margin-top:8px"></div><div id="weeks" class="weeks"></div></section>
+<div class="cols">
+<section class="card"><h2 style="margin-top:0">Up next</h2><div id="next"></div></section>
+<section class="card"><h2 style="margin-top:0">By platform</h2><div id="byplat"></div></section>
+</div>
+</div>
+
+<div class="tp" id="t-pipe" hidden>
+<div class="filters"><div class="chips" id="plats" role="group" aria-label="Platform"></div><div class="chips" id="series" role="group" aria-label="Series"></div><input id="q" type="search" placeholder="Search titles" aria-label="Search titles"></div>
+<div id="board" class="board"></div>
+<p class="mut small">Click a post to change its status.</p>
+</div>
+
+<div class="tp" id="t-cal" hidden>
+<section class="card"><div class="hrow"><button id="prevm" class="ghost" aria-label="Previous month">‹</button><h2 id="mname" style="margin:0;flex:1;text-align:center"></h2><button id="tmon" class="ghost">This month</button><button id="nextm" class="ghost" aria-label="Next month">›</button></div>
+<div class="legend"><span><i style="--k:#c41f80"></i>Substack</span><span><i style="--k:#6a2fb0"></i>Threads</span><span><i style="--k:#a8173a"></i>Pinterest</span></div>
+<div class="cal" id="cal"></div><p class="mut small">Sundays are letter days (8–9 PM ET). An empty Sunday ahead is outlined so you can see gaps. Platform and series filters from Pipeline apply here too.</p></section>
+</div>
+
+<div class="tp" id="t-new" hidden>
+<section class="card narrow"><h2 style="margin-top:0">New idea</h2>
+<form id="nform"><label for="ntitle">Title</label><input id="ntitle" required placeholder="e.g. [Old Roots] The Load"><label for="nser">Series</label><select id="nser"><option value="">None</option><option value="[Old Roots] ">Old Roots</option><option value="[From the Ledger] ">From the Ledger</option><option value="[Novel] ">Novel</option><option value="Paired Musing — ">Paired Musing</option><option value="Five Pillars — ">Five Pillars</option></select><div class="two"><div><label for="ntype">Type</label><select id="ntype"><option>Article</option><option>Post</option><option>Carousel</option></select></div><fieldset class="np"><legend>Platforms</legend><label><input type="checkbox" name="np" value="Substack" checked> Substack</label><label><input type="checkbox" name="np" value="Threads"> Threads</label><label><input type="checkbox" name="np" value="Pinterest"> Pinterest</label></fieldset></div><label for="ndate">Publish date (optional)</label><input id="ndate" type="date"><button class="pri" style="margin-top:12px">Add to the tracker</button></form>
+<p class="mut small" id="nout"></p>
+<p class="mut small">New ideas go into your Content Tracker folder with Status, Type, Platforms and Publish Date lines, like the rest.</p></section>
+</div>
+
+<div class="tp" id="t-lib" hidden>
+<div class="cols">
+<section class="card"><h2 style="margin-top:0">Unfiled pieces</h2><p class="mut small">Notes at the top of the folder that aren't in the tracker yet.</p><div id="loose" class="small"></div></section>
+<section class="card"><h2 style="margin-top:0">Products</h2><div id="prods" class="small"></div></section>
+</div>
+<section class="card" style="margin-top:16px"><h2 style="margin-top:0">Series</h2><div id="sers" class="small"></div></section>
+</div>
+<dialog id="dlg"><form method="dialog" class="dlgf"><h2 id="dt"></h2><div id="dm" class="mut small"></div><label for="dstat">Status</label><select id="dstat"></select><p class="mut small">Changing status edits only the Status line of the note. Your writing is untouched.</p><div class="r"><button value="cancel" class="ghost">Close</button><button value="save" class="pri" id="dsave">Save status</button></div></form></dialog>

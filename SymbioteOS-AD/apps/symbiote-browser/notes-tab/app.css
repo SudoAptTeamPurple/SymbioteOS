@@ -1,0 +1,15 @@
+.dot{width:10px;height:10px;border-radius:50%;background:#6b5570;flex:none;display:inline-block}
+.st .h{display:flex;align-items:center;gap:8px;margin-bottom:4px}.st.ok .dot{background:#7fe0b0}.st.warn .dot{background:#ffc46b}.st.no .dot{background:#ff8a9a}
+.st p{margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px;align-items:center}
+.btns button{min-height:44px}
+#urlform{display:flex;gap:8px;flex:1 1 360px}#urlform input{flex:1}
+.chip{display:inline-flex;align-items:center;gap:8px}.chip.on{border-color:#3c6b56}.chip.on .dot{background:#7fe0b0}
+.peers{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.peer{display:flex;align-items:center;gap:8px;min-height:44px;border-radius:12px}.peer.off{opacity:.5}.peer.off .dot{background:#6b5570}.peer:not(.off) .dot{background:#7fe0b0}
+.peer small{color:var(--mut)}
+#out pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;max-height:320px;overflow:auto;white-space:pre-wrap;font:13px/1.5 ui-monospace,monospace;margin:8px 0 0}
+.opt{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:6px 0}.opt input[type=text]{max-width:220px}.opt input[type=checkbox]{width:22px;height:22px;accent-color:var(--moss)}
+.opt label{margin:0;font-size:15px;color:var(--ink)}
+.notes{margin-top:18px}.notes li{margin:6px 0}
+.lead{font-size:17px;margin:0 0 12px}.lead b{color:var(--accink)}

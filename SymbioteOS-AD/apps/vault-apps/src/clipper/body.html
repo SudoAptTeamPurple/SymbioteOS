@@ -1,0 +1,22 @@
+<div class="cols">
+<section class="card cap">
+ <h2 style="margin-top:0">Capture</h2>
+ <div class="chips" id="kind" role="tablist"></div>
+ <form id="f">
+  <div data-k="link quote"><label for="url">Link</label><input id="url" type="url" placeholder="https://…" inputmode="url"></div>
+  <div data-k="quote"><label for="quote">Quote</label><textarea id="quote" rows="4" placeholder="Paste the passage"></textarea></div>
+  <div data-k="audio"><label for="audio">Audio file</label><input id="audio" type="file" accept="audio/*,.m4a,.mp3,.wav,.ogg,.opus,.flac"><div class="mut small" style="margin-top:4px">It's copied into Audio Notes with a paired note, as your vault conventions say. Audio stays out of Git.</div></div>
+  <div><label for="ttl">Title</label><input id="ttl" placeholder="What is it?"></div>
+  <div data-k="quote"><label for="by">Who said it</label><input id="by" placeholder="Author or speaker"></div>
+  <div><label for="body" id="bodyl">Why it matters</label><textarea id="body" rows="3"></textarea></div>
+  <div><label for="tags">Tags</label><input id="tags" placeholder="privacy, network (comma separated)"></div>
+  <div data-k="link quote note"><label>Save to</label><div class="chips" id="dest"></div></div>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px"><button class="pri" id="save">Save</button><span id="last" class="mut small"></span></div>
+ </form>
+</section>
+<section>
+ <div class="stat"><div><div class="big" id="n">–</div><div class="mut small">to sort</div></div><div><div class="big" id="old">–</div><div class="mut small">oldest, in days</div></div></div>
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2>To sort</h2><label class="small" style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" id="showclip" style="width:20px;height:20px">Include Clippings</label></div>
+ <div id="list"></div>
+</section>
+</div>
