@@ -1,0 +1,79 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(~/.ssh/**)",
+      "Edit(~/.ssh/**)",
+      "Read(~/.gnupg/**)",
+      "Edit(~/.gnupg/**)",
+      "Read(~/Archives/**)",
+      "Edit(~/Archives/**)",
+      "Read(~/.password-store/**)",
+      "Read(~/.local/share/keyrings/**)",
+      "Read(~/.config/protonmail/**)",
+      "Read(~/.local/share/protonmail/**)",
+      "Read(~/.cache/protonmail/**)",
+      "Read(~/.config/proton*/**)",
+      "Read(~/.config/Proton*/**)",
+      "Read(~/.local/share/proton*/**)",
+      "Read(~/.thunderbird/**)",
+      "Read(~/.mozilla/**)",
+      "Read(~/.local/share/symbiote-browser/profile/**)",
+      "Read(~/.config/symbiote-mail/**)",
+      "Read(~/Downloads/Mail attachments/**)",
+      "Read(~/.config/gh/**)",
+      "Read(~/.claude/.credentials.json)",
+      "Read(~/.claude.json)",
+      "Read(~/.git-credentials)",
+      "Read(~/.netrc)",
+      "Read(~/**/.env)",
+      "Read(~/**/.env.*)",
+      "Read(~/**/*.pem)",
+      "Read(~/**/*.key)",
+      "Read(~/**/*.kdbx)",
+      "Read(~/**/id_rsa*)",
+      "Read(~/**/id_ecdsa*)",
+      "Read(~/**/id_ed25519*)",
+      "Edit(~/.claude/settings.json)",
+      "Edit(~/.claude/hooks/**)",
+      "Bash(secret-tool *)",
+      "Bash(pass show *)",
+      "Bash(gpg --export-secret-keys*)",
+      "Bash(sudo *)",
+      "Bash(git add -f *)",
+      "Bash(git add --force *)",
+      "Bash(git push -f *)",
+      "Bash(git push --force*)"
+    ],
+    "ask": [
+      "mcp__*publish*",
+      "mcp__*send*",
+      "mcp__*post*",
+      "mcp__*schedule*",
+      "mcp__*share*",
+      "mcp__*upload*",
+      "Bash(git push *)",
+      "Bash(curl *)",
+      "Bash(wget *)",
+      "Bash(rm -rf *)"
+    ],
+    "disableBypassPermissionsMode": "disable"
+  },
+  "sandbox": {
+    "enabled": true,
+    "allowUnsandboxedCommands": false,
+    "failIfUnavailable": true
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/block-secret-paths.py"
+          }
+        ]
+      }
+    ]
+  }
+}

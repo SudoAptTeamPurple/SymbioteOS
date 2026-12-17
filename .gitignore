@@ -36,6 +36,25 @@
 *.key
 *.p12
 *.pfx
+# Keys, password and mail exports (guard rails, 2026-12-17)
+id_rsa*
+id_ecdsa*
+id_ed25519*
+*.kdbx
+*.1pux
+*.ovpn
+*.gpg
+wg*.conf
+credentials.json
+.netrc
+.npmrc
+.git-credentials
+*password*.csv
+*passwords*.csv
+*.mbox
+*.eml
+# Claude Code settings and hooks never go in the vault repo
+.claude/
 
 # Application data, backups, models, and media
 /data/
