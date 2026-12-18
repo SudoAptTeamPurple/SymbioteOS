@@ -1,7 +1,7 @@
 ---
 type: protocol
 created: 2026-12-17
-updated: 2026-12-17
+updated: 2026-12-18
 status: prepared, not applied
 tags: [protocol, security, agents]
 ---
@@ -27,5 +27,6 @@ Full rule list, skills split and apply steps: `SymbioteOS-AD/guardrails/README.m
 ## Status
 
 - 2026-12-17: prepared on branch `claude/agent-guardrails`; git history checked on all branches, nothing to rotate. Not yet applied on any machine.
+- 2026-12-18: checked against the vault's new folder layout (Archive/ in place of 7.Archive/, new Mail/ Contacts/ Calendar/ folders). Added an Edit block on Archive/, a check that stops contact and import/export files, and a fix for file names with characters like an em dash.
 
 Related: [[SymbioteOS Master System]] · [[Protocols Index]]

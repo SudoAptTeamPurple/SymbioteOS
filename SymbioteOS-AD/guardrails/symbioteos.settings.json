@@ -49,6 +49,7 @@
       "Read(//var/lib/tailscale/**)",
       "Read(//etc/shadow)",
       "Edit(~/7.Archive/**)",
+      "Edit(~/Archive/**)",
       "Edit(~/.claude/settings.json)",
       "Edit(~/.claude/hooks/**)",
       "Bash(secret-tool *)",

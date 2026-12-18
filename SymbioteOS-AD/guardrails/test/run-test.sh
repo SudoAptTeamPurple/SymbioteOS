@@ -37,6 +37,15 @@ echo "A=" > 0.Inbox/.env.example; git add -f 0.Inbox/.env.example
 echo "x" > Archives/export.md; git add -f Archives/export.md
 "$HOOK" 2>/dev/null; expect 1 $? "forced add outside allow-list is stopped"; git rm -q --cached Archives/export.md
 
+echo "x" > "0.Inbox/Routing — Status.md"; git add "0.Inbox/Routing — Status.md"
+"$HOOK" 2>/dev/null; expect 0 $? "non-ASCII file name in an allowed folder passes"; git rm -q --cached "0.Inbox/Routing — Status.md"
+
+echo "BEGIN:VCARD" > 0.Inbox/people.vcf; git add 0.Inbox/people.vcf
+"$HOOK" 2>/dev/null; expect 1 $? "contacts export is stopped"; git rm -q --cached 0.Inbox/people.vcf
+
+echo "a,b" > "0.Inbox/Import list - 2026.csv"; git add "0.Inbox/Import list - 2026.csv"
+"$HOOK" 2>/dev/null; expect 1 $? "import/export CSV is stopped"; git rm -q --cached "0.Inbox/Import list - 2026.csv"
+
 echo 'token: "keyword.control"' > 0.Inbox/theme.md; git add 0.Inbox/theme.md
 "$HOOK" 2>/dev/null; expect 0 $? "editor colour token names pass"; git rm -q --cached 0.Inbox/theme.md
 

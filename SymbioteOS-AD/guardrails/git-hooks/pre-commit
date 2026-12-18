@@ -5,10 +5,12 @@
 #
 # Stops the commit when a staged change:
 #   1. adds a file outside the vault allow-list in .gitignore (a forced add)
-#   2. adds a file whose name marks it as a secret (.env, keys, password exports, mail exports)
+#   2. adds a file whose name marks it as a secret (.env, keys, password, contact and mail exports)
 #   3. adds a line shaped like a key or token
 # It prints file names and the kind of secret only, never the matched text.
 set -u
+# Show non-ASCII file names as they are (a quoted name would fail the allow-list check).
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.quotePath GIT_CONFIG_VALUE_0=false
 cd "$(git rev-parse --show-toplevel)" || exit 1
 
 ALL=0; [ "${1:-}" = "--all" ] && ALL=1
@@ -31,7 +33,7 @@ for f in "${FILES[@]}"; do
 done
 
 # 2. File names that mean "secret".
-NAME_RE='(^|/)(\.env(\..+)?|id_(rsa|ecdsa|ed25519)(\.pub)?|.*\.(pem|key|p12|pfx|kdbx|ovpn|gpg|mbox|eml|1pux|keystore|jks)|.*passwords?.*\.csv|credentials(\.json)?|\.netrc|\.npmrc|\.git-credentials|wg[0-9]*\.conf)$'
+NAME_RE='(^|/)(\.env(\..+)?|id_(rsa|ecdsa|ed25519)(\.pub)?|.*\.(pem|key|p12|pfx|kdbx|ovpn|gpg|mbox|eml|1pux|keystore|jks)|.*passwords?.*\.csv|.*(export|import).*\.csv|.*\.vcf|credentials(\.json)?|\.netrc|\.npmrc|\.git-credentials|wg[0-9]*\.conf)$'
 for f in "${FILES[@]}"; do
   case "$f" in *.env.example) continue ;; esac
   if printf '%s' "$f" | grep -Eiq "$NAME_RE"; then say "$f looks like a secret file by its name. Unstage it."; fail=1; fi

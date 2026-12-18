@@ -18,8 +18,8 @@ Nothing here changes a machine by itself. `apply.py` does a dry run unless you a
 | `creative.settings.json` | Deny and ask rules, sandbox and hook for Account Two |
 | `hooks/block-secret-paths.py` | Checks each Bash command before it runs and refuses ones that touch secret folders, read the keyring or upload a private folder |
 | `apply.py` | Merges a profile into `~/.claude/settings.json`, installs the hook and (Account Two) writes per-folder fences. Backs up every file first |
-| `git-hooks/pre-commit` | Refuses a commit that adds a file outside the `.gitignore` allow-list, a secret-type file, or a key-shaped string. Prints file names and kinds only, never values |
-| `test/run-test.sh` | 29 checks on the three pieces above, using a fake home folder |
+| `git-hooks/pre-commit` | Refuses a commit that adds a file outside the `.gitignore` allow-list, a secret-type file (keys, password, contact or mail exports), or a key-shaped string. Prints file names and kinds only, never values |
+| `test/run-test.sh` | 32 checks on the three pieces above, using a fake home folder |
 
 ## What the rules block
 
@@ -49,7 +49,7 @@ another way.
 | No Read or Edit of `~/Downloads`, `~/backups` | AGENTS.md: never read or move these |
 | No Read of WireGuard keys, Tailscale state, `/etc/shadow`, SSH host keys, systemd credentials | Server and network keys |
 | No Read or Edit of `/srv/hybridcloud` backups, databases, photos, documents | Server data |
-| No Edit of `7.Archive/` | Archive stays read-only |
+| No Edit of `Archive/` (and the older `7.Archive/`) | Archive stays read-only |
 | No `tailscale down/logout`, no stopping `tailscaled` | Would cut remote access |
 | **Ask first:** `sudo`, `apt`, `systemctl` changes, `git push`, `rm -rf`, `docker`, firewall tools, `restic`, `proton-drive`, edits to `.gitignore`, `AGENTS.md`, `CLAUDE.md`, `/etc`, `/srv` | Privileged or hard to undo |
 
@@ -145,10 +145,10 @@ To undo, copy back the `.bak-YYYY-MM-DD` file that `apply.py` printed.
 - A secret in a file the agent is allowed to open is still exposed. Keep secrets in places
   the rules deny, and keep exports in `~/Archives` moved into a password manager or an
   encrypted folder.
-- The pre-commit check catches common key shapes, not every secret.
+- The pre-commit check catches common key shapes, not every secret. Copied-in app source can trip it on keys the app's makers publish; check the file's origin before you treat it as yours.
 
 ## Test
 
 ```bash
-bash SymbioteOS-AD/guardrails/test/run-test.sh     # expect: passed 29, failed 0
+bash SymbioteOS-AD/guardrails/test/run-test.sh     # expect: passed 32, failed 0
 ```
