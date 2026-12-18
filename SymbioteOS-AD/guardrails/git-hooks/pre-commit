@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# SymbioteOS secret check before every commit.
+# Turn on (once, at the vault root):  git config core.hooksPath SymbioteOS-AD/guardrails/git-hooks
+# Check every tracked file now:       SymbioteOS-AD/guardrails/git-hooks/pre-commit --all
+#
+# Stops the commit when a staged change:
+#   1. adds a file outside the vault allow-list in .gitignore (a forced add)
+#   2. adds a file whose name marks it as a secret (.env, keys, password, contact and mail exports)
+#   3. adds a line shaped like a key or token
+# It prints file names and the kind of secret only, never the matched text.
+set -u
+# Show non-ASCII file names as they are (a quoted name would fail the allow-list check).
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.quotePath GIT_CONFIG_VALUE_0=false
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+ALL=0; [ "${1:-}" = "--all" ] && ALL=1
+fail=0
+say() { printf 'secret-check: %s\n' "$1" >&2; }
+
+if [ $ALL = 1 ]; then
+  mapfile -t FILES < <(git ls-files)
+else
+  mapfile -t FILES < <(git diff --cached --name-only --diff-filter=ACMR)
+fi
+[ ${#FILES[@]} -eq 0 ] && exit 0
+
+# 1. Allow-list: top-level names allowed by "!/name" lines in .gitignore.
+mapfile -t ALLOWED < <(sed -n 's#^!/\([^/*]*\)/\{0,1\}$#\1#p' .gitignore)
+for f in "${FILES[@]}"; do
+  top="${f%%/*}"
+  ok=0; for a in "${ALLOWED[@]}"; do [ "$top" = "$a" ] && ok=1 && break; done
+  if [ $ok = 0 ]; then say "$f is outside the vault allow-list (.gitignore). Unstage it."; fail=1; fi
+done
+
+# 2. File names that mean "secret".
+NAME_RE='(^|/)(\.env(\..+)?|id_(rsa|ecdsa|ed25519)(\.pub)?|.*\.(pem|key|p12|pfx|kdbx|ovpn|gpg|mbox|eml|1pux|keystore|jks)|.*passwords?.*\.csv|.*(export|import).*\.csv|.*\.vcf|credentials(\.json)?|\.netrc|\.npmrc|\.git-credentials|wg[0-9]*\.conf)$'
+for f in "${FILES[@]}"; do
+  case "$f" in *.env.example) continue ;; esac
+  if printf '%s' "$f" | grep -Eiq "$NAME_RE"; then say "$f looks like a secret file by its name. Unstage it."; fail=1; fi
+done
+
+# 3. Key-shaped content in added lines.
+declare -A KIND=(
+  [private key]='-----BEGIN ([A-Z]+ )?PRIVATE KEY-----'
+  [AWS access key]='AKIA[0-9A-Z]{16}'
+  [GitHub token]='(gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{40,})'
+  [Stripe key]='(sk|rk)_(live|test)_[A-Za-z0-9]{16,}'
+  [Slack token]='xox[abposr]-[A-Za-z0-9-]{10,}'
+  [Anthropic key]='sk-ant-[A-Za-z0-9_-]{20,}'
+  [OpenAI key]='sk-(proj-)?[A-Za-z0-9]{32,}'
+  [Google API key]='AIza[0-9A-Za-z_-]{35}'
+  [Tailscale auth key]='tskey-[a-z]+-[A-Za-z0-9-]{10,}'
+  [WireGuard private key]='PrivateKey[[:space:]]*=[[:space:]]*[A-Za-z0-9+/]{42,44}='
+  [password or secret]='(password|passwd|secret|api[_-]?key|access[_-]?token|auth[_-]?token|client[_-]?secret)["'"'"']?[[:space:]]*[:=][[:space:]]*["'"'"'][^"'"'"'[:space:]]{12,}["'"'"']'
+)
+# -I skips binary files. Only the password rule ignores letter case.
+icase() { [ "$1" = "password or secret" ] && echo -i; }
+if [ $ALL = 1 ]; then
+  for k in "${!KIND[@]}"; do
+    while IFS= read -r f; do
+      say "$f has something shaped like a $k. Move it to the password manager."; fail=1
+    done < <(git grep -I -l -E $(icase "$k") -e "${KIND[$k]}" 2>/dev/null)
+  done
+else
+  for f in "${FILES[@]}"; do
+    added=$(git diff --cached -U0 --no-color --text -- "$f" | grep '^+' | grep -v '^+++')
+    [ -z "$added" ] && continue
+    git diff --cached --numstat -- "$f" | grep -q '^-' && continue   # binary
+    for k in "${!KIND[@]}"; do
+      if printf '%s\n' "$added" | grep -Eq $(icase "$k") -- "${KIND[$k]}"; then
+        say "$f adds something shaped like a $k. Move it to the password manager and unstage the file."; fail=1
+      fi
+    done
+  done
+fi
+
+if [ $fail = 1 ]; then
+  say "commit stopped. Nothing above shows the secret itself."
+  exit 1
+fi
+exit 0
