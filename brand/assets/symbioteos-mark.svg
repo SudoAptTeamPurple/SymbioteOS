@@ -1,12 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
-<title id="title">SymbioteOS three-vault mark</title><desc id="desc">Three connected organic vault lobes in purple, pink, and green, joined by a gold membrane and central Hostcore node.</desc>
-<defs><filter id="g"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-<g fill="#070709" stroke="#F2C230" stroke-width="9" stroke-linejoin="round" filter="url(#g)">
-<path d="M256 42 C177 42 135 111 158 178 C177 231 220 250 256 256 C292 250 335 231 354 178 C377 111 335 42 256 42Z" fill="#3F1E73" stroke="#F2C230"/>
-<path d="M105 207 C42 244 49 333 103 375 C145 408 199 396 231 365 C256 339 264 296 256 256 C224 216 165 180 105 207Z" fill="#6E1243" stroke="#F2C230"/>
-<path d="M407 207 C470 244 463 333 409 375 C367 408 313 396 281 365 C256 339 248 296 256 256 C288 216 347 180 407 207Z" fill="#1C5E25" stroke="#F2C230"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="img" aria-labelledby="t d">
+<title id="t">SymbioteOS tri-vault Hostcore emblem</title><desc id="d">Three organic luminous vault chambers in purple, magenta and green surround a gold Hostcore node inside a protective membrane ring.</desc>
+<defs>
+ <radialGradient id="bg"><stop stop-color="#21152e"/><stop offset="1" stop-color="#070709"/></radialGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFE08A"/><stop offset=".48" stop-color="#F2C230"/><stop offset="1" stop-color="#8D6500"/></linearGradient>
+ <radialGradient id="p" cx="35%" cy="28%"><stop stop-color="#D9B9FF"/><stop offset=".28" stop-color="#9D5CFF"/><stop offset=".75" stop-color="#3F1E73"/><stop offset="1" stop-color="#130A22"/></radialGradient>
+ <radialGradient id="m" cx="35%" cy="28%"><stop stop-color="#FFD0E5"/><stop offset=".28" stop-color="#FF4FA0"/><stop offset=".75" stop-color="#6E1243"/><stop offset="1" stop-color="#1C0812"/></radialGradient>
+ <radialGradient id="g" cx="35%" cy="28%"><stop stop-color="#D5FFD8"/><stop offset=".28" stop-color="#5FE36B"/><stop offset=".75" stop-color="#1C5E25"/><stop offset="1" stop-color="#08170A"/></radialGradient>
+ <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<circle cx="320" cy="320" r="274" fill="url(#bg)" stroke="url(#gold)" stroke-width="5" opacity=".9"/>
+<circle cx="320" cy="320" r="250" fill="none" stroke="#F2C230" stroke-opacity=".28" stroke-width="2" stroke-dasharray="3 13"/>
+<g stroke="url(#gold)" stroke-width="13" stroke-linejoin="round" filter="url(#glow)">
+ <path d="M320 83 C248 83 205 145 220 214 C232 270 278 299 320 313 C362 299 408 270 420 214 C435 145 392 83 320 83Z" fill="url(#p)"/>
+ <path d="M125 291 C65 333 83 426 148 458 C203 486 258 457 286 414 C303 388 306 348 320 313 C266 275 185 250 125 291Z" fill="url(#m)"/>
+ <path d="M515 291 C575 333 557 426 492 458 C437 486 382 457 354 414 C337 388 334 348 320 313 C374 275 455 250 515 291Z" fill="url(#g)"/>
 </g>
-<g fill="none" stroke="#F2C230" stroke-width="7" stroke-linecap="round"><path d="M256 256 L256 22 M256 256 L70 408 M256 256 L442 408"/></g>
-<circle cx="256" cy="256" r="35" fill="#F2C230" stroke="#FFE08A" stroke-width="8"/>
-<circle cx="256" cy="256" r="13" fill="#1A1404"/>
+<g fill="none" stroke="#F7D66A" stroke-width="4" stroke-linecap="round" opacity=".82">
+ <path d="M320 105 C290 160 348 188 320 246 C302 276 320 290 320 302"/>
+ <path d="M139 324 C196 314 211 368 264 367 C281 366 292 356 305 342"/>
+ <path d="M501 324 C444 314 429 368 376 367 C359 366 348 356 335 342"/>
+</g>
+<g stroke="url(#gold)" stroke-width="8" fill="#1A1404" filter="url(#glow)">
+ <circle cx="320" cy="320" r="58"/>
+ <circle cx="320" cy="320" r="43" fill="none" stroke-width="3"/>
+</g>
+<path d="M320 288 C300 302 300 314 320 328 C340 342 340 354 320 368 M320 288 C340 302 340 314 320 328 C300 342 300 354 320 368" fill="none" stroke="#FFE08A" stroke-width="5" stroke-linecap="round"/>
+<g fill="none" stroke="#9D5CFF" stroke-width="5" stroke-linecap="round" opacity=".9"><path d="M320 84 C320 60 339 47 359 42"/><path d="M148 458 C127 478 105 480 87 471"/><path d="M492 458 C513 478 535 480 553 471"/></g>
 </svg>
