@@ -1,16 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" role="img" aria-labelledby="t d">
-<title id="t">SymbioteOS ecosystem map</title><desc id="d">Hostcore connects through Tendrils to Symbiote, Personal//Work, and Graft vaults. Membrane boundaries isolate each vault. Symbiote Cloud is the unified dashboard.</desc>
-<rect width="1200" height="720" rx="28" fill="#070709"/><g font-family="Inter,Arial,sans-serif" fill="#E8E8F0">
-<text x="60" y="78" font-size="34" font-weight="700">SYMBIOTEOS / ECOSYSTEM MAP</text><text x="60" y="112" font-size="16" fill="#9CA3AF">One host · Three isolated vaults · One connected ecosystem</text>
-<rect x="440" y="145" width="320" height="100" rx="18" fill="#1A1404" stroke="#F2C230" stroke-width="3"/><text x="600" y="187" text-anchor="middle" font-size="25" fill="#F2C230" font-weight="700">HOSTCORE</text><text x="600" y="216" text-anchor="middle" font-size="15">Central host · services · backups</text>
-<path d="M600 245 V292 M600 292 H220 V350 M600 292 V350 M600 292 H980 V350" stroke="#F2C230" stroke-width="4" fill="none" stroke-dasharray="9 8"/>
-<g stroke-width="3">
-<rect x="60" y="350" width="320" height="150" rx="20" fill="#130A22" stroke="#9D5CFF"/><rect x="440" y="350" width="320" height="150" rx="20" fill="#1C0812" stroke="#FF4FA0"/><rect x="820" y="350" width="320" height="150" rx="20" fill="#08170A" stroke="#5FE36B"/>
-</g>
-<g font-size="27" font-weight="700" text-anchor="middle"><text x="220" y="405" fill="#CDAEFF">SYMBIOTE</text><text x="600" y="405" fill="#FFA8CF">PERSONAL//WORK</text><text x="980" y="405" fill="#B4F5B8">GRAFT</text></g>
-<g font-size="16" text-anchor="middle" fill="#C4C4D0"><text x="220" y="442">System · code · applications</text><text x="600" y="442">Private · creative · work</text><text x="980" y="442">Mobile · approved services</text></g>
-<g fill="none" stroke="#F2C230" stroke-width="3" stroke-dasharray="5 6"><rect x="48" y="338" width="344" height="174" rx="26"/><rect x="428" y="338" width="344" height="174" rx="26"/><rect x="808" y="338" width="344" height="174" rx="26"/></g>
-<text x="600" y="550" text-anchor="middle" font-size="17" fill="#F2C230">MEMBRANE · explicit authorization at every boundary</text>
-<path d="M600 570 V600" stroke="#F2C230" stroke-width="3"/><rect x="400" y="600" width="400" height="78" rx="16" fill="#101014" stroke="#9D5CFF" stroke-width="2"/>
-<text x="600" y="632" text-anchor="middle" font-size="24" font-weight="700">SYMBIOTE CLOUD</text><text x="600" y="657" text-anchor="middle" font-size="14" fill="#9CA3AF">Unified status dashboard · visibility, not a vault bypass</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="t d">
+<title id="t">SymbioteOS ecosystem map</title><desc id="d">Hostcore connects through Tendrils to three isolated vaults: Symbiote, Personal//Work, and Mobile vault. Graft is the bonded phone and connects only to approved services. Symbiote Cloud provides dashboard visibility without bypassing vault boundaries.</desc>
+<rect width="1200" height="760" rx="28" fill="#070709"/><g font-family="Inter,Arial,sans-serif" fill="#E8E8F0">
+<text x="60" y="68" font-size="34" font-weight="700">SYMBIOTEOS / ECOSYSTEM MAP</text><text x="60" y="102" font-size="16" fill="#9CA3AF">One host · Three isolated vaults · One bonded device</text>
+<rect x="440" y="135" width="320" height="92" rx="18" fill="#1A1404" stroke="#F2C230" stroke-width="3"/><text x="600" y="174" text-anchor="middle" font-size="25" fill="#F2C230" font-weight="700">HOSTCORE</text><text x="600" y="202" text-anchor="middle" font-size="15">Central host · services · backups</text>
+<path d="M600 227 V275 M600 275 H220 V325 M600 275 V325 M600 275 H980 V325" stroke="#F2C230" stroke-width="4" fill="none" stroke-dasharray="9 8"/>
+<g stroke-width="3"><rect x="60" y="325" width="320" height="145" rx="20" fill="#130A22" stroke="#9D5CFF"/><rect x="440" y="325" width="320" height="145" rx="20" fill="#1C0812" stroke="#FF4FA0"/><rect x="820" y="325" width="320" height="145" rx="20" fill="#08170A" stroke="#5FE36B"/></g>
+<g font-size="25" font-weight="700" text-anchor="middle"><text x="220" y="380" fill="#CDAEFF">SYMBIOTE</text><text x="600" y="380" fill="#FFA8CF">PERSONAL//WORK</text><text x="980" y="380" fill="#B4F5B8">MOBILE VAULT</text></g>
+<g font-size="16" text-anchor="middle" fill="#C4C4D0"><text x="220" y="417">System · code · applications</text><text x="600" y="417">Private · creative · work</text><text x="980" y="417">Phone-facing workspace</text></g>
+<g fill="none" stroke="#F2C230" stroke-width="3" stroke-dasharray="5 6"><rect x="48" y="313" width="344" height="169" rx="26"/><rect x="428" y="313" width="344" height="169" rx="26"/><rect x="808" y="313" width="344" height="169" rx="26"/></g>
+<text x="600" y="518" text-anchor="middle" font-size="17" fill="#F2C230">MEMBRANE · explicit authorization at every boundary</text>
+<rect x="80" y="560" width="330" height="92" rx="18" fill="#101014" stroke="#5FE36B" stroke-width="2"/><text x="245" y="597" text-anchor="middle" font-size="23" fill="#B4F5B8" font-weight="700">GRAFT</text><text x="245" y="625" text-anchor="middle" font-size="15">Bonded phone · approved services only</text>
+<path d="M410 606 H470" stroke="#5FE36B" stroke-width="3" stroke-dasharray="7 6"/><text x="440" y="590" text-anchor="middle" font-size="12" fill="#9CA3AF">Tendrils</text>
+<rect x="490" y="560" width="630" height="92" rx="18" fill="#101014" stroke="#9D5CFF" stroke-width="2"/><text x="805" y="597" text-anchor="middle" font-size="24" font-weight="700">SYMBIOTE CLOUD</text><text x="805" y="625" text-anchor="middle" font-size="15" fill="#9CA3AF">Unified dashboard · visibility, not a vault bypass</text>
+<text x="600" y="710" text-anchor="middle" font-size="14" fill="#9CA3AF">Tendrils connect Hostcore and approved devices; the Membrane preserves vault isolation.</text>
 </g></svg>
