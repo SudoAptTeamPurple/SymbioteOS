@@ -1,18 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" role="img" aria-labelledby="t d">
-<title id="t">Symbiote Cloud dashboard concept</title><desc id="d">Dark dashboard concept with sidebar, system status, and isolated Symbiote, Personal//Work, and Graft vault cards.</desc>
+<title id="t">Symbiote Cloud dashboard concept</title><desc id="d">Dark dashboard showing three vaults, Symbiote, Personal//Work, and Mobile vault, plus Graft bonded device status. Vault boundaries remain distinct.</desc>
 <rect width="1440" height="900" rx="26" fill="#070709"/><rect x="0" y="0" width="260" height="900" fill="#101014"/><g font-family="Inter,Arial,sans-serif">
 <text x="38" y="64" fill="#F2F2F6" font-size="25" font-weight="700">Symbiote <tspan fill="#9D5CFF">Cloud</tspan></text><path d="M28 94 H232" stroke="#2A2A33"/>
 <g fill="#A7A7B5" font-size="18"><text x="44" y="155" fill="#CDAEFF">⌂  Overview</text><text x="44" y="218">◈  Vaults</text><text x="44" y="281">⇄  Tendrils</text><text x="44" y="344">▣  Shares</text><text x="44" y="407">⚙  Settings</text><text x="44" y="470">◷  Activity</text></g>
 <text x="310" y="82" fill="#F1F1F5" font-size="34" font-weight="700">System overview</text><text x="310" y="118" fill="#9CA3AF" font-size="17">A clear view of your connected ecosystem.</text>
-<rect x="1120" y="48" width="260" height="54" rx="27" fill="#101014" stroke="#2A2A33"/><circle cx="1152" cy="75" r="7" fill="#5FE36B"/><text x="1172" y="82" fill="#E8E8F0" font-size="16">Hostcore online</text>
+<rect x="1080" y="48" width="300" height="54" rx="27" fill="#101014" stroke="#2A2A33"/><circle cx="1112" cy="75" r="7" fill="#5FE36B"/><text x="1132" y="82" fill="#E8E8F0" font-size="16">Graft bonded · Hostcore online</text>
 <rect x="310" y="160" width="1070" height="120" rx="18" fill="#101014" stroke="#2A2A33"/><text x="342" y="205" fill="#9CA3AF" font-size="15">HOSTCORE</text><text x="342" y="245" fill="#F2F2F6" font-size="25" font-weight="700">All systems operational</text><text x="1050" y="214" fill="#F2C230" font-size="16">MEMBRANE</text><text x="1050" y="246" fill="#E8E8F0" font-size="17">3 vault boundaries active</text>
 <g><rect x="310" y="320" width="335" height="390" rx="20" fill="#130A22" stroke="#9D5CFF" stroke-width="2"/><rect x="677" y="320" width="335" height="390" rx="20" fill="#1C0812" stroke="#FF4FA0" stroke-width="2"/><rect x="1044" y="320" width="335" height="390" rx="20" fill="#08170A" stroke="#5FE36B" stroke-width="2"/></g>
-<g font-size="24" font-weight="700"><text x="342" y="375" fill="#CDAEFF">Symbiote</text><text x="709" y="375" fill="#FFA8CF">Personal//Work</text><text x="1076" y="375" fill="#B4F5B8">Graft</text></g>
-<g font-size="16" fill="#B7B7C4"><text x="342" y="414">System · code · apps</text><text x="709" y="414">Private · creative · work</text><text x="1076" y="414">Mobile · approved services</text></g>
-<g font-size="15" fill="#9CA3AF"><text x="342" y="492">VAULT STATUS</text><text x="709" y="492">VAULT STATUS</text><text x="1076" y="492">DEVICE STATUS</text></g>
-<g font-size="18" fill="#E8E8F0"><text x="342" y="536">●  Available</text><text x="709" y="536">●  Available</text><text x="1076" y="536">●  Bonded</text></g>
+<g font-size="24" font-weight="700"><text x="342" y="375" fill="#CDAEFF">Symbiote</text><text x="709" y="375" fill="#FFA8CF">Personal//Work</text><text x="1076" y="375" fill="#B4F5B8">Mobile vault</text></g>
+<g font-size="16" fill="#B7B7C4"><text x="342" y="414">System · code · apps</text><text x="709" y="414">Private · creative · work</text><text x="1076" y="414">Phone-facing workspace</text></g>
+<g font-size="15" fill="#9CA3AF"><text x="342" y="492">VAULT STATUS</text><text x="709" y="492">VAULT STATUS</text><text x="1076" y="492">VAULT STATUS</text></g>
+<g font-size="18" fill="#E8E8F0"><text x="342" y="536">●  Available</text><text x="709" y="536">●  Available</text><text x="1076" y="536">●  Available</text></g>
 <g stroke-width="5" stroke-linecap="round"><path d="M342 575 H610" stroke="#3F1E73"/><path d="M709 575 H977" stroke="#6E1243"/><path d="M1076 575 H1344" stroke="#1C5E25"/></g>
-<g fill="#9CA3AF" font-size="15"><text x="342" y="624">Access is scoped to this vault.</text><text x="709" y="624">Access is scoped to this vault.</text><text x="1076" y="624">Approved services only.</text></g>
-<g font-size="16" font-weight="600"><text x="342" y="675" fill="#CDAEFF">OPEN VAULT  →</text><text x="709" y="675" fill="#FFA8CF">OPEN VAULT  →</text><text x="1076" y="675" fill="#B4F5B8">VIEW GRAFT  →</text></g>
+<g fill="#9CA3AF" font-size="15"><text x="342" y="624">Access is scoped to this vault.</text><text x="709" y="624">Access is scoped to this vault.</text><text x="1076" y="624">Access is scoped to this vault.</text></g>
+<g font-size="16" font-weight="600"><text x="342" y="675" fill="#CDAEFF">OPEN VAULT  →</text><text x="709" y="675" fill="#FFA8CF">OPEN VAULT  →</text><text x="1076" y="675" fill="#B4F5B8">OPEN VAULT  →</text></g>
 <text x="310" y="790" fill="#F2C230" font-size="15">SECURITY NOTE</text><text x="310" y="824" fill="#9CA3AF" font-size="16">Dashboard visibility does not grant cross-vault access. Every crossing requires explicit authorization.</text>
 </g></svg>
