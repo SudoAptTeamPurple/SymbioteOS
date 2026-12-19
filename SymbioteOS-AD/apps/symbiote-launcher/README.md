@@ -4,20 +4,20 @@ created: 2026-12-18
 tags: [apps, android, launcher]
 ---
 
-# SymbioteOS Launcher (Android)
+# ToxinOS Launcher (Android)
 
-A home screen for the phone in the style of a Linux desktop, in the SymbioteOS brand look: dark mode, the three-vault mark, one colour per vault and gold for the Hostcore. Native Android (Java, no WebView), minSdk 23, package `os.symbiote.launcher`. Version 0.2, 2026-12-19.
+The home screen for Toxin, the phone. Toxin is the portable side of the Personal//Work account, so the launcher carries only the **Mobile** and **Personal//Work** vaults; the Symbiote (server) vault stays off the phone. Linux-desktop style, in the SymbioteOS brand look: dark mode, one colour per vault and gold for the Hostcore. Native Android (Java, no WebView), minSdk 23, package `os.symbiote.launcher`, shown as **ToxinOS**. Version 0.3, 2026-12-19.
 
 ## What it does
 
-- **Top bar** (like Waybar): the three vaults on the left (Symbiote in purple, Personal//Work in pink, Mobile in green; the one you're in shows its name), day, date and time in the middle (tap opens the clock app), a **VPN on/off** pill and battery on the right. The pill turns gold (the Hostcore membrane) when any VPN, such as Tailscale, is up; tapping it opens Tailscale, or Android's VPN settings if Tailscale isn't installed.
-- **Desktop:** icons pinned to each of the three vaults, on a dark Void background with a faint glow in the vault's colour (or the phone's own wallpaper, if you turn that on in Settings). Tap to open, long-press for Open, Remove, Add to taskbar, Move to another vault, App info and Uninstall.
+- **Top bar** (like Waybar): the two vaults on the left (Mobile in green, Personal//Work in pink; the one you're in shows its name), day, date and time in the middle (tap opens the clock app), a **VPN on/off** pill and battery on the right. The pill turns gold (the Hostcore membrane) when any VPN, such as Tailscale, is up; tapping it opens Tailscale, or Android's VPN settings if Tailscale isn't installed.
+- **Desktop:** icons pinned to each vault, on a dark Void background with a faint glow in the vault's colour (or the phone's own wallpaper, if you turn that on in Settings). Tap to open, long-press for Open, Remove, Add to taskbar, Move to another vault, App info and Uninstall.
 - **Taskbar:** the Symbiote start button, then pinned apps (scrolls sideways). Long-press the start button for Settings.
-- **Start menu:** search box (Enter opens the first match), a **Symbiote** section first, then all apps A to Z. Back or Home closes it.
-- **Symbiote section:** the three server services (Photos = Immich, Media = Jellyfin, Local AI = Open WebUI), the Toxin apps (`me.toxin.*`), Obsidian, Tailscale, Proton apps and Syncthing when they're installed.
-- **Services** open their own Android app when it's installed (Immich, Jellyfin). Otherwise they open the address set in Settings in the browser. Addresses are typed on the phone and stored only there (`allowBackup=false`); none are in this repo.
-- **First run** puts the services and the installed SymbioteOS apps in the Symbiote vault and the phone, messages, browser and camera apps on the taskbar.
-- **Settings:** the service addresses, "Show my phone wallpaper" (off by default), "Make SymbioteOS my home screen" and "Change wallpaper".
+- **Start menu:** search box (Enter opens the first match), a **Toxin** section first, then all apps A to Z. Back or Home closes it.
+- **Toxin section:** the Toxin apps (`me.toxin.*`), Obsidian, Tailscale, Proton apps and Syncthing when they're installed.
+- **No server shortcuts:** the Photos, Media and Local AI shortcuts from 0.2 are gone, because they belong to the Symbiote vault. Their own apps, if installed, are still in the app list.
+- **First run** puts the installed Toxin apps in the Mobile vault and the phone, messages, browser and camera apps on the taskbar.
+- **Settings:** "Show my phone wallpaper" (off by default), "Make ToxinOS my home screen" and "Change wallpaper".
 
 ## Privacy and limits
 
@@ -28,7 +28,7 @@ A home screen for the phone in the style of a Linux desktop, in the SymbioteOS b
 
 ## Brand
 
-Colours from the SymbioteOS brand system: Void `#070709`, Surface `#101014`, Raised `#1A1A21`, Line `#2A2A33`, Symbiote `#9D5CFF`, Personal//Work `#FF4FA0`, Mobile `#5FE36B`, Hostcore `#F2C230`. Labels use the phone's monospace face and body text its sans face; the brand fonts (Syne, Inter, JetBrains Mono) are not bundled yet. The icon is the three-vault mark with the gold Hostcore.
+Colours from the SymbioteOS brand system: Void `#070709`, Surface `#101014`, Raised `#1A1A21`, Line `#2A2A33`, Symbiote `#9D5CFF`, Personal//Work `#FF4FA0`, Mobile `#5FE36B`, Hostcore `#F2C230`. Labels use the phone's monospace face and body text its sans face; the brand fonts (Syne, Inter, JetBrains Mono) are not bundled yet. The icon is the three-vault mark with the Symbiote lobe left empty (it isn't on the phone) and a gold Hostcore with a T.
 
 ## Build
 
@@ -41,4 +41,4 @@ The APK lands in `out/symbiote-launcher.apk`. Keep the keystore (`symbiote-launc
 
 ## Install
 
-Sideload `symbiote-launcher.apk`, open it, then press Home and choose **SymbioteOS** as the home app (or Settings, "Make SymbioteOS my home screen"). To go back, choose your old launcher the same way.
+Sideload `symbiote-launcher.apk`, open it, then press Home and choose **ToxinOS** as the home app (or Settings, "Make ToxinOS my home screen"). To go back, choose your old launcher the same way.

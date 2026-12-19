@@ -66,10 +66,10 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * SymbioteOS launcher: a Linux-desktop style home screen in the SymbioteOS brand look
- * (dark base, three vaults, gold Hostcore). Top bar (vaults, clock, VPN and battery),
+ * ToxinOS launcher: the phone side of the Personal//Work account, a Linux-desktop style home
+ * screen in the SymbioteOS brand look (dark base, Mobile and Personal//Work vaults, gold Hostcore). Top bar (vaults, clock, VPN and battery),
  * a desktop of pinned icons per vault,
- * and a taskbar with a Symbiote start menu (search + all apps) and pinned apps.
+ * and a taskbar with a Toxin start menu (search + all apps) and pinned apps.
  * The launcher has no INTERNET permission and keeps everything on the phone.
  */
 public class MainActivity extends Activity {
@@ -80,23 +80,20 @@ public class MainActivity extends Activity {
             RED = 0xffff4d5e, INK = 0xfff2f2f5, MUTED = 0xff9a9aa8;
 
     /** The three desktops are the three vaults, each with its own colour. */
-    static final int WORKSPACES = 3;
-    static final String[] VAULT_NAMES = {"Symbiote", "Personal//Work", "Mobile"};
-    static final int[] VAULT_COLORS = {SYMBIOTE, PERSONAL, MOBILE};
+    static final int WORKSPACES = 2;
+    static final String[] VAULT_NAMES = {"Mobile", "Personal//Work"};
+    static final int[] VAULT_COLORS = {MOBILE, PERSONAL};
     static int vaultColor(int w) { return VAULT_COLORS[(w - 1) % VAULT_COLORS.length]; }
     /** Labels and system text use a monospace face; body text the default sans. */
     static final Typeface MONO = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD);
     static final String SVC = "svc:";
 
-    /** SymbioteOS services: key, label, Android app package (if any), settings key for its address. */
-    static final String[][] SERVICES = {
-            {"immich", "Photos", "app.alextran.immich", "url_immich"},
-            {"jellyfin", "Media", "org.jellyfin.mobile", "url_jellyfin"},
-            {"openwebui", "Local AI", "", "url_openwebui"},
-    };
-    /** Apps that belong to SymbioteOS and are listed under "Symbiote" in the start menu. */
+    /** Server services pinned as shortcuts. Toxin is the phone side of Personal//Work, so it carries
+     *  no SymbioteOS (server) vault and no server shortcuts. Kept as a list so one can be added later. */
+    static final String[][] SERVICES = {};
+    /** Apps that belong to Toxin and are listed under "Toxin" in the start menu. */
     static final String[] SYMBIOTE_PACKAGES = {"me.toxin.", "md.obsidian", "com.tailscale.ipn",
-            "app.alextran.immich", "org.jellyfin.mobile", "me.proton.android.mail", "ch.protonmail.android",
+            "me.proton.android.mail", "ch.protonmail.android",
             "me.proton.android.drive", "me.proton.android.calendar", "com.protonvpn.android",
             "com.github.catfriend1.syncthingandroid", "com.nutomic.syncthingandroid"};
 
@@ -141,7 +138,7 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         dp = getResources().getDisplayMetrics().density;
         prefs = getSharedPreferences("symbiote", MODE_PRIVATE);
-        workspace = prefs.getInt("workspace", 1);
+        workspace = Math.max(1, Math.min(WORKSPACES, prefs.getInt("workspace", 1)));
         cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
         buildUi();
         loadApps();
@@ -280,7 +277,7 @@ public class MainActivity extends Activity {
         menuPanel.setVisibility(View.GONE);
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
-        TextView brand = text("Symbiote", 18, INK, true);
+        TextView brand = text("Toxin", 18, INK, true);
         TextView os = text("OS", 18, GOLD, true);
         head.addView(brand);
         head.addView(os, new LinearLayout.LayoutParams(0, -2, 1));
@@ -347,7 +344,7 @@ public class MainActivity extends Activity {
         bar.setPadding(px(6), px(6), px(6), px(6));
         ImageView start = new ImageView(this);
         start.setImageDrawable(markDrawable(px(40)));
-        start.setContentDescription("Symbiote menu");
+        start.setContentDescription("Toxin menu");
         start.setPadding(px(4), px(4), px(4), px(4));
         start.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { if (isMenuOpen()) closeMenu(); else openMenu(); }
@@ -513,7 +510,7 @@ public class MainActivity extends Activity {
 
     String wsKey(int n) { return "desktop_" + n; }
 
-    /** First run: services and SymbioteOS apps on workspace 1, everyday apps on the taskbar. */
+    /** First run: Toxin apps in the Mobile vault, everyday apps on the taskbar. */
     void firstRun() {
         if (prefs.getBoolean("set_up", false)) return;
         List<String> d1 = new ArrayList<String>();
@@ -684,7 +681,7 @@ public class MainActivity extends Activity {
         List<Entry> sym = new ArrayList<Entry>(), rest = new ArrayList<Entry>();
         for (String[] s : SERVICES) { Entry e = byKey.get(SVC + s[0]); if (e != null && matches(e, q)) sym.add(e); }
         for (Entry e : apps) if (matches(e, q)) (e.symbiote ? sym : rest).add(e);
-        if (!sym.isEmpty()) { menuRows.add("Symbiote"); menuRows.addAll(sym); }
+        if (!sym.isEmpty()) { menuRows.add("Toxin"); menuRows.addAll(sym); }
         if (!rest.isEmpty()) { menuRows.add(q.length() > 0 ? "Apps" : "All apps"); menuRows.addAll(rest); }
         if (menuRows.isEmpty()) menuRows.add("No apps match");
         menuAdapter.notifyDataSetChanged();
@@ -732,9 +729,11 @@ public class MainActivity extends Activity {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(px(20), px(8), px(20), px(8));
         sv.addView(box);
-        TextView note = text("Addresses stay on this phone only. Use your private (tailnet) addresses. "
-                + "If the service's own app is installed, the launcher opens that instead.", 13, MUTED, false);
-        box.addView(note);
+        if (SERVICES.length > 0) {
+            TextView note = text("Addresses stay on this phone only. Use your private (tailnet) addresses. "
+                    + "If the service's own app is installed, the launcher opens that instead.", 13, MUTED, false);
+            box.addView(note);
+        }
         final EditText[] fields = new EditText[SERVICES.length];
         for (int k = 0; k < SERVICES.length; k++) {
             String[] s = SERVICES[k];
@@ -757,7 +756,7 @@ public class MainActivity extends Activity {
         wallBox.setChecked(prefs.getBoolean("wallpaper", false));
         wallBox.setPadding(0, px(14), 0, px(4));
         box.addView(wallBox);
-        TextView home = text("Make SymbioteOS my home screen", 14, GOLD, true);
+        TextView home = text("Make ToxinOS my home screen", 14, GOLD, true);
         home.setPadding(0, px(18), 0, px(6));
         home.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { startSafely(new Intent(Settings.ACTION_HOME_SETTINGS)); }
@@ -773,7 +772,7 @@ public class MainActivity extends Activity {
         box.addView(wall);
 
         AlertDialog d = new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
-                .setTitle("SymbioteOS settings")
+                .setTitle("ToxinOS settings")
                 .setView(sv)
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Save", new DialogInterface.OnClickListener() {
