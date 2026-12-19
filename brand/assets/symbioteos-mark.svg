@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">SymbioteOS three-vault mark</title><desc id="desc">Three connected organic vault lobes in purple, pink, and green, joined by a gold membrane and central Hostcore node.</desc>
+<defs><filter id="g"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<g fill="#070709" stroke="#F2C230" stroke-width="9" stroke-linejoin="round" filter="url(#g)">
+<path d="M256 42 C177 42 135 111 158 178 C177 231 220 250 256 256 C292 250 335 231 354 178 C377 111 335 42 256 42Z" fill="#3F1E73" stroke="#F2C230"/>
+<path d="M105 207 C42 244 49 333 103 375 C145 408 199 396 231 365 C256 339 264 296 256 256 C224 216 165 180 105 207Z" fill="#6E1243" stroke="#F2C230"/>
+<path d="M407 207 C470 244 463 333 409 375 C367 408 313 396 281 365 C256 339 248 296 256 256 C288 216 347 180 407 207Z" fill="#1C5E25" stroke="#F2C230"/>
+</g>
+<g fill="none" stroke="#F2C230" stroke-width="7" stroke-linecap="round"><path d="M256 256 L256 22 M256 256 L70 408 M256 256 L442 408"/></g>
+<circle cx="256" cy="256" r="35" fill="#F2C230" stroke="#FFE08A" stroke-width="8"/>
+<circle cx="256" cy="256" r="13" fill="#1A1404"/>
+</svg>
