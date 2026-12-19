@@ -45,6 +45,7 @@ import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.AdapterView;
 import android.widget.BaseAdapter;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.GridView;
@@ -65,19 +66,26 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * SymbioteOS launcher: a Linux-desktop style home screen in the SymbioteOS Orchid look.
- * Top bar (workspaces, clock, VPN and battery), a desktop of pinned icons per workspace,
+ * SymbioteOS launcher: a Linux-desktop style home screen in the SymbioteOS brand look
+ * (dark base, three vaults, gold Hostcore). Top bar (vaults, clock, VPN and battery),
+ * a desktop of pinned icons per vault,
  * and a taskbar with a Symbiote start menu (search + all apps) and pinned apps.
  * The launcher has no INTERNET permission and keeps everything on the phone.
  */
 public class MainActivity extends Activity {
 
-    // Orchid palette (same as the SymbioteOS Hyprland rice)
-    static final int BG0 = 0xff0f0918, BG = 0xff150c1d, INDIGO = 0xff1F1330, PLUM = 0xff3A0033,
-            WINE = 0xff5E0035, BERRY = 0xff85004F, MAGENTA = 0xffc41f80, PINK = 0xffff7ab8,
-            VIOLET = 0xffb98af0, RED = 0xffff3b5c, INK = 0xfff3e6f3, MUTED = 0xffb9a2bd;
+    // SymbioteOS brand system: dark foundation plus one colour per vault and gold for the Hostcore.
+    static final int VOID = 0xff070709, SURFACE = 0xff101014, RAISED = 0xff1A1A21, LINE = 0xff2A2A33,
+            SYMBIOTE = 0xff9D5CFF, PERSONAL = 0xffFF4FA0, MOBILE = 0xff5FE36B, GOLD = 0xffF2C230,
+            RED = 0xffff4d5e, INK = 0xfff2f2f5, MUTED = 0xff9a9aa8;
 
+    /** The three desktops are the three vaults, each with its own colour. */
     static final int WORKSPACES = 3;
+    static final String[] VAULT_NAMES = {"Symbiote", "Personal//Work", "Mobile"};
+    static final int[] VAULT_COLORS = {SYMBIOTE, PERSONAL, MOBILE};
+    static int vaultColor(int w) { return VAULT_COLORS[(w - 1) % VAULT_COLORS.length]; }
+    /** Labels and system text use a monospace face; body text the default sans. */
+    static final Typeface MONO = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD);
     static final String SVC = "svc:";
 
     /** SymbioteOS services: key, label, Android app package (if any), settings key for its address. */
@@ -106,6 +114,7 @@ public class MainActivity extends Activity {
     int workspace = 1;
     float dp;
 
+    FrameLayout frame;
     LinearLayout root, wsBar, dock, menuPanel;
     TextView vpnPill, battery, menuHint;
     GridView desktop;
@@ -195,7 +204,7 @@ public class MainActivity extends Activity {
     }
 
     void buildUi() {
-        FrameLayout frame = new FrameLayout(this);
+        frame = new FrameLayout(this);
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setFitsSystemWindows(true);
@@ -205,7 +214,7 @@ public class MainActivity extends Activity {
         LinearLayout top = new LinearLayout(this);
         top.setGravity(Gravity.CENTER_VERTICAL);
         top.setPadding(px(10), px(6), px(10), px(6));
-        top.setBackgroundColor(0xd91F1330);
+        top.setBackgroundColor(0xf2101014);
         wsBar = new LinearLayout(this);
         top.addView(wsBar, new LinearLayout.LayoutParams(0, -2, 1));
         TextClock clock = new TextClock(this);
@@ -213,14 +222,15 @@ public class MainActivity extends Activity {
         clock.setFormat24Hour("EEE MMM d  HH:mm");
         clock.setTextColor(INK);
         clock.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        clock.setTypeface(Typeface.DEFAULT_BOLD);
+        clock.setTypeface(MONO);
         clock.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { openClockApp(); }
         });
         top.addView(clock);
         LinearLayout right = new LinearLayout(this);
         right.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
-        vpnPill = text("VPN off", 12, INK, true);
+        vpnPill = text("VPN OFF", 11, INK, true);
+        vpnPill.setTypeface(MONO);
         vpnPill.setPadding(px(10), px(3), px(10), px(3));
         vpnPill.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
@@ -265,16 +275,17 @@ public class MainActivity extends Activity {
         // Start menu panel (hidden), sits above the taskbar
         menuPanel = new LinearLayout(this);
         menuPanel.setOrientation(LinearLayout.VERTICAL);
-        menuPanel.setBackground(round(0xf2150c1d, 14, MAGENTA));
+        menuPanel.setBackground(round(0xfa101014, 14, LINE));
         menuPanel.setPadding(px(10), px(10), px(10), px(10));
         menuPanel.setVisibility(View.GONE);
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
         TextView brand = text("Symbiote", 18, INK, true);
-        TextView os = text("OS", 18, PINK, true);
+        TextView os = text("OS", 18, GOLD, true);
         head.addView(brand);
         head.addView(os, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView gear = text("Settings", 13, VIOLET, true);
+        TextView gear = text("SETTINGS", 11, GOLD, true);
+        gear.setTypeface(MONO);
         gear.setPadding(px(8), px(6), px(8), px(6));
         gear.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { settingsDialog(); }
@@ -287,7 +298,7 @@ public class MainActivity extends Activity {
         search.setTextColor(INK);
         search.setSingleLine(true);
         search.setImeOptions(EditorInfo.IME_ACTION_GO);
-        search.setBackground(round(INDIGO, 10, PLUM));
+        search.setBackground(round(RAISED, 10, LINE));
         search.setPadding(px(12), px(8), px(12), px(8));
         search.addTextChangedListener(new TextWatcher() {
             public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
@@ -308,7 +319,7 @@ public class MainActivity extends Activity {
         menuPanel.addView(menuHint);
         menuList = new ListView(this);
         menuList.setDivider(null);
-        menuList.setSelector(new android.graphics.drawable.ColorDrawable(0x335E0035));
+        menuList.setSelector(new android.graphics.drawable.ColorDrawable(0x339D5CFF));
         menuAdapter = new MenuAdapter();
         menuList.setAdapter(menuAdapter);
         menuList.setOnItemClickListener(new AdapterView.OnItemClickListener() {
@@ -332,7 +343,7 @@ public class MainActivity extends Activity {
         // Taskbar: start button + pinned apps + settings
         LinearLayout bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setBackgroundColor(0xe61F1330);
+        bar.setBackgroundColor(0xf2101014);
         bar.setPadding(px(6), px(6), px(6), px(6));
         ImageView start = new ImageView(this);
         start.setImageDrawable(markDrawable(px(40)));
@@ -346,7 +357,7 @@ public class MainActivity extends Activity {
         });
         bar.addView(start, new LinearLayout.LayoutParams(px(48), px(48)));
         View sep = new View(this);
-        sep.setBackgroundColor(PLUM);
+        sep.setBackgroundColor(LINE);
         LinearLayout.LayoutParams sepl = new LinearLayout.LayoutParams(px(1), px(30));
         sepl.setMargins(px(6), 0, px(6), 0);
         bar.addView(sep, sepl);
@@ -359,6 +370,7 @@ public class MainActivity extends Activity {
         root.addView(bar, new LinearLayout.LayoutParams(-1, -2));
 
         setContentView(frame);
+        applyBackground();
     }
 
     // ---------------------------------------------------------------- apps
@@ -391,7 +403,7 @@ public class MainActivity extends Activity {
             e.label = s[1];
             e.service = s[0];
             e.symbiote = true;
-            e.icon = letterIcon(s[1].substring(0, 1), s[0].equals("immich") ? BERRY : s[0].equals("jellyfin") ? WINE : PLUM);
+            e.icon = letterIcon(s[1].substring(0, 1), SYMBIOTE);
             byKey.put(e.key, e);
         }
     }
@@ -432,9 +444,36 @@ public class MainActivity extends Activity {
             settingsDialog();
             return;
         }
+        if (!safeServiceUrl(url)) {
+            Toast.makeText(this, "The " + s[1] + " address isn't allowed any more. Set it again in Settings.", Toast.LENGTH_LONG).show();
+            settingsDialog();
+            return;
+        }
         Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+        i.addCategory(Intent.CATEGORY_BROWSABLE);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         startSafely(i);
+    }
+
+    /** A service address must be https, or plain http only inside the tailnet (100.64.0.0/10 or *.ts.net),
+     *  where the VPN already encrypts it. No user name or password in the address. */
+    static boolean safeServiceUrl(String url) {
+        Uri u;
+        try { u = Uri.parse(url); } catch (Exception e) { return false; }
+        String scheme = u.getScheme(), host = u.getHost();
+        if (scheme == null || host == null || host.length() == 0 || u.getUserInfo() != null) return false;
+        scheme = scheme.toLowerCase(Locale.ROOT);
+        host = host.toLowerCase(Locale.ROOT);
+        if (scheme.equals("https")) return true;
+        if (!scheme.equals("http")) return false;
+        if (host.endsWith(".ts.net")) return true;
+        String[] q = host.split("\\.");
+        if (q.length != 4) return false;
+        try {
+            int a = Integer.parseInt(q[0]), b = Integer.parseInt(q[1]);
+            for (String part : q) { int n = Integer.parseInt(part); if (n < 0 || n > 255) return false; }
+            return a == 100 && b >= 64 && b <= 127;
+        } catch (NumberFormatException e) { return false; }
     }
 
     boolean launchPackage(String pkg) {
@@ -527,9 +566,9 @@ public class MainActivity extends Activity {
         final List<String> labels = new ArrayList<String>();
         final List<Integer> ids = new ArrayList<Integer>();
         labels.add("Open"); ids.add(1);
-        labels.add(here.contains(e.key) ? "Remove from desktop" : "Pin to desktop " + workspace); ids.add(2);
+        labels.add(here.contains(e.key) ? "Remove from " + VAULT_NAMES[workspace - 1] : "Pin to " + VAULT_NAMES[workspace - 1]); ids.add(2);
         labels.add(dockList.contains(e.key) ? "Remove from taskbar" : "Add to taskbar"); ids.add(3);
-        for (int w = 1; w <= WORKSPACES; w++) if (w != workspace) { labels.add("Move to desktop " + w); ids.add(10 + w); }
+        for (int w = 1; w <= WORKSPACES; w++) if (w != workspace) { labels.add("Move to " + VAULT_NAMES[w - 1]); ids.add(10 + w); }
         if (e.component != null) {
             labels.add("App info"); ids.add(4);
             labels.add("Uninstall"); ids.add(5);
@@ -555,6 +594,15 @@ public class MainActivity extends Activity {
                 .show();
     }
 
+    /** Dark mode by default: a plain Void background with a soft glow in the current vault's colour.
+     *  Settings can show the phone's own wallpaper instead. */
+    void applyBackground() {
+        if (prefs.getBoolean("wallpaper", false)) { frame.setBackground(null); return; }
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{(vaultColor(workspace) & 0x00ffffff) | 0x22000000, VOID, VOID});
+        frame.setBackground(g);
+    }
+
     // ---------------------------------------------------------------- refresh
 
     void refreshAll() {
@@ -562,10 +610,17 @@ public class MainActivity extends Activity {
         wsBar.removeAllViews();
         for (int w = 1; w <= WORKSPACES; w++) {
             final int n = w;
-            TextView t = text(String.valueOf(w), 13, w == workspace ? INK : MUTED, w == workspace);
+            boolean here = w == workspace;
+            int vc = vaultColor(w);
+            // The vault you're in shows its name; the others show a dot in their colour.
+            TextView t = text(here ? VAULT_NAMES[w - 1].toUpperCase(Locale.ROOT) : "\u25CF", here ? 10 : 11, here ? VOID : vc, true);
+            t.setTypeface(MONO);
+            t.setSingleLine(true);
             t.setGravity(Gravity.CENTER);
-            t.setBackground(w == workspace ? round(MAGENTA, 9, 0) : round(0x00000000, 9, PLUM));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px(26), px(22));
+            t.setContentDescription(VAULT_NAMES[w - 1] + " vault");
+            t.setPadding(px(here ? 8 : 0), 0, px(here ? 8 : 0), 0);
+            t.setBackground(here ? round(vc, 9, 0) : round(0x00000000, 9, LINE));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(here ? -2 : px(22), px(22));
             lp.rightMargin = px(5);
             t.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) { setWorkspace(n); }
@@ -594,6 +649,7 @@ public class MainActivity extends Activity {
             dock.addView(iv, new LinearLayout.LayoutParams(px(46), px(46)));
         }
         if (isMenuOpen()) fillMenu();
+        if (frame != null) applyBackground();
         showVpn();
     }
 
@@ -650,9 +706,10 @@ public class MainActivity extends Activity {
                 if (c != null && c.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) { on = true; break; }
             }
         } catch (Exception e) { }
-        vpnPill.setText(on ? "VPN on" : "VPN off");
-        vpnPill.setTextColor(on ? BG0 : INK);
-        vpnPill.setBackground(on ? round(VIOLET, 11, 0) : round(PLUM, 11, RED));
+        // Gold is the Hostcore membrane: lit when the phone is inside the private network.
+        vpnPill.setText(on ? "VPN ON" : "VPN OFF");
+        vpnPill.setTextColor(on ? VOID : MUTED);
+        vpnPill.setBackground(on ? round(GOLD, 11, 0) : round(RAISED, 11, LINE));
     }
 
     void showBattery(Intent i) {
@@ -694,13 +751,19 @@ public class MainActivity extends Activity {
             fields[k] = f;
             box.addView(f);
         }
-        TextView home = text("Make SymbioteOS my home screen", 14, PINK, true);
+        final CheckBox wallBox = new CheckBox(this);
+        wallBox.setText("Show my phone wallpaper (off: plain dark background)");
+        wallBox.setTextColor(INK);
+        wallBox.setChecked(prefs.getBoolean("wallpaper", false));
+        wallBox.setPadding(0, px(14), 0, px(4));
+        box.addView(wallBox);
+        TextView home = text("Make SymbioteOS my home screen", 14, GOLD, true);
         home.setPadding(0, px(18), 0, px(6));
         home.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { startSafely(new Intent(Settings.ACTION_HOME_SETTINGS)); }
         });
         box.addView(home);
-        TextView wall = text("Change wallpaper", 14, PINK, true);
+        TextView wall = text("Change wallpaper", 14, GOLD, true);
         wall.setPadding(0, px(6), 0, px(6));
         wall.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
@@ -720,12 +783,15 @@ public class MainActivity extends Activity {
                         for (int k = 0; k < SERVICES.length; k++) {
                             String v = fields[k].getText().toString().trim();
                             if (v.length() > 0 && !v.matches("(?i)^https?://[^\\s]+$")) {
-                                if (v.matches("^[^\\s/:]+(:\\d+)?(/.*)?$")) v = "http://" + v; else { bad = true; continue; }
+                                if (v.matches("^[^\\s/:@]+(:\\d+)?(/.*)?$")) v = "http://" + v; else { bad = true; continue; }
                             }
+                            if (v.length() > 0 && !safeServiceUrl(v)) { bad = true; continue; }
                             ed.putString(SERVICES[k][3], v);
                         }
+                        ed.putBoolean("wallpaper", wallBox.isChecked());
                         ed.apply();
-                        if (bad) Toast.makeText(MainActivity.this, "One address wasn't a web address, so it wasn't saved.", Toast.LENGTH_LONG).show();
+                        applyBackground();
+                        if (bad) Toast.makeText(MainActivity.this, "One address wasn't saved. Use https, or http only for a tailnet address (100.x or .ts.net), with no name or password in it.", Toast.LENGTH_LONG).show();
                     }
                 })
                 .create();
@@ -739,14 +805,14 @@ public class MainActivity extends Activity {
         Bitmap b = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(b);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setColor(color);
+        p.setColor(RAISED);
         c.drawRoundRect(new RectF(0, 0, s, s), s * 0.28f, s * 0.28f, p);
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(px(1.5f));
-        p.setColor(MAGENTA);
+        p.setColor(color);
         c.drawRoundRect(new RectF(px(1), px(1), s - px(1), s - px(1)), s * 0.27f, s * 0.27f, p);
         p.setStyle(Paint.Style.FILL);
-        p.setColor(INK);
+        p.setColor(color);
         p.setTextSize(s * 0.48f);
         p.setTypeface(Typeface.DEFAULT_BOLD);
         p.setTextAlign(Paint.Align.CENTER);
@@ -758,7 +824,7 @@ public class MainActivity extends Activity {
     /** The start button: the app's own icon. */
     Drawable markDrawable(int size) {
         try { return getPackageManager().getApplicationIcon(getPackageName()); }
-        catch (Exception e) { return letterIcon("S", WINE); }
+        catch (Exception e) { return letterIcon("S", GOLD); }
     }
 
     // ---------------------------------------------------------------- adapters
@@ -806,7 +872,8 @@ public class MainActivity extends Activity {
         public View getView(int i, View v, ViewGroup parent) {
             Object o = menuRows.get(i);
             if (!(o instanceof Entry)) {
-                TextView h = v instanceof TextView ? (TextView) v : text("", 12, PINK, true);
+                TextView h = v instanceof TextView ? (TextView) v : text("", 11, GOLD, true);
+                h.setTypeface(MONO);
                 h.setText(((String) o).toUpperCase(Locale.ROOT));
                 h.setPadding(px(4), px(10), px(4), px(4));
                 return h;
