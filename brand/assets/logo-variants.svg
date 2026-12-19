@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="t d">
+<title id="t">SymbioteOS logo variants</title><desc id="d">Full-color three-lobed cell, gold monochrome mark, and isolated vault badges for Symbiote, Personal//Work, and the Mobile vault.</desc>
+<rect width="1200" height="760" rx="28" fill="#070709"/>
+<defs><g id="cell" stroke-linejoin="round" stroke-width="12">
+<path d="M600 90 C485 90 423 190 455 292 C480 365 545 405 600 420 C655 405 720 365 745 292 C777 190 715 90 600 90Z" fill="var(--p,#9D5CFF)" stroke="#F2C230"/>
+<path d="M378 330 C286 375 300 500 382 555 C445 598 520 575 562 528 C595 490 610 445 600 420 C548 365 465 298 378 330Z" fill="var(--l,#FF4FA0)" stroke="#F2C230"/>
+<path d="M822 330 C914 375 900 500 818 555 C755 598 680 575 638 528 C605 490 590 445 600 420 C652 365 735 298 822 330Z" fill="var(--r,#5FE36B)" stroke="#F2C230"/>
+<circle cx="600" cy="420" r="34" fill="#F2C230" stroke="#FFE08A"/>
+<path d="M600 90 Q600 52 638 44 M378 555 Q345 588 320 570 M822 555 Q855 588 880 570" fill="none" stroke-width="10" stroke-linecap="round"/>
+</g></defs>
+<g transform="translate(-350,-12) scale(.72)"><use href="#cell"/></g>
+<text x="440" y="100" fill="#F3EFF8" font-family="Inter,Arial" font-size="28">Full color</text>
+<g transform="translate(260,-12) scale(.72)" style="--p:#F2C230;--l:#F2C230;--r:#F2C230"><use href="#cell"/></g>
+<text x="930" y="100" fill="#F3EFF8" font-family="Inter,Arial" font-size="28">Gold mono</text>
+<g transform="translate(0,400) scale(.36)" style="--p:#9D5CFF;--l:#130A22;--r:#130A22"><use href="#cell"/></g>
+<g transform="translate(400,400) scale(.36)" style="--p:#130A22;--l:#FF4FA0;--r:#130A22"><use href="#cell"/></g>
+<g transform="translate(800,400) scale(.36)" style="--p:#130A22;--l:#130A22;--r:#5FE36B"><use href="#cell"/></g>
+<g font-family="Inter,Arial" font-size="24" text-anchor="middle"><text x="215" y="715" fill="#CDAEFF">Symbiote</text><text x="600" y="715" fill="#FFA8CF">Personal//Work</text><text x="985" y="715" fill="#B4F5B8">Mobile vault</text></g>
+</svg>
