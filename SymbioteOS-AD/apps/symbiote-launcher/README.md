@@ -6,25 +6,22 @@ tags: [apps, android, launcher]
 
 # ToxinOS Launcher (Android)
 
-The home screen for Toxin, the phone. Toxin is the portable side of the Personal//Work account, so the launcher carries only the **Mobile** and **Personal//Work** vaults; the Symbiote (server) vault stays off the phone. Linux-desktop style, in the SymbioteOS brand look: dark mode, one colour per vault and gold for the Hostcore. Native Android (Java, no WebView), minSdk 23, package `os.symbiote.launcher`, shown as **ToxinOS**. Version 0.3, 2026-12-19.
+The home screen for Toxin, the phone. Toxin is the portable side of the Personal//Work account, so the launcher carries only the **Mobile** and **Personal//Work** vaults; the Symbiote (server) vault stays off the phone. It follows the ToxinOS concept: a home page and, one swipe left, a dashboard. SymbioteOS brand look in dark mode. Native Android (Java, no WebView), minSdk 23, package `os.symbiote.launcher`, shown as **ToxinOS**. Version 0.4, 2026-12-19.
 
 ## What it does
 
-- **Top bar** (like Waybar): the two vaults on the left (Mobile in green, Personal//Work in pink; the one you're in shows its name), day, date and time in the middle (tap opens the clock app), a **VPN on/off** pill and battery on the right. The pill turns gold (the Hostcore membrane) when any VPN, such as Tailscale, is up; tapping it opens Tailscale, or Android's VPN settings if Tailscale isn't installed.
-- **Desktop:** icons pinned to each vault, on a dark Void background with a faint glow in the vault's colour (or the phone's own wallpaper, if you turn that on in Settings). Tap to open, long-press for Open, Remove, Add to taskbar, Move to another vault, App info and Uninstall.
-- **Taskbar:** the Symbiote start button, then pinned apps (scrolls sideways). Long-press the start button for Settings.
-- **Start menu:** search box (Enter opens the first match), a **Toxin** section first, then all apps A to Z. Back or Home closes it.
-- **Toxin section:** the Toxin apps (`me.toxin.*`), Obsidian, Tailscale, Proton apps and Syncthing when they're installed.
-- **No server shortcuts:** the Photos, Media and Local AI shortcuts from 0.2 are gone, because they belong to the Symbiote vault. Their own apps, if installed, are still in the app list.
-- **First run** puts the installed Toxin apps in the Mobile vault and the phone, messages, browser and camera apps on the taskbar.
-- **Settings:** "Show my phone wallpaper" (off by default), "Make ToxinOS my home screen" and "Change wallpaper".
+- **Home page:** vault chips (Mobile in green, Personal//Work in pink; the one you're in shows its name), a gold VPN pill and battery at the top. A big clock (tap for alarms), the date and a greeting in the vault's colour. A search bar that opens the app drawer. Two widgets: next alarm and free storage. Then the apps pinned to the current vault, on dark plates, and a dock: the ToxinOS button (tap for all apps, long-press for settings) followed by your dock apps.
+- **Dashboard (swipe left):** Tailnet card (gold when a VPN is up; tap opens Tailscale, or Android's VPN settings), battery and free storage with meters, next alarm, the current vault (tap to switch), quick capture (Note opens the Toxin app, Photo, Voice, Alarm, Search) and a row of Toxin apps. Swipe right, press Back or Home to return.
+- **App drawer:** search box (Enter opens the first match), a **Toxin** section first (Toxin apps `me.toxin.*`, Obsidian, Tailscale, Proton apps and Syncthing when installed), then all apps A to Z. Long-press any app to pin it to the current vault, move it to the other vault, add it to the dock, or open App info / Uninstall.
+- **No server shortcuts:** server services and admin pages belong to the Symbiote vault and are not on the phone.
+- **First run** puts the installed Toxin apps in the Mobile vault and the phone, messages, browser and camera apps in the dock.
+- **Settings:** "Show my phone wallpaper" (off by default: a dark Void background with a faint glow in the vault's colour), "Make ToxinOS my home screen" and "Change wallpaper".
 
 ## Privacy and limits
 
 - Permissions: `ACCESS_NETWORK_STATE` only, to show whether a VPN is up. No `INTERNET`: the launcher never goes online itself.
-- Service addresses must be `https`, or plain `http` only inside the tailnet (`100.64.0.0/10` or a `*.ts.net` name), where the VPN already encrypts the traffic. Addresses with a user name or password in them are refused. Short MagicDNS names need the full `*.ts.net` form.
 - It links only to the approved phone services. Nothing on it reaches admin interfaces (SSH, server consoles), per the Master doc.
-- Not yet: widgets, notification badges, folders, drag and drop to arrange icons, a recent-apps taskbar (needs usage access).
+- Not yet: notification badges, folders, drag and drop to arrange icons, Toxin tasks and calendar on the widgets (they would need Toxin to share its data with the launcher).
 
 ## Brand
 
