@@ -1,25 +1,25 @@
 # SymbioteOS Brand Kit
 
-> One host. One bonded phone. Tendrils reaching everywhere. One cloud dashboard. A gold membrane protecting the vaults.
+> One host. One bonded phone. Tendrils reaching everywhere. One cloud dashboard. A gold membrane protecting three vaults.
 
-This document is the canonical text reference for the SymbioteOS visual identity. It is designed for dark interfaces and privacy-conscious public documentation.
+This is the canonical public-facing visual identity reference. It preserves the original brand architecture while avoiding personal identifiers and private-only labels in public materials.
 
 ## Ecosystem
 
 | Part | Name | Role |
 |---|---|---|
 | Central host | **Hostcore** | The computer where the system, services, vaults, and backups live. |
-| Bonded phone | **Graft** | The mobile device; it reaches only approved services and never the administration surface. |
-| Private network | **Tendrils** | Private links connecting Hostcore and approved devices. |
-| Dashboard | **Symbiote Cloud** | The unified view of the ecosystem and its services. |
-| Security boundary | **Membrane** | The gold boundary separating vaults and signaling controlled crossings. |
+| Bonded phone | **Graft** | The mobile device. It bonds to Hostcore and reaches only approved services, never the admin side. |
+| Private network | **Tendrils** | Private links connecting Hostcore to approved devices. |
+| Dashboard | **Symbiote Cloud** | The face of Hostcore: one dashboard for services and the state of each vault, reached over Tendrils. |
+| Security boundary | **Membrane** | The gold guardrail separating the three vaults and controlling authorized crossings. |
 
 ## Three vault identities
 
-Each vault has a distinct bright color and three darker supporting tones. The color identifies the workspace, not the sensitivity of its contents.
+Each vault has one bright color plus three darker steps, ending in a black variant for backgrounds. The public brand kit uses a descriptive label for the green vault rather than exposing its private internal name.
 
 ### Symbiote
-Primary system, code, applications, and infrastructure.
+The main vault: system, code, apps, and infrastructure.
 
 - Bright: `#9D5CFF`
 - Soft: `#CDAEFF`
@@ -27,15 +27,15 @@ Primary system, code, applications, and infrastructure.
 - Black: `#130A22`
 
 ### Personal//Work
-Private personal, creative, and professional workspace.
+The creative and personal workspace: private projects, publishing, and brand work.
 
 - Bright: `#FF4FA0`
 - Soft: `#FFA8CF`
 - Deep: `#6E1243`
 - Black: `#1C0812`
 
-### Graft
-The phone and mobile-facing workspace.
+### Mobile vault
+The green vault identity for the phone-facing workspace. **Graft is the phone/device name, not the name of this vault.**
 
 - Bright: `#5FE36B`
 - Soft: `#B4F5B8`
@@ -44,8 +44,8 @@ The phone and mobile-facing workspace.
 
 ## Shared palette
 
-### Membrane and Hostcore
-Gold is reserved for security boundaries, Hostcore, and warnings about crossing vault boundaries. It is not a decorative accent.
+### Membrane gold and Hostcore
+Gold belongs only to the membrane, the host core, and warnings about crossing between vaults. It is never decorative.
 
 - Bright: `#F2C230`
 - Soft: `#FFE08A`
@@ -53,40 +53,52 @@ Gold is reserved for security boundaries, Hostcore, and warnings about crossing 
 - Black: `#1A1404`
 
 ### Void
-The shared dark foundation.
+The shared dark base under every vault.
 
-- Base: `#070709`
-- Raised: `#101014`
-- Surface: `#1A1A21`
-- Elevated: `#2A2A33`
+- Void: `#070709`
+- Surface: `#101014`
+- Raised: `#1A1A21`
+- Line: `#2A2A33`
 
-## Typography
+## Typography and spacing
 
-- **Syne 800** — titles, names, and high-level labels.
-- **Inter 400** — body text, descriptions, and reading.
-- **JetBrains Mono** — code, technical values, status lines, and system output.
+- **Syne 800** — names, titles, and headlines.
+- **Inter 400** — body text and reading.
+- **JetBrains Mono** — code and status lines.
+- **8px spacing grid** — use multiples of 8px for layout rhythm, with smaller 4px optical adjustments only when needed.
 
-## Logo direction
+All three typefaces are available through Google Fonts.
 
-The core mark is a biological cell divided into three lobes, one for each vault. Gold membranes meet at a central Hostcore node. Tendrils extend outward to represent private connectivity. Each vault can be emphasized independently while the other lobes remain in their dark variants.
+## Logo system
 
-Use the full-color mark on dark backgrounds where all three identities need to be visible. Use a single-color gold mark for restrained security or Hostcore contexts. Do not imitate or reference third-party comic-book character designs, emblems, eye shapes, or lettering.
+The primary mark is one biological cell split into three lobes, one per vault. Gold walls meet at the central Hostcore node; one tendril reaches outward from each lobe to the network.
+
+Required variants:
+- Full color: all three lobes illuminated.
+- Gold monochrome: Hostcore, security, or restrained single-color use.
+- Vault badge: one lobe illuminated while the other two use their black variants.
+- Wordmarks: **SymbioteOS** and **Symbiote Cloud**.
+
+Use the full-color mark on dark backgrounds when all three vault identities need to be visible. Do not imitate third-party comic-book character designs, emblems, eye shapes, or lettering.
 
 ## Interface rules
 
-1. Start screens on Void black; use a vault's own black variant for its workspace background.
-2. Use each vault's bright color for its active identity, selected navigation, and key actions.
+1. Every screen starts on Void black; each vault uses its own black variant as its workspace background.
+2. Use a vault's bright color for its active identity, selected navigation, and key actions.
 3. Use gold only for Hostcore, Membrane boundaries, and cross-vault warnings.
-4. Keep vault boundaries visually explicit. Do not imply that an agent or service can cross a boundary without authorization.
-5. Maintain readable contrast, visible focus states, and non-color status labels.
-6. Use consistent spacing, component geometry, and icon stroke weights across desktop, mobile, and cloud interfaces.
+4. Show the Membrane between vaults. Agents and services must not appear to cross boundaries without explicit authorization.
+5. Symbiote Cloud may show the state of all vaults, but dashboard visibility does not imply cross-vault access.
+6. Graft is represented as a bonded device with approved-only reach, not as a fourth vault.
+7. Maintain readable contrast, visible focus states, and status labels that do not rely on color alone.
+8. Keep component geometry, spacing, and icon stroke weights consistent across desktop, mobile, and cloud interfaces.
 
 ## Privacy and naming
 
-- **Personal//Work** is the canonical public-facing name for the pink vault.
-- Do not place personal names, handles, email addresses, or other identifying details in public brand assets, screenshots, sample data, or documentation.
+- **Personal//Work** is the canonical public-facing name for the pink vault. Do not use the previous name in public brand assets or documentation.
+- **Graft** is the public-facing name for the bonded phone/device.
+- Use **Mobile vault** as the public-facing label for the green vault.
+- Do not put personal names, handles, email addresses, account identifiers, or identifying sample data in public assets, screenshots, or docs.
 - Use synthetic names and clearly fictional status values in examples.
-- Keep private account identifiers and internal labels out of public-facing screenshots and marketing materials.
 
 ## CSS tokens
 
@@ -102,10 +114,10 @@ Use the full-color mark on dark backgrounds where all three identities need to b
   --personal-work-deep: #6E1243;
   --personal-work-black: #1C0812;
 
-  --graft-bright: #5FE36B;
-  --graft-soft: #B4F5B8;
-  --graft-deep: #1C5E25;
-  --graft-black: #08170A;
+  --mobile-bright: #5FE36B;
+  --mobile-soft: #B4F5B8;
+  --mobile-deep: #1C5E25;
+  --mobile-black: #08170A;
 
   --membrane-bright: #F2C230;
   --membrane-soft: #FFE08A;
@@ -113,8 +125,12 @@ Use the full-color mark on dark backgrounds where all three identities need to b
   --membrane-black: #1A1404;
 
   --void: #070709;
-  --void-raised: #101014;
-  --void-surface: #1A1A21;
-  --void-elevated: #2A2A33;
+  --void-surface: #101014;
+  --void-raised: #1A1A21;
+  --void-line: #2A2A33;
+  --ink: #F3EFF8;
+  --muted: #A9A3B5;
 }
 ```
+
+SymbioteOS brand kit · public reference · dark mode.
