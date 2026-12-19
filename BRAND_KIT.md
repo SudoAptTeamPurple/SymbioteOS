@@ -134,3 +134,12 @@ Use the full-color mark on dark backgrounds when all three vault identities need
 ```
 
 SymbioteOS brand kit · public reference · dark mode.
+
+
+## Refreshed emblem direction
+
+The primary mark is now a tri-vault Hostcore emblem: three organic-mechanical chambers surround one central gold Hostcore node inside a gold Membrane ring. Purple is Symbiote, pink is Personal//Work, and green is the Mobile vault. Gold represents Hostcore and the security boundary, never a fourth vault.
+
+Use restrained gradients and internal vein details to create depth while keeping the outer silhouette clear. The standalone emblem is the preferred compact mark; use the wordmark lockup when the full product name is needed. Small-size assets intentionally simplify detail. Avoid busy backgrounds and excessive glow in interface contexts.
+
+The refreshed primary mark, logo variants, app icon, favicon, ecosystem map, and desktop/mobile wallpapers are maintained as editable SVG assets in this repository.
