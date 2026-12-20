@@ -94,7 +94,7 @@ public class MainActivity extends Activity {
 
     static final int VAULTS = 2, PAGES = 3;
     static final String[] VAULT_NAMES = {"Mobile", "Personal//Work"};
-    /** Each vault: bright, deep and black variant, from the brand kit (Toxin green, Girl.UnInterrupted pink). */
+    /** Each vault: bright, deep and black variant, from the brand kit (Toxin green, Personal//Work pink). */
     static final int[] VAULT_COLORS = {MOBILE, PERSONAL};
     static final int[] VAULT_DEEP = {0xff1C5E25, 0xff6E1243};
     static final int[] VAULT_BLACK = {0xff08170A, 0xff1C0812};
