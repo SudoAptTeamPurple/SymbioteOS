@@ -45,6 +45,12 @@ import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.AdapterView;
 import android.widget.BaseAdapter;
+import android.webkit.ValueCallback;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.FrameLayout;
@@ -71,7 +77,9 @@ import java.util.Locale;
  * ToxinOS launcher: the home screen for Toxin, the phone side of the Personal//Work account.
  * Three slides, swiped left to right: a home screen (big clock, two small widgets, the vault's apps
  * and a dock), a dashboard of cards (tailnet, battery, storage, next alarm, vault, quick capture,
- * Toxin apps) and an apps slide (search, Toxin apps first, then every app A to Z).
+ * Toxin apps) and Nucleus, the pocket version of Symbiote Nucleus for the Personal//Work vault
+ * (Notes, Missions, Capture, Schedule, Settings), bundled as local web files in a WebView.
+ * The app list opens over the slides from the dock or the search bar.
  * Styled to the SymbioteOS brand kit: dark first, each vault on its own black variant, gold only
  * for the membrane (the private network) and warnings.
  * Only the Mobile and Personal//Work vaults live here; the Symbiote (server) vault stays off the phone.
@@ -98,7 +106,7 @@ public class MainActivity extends Activity {
     static final Typeface MONO = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD);
     static final Typeface LIGHT = Typeface.create("sans-serif-light", Typeface.NORMAL);
 
-    /** Apps that belong to Toxin and are listed under "Toxin" on the apps slide and the dashboard. */
+    /** Apps that belong to Toxin and are listed under "Toxin" in the app list and on the dashboard. */
     static final String[] TOXIN_PACKAGES = {"me.toxin.", "md.obsidian", "com.tailscale.ipn",
             "me.proton.android.mail", "ch.protonmail.android",
             "me.proton.android.drive", "me.proton.android.calendar", "com.protonvpn.android",
@@ -120,8 +128,16 @@ public class MainActivity extends Activity {
     FrameLayout frame;
     Pager pager;
     LinearLayout home, wsBar, dock, toxinRow;
-    View dash, appsPage;
-    TextView vpnPill, battery, greet, alarmSmall, storageSmall, emptyHint, dashOs, appsOs;
+    FrameLayout drawer;
+    View dash;
+    LinearLayout nucleusPage;
+    WebView nucleus;
+    boolean nucleusLoaded;
+    ValueCallback<Uri[]> fileCallback;
+    String pendingSaveContent;
+    static final int REQ_FILES = 41, REQ_SAVE = 42;
+    static final String POCKET = "file:///android_asset/pocket/index.html";
+    TextView vpnPill, battery, greet, alarmSmall, storageSmall, emptyHint, dashOs;
     TextView dVpn, dVpnSub, dBat, dSto, dAlarm, dVault;
     View dBatFill, dStoFill;
     /** One row of page dots on each slide. */
@@ -203,11 +219,13 @@ public class MainActivity extends Activity {
     /** Pressing Home while on the launcher goes back to the home slide. */
     @Override protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
-        hideKeyboard();
+        closeDrawer();
         setPage(0, true);
     }
 
-    @Override public void onBackPressed() { if (page != 0) setPage(0, true); }
+    @Override public void onBackPressed() {
+        if (isDrawerOpen()) closeDrawer(); else if (page != 0) setPage(0, true);
+    }
 
     // ---------------------------------------------------------------- helpers
 
@@ -262,11 +280,13 @@ public class MainActivity extends Activity {
         pager = new Pager(this);
         home = buildHome();
         dash = buildDash();
-        appsPage = buildApps();
+        nucleusPage = buildNucleus();
         pager.addView(home, new FrameLayout.LayoutParams(-1, -1));
         pager.addView(dash, new FrameLayout.LayoutParams(-1, -1));
-        pager.addView(appsPage, new FrameLayout.LayoutParams(-1, -1));
+        pager.addView(nucleusPage, new FrameLayout.LayoutParams(-1, -1));
         frame.addView(pager, new FrameLayout.LayoutParams(-1, -1));
+        drawer = buildDrawer();
+        frame.addView(drawer, new FrameLayout.LayoutParams(-1, -1));
         setContentView(frame);
         applyBackground();
     }
@@ -317,7 +337,7 @@ public class MainActivity extends Activity {
         greet.setPadding(0, px(6), 0, 0);
         h.addView(greet);
 
-        // Search bar: goes to the apps slide with the keyboard up
+        // Search bar: opens the app list with the keyboard up
         TextView sb = text("Search apps", 15, MUTED, false);
         sb.setPadding(px(16), px(12), px(16), px(12));
         sb.setBackground(round(RAISED, 14, LINE));
@@ -411,7 +431,7 @@ public class MainActivity extends Activity {
         box.addView(value);
     }
 
-    static final String[] PAGE_NAMES = {"Home", "Dashboard", "Apps"};
+    static final String[] PAGE_NAMES = {"Home", "Dashboard", "Nucleus"};
 
     /** Page dots. Each dot sits in a 32dp tap target (0.4's 7dp dots were too small to hit). */
     LinearLayout dotsRow() {
@@ -495,7 +515,7 @@ public class MainActivity extends Activity {
         LinearLayout qc = card(d, "QUICK CAPTURE", true);
         LinearLayout chips = new LinearLayout(this);
         chips.setPadding(0, px(6), 0, 0);
-        chip(chips, "Note", new Runnable() { public void run() { openToxinNotes(); } });
+        chip(chips, "Note", new Runnable() { public void run() { nucleusTab("capture"); } });
         chip(chips, "Photo", new Runnable() { public void run() { startSafely(new Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } });
         chip(chips, "Voice", new Runnable() { public void run() { startSafely(new Intent(MediaStore.Audio.Media.RECORD_SOUND_ACTION).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } });
         chip(chips, "Alarm", new Runnable() { public void run() { openClockApp(); } });
@@ -580,8 +600,108 @@ public class MainActivity extends Activity {
         row.addView(c, l);
     }
 
-    /** The third slide: every app, Toxin apps first, with a search box. */
-    LinearLayout buildApps() {
+    /** The third slide: Nucleus Pocket, the phone side of Symbiote Nucleus, loaded on first visit. */
+    LinearLayout buildNucleus() {
+        LinearLayout p = vbox();
+        nucleus = new WebView(this);
+        nucleus.setBackgroundColor(VAULT_BLACK[1]);
+        WebSettings ws = nucleus.getSettings();
+        ws.setJavaScriptEnabled(true);
+        ws.setDomStorageEnabled(true);           // Pocket keeps its notes, missions and schedule here
+        ws.setAllowFileAccess(true);             // only to read the bundled pages under android_asset
+        ws.setAllowContentAccess(false);
+        ws.setAllowFileAccessFromFileURLs(false);
+        ws.setAllowUniversalAccessFromFileURLs(false);
+        ws.setGeolocationEnabled(false);
+        ws.setSaveFormData(false);
+        ws.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        nucleus.addJavascriptInterface(new PocketBridge(), "ToxinPocket");
+        nucleus.setWebViewClient(new WebViewClient() {
+            // Nucleus never leaves its bundled pages: links out are refused, not opened.
+            @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return !isPocketUrl(url); }
+        });
+        nucleus.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
+                if (fileCallback != null) fileCallback.onReceiveValue(null);
+                fileCallback = cb;
+                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("*/*");
+                i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
+                try { startActivityForResult(i, REQ_FILES); }
+                catch (ActivityNotFoundException e) { fileCallback = null; return false; }
+                return true;
+            }
+        });
+        p.addView(nucleus, lp(-1, 0, 1));
+        p.addView(dotsRow(), lp(-1, -2, 0));
+        return p;
+    }
+
+    static boolean isPocketUrl(String url) { return url != null && url.startsWith("file:///android_asset/pocket/"); }
+
+    /** What Nucleus's page may ask of Android: only to save a file it made, to a place the user picks. */
+    class PocketBridge {
+        @JavascriptInterface public void save(final String filename, final String content, final String mime) {
+            ui.post(new Runnable() {
+                @Override public void run() {
+                    pendingSaveContent = content;
+                    Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType(mime == null || mime.length() == 0 ? "application/octet-stream" : mime);
+                    i.putExtra(Intent.EXTRA_TITLE, filename.replaceAll("[\\\\/:*?\"<>|]", "_"));
+                    try { startActivityForResult(i, REQ_SAVE); }
+                    catch (ActivityNotFoundException e) {
+                        pendingSaveContent = null;
+                        Toast.makeText(MainActivity.this, "Nothing on this phone can save files.", Toast.LENGTH_SHORT).show();
+                    }
+                }
+            });
+        }
+    }
+
+    @Override protected void onActivityResult(int req, int result, Intent data) {
+        super.onActivityResult(req, result, data);
+        if (req == REQ_FILES) {
+            if (fileCallback == null) return;
+            Uri[] picked = null;
+            if (result == RESULT_OK && data != null) {
+                if (data.getClipData() != null) {
+                    picked = new Uri[data.getClipData().getItemCount()];
+                    for (int k = 0; k < picked.length; k++) picked[k] = data.getClipData().getItemAt(k).getUri();
+                } else if (data.getData() != null) picked = new Uri[]{data.getData()};
+            }
+            fileCallback.onReceiveValue(picked);
+            fileCallback = null;
+        } else if (req == REQ_SAVE) {
+            String content = pendingSaveContent;
+            pendingSaveContent = null;
+            if (result != RESULT_OK || data == null || data.getData() == null || content == null) return;
+            java.io.OutputStream out = null;
+            try {
+                out = getContentResolver().openOutputStream(data.getData());
+                out.write(content.getBytes("UTF-8"));
+                Toast.makeText(this, "Saved.", Toast.LENGTH_SHORT).show();
+            } catch (Exception e) {
+                Toast.makeText(this, "That didn't save.", Toast.LENGTH_SHORT).show();
+            } finally {
+                if (out != null) try { out.close(); } catch (Exception e) { }
+            }
+        }
+    }
+
+    void loadNucleus() {
+        if (nucleusLoaded) return;
+        nucleusLoaded = true;
+        nucleus.loadUrl(POCKET);
+    }
+
+    /** The app list, over the slides: every app, Toxin apps first, with a search box. */
+    FrameLayout buildDrawer() {
+        FrameLayout f = new FrameLayout(this);
+        f.setBackgroundColor(alpha(VOID, 0xf5));
+        f.setVisibility(View.GONE);
+        f.setClickable(true);
         LinearLayout p = vbox();
         p.setPadding(px(16), px(12), px(16), px(8));
         LinearLayout head = new LinearLayout(this);
@@ -639,8 +759,8 @@ public class MainActivity extends Activity {
             }
         });
         p.addView(menuList, lp(-1, 0, 1));
-        p.addView(dotsRow(), lp(-1, -2, 0));
-        return p;
+        f.addView(p, new FrameLayout.LayoutParams(-1, -1));
+        return f;
     }
 
     /** Three slides side by side: drag or swipe sideways to move between them. */
@@ -711,9 +831,9 @@ public class MainActivity extends Activity {
     }
 
     void setPage(int p, boolean animate) {
-        int old = page;
         page = Math.max(0, Math.min(PAGES - 1, p));
-        if (old == 2 && page != 2) hideKeyboard();
+        hideKeyboard();
+        if (page == 2) loadNucleus();
         int w = pager.getWidth();
         if (animate && w > 0) {
             for (int k = 0; k < pager.getChildCount(); k++)
@@ -762,7 +882,7 @@ public class MainActivity extends Activity {
     }
 
     void open(Entry e) {
-        hideKeyboard();
+        closeDrawer();
         Intent i = new Intent(Intent.ACTION_MAIN);
         i.addCategory(Intent.CATEGORY_LAUNCHER);
         i.setComponent(e.component);
@@ -792,15 +912,14 @@ public class MainActivity extends Activity {
         if (!launchPackage("com.tailscale.ipn")) startSafely(new Intent("android.settings.VPN_SETTINGS"));
     }
 
-    /** Quick note: the Toxin notes app if it's installed, otherwise any Toxin app, otherwise the apps slide. */
-    void openToxinNotes() {
-        Entry best = null;
-        for (Entry e : apps) {
-            if (e.pkg == null || !e.pkg.startsWith("me.toxin.")) continue;
-            if (e.label.toLowerCase(Locale.ROOT).contains("note")) { best = e; break; }
-            if (best == null) best = e;
-        }
-        if (best != null) open(best); else openApps(true);
+    /** Opens a Nucleus tab (notes, missions, capture, schedule or settings) on the third slide. */
+    void nucleusTab(final String tab) {
+        setPage(2, true);
+        final String js = "(function(){var b=document.querySelector('.tab[data-tab=\\'" + tab + "\\']');if(b)b.click();})()";
+        // On first visit the page is still loading, so wait for it before switching tabs.
+        nucleus.postDelayed(new Runnable() {
+            @Override public void run() { nucleus.evaluateJavascript(js, null); }
+        }, 400);
     }
 
     // ---------------------------------------------------------------- pins
@@ -945,7 +1064,7 @@ public class MainActivity extends Activity {
         gridAdapter.notifyDataSetChanged();
         // An empty vault said nothing in 0.4; now it says how to fill it.
         emptyHint.setText(gridItems.isEmpty() ? "Nothing pinned to " + VAULT_NAMES[vault - 1]
-                + " yet. Swipe to Apps and long-press an app to pin it here." : "");
+                + " yet. Tap the ToxinOS button in the dock and long-press an app to pin it here." : "");
         emptyHint.setVisibility(gridItems.isEmpty() ? View.VISIBLE : View.GONE);
 
         dock.removeAllViews();
@@ -1001,17 +1120,24 @@ public class MainActivity extends Activity {
         refreshAll();
     }
 
-    /** Goes to the apps slide, optionally with the keyboard up for a search. */
+    boolean isDrawerOpen() { return drawer != null && drawer.getVisibility() == View.VISIBLE; }
+
+    /** Opens the app list, optionally with the keyboard up for a search. */
     void openApps(boolean keyboard) {
         search.setText("");
         fillMenu();
         menuList.setSelection(0);
-        setPage(2, true);
+        drawer.setVisibility(View.VISIBLE);
         if (keyboard) {
             search.requestFocus();
             InputMethodManager im = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
             if (im != null) im.showSoftInput(search, InputMethodManager.SHOW_IMPLICIT);
         }
+    }
+
+    void closeDrawer() {
+        hideKeyboard();
+        if (isDrawerOpen()) drawer.setVisibility(View.GONE);
     }
 
     void hideKeyboard() {
@@ -1109,7 +1235,7 @@ public class MainActivity extends Activity {
     // ---------------------------------------------------------------- settings
 
     void settingsDialog() {
-        hideKeyboard();
+        closeDrawer();
         ScrollView sv = new ScrollView(this);
         LinearLayout box = vbox();
         box.setPadding(px(20), px(8), px(20), px(8));
