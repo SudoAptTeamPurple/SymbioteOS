@@ -6,16 +6,29 @@ tags: [apps, android, launcher]
 
 # ToxinOS Launcher (Android)
 
-The home screen for Toxin, the phone. Toxin is the portable side of the Personal//Work account, so the launcher carries only the **Mobile** and **Personal//Work** vaults; the Symbiote (server) vault stays off the phone. It follows the ToxinOS concept: a home page and, one swipe left, a dashboard. SymbioteOS brand look in dark mode. Native Android (Java, no WebView), minSdk 23, package `os.symbiote.launcher`, shown as **ToxinOS**. Version 0.4, 2026-12-19.
+The home screen for Toxin, the phone. Toxin is the portable side of the Personal//Work account, so the launcher carries only the **Mobile** and **Personal//Work** vaults; the Symbiote (server) vault stays off the phone. Three slides, styled to the SymbioteOS brand kit (dark first, each vault on its own black variant, gold only for the membrane and warnings). Native Android (Java, no WebView), minSdk 23, package `os.symbiote.launcher`, shown as **ToxinOS**. Version 0.5, 2026-12-20.
 
 ## What it does
 
-- **Home page:** vault chips (Mobile in green, Personal//Work in pink; the one you're in shows its name), a gold VPN pill and battery at the top. A big clock (tap for alarms), the date and a greeting in the vault's colour. A search bar that opens the app drawer. Two widgets: next alarm and free storage. Then the apps pinned to the current vault, on dark plates, and a dock: the ToxinOS button (tap for all apps, long-press for settings) followed by your dock apps.
-- **Dashboard (swipe left):** Tailnet card (gold when a VPN is up; tap opens Tailscale, or Android's VPN settings), battery and free storage with meters, next alarm, the current vault (tap to switch), quick capture (Note opens the Toxin app, Photo, Voice, Alarm, Search) and a row of Toxin apps. Swipe right, press Back or Home to return.
-- **App drawer:** search box (Enter opens the first match), a **Toxin** section first (Toxin apps `me.toxin.*`, Obsidian, Tailscale, Proton apps and Syncthing when installed), then all apps A to Z. Long-press any app to pin it to the current vault, move it to the other vault, add it to the dock, or open App info / Uninstall.
+Swipe sideways between three slides, or tap the page dots.
+
+1. **Home:** vault chips (Mobile in Toxin green, Personal//Work in pink; the one you're in shows its name), the VPN pill (gold when a VPN is up) and battery. A big clock (tap for alarms), the date in the phone's own order and a greeting in the vault's colour. A search bar that opens the Apps slide with the keyboard up. Next alarm and free storage widgets. The apps pinned to the current vault on dark plates (an empty vault says how to fill it), and a dock: the ToxinOS button (tap for Apps, long-press for settings) and your dock apps.
+2. **Dashboard:** tailnet (tap opens Tailscale, or Android's VPN settings), battery and free storage with meters, next alarm, the current vault (tap to switch), quick capture (Note opens the Toxin app, Photo, Voice, Alarm, Search) and a row of Toxin apps.
+3. **Apps:** search (Go opens the first match), a **Toxin** section first (Toxin apps `me.toxin.*`, Obsidian, Tailscale, Proton apps and Syncthing when installed), then all apps A to Z. Long-press any app to pin it to the current vault, move it to the other vault, add it to the dock, or open App info / Uninstall. Settings sits at the top.
+
+Back or Home returns to the home slide. Each vault's black variant is the background, and the status bar matches it.
+
 - **No server shortcuts:** server services and admin pages belong to the Symbiote vault and are not on the phone.
 - **First run** puts the installed Toxin apps in the Mobile vault and the phone, messages, browser and camera apps in the dock.
-- **Settings:** "Show my phone wallpaper" (off by default: a dark Void background with a faint glow in the vault's colour), "Make ToxinOS my home screen" and "Change wallpaper".
+- **Settings:** "Show my phone wallpaper" (off by default), "Make ToxinOS my home screen" and "Change wallpaper".
+
+## Fixed in 0.5
+
+- The dashboard and the app drawer ran under the status bar, because only the first slide received the window insets. Insets now go on the root.
+- The page dots were 7dp and hard to tap; each now has a 32dp tap target.
+- An empty vault showed a blank screen; it now explains how to pin apps.
+- The date always used the US order (weekday, month, day); it now follows the phone's language.
+- Free storage under 10 GB showed as a whole number (for example "0 GB"); it now shows one decimal.
 
 ## Privacy and limits
 
@@ -25,7 +38,7 @@ The home screen for Toxin, the phone. Toxin is the portable side of the Personal
 
 ## Brand
 
-Colours from the SymbioteOS brand system: Void `#070709`, Surface `#101014`, Raised `#1A1A21`, Line `#2A2A33`, Symbiote `#9D5CFF`, Personal//Work `#FF4FA0`, Mobile `#5FE36B`, Hostcore `#F2C230`. Labels use the phone's monospace face and body text its sans face; the brand fonts (Syne, Inter, JetBrains Mono) are not bundled yet. The icon is the three-vault mark with the Symbiote lobe left empty (it isn't on the phone) and a gold Hostcore with a T.
+Colours from the SymbioteOS brand system: Void `#070709`, Surface `#101014`, Raised `#1A1A21`, Line `#2A2A33`, Symbiote `#9D5CFF`, Personal//Work `#FF4FA0`, Mobile `#5FE36B`, Hostcore `#F2C230`. Labels use the phone's monospace face and body text its sans face; the brand fonts (Syne, Inter, JetBrains Mono) are not bundled yet. The icon is the brand kit's Toxin badge: the three-lobe cell with the Toxin lobe lit green, the other lobes in their black variants, gold walls and the host core.
 
 ## Build
 

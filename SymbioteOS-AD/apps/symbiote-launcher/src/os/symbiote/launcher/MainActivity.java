@@ -69,9 +69,11 @@ import java.util.Locale;
 
 /**
  * ToxinOS launcher: the home screen for Toxin, the phone side of the Personal//Work account.
- * Two pages, as in the ToxinOS concept: a home screen (big clock, two small widgets, the vault's
- * apps and a dock) and, one swipe left, a dashboard of cards (tailnet, battery, storage, next alarm,
- * vault, quick capture, Toxin apps). An app drawer opens from the dock or the search bar.
+ * Three slides, swiped left to right: a home screen (big clock, two small widgets, the vault's apps
+ * and a dock), a dashboard of cards (tailnet, battery, storage, next alarm, vault, quick capture,
+ * Toxin apps) and an apps slide (search, Toxin apps first, then every app A to Z).
+ * Styled to the SymbioteOS brand kit: dark first, each vault on its own black variant, gold only
+ * for the membrane (the private network) and warnings.
  * Only the Mobile and Personal//Work vaults live here; the Symbiote (server) vault stays off the phone.
  * The launcher has no INTERNET permission and keeps everything on the phone.
  */
@@ -80,18 +82,23 @@ public class MainActivity extends Activity {
     // SymbioteOS brand system: dark foundation plus one colour per vault and gold for the Hostcore.
     static final int VOID = 0xff070709, SURFACE = 0xff101014, RAISED = 0xff1A1A21, LINE = 0xff2A2A33,
             PERSONAL = 0xffFF4FA0, MOBILE = 0xff5FE36B, GOLD = 0xffF2C230,
-            RED = 0xffff4d5e, INK = 0xfff2f2f5, MUTED = 0xff9a9aa8;
+            RED = 0xffff4d5e, INK = 0xffF3EFF8, MUTED = 0xffA9A3B5;
 
-    static final int VAULTS = 2;
+    static final int VAULTS = 2, PAGES = 3;
     static final String[] VAULT_NAMES = {"Mobile", "Personal//Work"};
+    /** Each vault: bright, deep and black variant, from the brand kit (Toxin green, Girl.UnInterrupted pink). */
     static final int[] VAULT_COLORS = {MOBILE, PERSONAL};
-    static int vaultColor(int v) { return VAULT_COLORS[(v - 1) % VAULT_COLORS.length]; }
+    static final int[] VAULT_DEEP = {0xff1C5E25, 0xff6E1243};
+    static final int[] VAULT_BLACK = {0xff08170A, 0xff1C0812};
+    static int vaultColor(int v) { return VAULT_COLORS[(v - 1) % VAULTS]; }
+    static int vaultDeep(int v) { return VAULT_DEEP[(v - 1) % VAULTS]; }
+    static int vaultBlack(int v) { return VAULT_BLACK[(v - 1) % VAULTS]; }
     static int alpha(int c, int a) { return (c & 0x00ffffff) | (a << 24); }
     /** Labels and system text use a monospace face; the big clock a light sans. */
     static final Typeface MONO = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD);
     static final Typeface LIGHT = Typeface.create("sans-serif-light", Typeface.NORMAL);
 
-    /** Apps that belong to Toxin and are listed under "Toxin" in the drawer and on the dashboard. */
+    /** Apps that belong to Toxin and are listed under "Toxin" on the apps slide and the dashboard. */
     static final String[] TOXIN_PACKAGES = {"me.toxin.", "md.obsidian", "com.tailscale.ipn",
             "me.proton.android.mail", "ch.protonmail.android",
             "me.proton.android.drive", "me.proton.android.calendar", "com.protonvpn.android",
@@ -110,14 +117,15 @@ public class MainActivity extends Activity {
     int vault = 1, page = 0;
     float dp;
 
-    FrameLayout frame, drawer;
+    FrameLayout frame;
     Pager pager;
     LinearLayout home, wsBar, dock, toxinRow;
-    View dash;
-    TextView vpnPill, battery, greet, alarmSmall, storageSmall;
+    View dash, appsPage;
+    TextView vpnPill, battery, greet, alarmSmall, storageSmall, emptyHint, dashOs, appsOs;
     TextView dVpn, dVpnSub, dBat, dSto, dAlarm, dVault;
     View dBatFill, dStoFill;
-    View[] dots = new View[2], dashDots = new View[2];
+    /** One row of page dots on each slide. */
+    final List<View[]> dotRows = new ArrayList<View[]>();
     GridView grid;
     EditText search;
     ListView menuList;
@@ -192,15 +200,14 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
-    /** Pressing Home while on the launcher closes the drawer and goes back to the home page. */
+    /** Pressing Home while on the launcher goes back to the home slide. */
     @Override protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
-        if (isDrawerOpen()) closeDrawer(); else setPage(0, true);
+        hideKeyboard();
+        setPage(0, true);
     }
 
-    @Override public void onBackPressed() {
-        if (isDrawerOpen()) closeDrawer(); else if (page != 0) setPage(0, true);
-    }
+    @Override public void onBackPressed() { if (page != 0) setPage(0, true); }
 
     // ---------------------------------------------------------------- helpers
 
@@ -249,21 +256,23 @@ public class MainActivity extends Activity {
 
     void buildUi() {
         frame = new FrameLayout(this);
+        // Insets go on the root once. (0.4 set them on each slide, and only the first slide got them,
+        // so the dashboard and the app drawer ran under the status bar.)
+        frame.setFitsSystemWindows(true);
         pager = new Pager(this);
         home = buildHome();
         dash = buildDash();
+        appsPage = buildApps();
         pager.addView(home, new FrameLayout.LayoutParams(-1, -1));
         pager.addView(dash, new FrameLayout.LayoutParams(-1, -1));
+        pager.addView(appsPage, new FrameLayout.LayoutParams(-1, -1));
         frame.addView(pager, new FrameLayout.LayoutParams(-1, -1));
-        drawer = buildDrawer();
-        frame.addView(drawer, new FrameLayout.LayoutParams(-1, -1));
         setContentView(frame);
         applyBackground();
     }
 
     LinearLayout buildHome() {
         LinearLayout h = vbox();
-        h.setFitsSystemWindows(true);
         h.setPadding(px(18), px(10), px(18), px(8));
 
         // Top row: vault chips | VPN pill + battery
@@ -297,8 +306,10 @@ public class MainActivity extends Activity {
         clp.topMargin = px(26);
         h.addView(clock, clp);
         TextClock date = new TextClock(this);
-        date.setFormat12Hour("EEEE, MMMM d");
-        date.setFormat24Hour("EEEE, MMMM d");
+        // The phone's own order for weekday, month and day (0.4 always used the US order).
+        String dpat = DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEEMMMMd");
+        date.setFormat12Hour(dpat);
+        date.setFormat24Hour(dpat);
         date.setTextColor(INK);
         date.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
         h.addView(date);
@@ -306,12 +317,12 @@ public class MainActivity extends Activity {
         greet.setPadding(0, px(6), 0, 0);
         h.addView(greet);
 
-        // Search bar: opens the drawer with the keyboard
+        // Search bar: goes to the apps slide with the keyboard up
         TextView sb = text("Search apps", 15, MUTED, false);
         sb.setPadding(px(16), px(12), px(16), px(12));
         sb.setBackground(round(RAISED, 14, LINE));
         sb.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { openDrawer(true); }
+            @Override public void onClick(View v) { openApps(true); }
         });
         LinearLayout.LayoutParams sbl = lp(-1, -2, 0);
         sbl.topMargin = px(20);
@@ -353,11 +364,17 @@ public class MainActivity extends Activity {
                 appMenu(gridItems.get(pos)); return true;
             }
         });
-        h.addView(grid, lp(-1, 0, 1));
+        FrameLayout gridBox = new FrameLayout(this);
+        gridBox.addView(grid, new FrameLayout.LayoutParams(-1, -1));
+        emptyHint = text("", 13, MUTED, false);
+        emptyHint.setGravity(Gravity.CENTER);
+        emptyHint.setPadding(px(24), 0, px(24), 0);
+        gridBox.addView(emptyHint, new FrameLayout.LayoutParams(-1, -1));
+        h.addView(gridBox, lp(-1, 0, 1));
 
-        h.addView(dotsRow(dots), lp(-1, -2, 0));
+        h.addView(dotsRow(), lp(-1, -2, 0));
 
-        // Dock: the drawer button, then pinned apps
+        // Dock: the all-apps button, then pinned apps
         LinearLayout bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(px(8), px(8), px(8), px(8));
@@ -366,7 +383,7 @@ public class MainActivity extends Activity {
         start.setImageDrawable(markDrawable());
         start.setContentDescription("All apps");
         start.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { openDrawer(false); }
+            @Override public void onClick(View v) { openApps(false); }
         });
         start.setOnLongClickListener(new View.OnLongClickListener() {
             @Override public boolean onLongClick(View v) { settingsDialog(); return true; }
@@ -394,28 +411,31 @@ public class MainActivity extends Activity {
         box.addView(value);
     }
 
-    LinearLayout dotsRow(View[] into) {
+    static final String[] PAGE_NAMES = {"Home", "Dashboard", "Apps"};
+
+    /** Page dots. Each dot sits in a 32dp tap target (0.4's 7dp dots were too small to hit). */
+    LinearLayout dotsRow() {
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER);
-        row.setPadding(0, px(6), 0, px(6));
-        for (int k = 0; k < 2; k++) {
+        View[] into = new View[PAGES];
+        for (int k = 0; k < PAGES; k++) {
             final int p = k;
-            View d = new View(this);
-            d.setContentDescription(k == 0 ? "Home" : "Dashboard");
-            d.setOnClickListener(new View.OnClickListener() {
+            FrameLayout hit = new FrameLayout(this);
+            hit.setContentDescription(PAGE_NAMES[k]);
+            hit.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) { setPage(p, true); }
             });
-            LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(px(7), px(7));
-            l.setMargins(px(5), 0, px(5), 0);
-            row.addView(d, l);
+            View d = new View(this);
+            hit.addView(d, new FrameLayout.LayoutParams(px(7), px(7), Gravity.CENTER));
+            row.addView(hit, new LinearLayout.LayoutParams(px(32), px(32)));
             into[k] = d;
         }
+        dotRows.add(into);
         return row;
     }
 
     View buildDash() {
         LinearLayout outer = vbox();
-        outer.setFitsSystemWindows(true);
         ScrollView sv = new ScrollView(this);
         sv.setVerticalScrollBarEnabled(false);
         LinearLayout d = vbox();
@@ -424,9 +444,10 @@ public class MainActivity extends Activity {
 
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.BOTTOM);
-        TextView t1 = text("Toxin", 26, INK, true), t2 = text("OS", 26, GOLD, true);
+        TextView t1 = text("Toxin", 26, INK, true);
+        dashOs = text("OS", 26, MOBILE, true);
         head.addView(t1);
-        head.addView(t2, lp(0, -2, 1));
+        head.addView(dashOs, lp(0, -2, 1));
         TextView sub = label("DASHBOARD", MUTED);
         sub.setPadding(0, 0, 0, px(5));
         head.addView(sub);
@@ -478,7 +499,7 @@ public class MainActivity extends Activity {
         chip(chips, "Photo", new Runnable() { public void run() { startSafely(new Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } });
         chip(chips, "Voice", new Runnable() { public void run() { startSafely(new Intent(MediaStore.Audio.Media.RECORD_SOUND_ACTION).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } });
         chip(chips, "Alarm", new Runnable() { public void run() { openClockApp(); } });
-        chip(chips, "Search", new Runnable() { public void run() { openDrawer(true); } });
+        chip(chips, "Search", new Runnable() { public void run() { openApps(true); } });
         HorizontalScrollView chs = new HorizontalScrollView(this);
         chs.setHorizontalScrollBarEnabled(false);
         chs.addView(chips);
@@ -496,7 +517,7 @@ public class MainActivity extends Activity {
         ta.addView(ths);
 
         outer.addView(sv, lp(-1, 0, 1));
-        outer.addView(dotsRow(dashDots), lp(-1, -2, 0));
+        outer.addView(dotsRow(), lp(-1, -2, 0));
         return outer;
     }
 
@@ -512,7 +533,8 @@ public class MainActivity extends Activity {
         LinearLayout c = vbox();
         c.setBackground(round(RAISED, 16, LINE));
         c.setPadding(px(14), px(12), px(14), px(14));
-        c.addView(label(title, GOLD));
+        // Gold is kept for the membrane and warnings, so card titles are muted.
+        c.addView(label(title, MUTED));
         LinearLayout.LayoutParams l;
         if (wide) { l = lp(-1, -2, 0); l.topMargin = px(14); }
         else {
@@ -558,20 +580,16 @@ public class MainActivity extends Activity {
         row.addView(c, l);
     }
 
-    FrameLayout buildDrawer() {
-        FrameLayout f = new FrameLayout(this);
-        f.setBackgroundColor(alpha(VOID, 0xf5));
-        f.setVisibility(View.GONE);
-        f.setClickable(true);
+    /** The third slide: every app, Toxin apps first, with a search box. */
+    LinearLayout buildApps() {
         LinearLayout p = vbox();
-        p.setFitsSystemWindows(true);
         p.setPadding(px(16), px(12), px(16), px(8));
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
-        head.addView(text("Toxin", 20, INK, true));
-        head.addView(text("OS", 20, GOLD, true), lp(0, -2, 1));
-        TextView gear = label("SETTINGS", GOLD);
-        gear.setPadding(px(8), px(6), px(8), px(6));
+        head.addView(text("Apps", 26, INK, true), lp(0, -2, 1));
+        TextView gear = label("SETTINGS", MUTED);
+        gear.setPadding(px(10), px(8), px(10), px(8));
+        gear.setBackground(round(RAISED, 12, LINE));
         gear.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { settingsDialog(); }
         });
@@ -597,7 +615,7 @@ public class MainActivity extends Activity {
             }
         });
         LinearLayout.LayoutParams sl = lp(-1, -2, 0);
-        sl.topMargin = px(10);
+        sl.topMargin = px(12);
         p.addView(search, sl);
         TextView hint = text("Long-press an app to pin it to a vault or the dock.", 11, MUTED, false);
         hint.setPadding(px(2), px(8), px(2), px(4));
@@ -621,11 +639,11 @@ public class MainActivity extends Activity {
             }
         });
         p.addView(menuList, lp(-1, 0, 1));
-        f.addView(p, new FrameLayout.LayoutParams(-1, -1));
-        return f;
+        p.addView(dotsRow(), lp(-1, -2, 0));
+        return p;
     }
 
-    /** Two pages side by side: drag or swipe sideways to move between home and the dashboard. */
+    /** Three slides side by side: drag or swipe sideways to move between them. */
     class Pager extends FrameLayout {
         float downX, downY, dx;
         boolean onRow;
@@ -650,9 +668,8 @@ public class MainActivity extends Activity {
 
         void place(float offset) {
             int w = getWidth();
-            if (getChildCount() < 2 || w == 0) return;
-            getChildAt(0).setTranslationX(-page * w + offset);
-            getChildAt(1).setTranslationX((1 - page) * w + offset);
+            if (w == 0) return;
+            for (int k = 0; k < getChildCount(); k++) getChildAt(k).setTranslationX((k - page) * w + offset);
         }
 
         @Override public boolean onInterceptTouchEvent(MotionEvent e) {
@@ -677,13 +694,14 @@ public class MainActivity extends Activity {
                     return true;
                 case MotionEvent.ACTION_MOVE:
                     dx = e.getX() - downX;
-                    dx = page == 0 ? Math.min(0, dx) : Math.max(0, dx);
+                    if (page == 0) dx = Math.min(0, dx);
+                    if (page == PAGES - 1) dx = Math.max(0, dx);
                     place(dx);
                     return true;
                 case MotionEvent.ACTION_UP:
                 case MotionEvent.ACTION_CANCEL:
                     int target = page;
-                    if (Math.abs(dx) > getWidth() / 5f) target = dx < 0 ? 1 : 0;
+                    if (Math.abs(dx) > getWidth() / 5f) target = dx < 0 ? page + 1 : page - 1;
                     setPage(target, true);
                     return true;
                 default:
@@ -693,23 +711,22 @@ public class MainActivity extends Activity {
     }
 
     void setPage(int p, boolean animate) {
-        page = Math.max(0, Math.min(1, p));
+        int old = page;
+        page = Math.max(0, Math.min(PAGES - 1, p));
+        if (old == 2 && page != 2) hideKeyboard();
         int w = pager.getWidth();
-        View h = pager.getChildAt(0), d = pager.getChildAt(1);
         if (animate && w > 0) {
-            h.animate().translationX(-page * w).setDuration(180).start();
-            d.animate().translationX((1 - page) * w).setDuration(180).start();
+            for (int k = 0; k < pager.getChildCount(); k++)
+                pager.getChildAt(k).animate().translationX((k - page) * w).setDuration(180).start();
         } else pager.place(0);
         showDots();
         if (page == 1) { showStorage(); showAlarm(); }
     }
 
     void showDots() {
-        for (int k = 0; k < 2; k++) {
-            int c = k == page ? vaultColor(vault) : LINE;
-            if (dots[k] != null) dots[k].setBackground(round(c, 4, 0));
-            if (dashDots[k] != null) dashDots[k].setBackground(round(c, 4, 0));
-        }
+        for (View[] row : dotRows)
+            for (int k = 0; k < row.length; k++)
+                row[k].setBackground(round(k == page ? vaultColor(vault) : LINE, 4, 0));
     }
 
     // ---------------------------------------------------------------- apps
@@ -745,7 +762,7 @@ public class MainActivity extends Activity {
     }
 
     void open(Entry e) {
-        closeDrawer();
+        hideKeyboard();
         Intent i = new Intent(Intent.ACTION_MAIN);
         i.addCategory(Intent.CATEGORY_LAUNCHER);
         i.setComponent(e.component);
@@ -775,7 +792,7 @@ public class MainActivity extends Activity {
         if (!launchPackage("com.tailscale.ipn")) startSafely(new Intent("android.settings.VPN_SETTINGS"));
     }
 
-    /** Quick note: the Toxin notes app if it's installed, otherwise any Toxin app, otherwise the drawer. */
+    /** Quick note: the Toxin notes app if it's installed, otherwise any Toxin app, otherwise the apps slide. */
     void openToxinNotes() {
         Entry best = null;
         for (Entry e : apps) {
@@ -783,7 +800,7 @@ public class MainActivity extends Activity {
             if (e.label.toLowerCase(Locale.ROOT).contains("note")) { best = e; break; }
             if (best == null) best = e;
         }
-        if (best != null) open(best); else openDrawer(true);
+        if (best != null) open(best); else openApps(true);
     }
 
     // ---------------------------------------------------------------- pins
@@ -880,12 +897,25 @@ public class MainActivity extends Activity {
 
     // ---------------------------------------------------------------- refresh
 
-    /** Dark mode by default: Void with a soft glow in the vault's colour. Settings can show the wallpaper instead. */
+    /** Dark first: each vault sits on its own black variant (brand kit), with a faint glow of its deep
+     *  colour at the top. The status and navigation bars match. Settings can show the wallpaper instead. */
     void applyBackground() {
+        int black = vaultBlack(vault);
+        try {
+            getWindow().setStatusBarColor(prefs.getBoolean("wallpaper", false) ? alpha(VOID, 0xcc) : black);
+            getWindow().setNavigationBarColor(prefs.getBoolean("wallpaper", false) ? alpha(VOID, 0xee) : VOID);
+        } catch (Exception e) { }
         if (prefs.getBoolean("wallpaper", false)) { frame.setBackground(null); return; }
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{alpha(vaultColor(vault), 0x26), VOID, VOID});
+                new int[]{blend(vaultDeep(vault), black, 0.35f), black, black});
         frame.setBackground(g);
+    }
+
+    static int blend(int a, int b, float t) {
+        int r = Math.round(((a >> 16) & 255) * t + ((b >> 16) & 255) * (1 - t));
+        int g = Math.round(((a >> 8) & 255) * t + ((b >> 8) & 255) * (1 - t));
+        int bl = Math.round((a & 255) * t + (b & 255) * (1 - t));
+        return 0xff000000 | (r << 16) | (g << 8) | bl;
     }
 
     void refreshAll() {
@@ -913,6 +943,10 @@ public class MainActivity extends Activity {
         gridItems.clear();
         for (String k : readList(vaultKey(vault))) { Entry e = byKey.get(k); if (e != null) gridItems.add(e); }
         gridAdapter.notifyDataSetChanged();
+        // An empty vault said nothing in 0.4; now it says how to fill it.
+        emptyHint.setText(gridItems.isEmpty() ? "Nothing pinned to " + VAULT_NAMES[vault - 1]
+                + " yet. Swipe to Apps and long-press an app to pin it here." : "");
+        emptyHint.setVisibility(gridItems.isEmpty() ? View.VISIBLE : View.GONE);
 
         dock.removeAllViews();
         for (String k : readList("dock")) {
@@ -953,7 +987,8 @@ public class MainActivity extends Activity {
 
         dVault.setText(VAULT_NAMES[vault - 1]);
         dVault.setTextColor(vc);
-        if (isDrawerOpen()) fillMenu();
+        dashOs.setTextColor(vc);
+        fillMenu();
         applyBackground();
         showDots();
         showGreeting();
@@ -966,13 +1001,12 @@ public class MainActivity extends Activity {
         refreshAll();
     }
 
-    boolean isDrawerOpen() { return drawer != null && drawer.getVisibility() == View.VISIBLE; }
-
-    void openDrawer(boolean keyboard) {
+    /** Goes to the apps slide, optionally with the keyboard up for a search. */
+    void openApps(boolean keyboard) {
         search.setText("");
         fillMenu();
-        drawer.setVisibility(View.VISIBLE);
         menuList.setSelection(0);
+        setPage(2, true);
         if (keyboard) {
             search.requestFocus();
             InputMethodManager im = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
@@ -980,11 +1014,11 @@ public class MainActivity extends Activity {
         }
     }
 
-    void closeDrawer() {
-        if (!isDrawerOpen()) return;
+    void hideKeyboard() {
+        if (search == null) return;
         InputMethodManager im = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
         if (im != null) im.hideSoftInputFromWindow(search.getWindowToken(), 0);
-        drawer.setVisibility(View.GONE);
+        search.clearFocus();
     }
 
     void fillMenu() {
@@ -1031,17 +1065,18 @@ public class MainActivity extends Activity {
         battery.setText(batteryPct + "%" + (charging ? " +" : ""));
         battery.setTextColor(low ? RED : MUTED);
         dBat.setText(batteryPct + "%" + (charging ? " +" : ""));
-        setMeter(dBatFill, batteryPct / 100f, low ? RED : MOBILE);
+        setMeter(dBatFill, batteryPct / 100f, low ? RED : vaultColor(vault));
     }
 
     void showStorage() {
         try {
             StatFs s = new StatFs(Environment.getDataDirectory().getPath());
             long free = s.getAvailableBytes(), total = s.getTotalBytes();
-            String txt = String.format(Locale.ROOT, "%.0f GB", free / 1e9);
+            double gb = free / 1e9;
+            String txt = gb < 10 ? String.format(Locale.ROOT, "%.1f GB", gb) : String.format(Locale.ROOT, "%.0f GB", gb);
             storageSmall.setText(txt);
             dSto.setText(txt);
-            setMeter(dStoFill, total > 0 ? 1f - (float) free / total : 0f, free < total / 10 ? RED : PERSONAL);
+            setMeter(dStoFill, total > 0 ? 1f - (float) free / total : 0f, free < total / 10 ? RED : vaultColor(vault));
         } catch (Exception e) {
             storageSmall.setText("?");
             dSto.setText("?");
@@ -1074,7 +1109,7 @@ public class MainActivity extends Activity {
     // ---------------------------------------------------------------- settings
 
     void settingsDialog() {
-        closeDrawer();
+        hideKeyboard();
         ScrollView sv = new ScrollView(this);
         LinearLayout box = vbox();
         box.setPadding(px(20), px(8), px(20), px(8));
@@ -1112,7 +1147,7 @@ public class MainActivity extends Activity {
                 .show();
     }
 
-    /** The drawer button: the app's own icon. */
+    /** The all-apps button: the app's own icon. */
     Drawable markDrawable() {
         try { return getPackageManager().getApplicationIcon(getPackageName()); }
         catch (Exception e) { return new android.graphics.drawable.ColorDrawable(GOLD); }

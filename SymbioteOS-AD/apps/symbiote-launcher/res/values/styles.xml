@@ -6,7 +6,7 @@
     <item name="android:windowTranslucentStatus">false</item>
     <item name="android:statusBarColor">#070709</item>
     <item name="android:navigationBarColor">#101014</item>
-    <item name="android:colorAccent">#F2C230</item>
+    <item name="android:colorAccent">#5FE36B</item>
     <item name="android:colorPrimary">#101014</item>
     <item name="android:colorPrimaryDark">#070709</item>
   </style>
