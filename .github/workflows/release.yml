@@ -1,0 +1,25 @@
+name: Release (plan)
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  draft-release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package allowlisted docs bundle (placeholder)
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          tar -czf dist/symbioteos-vault-docs.tar.gz README.md 0.Inbox 1.Home 2.Systems 3.Protocols 4.Knowledge 6.Templates SymbioteOS-AD
+          sha256sum dist/* > dist/SHA256SUMS
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: symbioteos-release
+          path: dist/*

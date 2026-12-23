@@ -1,0 +1,35 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  docs-and-safety:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Block sensitive files
+        run: |
+          set -euo pipefail
+          bad=$(git ls-files | grep -E '(^|/)(nucleus-state\.json|brain-state\.json|chats\.jsonl|\.env($|\.)|.*\.key$|.*\.pem$|.*\.sqlite3$|db\.sqlite3$|.*\.ics$|.*\.log$)' || true)
+          if [ -n "$bad" ]; then
+            echo "Blocked sensitive/runtime files tracked:" >&2
+            echo "$bad" >&2
+            exit 1
+          fi
+      - name: Shellcheck (if shell scripts exist)
+        run: |
+          set -euo pipefail
+          files=$(git ls-files '*.sh' || true)
+          if [ -n "$files" ]; then
+            sudo apt-get update >/dev/null
+            sudo apt-get install -y shellcheck >/dev/null
+            # Errors only: existing app scripts still carry style warnings.
+            shellcheck -S error $files
+          else
+            echo "No shell scripts"
+          fi

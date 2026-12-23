@@ -1,0 +1,11 @@
+{
+  "nucleus_state_version": 1,
+  "updated_at": "YYYY-MM-DDTHH:MM:SSZ",
+  "active_vault": "Symbiote-OS",
+  "priorities": [],
+  "pending_actions": [],
+  "verified_facts": [],
+  "blocked": [],
+  "last_review": "YYYY-MM-DD",
+  "toolchain": ["OpenCode", "Claude", "GitHub", "Proton Lumo"]
+}

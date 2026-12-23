@@ -1,0 +1,31 @@
+/* SymbioteOS public brand tokens — dark mode */
+:root {
+  color-scheme: dark;
+  --os-bright: #9D5CFF;
+  --os-soft: #CDAEFF;
+  --os-deep: #3F1E73;
+  --os-black: #130A22;
+  --work-bright: #F08A24;
+  --work-soft: #F7C98A;
+  --work-deep: #6A3A0A;
+  --work-black: #1A1006;
+  --cloud-bright: #E24A4A;
+  --cloud-soft: #F2A6A6;
+  --cloud-deep: #6E1A1A;
+  --cloud-black: #1A0909;
+  --gold-bright: #F2C230;
+  --gold-soft: #FFE08A;
+  --gold-deep: #6B4F00;
+  --gold-black: #1A1404;
+  --void-void: #070709;
+  --void-surface: #101014;
+  --void-raised: #1A1A21;
+  --void-line: #2A2A33;
+  --status-online: #B4F5B8;
+  --ink: #F3EFF8;
+  --muted: #A9A3B5;
+  --font-display: "Syne", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --space-unit: 8px;
+}
