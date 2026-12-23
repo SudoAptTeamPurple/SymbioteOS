@@ -1,0 +1,33 @@
+:root{
+  /* Symbiote OS (purple) */
+  --os-bright: #9D5CFF;
+  --os-soft: #CDAEFF;
+  --os-deep: #3F1E73;
+  --os-black: #130A22;
+
+  /* Symbiote Colony (red) */
+  --cloud-bright: #E24A4A;
+  --cloud-soft: #F2A6A6;
+  --cloud-deep: #6E1A1A;
+  --cloud-black: #1A0909;
+
+  /* Work/Personal (orange, private vault) */
+  --work-bright: #F08A24;
+  --work-soft: #F7C98A;
+  --work-deep: #6A3A0A;
+  --work-black: #1A1006;
+
+  /* Membrane / Host */
+  --gold-bright: #F2C230;
+  --gold-soft: #FFE08A;
+  --gold-deep: #6B4F00;
+  --gold-black: #1A1404;
+
+  /* Shared base */
+  --void-void: #070709;
+  --void-surface: #101014;
+  --void-raised: #1A1A21;
+  --void-line: #2A2A33;
+  --ink: #F3EFF8;
+  --muted: #A9A3B5;
+}

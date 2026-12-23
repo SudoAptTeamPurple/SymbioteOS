@@ -24,6 +24,8 @@ Born from learning Red Hat by building a *symbiotic* CloudOS: server,
 computer, and phone operating as one organism — each benefiting the others,
 bound by a private network, separated identities, and human-approved automation.
 
+**Decision 2026-12-22:** The Hive is the 3-vault model: Symbiote OS, Symbiote Colony and Work/Personal (private, never in this repo). Component names are Hostcore (computer), Remora (phone), Tendrils (Tailscale), Membrane (guardrails), Spore (recovery flash drive) and Symbiote Nucleus (orchestrator). See [[Hive System]] and [[Legacy Glossary]]. Older notes, including this one, still use the earlier names in places.
+
 ## 2. Goals
 
 - Keep server administration separate from everyday/personal accounts

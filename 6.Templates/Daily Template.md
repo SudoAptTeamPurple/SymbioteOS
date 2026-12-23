@@ -6,15 +6,26 @@ tags: [journal/daily]
 
 # {{date}}
 
-## 🎯 Top 3
+## Vault focus
+- Symbiote OS:
+- Symbiote Colony:
+- Work/Personal: (keep real details in private vault)
+
+## Top 3
 - [ ]
 - [ ]
 - [ ]
 
-## 📝 Captures
+## Notes / blockers
 -
 
-## 🔁 Reflection
-**Win:** 
-**Friction:** 
-**Tomorrow:** 
+## Captures
+-
+
+## Reflection
+**Win:**
+**Friction:**
+**Tomorrow:**
+
+## Verification
+- What was actually verified today?

@@ -1,17 +1,41 @@
 # SymbioteOS
 
-Obsidian vault for **SymbioteOS** — a documentation-first, privacy-oriented personal computing
-system (private server, admin desktop, Toxin Android client, private VPN, local AI, tested recovery).
-It is not an operating system installation or a claim that services are deployed.
+Obsidian vault for **SymbioteOS** — a documentation-first, privacy-oriented personal computing system (Hostcore, Remora, Tendrils, Symbiote Colony, Membrane, Spore). It is not an operating system installation or a claim that services are deployed.
 
-- **Start here:** [[Home]]
+## The Hive (3 vaults)
+
+| Vault | Color | Purpose | Boundary |
+|---|---|---|---|
+| **Symbiote OS** | Purple | System/code/tools/docs/apps/build | Public-safe canonical docs in this repo |
+| **Symbiote Colony** | Red | Server/network/services/backups/clients/dashboard | Public-safe docs here; cloud app code in separate repo |
+| **Work/Personal** | Orange | Work + personal planning/tasks | **Private/local only** (never commit real content) |
+
+**Nucleus** is the system brain/orchestrator across the Hive. **Membrane** is the guardrail boundary between vaults.
+
+## Start here
+
+- **Home:** [[Home]]
+- **Dashboard:** [[Dashboard]]
+- **Tags:** [[Tags]]
 - **Canonical blueprint:** [[SymbioteOS Master System]]
-- **Folder layout & principles:** [[Vault Map]] · [[Vault Conventions]]
-- **AI agent rules (vault + Linux admin):** [[AGENTS]] (`AGENTS.md`; `CLAUDE.md` imports it)
+- **Hive system:** [[Hive System]]
+- **Nucleus brain:** [[Nucleus Brain]]
+- **Brand kit:** [[Brand-Kit]]
+- **Toolchain:** [[Toolchain]]
+- **Agent rules:** [[AGENTS]] (`AGENTS.md`; `CLAUDE.md` imports it)
+- **Vault conventions:** [[Vault Conventions]]
 - **Admin desktop scripts:** `SymbioteOS-AD/backend/`
-- **Prior-generation docs (HybridCloudConsole):** `7.Archive/prior-generation/`
 - **Apps, build notes and install scripts:** `SymbioteOS-AD/apps/` ([apps README](SymbioteOS-AD/apps/README.md))
-- **Downloads:** [Releases](https://github.com/SudoAptTeamPurple/SymbioteOS/releases) (app packages, Toxin APKs, Hyprland rice, wallpapers, `symbiote-install.sh`)
+- **Downloads:** [Releases](https://github.com/SudoAptTeamPurple/SymbioteOS/releases)
+- **Prior-generation docs:** `7.Archive/prior-generation/`
+
+## Stack (locked)
+
+- **OpenCode** — hands/executor (edit/run/apply in workspace)
+- **Claude** — deep coding/architecture reasoning
+- **GitHub** — source of truth (repo/issues/PRs/releases)
+- **Proton Lumo** — external drafting/planning assistant (manual; API optional/OpenAI-compatible). No secrets or restricted Work/Personal data.
+- **Symbiote Nucleus** — orchestrator/brain shell (missions, audit, state routing, on-demand model runs)
 
 ## Install from a release
 
@@ -21,4 +45,11 @@ bash symbiote-install.sh list      # what is in the release
 bash symbiote-install.sh browser   # or: media-server, rice, apps, wallpapers, toxin
 ```
 
-Keep secrets out of Markdown and Git. This repository is public and has no open-source license selected yet. Bundled third-party libraries keep their own licenses (files ending `LICENSE.txt`).
+## Safety
+
+- Keep secrets out of Markdown and Git (keys, tokens, passwords, recovery codes, Bridge creds, `.env`).
+- Do not commit real Work/Personal data, `nucleus-state.json`/`brain-state.json`, chats, logs, `.ics`, exports, or DB/uploads.
+- Mark services as deployed only after verification on the target host.
+- Human approval required for destructive or credential-bearing actions.
+
+This repository is public and has no open-source license selected yet. Bundled third-party libraries keep their own licenses (files ending `LICENSE.txt`).
