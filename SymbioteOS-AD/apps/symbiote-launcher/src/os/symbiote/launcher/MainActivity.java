@@ -74,30 +74,30 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * ToxinOS launcher: the home screen for Toxin, the phone side of the Personal//Work account.
+ * Remora launcher: the home screen for Remora, the phone in The Hive.
  * Three slides, swiped left to right: a home screen (big clock, two small widgets, the vault's apps
  * and a dock), a dashboard of cards (tailnet, battery, storage, next alarm, vault, quick capture,
- * Toxin apps) and Nucleus, the pocket version of Symbiote Nucleus for the Personal//Work vault
+ * Remora apps) and Nucleus, the pocket version of Symbiote Nucleus for the Work/Personal vault
  * (Notes, Missions, Capture, Schedule, Settings), bundled as local web files in a WebView.
  * The app list opens over the slides from the dock or the search bar.
  * Styled to the SymbioteOS brand kit: dark first, each vault on its own black variant, gold only
  * for the membrane (the private network) and warnings.
- * Only the Mobile and Personal//Work vaults live here; the Symbiote (server) vault stays off the phone.
+ * Only the Symbiote Colony and Work/Personal vaults live here; the Symbiote OS vault stays off the phone.
  * The launcher has no INTERNET permission and keeps everything on the phone.
  */
 public class MainActivity extends Activity {
 
     // SymbioteOS brand system: dark foundation plus one colour per vault and gold for the Hostcore.
     static final int VOID = 0xff070709, SURFACE = 0xff101014, RAISED = 0xff1A1A21, LINE = 0xff2A2A33,
-            PERSONAL = 0xffFF4FA0, MOBILE = 0xff5FE36B, GOLD = 0xffF2C230,
-            RED = 0xffff4d5e, INK = 0xffF3EFF8, MUTED = 0xffA9A3B5;
+            WORK = 0xffF08A24, COLONY = 0xffE24A4A, GOLD = 0xffF2C230,
+            INK = 0xffF3EFF8, MUTED = 0xffA9A3B5;
 
     static final int VAULTS = 2, PAGES = 3;
-    static final String[] VAULT_NAMES = {"Mobile", "Personal//Work"};
-    /** Each vault: bright, deep and black variant, from the brand kit (Toxin green, Personal//Work pink). */
-    static final int[] VAULT_COLORS = {MOBILE, PERSONAL};
-    static final int[] VAULT_DEEP = {0xff1C5E25, 0xff6E1243};
-    static final int[] VAULT_BLACK = {0xff08170A, 0xff1C0812};
+    static final String[] VAULT_NAMES = {"Symbiote Colony", "Work/Personal"};
+    /** Each vault: bright, deep and black variant, from the brand kit (Symbiote Colony red, Work/Personal orange). */
+    static final int[] VAULT_COLORS = {COLONY, WORK};
+    static final int[] VAULT_DEEP = {0xff6E1A1A, 0xff6A3A0A};
+    static final int[] VAULT_BLACK = {0xff1A0909, 0xff1A1006};
     static int vaultColor(int v) { return VAULT_COLORS[(v - 1) % VAULTS]; }
     static int vaultDeep(int v) { return VAULT_DEEP[(v - 1) % VAULTS]; }
     static int vaultBlack(int v) { return VAULT_BLACK[(v - 1) % VAULTS]; }
@@ -106,8 +106,8 @@ public class MainActivity extends Activity {
     static final Typeface MONO = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD);
     static final Typeface LIGHT = Typeface.create("sans-serif-light", Typeface.NORMAL);
 
-    /** Apps that belong to Toxin and are listed under "Toxin" in the app list and on the dashboard. */
-    static final String[] TOXIN_PACKAGES = {"me.toxin.", "md.obsidian", "com.tailscale.ipn",
+    /** Apps that belong to the phone side of SymbioteOS, listed under "Remora" in the app list and on the dashboard. */
+    static final String[] REMORA_PACKAGES = {"me.toxin.", "md.obsidian", "com.tailscale.ipn",
             "me.proton.android.mail", "ch.protonmail.android",
             "me.proton.android.drive", "me.proton.android.calendar", "com.protonvpn.android",
             "com.github.catfriend1.syncthingandroid", "com.nutomic.syncthingandroid"};
@@ -116,7 +116,7 @@ public class MainActivity extends Activity {
         String key, label, pkg;
         ComponentName component;
         Drawable icon;
-        boolean toxin;
+        boolean remora;
     }
 
     SharedPreferences prefs;
@@ -127,7 +127,7 @@ public class MainActivity extends Activity {
 
     FrameLayout frame;
     Pager pager;
-    LinearLayout home, wsBar, dock, toxinRow;
+    LinearLayout home, wsBar, dock, remoraRow;
     FrameLayout drawer;
     View dash;
     LinearLayout nucleusPage;
@@ -259,7 +259,7 @@ public class MainActivity extends Activity {
 
     LinearLayout.LayoutParams lp(int w, int h, float weight) { return new LinearLayout.LayoutParams(w, h, weight); }
 
-    /** An app icon on a dark plate, the ToxinOS icon style. */
+    /** An app icon on a dark plate, the Remora icon style. */
     ImageView plate(Drawable icon, int sizeDp, int stroke) {
         ImageView iv = new ImageView(this);
         iv.setImageDrawable(icon);
@@ -333,7 +333,7 @@ public class MainActivity extends Activity {
         date.setTextColor(INK);
         date.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
         h.addView(date);
-        greet = label("", MOBILE);
+        greet = label("", COLONY);
         greet.setPadding(0, px(6), 0, 0);
         h.addView(greet);
 
@@ -464,8 +464,8 @@ public class MainActivity extends Activity {
 
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.BOTTOM);
-        TextView t1 = text("Toxin", 26, INK, true);
-        dashOs = text("OS", 26, MOBILE, true);
+        TextView t1 = text("Remo", 26, INK, true);
+        dashOs = text("ra", 26, COLONY, true);
         head.addView(t1);
         head.addView(dashOs, lp(0, -2, 1));
         TextView sub = label("DASHBOARD", MUTED);
@@ -526,13 +526,13 @@ public class MainActivity extends Activity {
         rows.add(chs);
         qc.addView(chs);
 
-        // Toxin apps (wide)
-        LinearLayout ta = card(d, "TOXIN APPS", true);
+        // Remora apps (wide)
+        LinearLayout ta = card(d, "REMORA APPS", true);
         HorizontalScrollView ths = new HorizontalScrollView(this);
         ths.setHorizontalScrollBarEnabled(false);
-        toxinRow = new LinearLayout(this);
-        toxinRow.setPadding(0, px(8), 0, 0);
-        ths.addView(toxinRow);
+        remoraRow = new LinearLayout(this);
+        remoraRow.setPadding(0, px(8), 0, 0);
+        ths.addView(remoraRow);
         rows.add(ths);
         ta.addView(ths);
 
@@ -615,7 +615,7 @@ public class MainActivity extends Activity {
         ws.setGeolocationEnabled(false);
         ws.setSaveFormData(false);
         ws.setCacheMode(WebSettings.LOAD_NO_CACHE);
-        nucleus.addJavascriptInterface(new PocketBridge(), "ToxinPocket");
+        nucleus.addJavascriptInterface(new PocketBridge(), "RemoraPocket");
         nucleus.setWebViewClient(new WebViewClient() {
             // Nucleus never leaves its bundled pages: links out are refused, not opened.
             @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return !isPocketUrl(url); }
@@ -696,7 +696,7 @@ public class MainActivity extends Activity {
         nucleus.loadUrl(POCKET);
     }
 
-    /** The app list, over the slides: every app, Toxin apps first, with a search box. */
+    /** The app list, over the slides: every app, Remora apps first, with a search box. */
     FrameLayout buildDrawer() {
         FrameLayout f = new FrameLayout(this);
         f.setBackgroundColor(alpha(VOID, 0xf5));
@@ -742,7 +742,7 @@ public class MainActivity extends Activity {
         p.addView(hint);
         menuList = new ListView(this);
         menuList.setDivider(null);
-        menuList.setSelector(new android.graphics.drawable.ColorDrawable(alpha(MOBILE, 0x22)));
+        menuList.setSelector(new android.graphics.drawable.ColorDrawable(alpha(COLONY, 0x22)));
         menuAdapter = new MenuAdapter();
         menuList.setAdapter(menuAdapter);
         menuList.setOnItemClickListener(new AdapterView.OnItemClickListener() {
@@ -867,7 +867,7 @@ public class MainActivity extends Activity {
             CharSequence l = r.loadLabel(pm);
             e.label = l == null ? e.pkg : l.toString();
             try { e.icon = r.loadIcon(pm); } catch (Exception ex) { e.icon = null; }
-            e.toxin = isToxinPackage(e.pkg);
+            e.remora = isRemoraPackage(e.pkg);
             apps.add(e);
         }
         Collections.sort(apps, new Comparator<Entry>() {
@@ -876,8 +876,8 @@ public class MainActivity extends Activity {
         for (Entry e : apps) byKey.put(e.key, e);
     }
 
-    static boolean isToxinPackage(String pkg) {
-        for (String p : TOXIN_PACKAGES) if (pkg.equals(p) || (p.endsWith(".") && pkg.startsWith(p))) return true;
+    static boolean isRemoraPackage(String pkg) {
+        for (String p : REMORA_PACKAGES) if (pkg.equals(p) || (p.endsWith(".") && pkg.startsWith(p))) return true;
         return false;
     }
 
@@ -939,11 +939,11 @@ public class MainActivity extends Activity {
 
     String vaultKey(int n) { return "desktop_" + n; }
 
-    /** First run: Toxin apps in the Mobile vault, everyday apps in the dock. */
+    /** First run: Remora apps in the Symbiote Colony vault, everyday apps in the dock. */
     void firstRun() {
         if (prefs.getBoolean("set_up", false)) return;
         List<String> v1 = new ArrayList<String>();
-        for (Entry e : apps) if (e.toxin && !v1.contains(e.key)) v1.add(e.key);
+        for (Entry e : apps) if (e.remora && !v1.contains(e.key)) v1.add(e.key);
         writeList(vaultKey(1), v1);
         List<String> dockList = new ArrayList<String>();
         addDefault(dockList, new Intent(Intent.ACTION_DIAL));
@@ -1064,7 +1064,7 @@ public class MainActivity extends Activity {
         gridAdapter.notifyDataSetChanged();
         // An empty vault said nothing in 0.4; now it says how to fill it.
         emptyHint.setText(gridItems.isEmpty() ? "Nothing pinned to " + VAULT_NAMES[vault - 1]
-                + " yet. Tap the ToxinOS button in the dock and long-press an app to pin it here." : "");
+                + " yet. Tap the Remora button in the dock and long-press an app to pin it here." : "");
         emptyHint.setVisibility(gridItems.isEmpty() ? View.VISIBLE : View.GONE);
 
         dock.removeAllViews();
@@ -1084,13 +1084,13 @@ public class MainActivity extends Activity {
             dock.addView(iv, l);
         }
 
-        toxinRow.removeAllViews();
+        remoraRow.removeAllViews();
         int n = 0;
         for (final Entry e : apps) {
-            if (!e.toxin) continue;
+            if (!e.remora) continue;
             LinearLayout cell = vbox();
             cell.setGravity(Gravity.CENTER_HORIZONTAL);
-            cell.addView(plate(e.icon, 48, alpha(MOBILE, 0x99)), new LinearLayout.LayoutParams(px(48), px(48)));
+            cell.addView(plate(e.icon, 48, alpha(COLONY, 0x99)), new LinearLayout.LayoutParams(px(48), px(48)));
             TextView tl = text(e.label, 11, INK, false);
             tl.setSingleLine(true);
             tl.setMaxWidth(px(64));
@@ -1099,10 +1099,10 @@ public class MainActivity extends Activity {
             cell.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) { open(e); }
             });
-            toxinRow.addView(cell, new LinearLayout.LayoutParams(px(68), -2));
+            remoraRow.addView(cell, new LinearLayout.LayoutParams(px(68), -2));
             n++;
         }
-        if (n == 0) toxinRow.addView(text("No Toxin apps installed yet.", 13, MUTED, false));
+        if (n == 0) remoraRow.addView(text("No Remora apps installed yet.", 13, MUTED, false));
 
         dVault.setText(VAULT_NAMES[vault - 1]);
         dVault.setTextColor(vc);
@@ -1151,8 +1151,8 @@ public class MainActivity extends Activity {
         menuRows.clear();
         String q = search.getText().toString().trim().toLowerCase(Locale.ROOT);
         List<Entry> tox = new ArrayList<Entry>(), rest = new ArrayList<Entry>();
-        for (Entry e : apps) if (q.length() == 0 || e.label.toLowerCase(Locale.ROOT).contains(q)) (e.toxin ? tox : rest).add(e);
-        if (!tox.isEmpty()) { menuRows.add("Toxin"); menuRows.addAll(tox); }
+        for (Entry e : apps) if (q.length() == 0 || e.label.toLowerCase(Locale.ROOT).contains(q)) (e.remora ? tox : rest).add(e);
+        if (!tox.isEmpty()) { menuRows.add("Remora"); menuRows.addAll(tox); }
         if (!rest.isEmpty()) { menuRows.add(q.length() > 0 ? "Apps" : "All apps"); menuRows.addAll(rest); }
         if (menuRows.isEmpty()) menuRows.add("No apps match");
         menuAdapter.notifyDataSetChanged();
@@ -1189,9 +1189,9 @@ public class MainActivity extends Activity {
         charging = st == BatteryManager.BATTERY_STATUS_CHARGING || st == BatteryManager.BATTERY_STATUS_FULL;
         boolean low = batteryPct <= 15 && !charging;
         battery.setText(batteryPct + "%" + (charging ? " +" : ""));
-        battery.setTextColor(low ? RED : MUTED);
+        battery.setTextColor(low ? GOLD : MUTED);
         dBat.setText(batteryPct + "%" + (charging ? " +" : ""));
-        setMeter(dBatFill, batteryPct / 100f, low ? RED : vaultColor(vault));
+        setMeter(dBatFill, batteryPct / 100f, low ? GOLD : vaultColor(vault));
     }
 
     void showStorage() {
@@ -1202,7 +1202,7 @@ public class MainActivity extends Activity {
             String txt = gb < 10 ? String.format(Locale.ROOT, "%.1f GB", gb) : String.format(Locale.ROOT, "%.0f GB", gb);
             storageSmall.setText(txt);
             dSto.setText(txt);
-            setMeter(dStoFill, total > 0 ? 1f - (float) free / total : 0f, free < total / 10 ? RED : vaultColor(vault));
+            setMeter(dStoFill, total > 0 ? 1f - (float) free / total : 0f, free < total / 10 ? GOLD : vaultColor(vault));
         } catch (Exception e) {
             storageSmall.setText("?");
             dSto.setText("?");
@@ -1246,7 +1246,7 @@ public class MainActivity extends Activity {
         wallBox.setChecked(prefs.getBoolean("wallpaper", false));
         wallBox.setPadding(0, px(8), 0, px(4));
         box.addView(wallBox);
-        TextView home = text("Make ToxinOS my home screen", 14, GOLD, true);
+        TextView home = text("Make Remora my home screen", 14, GOLD, true);
         home.setPadding(0, px(18), 0, px(6));
         home.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { startSafely(new Intent(Settings.ACTION_HOME_SETTINGS)); }
@@ -1261,7 +1261,7 @@ public class MainActivity extends Activity {
         });
         box.addView(wall);
         new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
-                .setTitle("ToxinOS settings")
+                .setTitle("Remora settings")
                 .setView(sv)
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Save", new DialogInterface.OnClickListener() {

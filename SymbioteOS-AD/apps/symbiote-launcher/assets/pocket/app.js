@@ -180,7 +180,7 @@ function renderNotes() {
 
 function renderMissions() {
   screen.innerHTML = `
-    <div class="eyebrow">HERMES-STYLE</div>
+    <div class="eyebrow">NUCLEUS</div>
     <h1>Missions</h1>
     <div class="card soft hint">Plan → act → observe → approve. Mobile is a lightweight view; heavy runs stay on the desktop.</div>
     <div class="card">
@@ -277,10 +277,10 @@ function renderSchedule() {
 }
 
 function download(filename, content, type = "application/json") {
-  // Inside the ToxinOS launcher a page can't save a download itself, so it hands the file to Android,
+  // Inside the Remora launcher a page can't save a download itself, so it hands the file to Android,
   // which asks where to save it.
-  if (window.ToxinPocket && typeof window.ToxinPocket.save === "function") {
-    window.ToxinPocket.save(String(filename), String(content), String(type));
+  if (window.RemoraPocket && typeof window.RemoraPocket.save === "function") {
+    window.RemoraPocket.save(String(filename), String(content), String(type));
     return;
   }
   const url = URL.createObjectURL(new Blob([content], { type }));
