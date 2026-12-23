@@ -1,3 +1,9 @@
+---
+type: index
+created: 2026-12-23
+tags: [index, dashboard, hive]
+---
+
 # SymbioteOS Dashboard
 
 > Central command for The Hive — Symbiote OS / Symbiote Colony / Work/Personal (private).
@@ -44,12 +50,9 @@ SORT due ASC
 - [ ]
 
 ## Quick Links
-- [[1.Home/Home]]
-- [[0.Inbox/Inbox]]
-- [[1.Home/Tags]]
-- [[2.Systems/Hive/Hive System]]
-- [[2.Systems/Hive/Nucleus Brain]]
-- [[4.Knowledge/Toolchain]]
-
----
-tags: #dashboard #hive
+- [[Home]]
+- [[Inbox]]
+- [[Tags]]
+- [[Hive System]]
+- [[Nucleus Brain]]
+- [[Toolchain]]

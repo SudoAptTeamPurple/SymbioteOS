@@ -1,3 +1,9 @@
+---
+type: note
+created: 2026-12-23
+tags: [template, task]
+---
+
 # Task Template
 
 ```markdown

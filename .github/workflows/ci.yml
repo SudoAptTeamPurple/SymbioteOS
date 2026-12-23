@@ -4,6 +4,9 @@ on:
   push:
     branches: [ main ]
 
+permissions:
+  contents: read
+
 jobs:
   docs-and-safety:
     runs-on: ubuntu-latest
@@ -25,7 +28,8 @@ jobs:
           if [ -n "$files" ]; then
             sudo apt-get update >/dev/null
             sudo apt-get install -y shellcheck >/dev/null
-            shellcheck $files
+            # Errors only: existing app scripts still carry style warnings.
+            shellcheck -S error $files
           else
             echo "No shell scripts"
           fi

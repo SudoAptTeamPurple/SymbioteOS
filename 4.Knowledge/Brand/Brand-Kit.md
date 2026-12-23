@@ -1,3 +1,9 @@
+---
+type: reference
+created: 2026-12-23
+tags: [brand]
+---
+
 # SymbioteOS brand kit
 
 One host, one bonded phone, tendrils reaching everywhere, a colony you can see it all from, a spore that carries a portable boot, and a gold membrane that keeps three vaults apart.
@@ -42,7 +48,7 @@ The gold wall that keeps Symbiote OS, Symbiote Colony, and Work/Personal apart, 
 
 ### Spore
 
-The Spore flash drive
+The recovery flash drive
 
 A portable boot drive for recovery or isolated experimentation. It stays separate from Hostcore credentials and normal vault access.
 
@@ -74,7 +80,7 @@ The shared dark base under every vault.
 
 The dashboard keeps the Symbiote Colony name. It sits on Void black with the gold membrane running between the vaults, and each vault panel uses its own black variant, so you always know whose space you're looking at.
 
-**symbioticolony** *Membrane sealed*
+**symbiotecolony** *Membrane sealed*
 
 **Photos** Running
 
@@ -114,7 +120,7 @@ Work/Personal vault
 
 symbioteOS
 
-symbioticolony
+symbiotecolony
 
 ## Type
 
@@ -139,7 +145,7 @@ JetBrains Mono for code and status lines
 - **Vault names are the system map.** Symbiote OS, Symbiote Colony, and Work/Personal are the three vaults. Symbiote Colony is also called Colony.
 - **Phone name.** The phone is **Remora** (public). It bonds to Hostcore and travels with you.
 - **Network and boundary names.** Tendrils = Tailscale tailnet. Membrane = guardrails/boundaries.
-- **Portable boot media.** Spore = Spore flash drive (recovery/isolated experimentation). Keep it separate from Hostcore credentials and normal vault access.
+- **Portable boot media.** Spore = the portable flash drive (recovery/isolated experimentation). Keep it separate from Hostcore credentials and normal vault access.
 - **Gold means a wall.** Use gold for the membrane, the host core and warnings about crossing between vaults. Don't use it as decoration.
 - **Dark first.** Every screen starts on Void black. A vault's black variant is its own background, so you can tell which vault you're in at a glance.
 - **Work/Personal is private.** Do not publish real Work/Personal content, tasks, journals, or logs in the public repo. Public examples must be templates only.

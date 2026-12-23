@@ -1,7 +1,10 @@
-# Daily Template
+---
+type: daily
+created: {{date}}
+tags: [journal/daily]
+---
 
-## Date
-{{date}}
+# {{date}}
 
 ## Vault focus
 - Symbiote OS:
@@ -15,6 +18,14 @@
 
 ## Notes / blockers
 -
+
+## Captures
+-
+
+## Reflection
+**Win:**
+**Friction:**
+**Tomorrow:**
 
 ## Verification
 - What was actually verified today?

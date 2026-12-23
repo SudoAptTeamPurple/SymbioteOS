@@ -1,3 +1,9 @@
+---
+type: reference
+created: 2026-12-23
+tags: [cli]
+---
+
 # CLI Reference
 
 Reference only. Verify versions/paths on the target machine.

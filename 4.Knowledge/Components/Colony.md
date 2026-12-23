@@ -1,3 +1,9 @@
+---
+type: reference
+created: 2026-12-23
+tags: [components, colony]
+---
+
 # Colony (Symbiote Colony) — Component Status
 
 ## Status

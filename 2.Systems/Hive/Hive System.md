@@ -1,3 +1,9 @@
+---
+type: system
+created: 2026-12-23
+tags: [system, hive]
+---
+
 # The Hive System
 
 The Hive is SymbioteOS's 3-vault operating model. It keeps system work, cloud work, and human work separated by a Membrane.
@@ -8,7 +14,7 @@ The Hive is SymbioteOS's 3-vault operating model. It keeps system work, cloud wo
 |---|---|---|---|
 | **Symbiote OS** | Purple | OS, code, tools, docs, apps, build, releases | Public-safe canonical docs/templates |
 | **Symbiote Colony** | Red | Hostcore services, Tendrils, backups, Remora access, dashboard | Public-safe architecture/docs; secrets/state private |
-| **Work/Personal** | Orange | Work and personal planning/tasks | **Private/local only**; `area: work|personal` |
+| **Work/Personal** | Orange | Work and personal planning/tasks | **Private/local only**; `area: work\|personal` |
 
 ## Components
 - **Hostcore** — host computer.
@@ -16,7 +22,7 @@ The Hive is SymbioteOS's 3-vault operating model. It keeps system work, cloud wo
 - **Tendrils** — Tailscale tailnet.
 - **Colony** — Symbiote Colony dashboard/service face.
 - **Membrane** — guardrails between vaults; gold means wall/warning.
-- **Spore** — Spore flash drive for isolated/recovery boot; separate from credentials.
+- **Spore** — portable flash drive for isolated/recovery boot; separate from credentials.
 - **Nucleus** — system brain/orchestrator.
 
 ## Workflow

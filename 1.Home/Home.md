@@ -1,3 +1,9 @@
+---
+type: home
+created: 2026-11-28
+tags: [home, hive]
+---
+
 # Home
 
 Welcome to **SymbioteOS** — The Hive.
@@ -8,21 +14,33 @@ Welcome to **SymbioteOS** — The Hive.
 - **Work/Personal** (orange) — work + personal planning. **Private/local only.**
 
 ## Core
-- [[1.Home/Dashboard]] — command view
-- [[1.Home/Tags]] — tags and task fields
-- [[1.Home/MOC Index]] — map of content
-- [[1.Home/Vault Map]] — folder layout
-- [[2.Systems/SymbioteOS Master System]] — canonical system blueprint
-- [[2.Systems/Hive/Hive System]] — Hive/3-vault model
-- [[2.Systems/Hive/Nucleus Brain]] — Nucleus orchestrator
-- [[4.Knowledge/Brand/Brand-Kit]] — naming, colors, type (`4.Knowledge/Brand/tokens.css`)
-- [[4.Knowledge/Toolchain]] — OpenCode/Claude/GitHub/Lumo
+- [[Dashboard]] — command view
+- [[Tags]] — tags and task fields
+- [[MOC Index]] — map of content
+- [[Vault Map]] — folder layout
+- [[SymbioteOS Master System]] — canonical system blueprint
+- [[Hive System]] — Hive/3-vault model
+- [[Nucleus Brain]] — Nucleus orchestrator
+- [[Brand-Kit]] — naming, colors, type (`4.Knowledge/Brand/tokens.css`)
+- [[Toolchain]] — OpenCode/Claude/GitHub/Lumo
+
+## Quick nav
+- [[Projects]] · [[Systems Index]] · [[Protocols Index]] · [[Journal Index]]
+- [[Clippings Index]] · [[Audio Notes Index]] · [[Resources]]
+- [[AD-Home]] — admin desktop
+- [[AGENTS]] — agent rules
+
+## Now
+- [ ] Process [[Inbox]] backlog
+
+## On deck / someday
+- [ ] Listen to `The_Digital_Fortress_Blueprint.m4a` and capture notes → Inbox
 
 ## Protocols
-- [[3.Protocols/Agent Guard Rails]]
-- [[3.Protocols/Inbox Processing]]
-- [[3.Protocols/Daily Review]]
-- [[3.Protocols/Calendar Sync Protocol]]
+- [[Agent Guard Rails]]
+- [[Inbox Processing]]
+- [[Daily Review]]
+- [[Calendar Sync Protocol]]
 
 ## Components
 - **Hostcore** — computer/host
@@ -30,4 +48,4 @@ Welcome to **SymbioteOS** — The Hive.
 - **Tendrils** — Tailscale tailnet
 - **Colony** — Symbiote Colony dashboard/services
 - **Membrane** — guardrails/boundaries
-- **Spore** — Spore flash drive (recovery/isolated boot)
+- **Spore** — portable flash drive (recovery/isolated boot)

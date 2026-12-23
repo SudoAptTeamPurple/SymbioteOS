@@ -1,3 +1,9 @@
+---
+type: reference
+created: 2026-12-23
+tags: [hive, glossary]
+---
+
 # Legacy Glossary
 
 Historical names from the original draft. Use current names in public docs.

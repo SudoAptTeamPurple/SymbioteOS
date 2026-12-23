@@ -1,6 +1,6 @@
 # SymbioteOS
 
-Obsidian vault for **SymbioteOS** — a documentation-first, privacy-oriented personal computing system (Hostcore, Remora, Tendrils, Symbiote Colony/Colony, Membrane, Spore). It is not an operating system installation or a claim that services are deployed.
+Obsidian vault for **SymbioteOS** — a documentation-first, privacy-oriented personal computing system (Hostcore, Remora, Tendrils, Symbiote Colony, Membrane, Spore). It is not an operating system installation or a claim that services are deployed.
 
 ## The Hive (3 vaults)
 
@@ -14,16 +14,19 @@ Obsidian vault for **SymbioteOS** — a documentation-first, privacy-oriented pe
 
 ## Start here
 
-- **Home:** [[1.Home/Home]]
-- **Dashboard:** [[1.Home/Dashboard]]
-- **Tags:** [[1.Home/Tags]]
-- **Canonical blueprint:** [[2.Systems/SymbioteOS Master System]]
-- **Hive system:** [[2.Systems/Hive/Hive System]]
-- **Nucleus brain:** [[2.Systems/Hive/Nucleus Brain]]
-- **Brand kit:** [[4.Knowledge/Brand/Brand-Kit]]
-- **Toolchain:** [[4.Knowledge/Toolchain]]
+- **Home:** [[Home]]
+- **Dashboard:** [[Dashboard]]
+- **Tags:** [[Tags]]
+- **Canonical blueprint:** [[SymbioteOS Master System]]
+- **Hive system:** [[Hive System]]
+- **Nucleus brain:** [[Nucleus Brain]]
+- **Brand kit:** [[Brand-Kit]]
+- **Toolchain:** [[Toolchain]]
 - **Agent rules:** [[AGENTS]] (`AGENTS.md`; `CLAUDE.md` imports it)
-- **Admin desktop scripts/apps:** `SymbioteOS-AD/`
+- **Vault conventions:** [[Vault Conventions]]
+- **Admin desktop scripts:** `SymbioteOS-AD/backend/`
+- **Apps, build notes and install scripts:** `SymbioteOS-AD/apps/` ([apps README](SymbioteOS-AD/apps/README.md))
+- **Downloads:** [Releases](https://github.com/SudoAptTeamPurple/SymbioteOS/releases)
 - **Prior-generation docs:** `7.Archive/prior-generation/`
 
 ## Stack (locked)
@@ -49,4 +52,4 @@ bash symbiote-install.sh browser   # or: media-server, rice, apps, wallpapers, t
 - Mark services as deployed only after verification on the target host.
 - Human approval required for destructive or credential-bearing actions.
 
-This repository is public. Bundled third-party libraries keep their own licenses.
+This repository is public and has no open-source license selected yet. Bundled third-party libraries keep their own licenses (files ending `LICENSE.txt`).

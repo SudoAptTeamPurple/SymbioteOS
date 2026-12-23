@@ -1,6 +1,6 @@
 ---
 type: index
-updated: 2026-11-29
+updated: 2026-12-23
 tags: [index, systems]
 ---
 
@@ -12,3 +12,4 @@ tags: [index, systems]
 - **[[Vault Conventions]]** — how this vault itself works (in 1.Home)
 - **[[Tailnet Record]]** — single-node tailnet state: node, principals, ports, reserved ranges
 - **[[Services Stack]]** — finalized service/tool stack (Immich/Jellyfin/Open WebUI/Drive CLI; agents)
+- **[[Hive System]]** — the 3-vault model · **[[Nucleus Brain]]** — orchestrator · **[[Legacy Glossary]]** — old names → current names

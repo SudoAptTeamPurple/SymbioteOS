@@ -1,3 +1,9 @@
+---
+type: protocol
+created: 2026-12-23
+tags: [protocol, review]
+---
+
 # Daily Review Protocol (Nucleus)
 
 ## Daily

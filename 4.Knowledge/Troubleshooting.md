@@ -1,3 +1,9 @@
+---
+type: reference
+created: 2026-12-23
+tags: [troubleshooting]
+---
+
 # Troubleshooting
 
 ## Rule

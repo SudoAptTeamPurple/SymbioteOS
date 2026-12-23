@@ -1,6 +1,12 @@
+---
+type: system
+created: 2026-12-23
+tags: [system, hive, nucleus]
+---
+
 # Symbiote Nucleus (Brain/Orchestrator)
 
-Symbiote Nucleus is the system brain/orchestrator for The Hive. It replaces the legacy Hermes concept.
+Symbiote Nucleus is the system brain/orchestrator for The Hive. Older names are in the [[Legacy Glossary]].
 
 ## Role
 - Route work across **Symbiote OS / Symbiote Colony / Work/Personal**.
