@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="img" aria-labelledby="t d">
-<title id="t">SymbioteOS tri-vault Hostcore emblem</title><desc id="d">Three organic luminous vault chambers in purple, magenta and green surround a gold Hostcore node inside a protective membrane ring.</desc>
+<title id="t">SymbioteOS tri-vault Hostcore emblem</title><desc id="d">Three organic luminous vault chambers in purple, orange and red surround a gold Hostcore node inside a protective membrane ring.</desc>
 <defs>
  <radialGradient id="bg"><stop stop-color="#21152e"/><stop offset="1" stop-color="#070709"/></radialGradient>
  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFE08A"/><stop offset=".48" stop-color="#F2C230"/><stop offset="1" stop-color="#8D6500"/></linearGradient>
  <radialGradient id="p" cx="35%" cy="28%"><stop stop-color="#D9B9FF"/><stop offset=".28" stop-color="#9D5CFF"/><stop offset=".75" stop-color="#3F1E73"/><stop offset="1" stop-color="#130A22"/></radialGradient>
- <radialGradient id="m" cx="35%" cy="28%"><stop stop-color="#FFD0E5"/><stop offset=".28" stop-color="#FF4FA0"/><stop offset=".75" stop-color="#6E1243"/><stop offset="1" stop-color="#1C0812"/></radialGradient>
- <radialGradient id="g" cx="35%" cy="28%"><stop stop-color="#D5FFD8"/><stop offset=".28" stop-color="#5FE36B"/><stop offset=".75" stop-color="#1C5E25"/><stop offset="1" stop-color="#08170A"/></radialGradient>
+ <radialGradient id="m" cx="35%" cy="28%"><stop stop-color="#FFE3BF"/><stop offset=".28" stop-color="#F08A24"/><stop offset=".75" stop-color="#6A3A0A"/><stop offset="1" stop-color="#1A1006"/></radialGradient>
+ <radialGradient id="g" cx="35%" cy="28%"><stop stop-color="#FFD6D6"/><stop offset=".28" stop-color="#E24A4A"/><stop offset=".75" stop-color="#6E1A1A"/><stop offset="1" stop-color="#1A0909"/></radialGradient>
  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
 <circle cx="320" cy="320" r="274" fill="url(#bg)" stroke="url(#gold)" stroke-width="5" opacity=".9"/>

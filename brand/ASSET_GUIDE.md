@@ -6,7 +6,7 @@ Canonical public brand assets for the SymbioteOS ecosystem. The current visual s
 
 | Asset | Path | Intended use |
 |---|---|---|
-| Brand rules and naming | BRAND_KIT.md | Source of truth for identity, terminology, colors, and usage |
+| Brand rules and naming | BRAND_KIT.md | Identity, terminology, colors, and usage |
 | Design tokens | brand/tokens.css | CSS color and type tokens |
 | Shared UI styles | brand/components.css | Reusable cards, buttons, statuses, and membrane boundaries |
 | Primary emblem | brand/assets/symbioteos-mark.svg | Standalone tri-vault Hostcore symbol |
@@ -14,13 +14,13 @@ Canonical public brand assets for the SymbioteOS ecosystem. The current visual s
 | App icon | brand/assets/app-icon.svg | Rounded-square app launcher artwork |
 | Favicon | brand/assets/favicon.svg | Simplified small-format mark |
 | Ecosystem map | brand/assets/ecosystem-map.svg | Architecture and onboarding |
-| Cloud dashboard | brand/assets/symbiote-cloud-dashboard-concept.svg | UI direction reference |
+| Colony dashboard | brand/assets/symbiote-colony-dashboard-concept.svg | UI direction reference |
 | Desktop wallpaper | brand/wallpapers/symbioteos-desktop.svg | 16:9 and wider displays; vector master |
 | Mobile wallpaper | brand/wallpapers/symbioteos-mobile.svg | Portrait phone displays; vector master |
 
 ## New visual direction
 
-- The three lobes are always purple (Symbiote), pink (Personal//Work), and green (Mobile vault).
+- The three lobes are always purple (Symbiote OS), orange (Work/Personal), and red (Symbiote Colony).
 - The gold ring and central node represent the Membrane and Hostcore; gold is structural, not a fourth vault.
 - Organic vein details suggest living connections; the overall silhouette remains geometric enough to read as a software identity.
 - The emblem is designed to work without the wordmark. Use the horizontal lockup when the full name is required.
@@ -28,13 +28,13 @@ Canonical public brand assets for the SymbioteOS ecosystem. The current visual s
 
 ## Identity rules
 
-- Purple #9D5CFF: Symbiote system/code/apps vault.
-- Pink #FF4FA0: Personal//Work private/creative/work vault.
-- Green #5FE36B: Mobile vault color identity.
+- Purple #9D5CFF: Symbiote OS system/code/apps vault.
+- Orange #F08A24: Work/Personal vault, private and local only.
+- Red #E24A4A: Symbiote Colony server/network/services vault.
 - Gold #F2C230: Hostcore and Membrane security boundary only.
 - Void #070709: shared dark foundation.
-- Graft is the bonded phone/device, not the green vault.
-- Symbiote Cloud is the unified dashboard; dashboard visibility is not vault access.
+- Remora is the bonded phone/device, not a vault.
+- Colony is also the unified dashboard; dashboard visibility is not vault access.
 
 ## Export guidance
 
