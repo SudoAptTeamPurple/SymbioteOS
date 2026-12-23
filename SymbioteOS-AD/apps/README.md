@@ -10,7 +10,7 @@ Source for the SymbioteOS desktop apps, the Toxin phone apps and the install scr
 
 ## Downloads
 
-Ready-made files are on the [Releases page](https://github.com/SudoAptTeamPurple/SymbioteOS/releases). The quickest way to install one part on Debian/Ubuntu:
+**No release is published yet** (checked 2026-12-23), so install from a clone, for example `bash symbiote-browser/install.sh --full`. Once files are on the [Releases page](https://github.com/SudoAptTeamPurple/SymbioteOS/releases), this installs one part on Debian/Ubuntu:
 
 ```sh
 curl -fLO https://github.com/SudoAptTeamPurple/SymbioteOS/releases/latest/download/symbiote-install.sh
@@ -34,7 +34,7 @@ The script checks every download against `SHA256SUMS` before it runs anything.
 | Symbiote Reader | `ebook-reader/` | HTML tab | `python3 src/build.py` → `src/out/` | Reader tab in Notes; Piper voices download on first use |
 | SymbioteOS Launcher | `symbiote-launcher/` | Android home screen app (native, desktop style) | `SYMBIOTE_KS_PASS=… bash build.sh` | Sideload the APK, then pick SymbioteOS as the home app |
 | Toxin Notes | `toxin-notes/` | Claude app + Android APKs | APKs: `cd android && TOXIN_KS_PASS=… bash build-all.sh <code> <name>`; icon pack: `iconpack/build.sh` | Sideload the APKs on the phone |
-| Symbiote Browser | `symbiote-browser/` | Firefox ESR profile + launcher | `python3 notes-tab/build.py` for the Notes tab | `bash install.sh` |
+| Symbiote Browser | `symbiote-browser/` | Firefox ESR profile + launcher | `python3 notes-tab/build.py` for the Notes tab | `bash install.sh --full` |
 | Media server | `media-server/` | Jellyfin + Immich (Docker) | none | `bash setup.sh` |
 | Orchid Hyprland rice | `hyprland-rice/` | Hyprland, Waybar, fuzzel, kitty, GTK | none (wallpapers ship in the release) | `bash install.sh --deps` |
 | App icons | `icons/` | PNG | none | used by the desktop entries |

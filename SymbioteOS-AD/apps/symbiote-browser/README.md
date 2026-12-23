@@ -10,21 +10,20 @@ Notes has a **Browser** button (sidebar, beside Code and Apps) and a Browser tab
 
 ## Install on the desktop (by hand)
 
-```sh
-sudo apt install firefox-esr      # only if it isn't installed yet
-cd ~/Downloads/symbiote-browser
-bash install.sh                   # add --default to make it the default browser
-```
-
-For the full SymbioteOS look, run this once as well (it only acts on the Symbiote profile, never on a regular Firefox):
+From this folder:
 
 ```sh
-sudo bash install.sh --system-hook          # undo with --remove-system-hook
-symbiote-browser --doctor                   # after one launch, shows whether the hook loaded
+bash install.sh --full
 ```
+
+This installs the engine if it is missing, the browser for your user, and the system hook that gives the full SymbioteOS look (it only acts on the Symbiote profile, never on a regular Firefox). It asks for your password when one of those needs it.
+
+**On Ubuntu**, `firefox` is a snap, which can't read the Symbiote profile, and there is no `firefox-esr` package. `--full` therefore adds [Mozilla's own package repository](https://support.mozilla.org/kb/manually-install-firefox-linux), after checking its signing key, and installs Firefox ESR from there. Your regular Firefox stays as it is.
+
+To do the steps separately: install `firefox-esr`, run `bash install.sh` (add `--default` to make it the default browser), then `sudo bash install.sh --system-hook` (undo with `--remove-system-hook`). After one launch, `symbiote-browser --doctor` shows whether the hook loaded.
 
 Then open **Symbiote Browser** from the app menu, or run `symbiote-browser`.
-Update: run `bash install.sh` again. Remove: `bash install.sh --uninstall` (keeps your profile; add `--purge` to delete it too).
+Update: run `bash install.sh --full` again. Remove: `bash install.sh --uninstall` (keeps your profile; add `--purge` to delete it too).
 
 ## What it does for VPNs
 
@@ -57,7 +56,7 @@ The launcher refreshes the status every 15 seconds while the browser runs, using
 
 ## The system hook (v1.1)
 
-Debian's engine can load a small startup script (autoconfig). `hook/symbiote.cfg` is a loader that runs `~/.local/share/symbiote-browser/hook/symbiote-hook.js` only when the running profile path contains `/symbiote-browser/profile`. The hook:
+The ESR engine can load a small startup script (autoconfig). `--system-hook` writes `hook/symbiote.cfg` with `hook/symbiote-hook.js` inside it, because current engines refuse to run privileged scripts from the home folder. It acts only when the running profile path contains `/symbiote-browser/profile`. The hook:
 
 - renames the window title, menus and panels to "Symbiote Browser"
 - replaces Help > About with SymbioteOS's own About page (with the engine's licence credit)
@@ -67,12 +66,12 @@ Debian's engine can load a small startup script (autoconfig). `hook/symbiote.cfg
 
 `userChrome.css` v1.1 gives pill tabs with an orchid glow, a wide rounded address bar, a flat single toolbar, and hides Firefox View, Pocket, Sync/account, sidebar and feedback buttons.
 
-The only thing root installs is two small files in the engine's folder (`symbiote.cfg` and `defaults/pref/symbiote-autoconfig.js`). Debian package updates may remove them; run the `--system-hook` step again if the name goes back to Firefox.
+The only thing root installs is two small files in the engine's folder (`symbiote.cfg` and `defaults/pref/symbiote-autoconfig.js`). Package updates may remove them; run `bash install.sh --full` again if the name goes back to Firefox.
 
 ## Limits
 
 - Renaming is done at runtime on screen text, not in the engine's files. Rare strings (some about: pages, error pages, Settings text) can still say Firefox. Changing every one needs a source build (hours, about 40 GB, rebuilt for every security update).
-- v1.1's hook and restyle were checked against the engine source and a stub test, not on a live engine yet. If something looks wrong, run `symbiote-browser --doctor` and send the output.
+- The hook, theme and start page were checked on a live Firefox 162 engine on 2026-12-23. If something looks wrong, run `symbiote-browser --doctor` and send the output.
 - Default search engine in the address bar can't be set without a system-wide policy file, so the start page has its own search box.
 - Tailscale and ProtonVPN running together fight over routes and DNS. See "VPN tips" on the start page.
 

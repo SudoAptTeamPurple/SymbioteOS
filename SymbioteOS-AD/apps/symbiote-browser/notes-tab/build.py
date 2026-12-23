@@ -15,7 +15,7 @@ with tarfile.open(fileobj=buf, mode='w:gz') as t:
             with open(full, 'rb') as fh: t.addfile(ti, fh)
 pkg = base64.b64encode(buf.getvalue()).decode()
 icon = 'data:image/png;base64,' + base64.b64encode(open(os.path.join(P, 'icons/symbiote-browser-128.png'), 'rb').read()).decode()
-core = open('/mnt/project-files/apps/proton-drive/src/core.css').read()
+core = open(os.path.join(P, '..', 'proton-drive', 'src', 'core.css')).read()
 html = f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Symbiote Browser</title>

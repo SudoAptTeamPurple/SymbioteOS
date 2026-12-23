@@ -37,7 +37,20 @@ Obsidian vault for **SymbioteOS** — a documentation-first, privacy-oriented pe
 - **Proton Lumo** — external drafting/planning assistant (manual; API optional/OpenAI-compatible). No secrets or restricted Work/Personal data.
 - **Symbiote Nucleus** — orchestrator/brain shell (missions, audit, state routing, on-demand model runs)
 
-## Install from a release
+## Install
+
+The vault and Symbiote Browser, on Debian or Ubuntu:
+
+```sh
+git clone https://github.com/SudoAptTeamPurple/SymbioteOS.git ~/SymbioteOS
+bash ~/SymbioteOS/SymbioteOS-AD/apps/symbiote-browser/install.sh --full
+```
+
+Open `~/SymbioteOS` as a vault in Obsidian or Symbiote Nucleus. To update, run `git -C ~/SymbioteOS pull` and the second line again.
+
+### From a release
+
+No release is published yet (checked 2026-12-23). Once there is one:
 
 ```sh
 curl -fLO https://github.com/SudoAptTeamPurple/SymbioteOS/releases/latest/download/symbiote-install.sh

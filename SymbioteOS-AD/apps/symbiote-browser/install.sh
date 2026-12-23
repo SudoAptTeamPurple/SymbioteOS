@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Install Symbiote Browser for the current user (no root needed).
 #   ./install.sh              install or update
+#   ./install.sh --full       everything: installs the engine if it is missing and adds the
+#                             system hook. Asks for your password only if one is needed.
 #   ./install.sh --default    also make it the default web browser
 #   sudo ./install.sh --system-hook         one-time step: lets the Symbiote profile (only)
 #                                           rename the window, menus and About page, use
@@ -15,16 +17,57 @@ BIN="$HOME/.local/bin"
 APPS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 ICONS="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor"
 
+# Ubuntu's "firefox" is a snap. Snaps can't read hidden folders such as ~/.local, where the
+# Symbiote profile lives, so it doesn't count as an engine.
+is_snap() {
+  local p; p="$(readlink -f "$(command -v "$1")")"
+  case "$p" in /snap/*|*/bin/snap) return 0 ;; esac
+  [ "$(head -c 2 "$p" | tr -d '\0')" = '#!' ] && grep -q /snap/bin/ "$p"
+}
+find_engine() {
+  local c; for c in firefox-esr firefox; do
+    command -v "$c" >/dev/null && ! is_snap "$c" && { echo "$c"; return 0; }
+  done
+  return 1
+}
+
+# Ubuntu has no firefox-esr package, so it comes from Mozilla's own repository there:
+# https://support.mozilla.org/kb/manually-install-firefox-linux
+# The regular Firefox snap is left alone.
+install_engine() {
+  command -v apt-get >/dev/null || { echo "Install Firefox ESR with your package manager first."; exit 1; }
+  echo "Installing Firefox ESR, the browser engine. sudo may ask for your password."
+  sudo apt-get update
+  if ! LC_ALL=C apt-cache policy firefox-esr | grep -q 'Candidate: [0-9]'; then
+    for t in curl gpg; do command -v "$t" >/dev/null || { echo "Install $t first: sudo apt install curl gpg"; exit 1; }; done
+    local key; key="$(mktemp)"
+    curl -fsSL --proto '=https' https://packages.mozilla.org/apt/repo-signing-key.gpg -o "$key"
+    local found; found="$(gpg --show-keys --with-colons "$key" 2>/dev/null | awk -F: '$1=="fpr"{print $10}')"
+    [ "$found" = 35BAA0B33E9EB396F59CA838C0BA5CE6DC6315A3 ] || { rm -f "$key"; echo "Stopped: Mozilla's signing key is not the expected one."; exit 1; }
+    echo "Adding Mozilla's package repository: /etc/apt/sources.list.d/mozilla.sources"
+    sudo install -D -m 644 "$key" /etc/apt/keyrings/packages.mozilla.org.asc
+    rm -f "$key"
+    printf '%s\n' 'Types: deb' 'URIs: https://packages.mozilla.org/apt' 'Suites: mozilla' 'Components: main' \
+      'Signed-By: /etc/apt/keyrings/packages.mozilla.org.asc' | sudo tee /etc/apt/sources.list.d/mozilla.sources >/dev/null
+    sudo apt-get update
+  fi
+  sudo apt-get install -y firefox-esr
+}
+
+# Newer engines only run privileged scripts from their own folder, so the hook goes inside the config.
+hook_cfg() { sed -e "/@HOOK@/{r $SRC/hook/symbiote-hook.js" -e 'd}' "$SRC/hook/symbiote.cfg"; }
+
 appdir() {
   for d in /usr/lib/firefox-esr /usr/lib64/firefox-esr /usr/lib/firefox /opt/firefox; do [ -d "$d" ] && { echo "$d"; return; }; done
-  local b; b="$(readlink -f "$(command -v firefox-esr || command -v firefox)" 2>/dev/null || true)"; [ -n "$b" ] && dirname "$b"
+  local e; e="$(find_engine)" || return 0
+  dirname "$(readlink -f "$(command -v "$e")")"
 }
 if [ "${1:-}" = "--system-hook" ] || [ "${1:-}" = "--remove-system-hook" ]; then
   [ "$(id -u)" = 0 ] || { echo "Run this one with sudo:  sudo bash install.sh $1"; exit 1; }
   A="$(appdir)"; [ -n "$A" ] || { echo "Can't find the engine's folder."; exit 1; }
   if [ "$1" = "--remove-system-hook" ]; then rm -f "$A/symbiote.cfg" "$A/defaults/pref/symbiote-autoconfig.js"; echo "System hook removed from $A."; exit 0; fi
   mkdir -p "$A/defaults/pref"
-  cp "$SRC/hook/symbiote.cfg" "$A/symbiote.cfg"
+  hook_cfg > "$A/symbiote.cfg"
   cp "$SRC/hook/autoconfig.js" "$A/defaults/pref/symbiote-autoconfig.js"
   chmod 644 "$A/symbiote.cfg" "$A/defaults/pref/symbiote-autoconfig.js"
   echo "System hook installed in $A. It only acts on the Symbiote profile (path contains /symbiote-browser/profile)."
@@ -42,19 +85,17 @@ if [ "${1:-}" = "--uninstall" ]; then
   exit 0
 fi
 
-engine=""
-for c in firefox-esr firefox; do command -v "$c" >/dev/null && { engine="$c"; break; }; done
-if [ -z "$engine" ]; then
-  echo "The browser engine isn't installed. Run this, then run ./install.sh again:"
-  echo "  sudo apt install firefox-esr"
+if [ "${1:-}" = "--full" ] && ! find_engine >/dev/null; then install_engine; hash -r; fi
+engine="$(find_engine)" || {
+  echo "The browser engine isn't installed. This installs it and the browser:"
+  echo "  bash install.sh --full"
   exit 1
-fi
+}
 command -v python3 >/dev/null || echo "Note: python3 is missing, so the start page can't show VPN status (sudo apt install python3)."
 
-mkdir -p "$DATA/hook" "$DATA/defaults/chrome" "$DATA/start" "$DATA/bin" "$DATA/profile" "$CONF" "$BIN" "$APPS"
+mkdir -p "$DATA/defaults/chrome" "$DATA/start" "$DATA/bin" "$DATA/profile" "$CONF" "$BIN" "$APPS"
 cp -f "$SRC/profile/user.js" "$DATA/defaults/user.js"
 cp -f "$SRC/profile/chrome/"*.css "$DATA/defaults/chrome/"
-cp -f "$SRC/hook/symbiote-hook.js" "$DATA/hook/"
 cp -f "$SRC/start/index.html" "$SRC/start/about.html" "$SRC/start/start.css" "$SRC/start/start.js" "$SRC/start/icon.png" "$DATA/start/"
 cp -f "$SRC/bin/symbiote-netstatus" "$SRC/bin/symbiote-browser" "$DATA/bin/"
 chmod +x "$DATA/bin/"*
@@ -73,7 +114,16 @@ if [ "${1:-}" = "--default" ]; then
   xdg-settings set default-web-browser symbiote-browser.desktop && echo "Symbiote Browser is now the default browser."
 fi
 
+hooked() {
+  local a; a="$(appdir)"
+  hook_cfg | cmp -s - "$a/symbiote.cfg" && cmp -s "$SRC/hook/autoconfig.js" "$a/defaults/pref/symbiote-autoconfig.js"
+}
+if [ "${1:-}" = "--full" ] && ! hooked; then
+  echo "Adding the SymbioteOS look to the engine (Symbiote profile only). sudo may ask for your password."
+  sudo bash "$SRC/install.sh" --system-hook
+fi
+
 "$DATA/bin/symbiote-netstatus" "$DATA/start/status.js" 2>/dev/null || true
 echo "Installed Symbiote Browser (engine: $($engine --version 2>/dev/null | head -1))."
 echo "Open it from the app menu, or run: symbiote-browser"
-echo "For the full SymbioteOS look (own name, new tab, About, VPN button) run once:  sudo bash install.sh --system-hook"
+hooked || echo "For the full SymbioteOS look (own name, new tab, About, VPN button) run once:  sudo bash install.sh --system-hook"
