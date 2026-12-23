@@ -1,14 +1,14 @@
----
-type: index
-created: 2026-11-30
-tags: [index, inbox]
----
+# Inbox
 
-# 📥 Inbox
+Capture first, then process.
 
-Raw captures land in `0.Inbox/` first; process weekly (file into a folder, link from an index, or archive).
-New notes default here (Settings → Files and links).
+## Rules
+- Capture quickly. Do not store secrets.
+- Do not store real Work/Personal details in this public repo.
+- Assign `vault`, `urgency`, `energy`, `due`, `status` during processing.
 
-## Waiting to process
-- [[Vault Cleanup Plan]] (done)
-- [[Vault Restructuring Review]]
+## Process
+See [[3.Protocols/Inbox Processing]].
+
+## Template
+- [ ] **Task title** `vault: Symbiote-OS` `urgency: WARM::` `energy: Medium` `due: YYYY-MM-DD` `status: TODO`

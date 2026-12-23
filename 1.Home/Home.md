@@ -1,26 +1,33 @@
----
-type: home
-created: 2026-11-28
----
+# Home
 
-# 🏠 SymioteOS — Home
+Welcome to **SymbioteOS** — The Hive.
 
-Welcome back. Start here.
+## The Hive (3 vaults)
+- **Symbiote OS** (purple) — system/code/tools/docs/apps/build.
+- **Symbiote Colony** (red) — server/network/services/backups/clients/dashboard.
+- **Work/Personal** (orange) — work + personal planning. **Private/local only.**
 
-## 🔥 Now
-- [ ] Process [[Inbox]] backlog → start with [[Vault Cleanup Plan]]
+## Core
+- [[1.Home/Dashboard]] — command view
+- [[1.Home/Tags]] — tags and task fields
+- [[1.Home/MOC Index]] — map of content
+- [[1.Home/Vault Map]] — folder layout
+- [[2.Systems/SymbioteOS Master System]] — canonical system blueprint
+- [[2.Systems/Hive/Hive System]] — Hive/3-vault model
+- [[2.Systems/Hive/Nucleus Brain]] — Nucleus orchestrator
+- [[4.Knowledge/Brand/Brand-Kit]] — naming, colors, type (`4.Knowledge/Brand/tokens.css`)
+- [[4.Knowledge/Toolchain]] — OpenCode/Claude/GitHub/Lumo
 
-## Quick Nav
-- 📋 Projects → [[Projects]]
-- 📚 Maps of Content → [[MOC Index]]
-- ⚙️ Systems → [[Systems Index]]
-- 🧭 Protocols → [[Protocols Index]]
-- 🦠 SymbioteOS → [[SymbioteOS Master System]] (see [[Projects]])
-- 🗓️ Journal → [[Journal Index]]
-- ✂️ Clippings → [[Clippings Index]]
-- 🎧 Audio → [[Audio Notes Index]]
-- 🖥️ Admin Desktop → [[AD-Home]]
-- 🤖 Agent rules → [[AGENTS]]
+## Protocols
+- [[3.Protocols/Agent Guard Rails]]
+- [[3.Protocols/Inbox Processing]]
+- [[3.Protocols/Daily Review]]
+- [[3.Protocols/Calendar Sync Protocol]]
 
-## On Deck / Someday
-- [ ] Listen to `The_Digital_Fortress_Blueprint.m4a` and capture notes → Inbox
+## Components
+- **Hostcore** — computer/host
+- **Remora** — phone/client (public name)
+- **Tendrils** — Tailscale tailnet
+- **Colony** — Symbiote Colony dashboard/services
+- **Membrane** — guardrails/boundaries
+- **Spore** — Spore flash drive (recovery/isolated boot)

@@ -1,39 +1,22 @@
----
-type: map
-created: 2026-11-28
-moved: 2026-11-30
-updated: 2026-11-30
-tags: [vault, map]
----
-# Vault Map — SymbioteOS Second Brain
+# Vault Map
 
-> Home: [[Home]] · Started: 2026-11-28 · Owner: operator
+Public-safe structure for the SymbioteOS vault (GitHub). Work/Personal real content stays in a separate private/local vault.
 
-A personal operating system for knowledge, projects, and protocols — built on the
-PARA-inspired structure below.
+```text
+0.Inbox/                 Capture point
+1.Home/                  Home, Dashboard, Tags, MOC, Vault Map
+2.Systems/               Canonical system docs + Hive model
+  Hive/                  Hive System, Nucleus Brain, Legacy Glossary
+3.Protocols/             Guard rails and operating procedures
+4.Knowledge/             Toolchain, CLI, troubleshooting, brand, components
+5.Journal/               Templates/clippings only (no private journals)
+6.Templates/             Reusable templates + example schemas
+7.Archive/               Prior generation / historical
+SymbioteOS-AD/           Admin desktop apps/scripts/build/install
+assets/                 (optional) brand/static assets if allowed
+```
 
-## Vault Map
-
-| Folder | Purpose |
-|---|---|
-| `0.Inbox` | Raw captures: quick notes, ideas, clippings — process weekly |
-| `1.Home` | Dashboards, maps of content (MOCs), this system's nerve center |
-| `2.Systems` | The SymioteOS systems themselves: habits, routines, automations |
-| `3.Protocols` | Step-by-step playbooks and SOPs (how-to knowledge) |
-| `4.Knowledge` | Permanent notes (Zettelkasten style) organized by topic + MOCs · `Audio Notes/` audio + transcripts |
-| `5.Journal` | Daily/weekly logs and reviews · `Clippings/` web clips |
-| `6.Templates` | Reusable note templates |
-| `7.Archive` | Dormant notes — searchable, out of sight (`prior-generation/` = HybridCloudConsole docs) |
-| `SymbioteOS-AD` | Admin-desktop scripts (`backend/`) + [[AD-Home]] dashboard — code, not notes |
-
-## Core Principles
-
-1. **Capture fast, organize later** → everything lands in `0.Inbox` first.
-2. **One note, one idea** → atomic notes with descriptive titles.
-3. **Link liberally** → `[[Wikilinks]]` between notes beat deep folders.
-4. **Progressive summarization** → bold the essentials, highlight the gems.
-5. **Weekly review** → empty the Inbox, prune stale links, update dashboards.
-
-## Conventions
-
-See [[Vault Conventions]] (human rules) and [[AGENTS]] (agent rules).
+## Vault boundaries (Membrane)
+- **Symbiote OS**: system/code/docs/build. Public-safe.
+- **Symbiote Colony**: infra/service docs public-safe; secrets/runtime state private.
+- **Work/Personal**: private/local only. Never commit real tasks, journals, calendars, logs, or exports.

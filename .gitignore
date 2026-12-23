@@ -15,6 +15,7 @@
 !/6.Templates/
 !/7.Archive/
 !/SymbioteOS-AD/
+!/.github/
 !/AGENTS.md
 !/CLAUDE.md
 !/README.md
@@ -91,3 +92,13 @@ credentials.json
 
 # Nested vault configs (a subfolder opened as its own vault) - never commit
 /*/**/.obsidian/
+
+# Nucleus / local state / exports (never commit)
+nucleus-state.json
+brain-state.json
+chats.jsonl
+*.ics
+*.jsonl
+release/
+
+.obsidian/workspace.json
