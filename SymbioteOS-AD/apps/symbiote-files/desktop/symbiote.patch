@@ -1,0 +1,1454 @@
+diff --git a/data/icons/hicolor/scalable/apps/os.symbiote.Files.svg b/data/icons/hicolor/scalable/apps/os.symbiote.Files.svg
+new file mode 100644
+index 0000000..4524053
+--- /dev/null
++++ b/data/icons/hicolor/scalable/apps/os.symbiote.Files.svg
+@@ -0,0 +1,5 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><title>Symbiote Files</title><defs><linearGradient id="gold" x2="1" y2="1"><stop stop-color="#FFE08A"/><stop offset=".55" stop-color="#F2C230"/><stop offset="1" stop-color="#6B4F00"/></linearGradient><radialGradient id="os"><stop stop-color="#CDAEFF"/><stop offset=".45" stop-color="#9D5CFF"/><stop offset="1" stop-color="#3F1E73"/></radialGradient><radialGradient id="work"><stop stop-color="#F7C98A"/><stop offset=".45" stop-color="#F08A24"/><stop offset="1" stop-color="#6A3A0A"/></radialGradient><radialGradient id="colony"><stop stop-color="#F2A6A6"/><stop offset=".45" stop-color="#E24A4A"/><stop offset="1" stop-color="#6E1A1A"/></radialGradient></defs>
++<rect width="512" height="512" rx="112" fill="#070709"/>
++<path d="M76 150a30 30 0 0 1 30-30h92l38 42h170a30 30 0 0 1 30 30v196a30 30 0 0 1-30 30H106a30 30 0 0 1-30-30z" fill="#1A1A21" stroke="#A9A3B5" stroke-width="14" stroke-linejoin="round"/>
++<g transform="translate(118 149) scale(.54)"><g stroke="url(#gold)" stroke-width="15" stroke-linejoin="round"><path d="M256 66 C194 66 158 120 172 180 C183 229 222 252 256 265 C290 252 329 229 340 180 C354 120 318 66 256 66Z" fill="url(#os)"/><path d="M88 246 C39 280 55 357 108 384 C153 407 199 383 222 348 C236 326 244 290 256 265 C211 232 137 212 88 246Z" fill="url(#work)"/><path d="M424 246 C473 280 457 357 404 384 C359 407 313 383 290 348 C276 326 268 290 256 265 C301 232 375 212 424 246Z" fill="url(#colony)"/></g><circle cx="256" cy="272" r="38" fill="#1A1404" stroke="url(#gold)" stroke-width="15"/></g>
++</svg>
+diff --git a/data/icons/hicolor/symbolic/apps/os.symbiote.Files-symbolic.svg b/data/icons/hicolor/symbolic/apps/os.symbiote.Files-symbolic.svg
+new file mode 100644
+index 0000000..3bece22
+--- /dev/null
++++ b/data/icons/hicolor/symbolic/apps/os.symbiote.Files-symbolic.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><path fill="#222" fill-rule="evenodd" d="M3 1h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zm0 2v10h4v-2.17a3 3 0 0 1 0-5.66V3zm6 0v2.17a3 3 0 0 1 0 5.66V13h4V3zM8 7a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>
+diff --git a/data/meson.build b/data/meson.build
+index 9388031..2b6c8bd 100644
+--- a/data/meson.build
++++ b/data/meson.build
+@@ -18,6 +18,7 @@ po_dir = join_paths(meson.project_source_root(), 'po')
+ desktop_conf = configuration_data()
+ 
+ desktop_conf.set('icon', application_id)
++desktop_conf.set('bindir', join_paths(prefix, bindir))
+ 
+ desktop = i18n.merge_file(
+   input: configure_file(
+diff --git a/data/os.symbiote.Files.desktop.in.in b/data/os.symbiote.Files.desktop.in.in
+index 9cee145..8891b68 100644
+--- a/data/os.symbiote.Files.desktop.in.in
++++ b/data/os.symbiote.Files.desktop.in.in
+@@ -1,21 +1,18 @@
+ [Desktop Entry]
+-Name=Files
+-Comment=Access and organize files
++Name=Symbiote Files
++Comment=Browse and manage files, with a wall between the three vaults
+ # Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
+-Keywords=folder;manager;explore;disk;filesystem;nautilus;
+-Exec=nautilus --new-window %U
++Keywords=folder;manager;explore;disk;filesystem;vault;trash;archive;
++Exec=@bindir@/nautilus --new-window %U
+ # Translators: Do NOT translate or transliterate this text (this is an icon file name)!
+ Icon=@icon@
+ Terminal=false
+ Type=Application
+-DBusActivatable=true
+ StartupNotify=true
+ Categories=GNOME;GTK;Utility;Core;FileManager;
+-MimeType=inode/directory;application/x-7z-compressed;application/x-7z-compressed-tar;application/x-bzip;application/x-bzip-compressed-tar;application/x-compress;application/x-compressed-tar;application/x-cpio;application/x-gzip;application/x-lha;application/x-lzip;application/x-lzip-compressed-tar;application/x-lzma;application/x-lzma-compressed-tar;application/x-tar;application/x-tarz;application/x-xar;application/x-xz;application/x-xz-compressed-tar;application/zip;application/gzip;application/bzip2;application/x-bzip2-compressed-tar;application/vnd.rar;application/zstd;application/x-zstd-compressed-tar
+-X-GNOME-UsesNotifications=true
++MimeType=inode/directory;
+ Actions=new-window;
+-X-Purism-FormFactor=Workstation;Mobile;
+ 
+ [Desktop Action new-window]
+ Name=New Window
+-Exec=nautilus --new-window
++Exec=@bindir@/nautilus --new-window
+diff --git a/data/os.symbiote.Files.metainfo.xml.in.in b/data/os.symbiote.Files.metainfo.xml.in.in
+new file mode 100644
+index 0000000..b344aed
+--- /dev/null
++++ b/data/os.symbiote.Files.metainfo.xml.in.in
+@@ -0,0 +1,16 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<component type="desktop-application">
++  <id>@appid@</id>
++  <metadata_license>CC0-1.0</metadata_license>
++  <project_license>GPL-3.0-or-later</project_license>
++  <name>Symbiote Files</name>
++  <summary>Browse and manage files, with a wall between the three vaults</summary>
++  <description>
++    <p>A file manager based on GNOME Files. The three vaults have their own place and color, and taking files from one vault to another needs approval every time.</p>
++  </description>
++  <launchable type="desktop-id">@appid@.desktop</launchable>
++  <url type="homepage">https://github.com/SudoAptTeamPurple/SymbioteOS</url>
++  <developer id="os.symbiote"><name>SymbioteOS</name></developer>
++  <content_rating type="oars-1.1"/>
++  <releases><release version="2.0.0" date="2026-12-24"/></releases>
++</component>
+diff --git a/meson.build b/meson.build
+index ec33d7c..a9f4837 100644
+--- a/meson.build
++++ b/meson.build
+@@ -127,6 +127,7 @@ if get_option('selinux')
+   selinux = dependency('libselinux', version: '>= 2.0')
+ endif
+ tracker_sparql = dependency('tracker-sparql-3.0')
++json_glib = dependency('json-glib-1.0')
+ cloudproviders = []
+ if get_option('cloudproviders')
+   cloudproviders = dependency('cloudproviders', version: '>= 0.3.1')
+@@ -160,6 +161,7 @@ else
+ endif
+ 
+ conf.set_quoted('APPLICATION_ID', application_id)
++conf.set_quoted('SYMBIOTE_VERSION', '2.0.0')
+ conf.set_quoted('GETTEXT_PACKAGE', 'nautilus')
+ conf.set_quoted('LOCALEDIR', join_paths(prefix, localedir))
+ conf.set_quoted('NAME_SUFFIX', name_suffix)
+diff --git a/src/gtk/nautilusgtkplacessidebar.c b/src/gtk/nautilusgtkplacessidebar.c
+index 2bb9675..47b4b01 100644
+--- a/src/gtk/nautilusgtkplacessidebar.c
++++ b/src/gtk/nautilusgtkplacessidebar.c
+@@ -32,6 +32,7 @@
+ #endif
+ 
+ #include "nautilusgtkplacessidebarprivate.h"
++#include "symbiote-vaults.h"
+ #include "nautilusgtksidebarrowprivate.h"
+ #include "gdk/gdkkeysyms.h"
+ #include "nautilus-application.h"
+@@ -660,6 +661,28 @@ update_places (NautilusGtkPlacesSidebar *sidebar)
+ 
+   network_mounts = network_volumes = NULL;
+ 
++  /* the three vaults */
++  for (int i = 0; i < SYMBIOTE_N_VAULTS; i++)
++    {
++      g_autofree char *path = symbiote_vaults_dup_path (i);
++      g_autofree char *vault_uri = path != NULL ? g_filename_to_uri (path, NULL, NULL) : NULL;
++      g_autofree char *tip = vault_uri != NULL ? g_strdup (path) :
++                             g_strdup_printf ("Choose a folder for the %s vault", symbiote_vault_name (i));
++      GtkWidget *row;
++
++      start_icon = g_themed_icon_new ("symbiote-vault-symbolic");
++      row = add_place (sidebar, NAUTILUS_GTK_PLACES_BUILT_IN,
++                       NAUTILUS_GTK_PLACES_SECTION_VAULTS,
++                       symbiote_vault_name (i), start_icon, NULL, vault_uri,
++                       NULL, NULL, NULL, NULL, i, tip);
++      g_object_unref (start_icon);
++      g_object_set_data (G_OBJECT (row), "symbiote-vault", GINT_TO_POINTER (i + 1));
++      gtk_widget_add_css_class (row, "vault");
++      gtk_widget_add_css_class (row, symbiote_vault_css_class (i));
++      if (vault_uri == NULL)
++        gtk_widget_add_css_class (row, "no-folder");
++    }
++
+   /* add built-in places */
+ 
+   /* home folder */
+@@ -1822,6 +1845,11 @@ open_row (NautilusGtkSidebarRow      *row,
+     {
+       open_uri (sidebar, uri, open_flags);
+     }
++  else if (g_object_get_data (G_OBJECT (row), "symbiote-vault") != NULL)
++    {
++      symbiote_vaults_choose_folder (GPOINTER_TO_INT (g_object_get_data (G_OBJECT (row), "symbiote-vault")) - 1,
++                                     GTK_WIDGET (sidebar));
++    }
+   else if (volume != NULL)
+     {
+       open_volume (row, volume, open_flags);
+@@ -2685,7 +2713,34 @@ format_cb (GSimpleAction *action,
+ 
+ }
+ 
++static void
++choose_vault_cb (GSimpleAction *action,
++                 GVariant      *parameter,
++                 gpointer       data)
++{
++  NautilusGtkPlacesSidebar *sidebar = data;
++  int vault = GPOINTER_TO_INT (g_object_get_data (G_OBJECT (sidebar->context_row), "symbiote-vault")) - 1;
++
++  if (vault >= 0)
++    symbiote_vaults_choose_folder (vault, GTK_WIDGET (sidebar));
++}
++
++/* Only the choice goes. The folder and its files stay as they are. */
++static void
++forget_vault_cb (GSimpleAction *action,
++                 GVariant      *parameter,
++                 gpointer       data)
++{
++  NautilusGtkPlacesSidebar *sidebar = data;
++  int vault = GPOINTER_TO_INT (g_object_get_data (G_OBJECT (sidebar->context_row), "symbiote-vault")) - 1;
++
++  if (vault >= 0)
++    symbiote_vaults_set_path (vault, NULL, NULL);
++}
++
+ static GActionEntry entries[] = {
++  { .name = "choose-vault", .activate = choose_vault_cb},
++  { .name = "forget-vault", .activate = forget_vault_cb},
+   { .name = "open", .activate = open_shortcut_cb, .parameter_type = "i"},
+   { .name = "open-other", .activate = open_shortcut_cb, .parameter_type = "i"},
+   { .name = "remove", .activate = remove_shortcut_cb},
+@@ -2907,6 +2962,22 @@ create_row_popover (NautilusGtkPlacesSidebar *sidebar,
+   g_menu_append_section (menu, NULL, G_MENU_MODEL (section));
+   g_object_unref (section);
+ 
++  if (g_object_get_data (G_OBJECT (row), "symbiote-vault") != NULL)
++    {
++      section = g_menu_new ();
++      item = g_menu_item_new ("_Choose Folder…", "row.choose-vault");
++      g_menu_append_item (section, item);
++      g_object_unref (item);
++      if (uri != NULL)
++        {
++          item = g_menu_item_new ("_Forget Folder", "row.forget-vault");
++          g_menu_append_item (section, item);
++          g_object_unref (item);
++        }
++      g_menu_append_section (menu, NULL, G_MENU_MODEL (section));
++      g_object_unref (section);
++    }
++
+   if (is_trash) {
+     section = g_menu_new ();
+     item = g_menu_item_new (_("_Empty Trash…"), "row.empty-trash");
+@@ -3536,6 +3607,9 @@ nautilus_gtk_places_sidebar_init (NautilusGtkPlacesSidebar *sidebar)
+ 
+   sidebar->show_trash = TRUE;
+ 
++  g_signal_connect_object (symbiote_vaults_get (), "changed",
++                           G_CALLBACK (update_places), sidebar, G_CONNECT_SWAPPED);
++
+   /* populate the sidebar */
+   update_places (sidebar);
+ 
+diff --git a/src/gtk/nautilusgtkplacessidebarprivate.h b/src/gtk/nautilusgtkplacessidebarprivate.h
+index 14df31d..5fe8903 100644
+--- a/src/gtk/nautilusgtkplacessidebarprivate.h
++++ b/src/gtk/nautilusgtkplacessidebarprivate.h
+@@ -60,6 +60,7 @@ void               nautilus_gtk_places_sidebar_set_show_trash             (Nauti
+ /* Keep order, since it's used for the sort functions */
+ typedef enum {
+   NAUTILUS_GTK_PLACES_SECTION_INVALID,
++  NAUTILUS_GTK_PLACES_SECTION_VAULTS,
+   NAUTILUS_GTK_PLACES_SECTION_DEFAULT_LOCATIONS,
+   NAUTILUS_GTK_PLACES_SECTION_BOOKMARKS,
+   NAUTILUS_GTK_PLACES_SECTION_CLOUD,
+diff --git a/src/meson.build b/src/meson.build
+index a53031f..6a7b080 100644
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -77,6 +77,8 @@ libnautilus_sources = [
+   'nautilus-preferences-dialog.h',
+   'nautilus-file-chooser.c',
+   'nautilus-file-chooser.h',
++  'symbiote-vaults.c',
++  'symbiote-vaults.h',
+   'nautilus-files-view.c',
+   'nautilus-files-view.h',
+   'nautilus-files-view-dnd.c',
+@@ -282,6 +284,7 @@ libnautilus_sources = [
+ ]
+ 
+ nautilus_deps = [
++  json_glib,
+   config_h,
+   eel_2,
+   gio_unix,
+diff --git a/src/nautilus-application.c b/src/nautilus-application.c
+index e5748f9..7219366 100644
+--- a/src/nautilus-application.c
++++ b/src/nautilus-application.c
+@@ -1153,6 +1153,9 @@ nautilus_application_startup (GApplication *app)
+      */
+     G_APPLICATION_CLASS (nautilus_application_parent_class)->startup (G_APPLICATION (self));
+ 
++    /* The brand has one look: dark. */
++    adw_style_manager_set_color_scheme (adw_style_manager_get_default (), ADW_COLOR_SCHEME_FORCE_DARK);
++
+     g_assert (display == NULL || gdk_display_get_default () == display);
+ 
+     gtk_window_set_default_icon_name (APPLICATION_ID);
+@@ -1214,20 +1217,7 @@ nautilus_application_dbus_register (GApplication     *app,
+         return FALSE;
+     }
+ 
+-    if (g_strcmp0 (g_getenv ("RUNNING_TESTS"), "TRUE") != 0)
+-    {
+-        priv->portal_implementation = nautilus_portal_new ();
+-        if (!nautilus_portal_register (priv->portal_implementation, connection, error))
+-        {
+-            return FALSE;
+-        }
+-    }
+-
+-    priv->search_provider = nautilus_shell_search_provider_new ();
+-    if (!nautilus_shell_search_provider_register (priv->search_provider, connection, error))
+-    {
+-        return FALSE;
+-    }
++    /* The desktop's file chooser and its search stay with GNOME Files. */
+ 
+     nautilus_previewer_setup ();
+ 
+diff --git a/src/nautilus-file-operations.c b/src/nautilus-file-operations.c
+index 7d6cc86..2e111f2 100644
+--- a/src/nautilus-file-operations.c
++++ b/src/nautilus-file-operations.c
+@@ -57,6 +57,7 @@
+ #include "nautilus-file-utilities.h"
+ #include "nautilus-file-undo-operations.h"
+ #include "nautilus-file-undo-manager.h"
++#include "symbiote-vaults.h"
+ #include "nautilus-scheme.h"
+ #include "nautilus-ui-utilities.h"
+ 
+@@ -86,6 +87,8 @@ typedef struct
+     gboolean delete_all;
+ } CommonJob;
+ 
++#define APPROVE_CROSSING "Approve Crossing"
++
+ typedef struct
+ {
+     CommonJob common;
+@@ -834,6 +837,13 @@ do_run_simple_dialog (gpointer _data)
+         {
+             gtk_widget_add_css_class (button, "destructive-action");
+         }
++        if (g_strcmp0 (button_title, APPROVE_CROSSING) == 0)
++        {
++            /* Enter alone must not take anything across. */
++            gtk_widget_add_css_class (button, "membrane-action");
++            gtk_widget_add_css_class (GTK_WIDGET (dialog), "membrane");
++            gtk_dialog_set_default_response (GTK_DIALOG (dialog), 0);
++        }
+ 
+         if (data->should_start_inactive)
+         {
+@@ -1054,6 +1064,76 @@ run_question (CommonJob  *job,
+     return res;
+ }
+ 
++static void abort_job (CommonJob *job);
++
++/* Taking something from one vault to another crosses the Membrane, and needs approval every time.
++ * Undo puts things back where they were, so it does not ask. */
++static gboolean
++cross_membrane (CommonJob *job,
++                GList     *files,
++                GFile     *destination)
++{
++    SymbioteVault from, to;
++    guint count;
++    int response;
++
++    if (destination == NULL || nautilus_file_undo_manager_is_undoing ())
++    {
++        return TRUE;
++    }
++    if (!symbiote_vaults_crossing (files, destination, &from, &to, &count))
++    {
++        return TRUE;
++    }
++
++    response = run_warning (job,
++                            g_strdup ("Cross the Membrane?"),
++                            g_strdup_printf (count == 1 ?
++                                             "%s to %s\n\n%u item would leave one vault and enter another. "
++                                             "This approval is for this time only." :
++                                             "%s to %s\n\n%u items would leave one vault and enter another. "
++                                             "This approval is for this time only.",
++                                             symbiote_vault_name (from), symbiote_vault_name (to), count),
++                            NULL,
++                            FALSE,
++                            CANCEL, APPROVE_CROSSING,
++                            NULL);
++    if (response != 1)
++    {
++        abort_job (job);
++        return FALSE;
++    }
++
++    return TRUE;
++}
++
++/* A vault folder stays where it is, and so does a folder around one. */
++static gboolean
++keep_vaults (CommonJob *job,
++             GList     *files)
++{
++    for (GList *l = files; l != NULL; l = l->next)
++    {
++        SymbioteVault held = symbiote_vaults_held_by (l->data);
++
++        if (held != SYMBIOTE_VAULT_NONE)
++        {
++            run_warning (job,
++                         g_strdup_printf ("The %s vault stays where it is", symbiote_vault_name (held)),
++                         g_strdup ("To move or delete this folder, first choose another folder for the vault "
++                                   "in the sidebar."),
++                         NULL,
++                         FALSE,
++                         CANCEL,
++                         NULL);
++            abort_job (job);
++            return FALSE;
++        }
++    }
++
++    return TRUE;
++}
++
+ static int
+ run_cancel_or_skip_warning (CommonJob  *job,
+                             char       *primary_text,
+@@ -2082,6 +2162,12 @@ trash_or_delete_internal (GTask        *task,
+     must_confirm_delete_in_trash = FALSE;
+     must_confirm_delete = FALSE;
+ 
++    if (!keep_vaults (common, job->files))
++    {
++        job->user_cancel = TRUE;
++        return;
++    }
++
+     for (l = job->files; l != NULL; l = l->next)
+     {
+         file = l->data;
+@@ -5567,6 +5653,11 @@ nautilus_file_operations_copy (GTask        *task,
+ 
+     nautilus_progress_info_start (job->common.progress);
+ 
++    if (!cross_membrane (common, job->files, job->destination))
++    {
++        return;
++    }
++
+     scan_sources (job->files,
+                   &source_info,
+                   common,
+@@ -6286,6 +6377,12 @@ nautilus_file_operations_move (GTask        *task,
+ 
+     fallbacks = NULL;
+ 
++    if (!keep_vaults (common, job->files) ||
++        !cross_membrane (common, job->files, job->destination))
++    {
++        goto aborted;
++    }
++
+     verify_destination (&job->common,
+                         job->destination,
+                         &dest_fs_id,
+@@ -8256,6 +8353,12 @@ extract_task_thread_func (GTask        *task,
+     nautilus_progress_info_set_details (extract_job->common.progress,
+                                         _("Preparing to extract"));
+ 
++    if (!cross_membrane ((CommonJob *) extract_job, extract_job->source_files,
++                         extract_job->destination_directory))
++    {
++        return;
++    }
++
+     extract_job->total_files = g_list_length (extract_job->source_files);
+ 
+     archive_compressed_sizes = g_malloc0_n (extract_job->total_files,
+@@ -8671,10 +8774,18 @@ compress_task_thread_func (GTask        *task,
+     g_autoptr (AutoarCompressor) compressor = NULL;
+     GList *l;
+ 
++    g_autoptr (GFile) output_folder = g_file_get_parent (compress_job->output_file);
++
+     g_timer_start (compress_job->common.time);
+ 
+     nautilus_progress_info_start (compress_job->common.progress);
+ 
++    if (!cross_membrane ((CommonJob *) compress_job, compress_job->source_files, output_folder))
++    {
++        compress_job->success = FALSE;
++        return;
++    }
++
+     scan_sources (compress_job->source_files,
+                   &source_info,
+                   (CommonJob *) compress_job,
+diff --git a/src/nautilus-file-undo-manager.c b/src/nautilus-file-undo-manager.c
+index 441adc4..4f3b131 100644
+--- a/src/nautilus-file-undo-manager.c
++++ b/src/nautilus-file-undo-manager.c
+@@ -266,3 +266,11 @@ nautilus_file_undo_manager_get (void)
+ {
+     return undo_singleton;
+ }
++
++/* Whether an undo is running now. A redo does not count. */
++gboolean
++nautilus_file_undo_manager_is_undoing (void)
++{
++    return undo_singleton->is_operating &&
++           undo_singleton->last_state == NAUTILUS_FILE_UNDO_MANAGER_STATE_UNDO;
++}
+diff --git a/src/nautilus-file-undo-manager.h b/src/nautilus-file-undo-manager.h
+index 7bf0309..9985fc7 100644
+--- a/src/nautilus-file-undo-manager.h
++++ b/src/nautilus-file-undo-manager.h
+@@ -53,3 +53,4 @@ void nautilus_file_undo_manager_redo (GtkWindow                      *parent_win
+                                       NautilusFileOperationsDBusData *dbus_data);
+ 
+ gboolean nautilus_file_undo_manager_is_operating (void);
++gboolean nautilus_file_undo_manager_is_undoing (void);
+diff --git a/src/nautilus-file.c b/src/nautilus-file.c
+index b49f179..165587c 100644
+--- a/src/nautilus-file.c
++++ b/src/nautilus-file.c
+@@ -21,6 +21,7 @@
+ #define G_LOG_DOMAIN "nautilus-file"
+ 
+ #include "nautilus-file.h"
++#include "symbiote-vaults.h"
+ 
+ #ifndef NAUTILUS_COMPILATION
+ #define NAUTILUS_COMPILATION
+@@ -1590,6 +1591,21 @@ nautilus_file_poll_for_media (NautilusFile *file)
+  * the code can't tell whether the user is allowed to change the name,
+  * returns TRUE (so rename failures must always be handled).
+  */
++/* A vault folder stays where it is, and so does a folder around one. */
++static gboolean
++holds_vault (NautilusFile *file)
++{
++    g_autoptr (GFile) location = NULL;
++
++    if (!nautilus_file_is_directory (file))
++    {
++        return FALSE;
++    }
++    location = nautilus_file_get_location (file);
++
++    return symbiote_vaults_held_by (location) != SYMBIOTE_VAULT_NONE;
++}
++
+ gboolean
+ nautilus_file_can_rename (NautilusFile *file)
+ {
+@@ -1621,7 +1637,7 @@ nautilus_file_can_rename (NautilusFile *file)
+         return FALSE;
+     }
+ 
+-    return file->details->can_rename;
++    return file->details->can_rename && !holds_vault (file);
+ }
+ 
+ gboolean
+@@ -1641,7 +1657,7 @@ nautilus_file_can_delete (NautilusFile *file)
+         return FALSE;
+     }
+ 
+-    return file->details->can_delete;
++    return file->details->can_delete && !holds_vault (file);
+ }
+ 
+ gboolean
+@@ -1661,7 +1677,7 @@ nautilus_file_can_trash (NautilusFile *file)
+         return FALSE;
+     }
+ 
+-    return file->details->can_trash;
++    return file->details->can_trash && !holds_vault (file);
+ }
+ 
+ gboolean
+@@ -1927,6 +1943,18 @@ nautilus_file_can_rename_file (NautilusFile                  *file,
+         return NULL;
+     }
+ 
++    if (holds_vault (file))
++    {
++        error = g_error_new_literal (G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED,
++                                     "A vault folder keeps its name");
++        if (callback != NULL)
++        {
++            (*callback)(file, NULL, error, callback_data);
++        }
++        g_error_free (error);
++        return NULL;
++    }
++
+     /* Self-owned files can't be renamed. Test the name-not-actually-changing
+      * case before this case.
+      */
+diff --git a/src/nautilus-freedesktop-dbus.c b/src/nautilus-freedesktop-dbus.c
+index e9b6652..f60f49a 100644
+--- a/src/nautilus-freedesktop-dbus.c
++++ b/src/nautilus-freedesktop-dbus.c
+@@ -135,22 +135,6 @@ skeleton_handle_show_item_properties_cb (NautilusFreedesktopFileManager1 *object
+     return TRUE;
+ }
+ 
+-static void
+-name_acquired_cb (GDBusConnection *connection,
+-                  const gchar     *name,
+-                  gpointer         user_data)
+-{
+-    g_debug ("Acquired the name %s on the session message bus", name);
+-}
+-
+-static void
+-name_lost_cb (GDBusConnection *connection,
+-              const gchar     *name,
+-              gpointer         user_data)
+-{
+-    g_debug ("Lost (or failed to acquire) the name %s on the session message bus", name);
+-}
+-
+ static void
+ nautilus_freedesktop_dbus_dispose (GObject *object)
+ {
+@@ -239,13 +223,7 @@ nautilus_freedesktop_dbus_register (NautilusFreedesktopDBus  *fdb,
+                           G_CALLBACK (skeleton_handle_show_item_properties_cb), fdb);
+     }
+ 
+-    fdb->owner_id = g_bus_own_name_on_connection (connection,
+-                                                  NAUTILUS_FDO_DBUS_NAME,
+-                                                  G_BUS_NAME_OWNER_FLAGS_NONE,
+-                                                  name_acquired_cb,
+-                                                  name_lost_cb,
+-                                                  fdb,
+-                                                  NULL);
++    /* "Show in folder" stays with the system's own file manager, so its name is not taken. */
+ 
+     return success;
+ }
+diff --git a/src/nautilus-search-engine.c b/src/nautilus-search-engine.c
+index 59f47ed..7ea8463 100644
+--- a/src/nautilus-search-engine.c
++++ b/src/nautilus-search-engine.c
+@@ -22,6 +22,7 @@
+ 
+ #include <config.h>
+ #include "nautilus-search-engine.h"
++#include "symbiote-vaults.h"
+ 
+ #include "nautilus-file-utilities.h"
+ #include "nautilus-search-engine-model.h"
+@@ -32,6 +33,8 @@
+ 
+ typedef struct
+ {
++    gboolean stay_in_vault;
++    SymbioteVault vault;
+     NautilusSearchEngineTracker *tracker;
+     NautilusSearchEngineRecent *recent;
+     NautilusSearchEngineSimple *simple;
+@@ -75,6 +78,14 @@ nautilus_search_engine_set_query (NautilusSearchProvider *provider,
+     engine = NAUTILUS_SEARCH_ENGINE (provider);
+     priv = nautilus_search_engine_get_instance_private (engine);
+ 
++    {
++        g_autoptr (GFile) location = query != NULL ? nautilus_query_get_location (query) : NULL;
++
++        /* Recent and Starred have no folder of their own, and list what was put there. */
++        priv->stay_in_vault = location == NULL || g_file_is_native (location);
++        priv->vault = location != NULL ? symbiote_vaults_owner (location) : SYMBIOTE_VAULT_NONE;
++    }
++
+     nautilus_search_provider_set_query (NAUTILUS_SEARCH_PROVIDER (priv->tracker), query);
+     nautilus_search_provider_set_query (NAUTILUS_SEARCH_PROVIDER (priv->recent), query);
+     nautilus_search_provider_set_query (NAUTILUS_SEARCH_PROVIDER (priv->model), query);
+@@ -320,6 +331,17 @@ search_provider_hits_added (NautilusSearchProvider *provider,
+         const char *uri;
+ 
+         uri = nautilus_search_hit_get_uri (hit);
++        if (priv->stay_in_vault)
++        {
++            /* A search stays in the vault where it started. */
++            g_autoptr (GFile) location = g_file_new_for_uri (uri);
++            g_autoptr (GFile) parent = g_file_get_parent (location);
++
++            if (parent != NULL && symbiote_vaults_owner (parent) != priv->vault)
++            {
++                continue;
++            }
++        }
+         count = GPOINTER_TO_INT (g_hash_table_lookup (priv->uris, uri));
+         if (count == 0)
+         {
+diff --git a/src/nautilus-window.c b/src/nautilus-window.c
+index e8b4592..41b1a5a 100644
+--- a/src/nautilus-window.c
++++ b/src/nautilus-window.c
+@@ -26,6 +26,7 @@
+ #define G_LOG_DOMAIN "nautilus-window"
+ 
+ #include "nautilus-window.h"
++#include "symbiote-vaults.h"
+ 
+ #include <gdk-pixbuf/gdk-pixbuf.h>
+ #include <gdk/gdkkeysyms.h>
+@@ -701,6 +702,27 @@ nautilus_window_slot_close (NautilusWindow     *window,
+     }
+ }
+ 
++/* The window takes the color of the vault it shows. */
++static void
++symbiote_sync_vault (NautilusWindow *window)
++{
++    GFile *location = window->active_slot != NULL ?
++                      nautilus_window_slot_get_location (window->active_slot) : NULL;
++    SymbioteVault vault = location != NULL ? symbiote_vaults_owner (location) : SYMBIOTE_VAULT_NONE;
++
++    for (int i = 0; i < SYMBIOTE_N_VAULTS; i++)
++    {
++        if (i == (int) vault)
++        {
++            gtk_widget_add_css_class (GTK_WIDGET (window), symbiote_vault_css_class (i));
++        }
++        else
++        {
++            gtk_widget_remove_css_class (GTK_WIDGET (window), symbiote_vault_css_class (i));
++        }
++    }
++}
++
+ static void
+ nautilus_window_sync_location_widgets (NautilusWindow *window)
+ {
+@@ -712,6 +734,8 @@ nautilus_window_sync_location_widgets (NautilusWindow *window)
+ 
+     location = nautilus_window_slot_get_location (slot);
+ 
++    symbiote_sync_vault (window);
++
+     if (location != NULL)
+     {
+         gtk_widget_set_visible (window->network_address_bar,
+@@ -1573,6 +1597,8 @@ nautilus_window_init (NautilusWindow *window)
+     window->active_slot = NULL;
+ 
+     gtk_widget_add_css_class (GTK_WIDGET (window), "nautilus-window");
++    g_signal_connect_object (symbiote_vaults_get (), "changed",
++                             G_CALLBACK (symbiote_sync_vault), window, G_CONNECT_SWAPPED);
+ 
+     window_group = gtk_window_group_new ();
+     gtk_window_group_add_window (window_group, GTK_WINDOW (window));
+@@ -1753,13 +1779,14 @@ nautilus_window_show_about_dialog (NautilusWindow *window)
+     }
+ 
+     adw_show_about_dialog (window ? GTK_WIDGET (window) : NULL,
+-                           "application-name", _("Files"),
++                           "application-name", "Symbiote Files",
+                            "application-icon", APPLICATION_ID,
+-                           "developer-name", _("The GNOME Project"),
+-                           "version", VERSION,
+-                           "website", "https://apps.gnome.org/Nautilus/",
+-                           "issue-url", "https://gitlab.gnome.org/GNOME/nautilus/-/issues",
+-                           "support-url", "https://discourse.gnome.org/tag/nautilus",
++                           "developer-name", "SymbioteOS",
++                           "comments", "Based on GNOME Files (Nautilus) " VERSION " by the GNOME Project, "
++                                       "changed for the three vaults. Not made or endorsed by GNOME.",
++                           "version", SYMBIOTE_VERSION,
++                           "website", "https://github.com/SudoAptTeamPurple/SymbioteOS",
++                           "issue-url", "https://github.com/SudoAptTeamPurple/SymbioteOS/issues",
+                            "debug-info", debug_info,
+                            "copyright", "© 1999 The Files Authors",
+                            "license-type", GTK_LICENSE_GPL_3_0,
+diff --git a/src/resources/icons/symbiote-vault-symbolic.svg b/src/resources/icons/symbiote-vault-symbolic.svg
+new file mode 100644
+index 0000000..3bece22
+--- /dev/null
++++ b/src/resources/icons/symbiote-vault-symbolic.svg
+@@ -0,0 +1 @@
++<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><path fill="#222" fill-rule="evenodd" d="M3 1h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zm0 2v10h4v-2.17a3 3 0 0 1 0-5.66V3zm6 0v2.17a3 3 0 0 1 0 5.66V13h4V3zM8 7a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>
+diff --git a/src/resources/nautilus.gresource.xml b/src/resources/nautilus.gresource.xml
+index 3534206..792fae8 100644
+--- a/src/resources/nautilus.gresource.xml
++++ b/src/resources/nautilus.gresource.xml
+@@ -44,6 +44,7 @@
+     <file alias="emblem-readonly-symbolic.svg" preprocess="xml-stripblanks">icons/emblem-readonly-symbolic.svg</file>
+     <file alias="emblem-symbolic-link-symbolic.svg" preprocess="xml-stripblanks">icons/emblem-symbolic-link-symbolic.svg</file>
+     <file alias="emblem-unwriteable-symbolic.svg" preprocess="xml-stripblanks">icons/emblem-unwriteable-symbolic.svg</file>
++    <file alias="symbiote-vault-symbolic.svg" preprocess="xml-stripblanks">icons/symbiote-vault-symbolic.svg</file>
+     <file alias="external-link-symbolic.svg" preprocess="xml-stripblanks">icons/external-link-symbolic.svg</file>
+     <file alias="file-operation-cancelled-symbolic.svg" preprocess="xml-stripblanks">icons/file-operation-cancelled-symbolic.svg</file>
+     <file alias="file-operation-finished-symbolic.svg" preprocess="xml-stripblanks">icons/file-operation-finished-symbolic.svg</file>
+diff --git a/src/resources/style.css b/src/resources/style.css
+index 6a1c309..632c771 100644
+--- a/src/resources/style.css
++++ b/src/resources/style.css
+@@ -355,3 +355,75 @@ rubberband {
+ .toolbar.no-bottom-padding {
+   padding-bottom: 0px;
+ }
++
++/* Symbiote Files: the brand colors, the vaults and the Membrane */
++
++:root {
++  --window-bg-color: #0c0c11;
++  --window-fg-color: #f3eff8;
++  --view-bg-color: #0a0a0e;
++  --view-fg-color: #f3eff8;
++  --headerbar-bg-color: #14141b;
++  --headerbar-fg-color: #f3eff8;
++  --headerbar-backdrop-color: #101016;
++  --sidebar-bg-color: #17171f;
++  --sidebar-fg-color: #f3eff8;
++  --sidebar-backdrop-color: #131319;
++  --secondary-sidebar-bg-color: #131319;
++  --card-bg-color: #1a1a21;
++  --card-fg-color: #f3eff8;
++  --dialog-bg-color: #1a1a21;
++  --dialog-fg-color: #f3eff8;
++  --popover-bg-color: #22222b;
++  --popover-fg-color: #f3eff8;
++  --accent-bg-color: #6d6580;
++  --accent-fg-color: #ffffff;
++  --accent-color: #cfc8dc;
++}
++
++window.vault-os {
++  --accent-bg-color: #7c3fe0;
++  --accent-fg-color: #ffffff;
++  --accent-color: #cdaeff;
++  --headerbar-bg-color: #1b1230;
++  --headerbar-backdrop-color: #150e25;
++}
++window.vault-colony {
++  --accent-bg-color: #c23636;
++  --accent-fg-color: #ffffff;
++  --accent-color: #f2a6a6;
++  --headerbar-bg-color: #2a1011;
++  --headerbar-backdrop-color: #200c0d;
++}
++window.vault-work {
++  --accent-bg-color: #f08a24;
++  --accent-fg-color: #1a1006;
++  --accent-color: #f7c98a;
++  --headerbar-bg-color: #2a1b0b;
++  --headerbar-backdrop-color: #201508;
++}
++
++row.vault {
++  margin-top: 2px;
++  margin-bottom: 2px;
++  background-color: color-mix(in srgb, var(--vault) 16%, transparent);
++  box-shadow: inset 3px 0 0 0 var(--vault);
++}
++row.vault:hover { background-color: color-mix(in srgb, var(--vault) 26%, transparent); }
++row.vault:selected { background-color: color-mix(in srgb, var(--vault) 38%, transparent); }
++row.vault .sidebar-icon { color: var(--vault-soft); }
++row.vault .sidebar-label { font-weight: bold; }
++row.vault.no-folder .sidebar-label { font-weight: normal; color: color-mix(in srgb, currentColor 72%, transparent); }
++row.vault-os { --vault: #9d5cff; --vault-soft: #cdaeff; }
++row.vault-colony { --vault: #e24a4a; --vault-soft: #f2a6a6; }
++row.vault-work { --vault: #f08a24; --vault-soft: #f7c98a; }
++
++/* Gold is only for the Membrane. */
++window.membrane { box-shadow: 0 0 0 2px #f2c230, 0 8px 32px rgb(0 0 0 / 60%); }
++button.membrane-action { background-color: #f2c230; color: #1a1404; }
++button.membrane-action:hover { background-color: #ffe08a; }
++
++/* The path of a folder in a vault wears the vault's color. */
++window.vault-os #NautilusPathBar { background-color: rgb(157 92 255 / 26%); }
++window.vault-colony #NautilusPathBar { background-color: rgb(226 74 74 / 26%); }
++window.vault-work #NautilusPathBar { background-color: rgb(240 138 36 / 26%); }
+diff --git a/src/resources/ui/nautilus-window.ui b/src/resources/ui/nautilus-window.ui
+index 7df0fa8..544d349 100644
+--- a/src/resources/ui/nautilus-window.ui
++++ b/src/resources/ui/nautilus-window.ui
+@@ -41,7 +41,7 @@
+         <attribute name="action">app.help</attribute>
+       </item>
+       <item>
+-        <attribute name="label" translatable="yes">_About Files</attribute>
++        <attribute name="label" translatable="yes">_About Symbiote Files</attribute>
+         <attribute name="action">app.about</attribute>
+       </item>
+     </section>
+@@ -121,7 +121,7 @@
+                         </child>
+                         <property name="title-widget">
+                           <object class="AdwWindowTitle">
+-                            <property name="title" translatable="yes">Files</property>
++                            <property name="title">Symbiote</property>
+                           </object>
+                         </property>
+                         <child type="end">
+diff --git a/src/symbiote-vaults.c b/src/symbiote-vaults.c
+new file mode 100644
+index 0000000..1c5535a
+--- /dev/null
++++ b/src/symbiote-vaults.c
+@@ -0,0 +1,511 @@
++/*
++ * symbiote-vaults.c: the three vaults and the Membrane between them.
++ *
++ * Copyright (C) 2026 SymbioteOS
++ *
++ * This file is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License as published by the
++ * Free Software Foundation; either version 3 of the License, or (at your
++ * option) any later version.
++ *
++ * SPDX-License-Identifier: GPL-3.0-or-later
++ */
++
++#include "symbiote-vaults.h"
++
++#include <adwaita.h>
++#include <json-glib/json-glib.h>
++#include <limits.h>
++#include <stdlib.h>
++#include <string.h>
++
++#define GROUP "vaults"
++
++G_DECLARE_FINAL_TYPE (SymbioteVaults, symbiote_vaults, SYMBIOTE, VAULTS, GObject)
++
++struct _SymbioteVaults
++{
++    GObject parent_instance;
++};
++
++G_DEFINE_FINAL_TYPE (SymbioteVaults, symbiote_vaults, G_TYPE_OBJECT)
++
++static void
++symbiote_vaults_init (SymbioteVaults *self)
++{
++}
++
++static void
++symbiote_vaults_class_init (SymbioteVaultsClass *klass)
++{
++    g_signal_new ("changed", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST,
++                  0, NULL, NULL, NULL, G_TYPE_NONE, 0);
++}
++
++static const struct
++{
++    const char *key;
++    const char *name;
++    const char *css_class;
++} vaults[SYMBIOTE_N_VAULTS] =
++{
++    { "os", "Symbiote OS", "vault-os" },
++    { "colony", "Symbiote Colony", "vault-colony" },
++    { "work", "Work/Personal", "vault-work" },
++};
++
++G_LOCK_DEFINE_STATIC (paths);
++static gboolean loaded = FALSE;
++static char *paths[SYMBIOTE_N_VAULTS];
++
++const char *
++symbiote_vault_name (SymbioteVault vault)
++{
++    return vault > SYMBIOTE_VAULT_NONE && vault < SYMBIOTE_N_VAULTS ? vaults[vault].name : "";
++}
++
++const char *
++symbiote_vault_css_class (SymbioteVault vault)
++{
++    return vault > SYMBIOTE_VAULT_NONE && vault < SYMBIOTE_N_VAULTS ? vaults[vault].css_class : "";
++}
++
++static char *
++settings_path (void)
++{
++    return g_build_filename (g_get_user_data_dir (), "symbiote-files", "vaults.ini", NULL);
++}
++
++/* The real place of a path, without links. The last parts may not exist yet. */
++static char *
++real_path (const char *path)
++{
++    g_autofree char *whole = g_canonicalize_filename (path, "/");
++    g_autofree char *rest = NULL;
++    g_autofree char *at = g_strdup (whole);
++
++    while (TRUE)
++    {
++        char *found = realpath (at, NULL);
++
++        if (found != NULL)
++        {
++            char *result = rest != NULL ? g_build_filename (found, rest, NULL) : g_strdup (found);
++
++            free (found);
++            return result;
++        }
++        if (strcmp (at, "/") == 0)
++        {
++            return g_steal_pointer (&whole);
++        }
++
++        g_autofree char *name = g_path_get_basename (at);
++        char *parent = g_path_get_dirname (at);
++        char *longer = rest != NULL ? g_build_filename (name, rest, NULL) : g_strdup (name);
++
++        g_free (rest);
++        rest = longer;
++        g_free (at);
++        at = parent;
++    }
++}
++
++static gboolean
++is_inside (const char *path,
++           const char *folder)
++{
++    size_t length = strlen (folder);
++
++    if (strcmp (folder, "/") == 0)
++    {
++        return TRUE;
++    }
++
++    return strncmp (path, folder, length) == 0 && (path[length] == '\0' || path[length] == '/');
++}
++
++/* The vault folders chosen in Symbiote Files 1 or in Symbiote Sorter. */
++static void
++load_from_json (const char *path)
++{
++    g_autoptr (JsonParser) parser = json_parser_new_immutable ();
++    JsonNode *root;
++    JsonNode *node;
++
++    if (!json_parser_load_from_file (parser, path, NULL))
++    {
++        return;
++    }
++    root = json_parser_get_root (parser);
++    if (root == NULL || !JSON_NODE_HOLDS_OBJECT (root))
++    {
++        return;
++    }
++    node = json_object_get_member (json_node_get_object (root), "vaults");
++    if (node == NULL || !JSON_NODE_HOLDS_OBJECT (node))
++    {
++        return;
++    }
++
++    for (int i = 0; i < SYMBIOTE_N_VAULTS; i++)
++    {
++        JsonNode *value = json_object_get_member (json_node_get_object (node), vaults[i].key);
++        const char *folder = value != NULL && json_node_get_value_type (value) == G_TYPE_STRING ?
++                             json_node_get_string (value) : NULL;
++
++        if (paths[i] == NULL && folder != NULL && g_path_is_absolute (folder) &&
++            g_file_test (folder, G_FILE_TEST_IS_DIR))
++        {
++            paths[i] = real_path (folder);
++        }
++    }
++}
++
++static void
++load_locked (void)
++{
++    g_autofree char *path = settings_path ();
++    g_autoptr (GKeyFile) file = g_key_file_new ();
++
++    if (loaded)
++    {
++        return;
++    }
++    loaded = TRUE;
++
++    if (g_key_file_load_from_file (file, path, G_KEY_FILE_NONE, NULL))
++    {
++        for (int i = 0; i < SYMBIOTE_N_VAULTS; i++)
++        {
++            g_autofree char *folder = g_key_file_get_string (file, GROUP, vaults[i].key, NULL);
++
++            if (folder != NULL && g_path_is_absolute (folder))
++            {
++                paths[i] = real_path (folder);
++            }
++        }
++    }
++    else
++    {
++        g_autofree char *before = g_build_filename (g_get_user_data_dir (), "symbiote-files", "state.json", NULL);
++        g_autofree char *sorter = g_build_filename (g_get_user_data_dir (), "symbiote-sorter", "rules.json", NULL);
++
++        load_from_json (before);
++        load_from_json (sorter);
++    }
++}
++
++GObject *
++symbiote_vaults_get (void)
++{
++    static GObject *instance = NULL;
++
++    if (instance == NULL)
++    {
++        instance = g_object_new (symbiote_vaults_get_type (), NULL);
++    }
++
++    return instance;
++}
++
++char *
++symbiote_vaults_dup_path (SymbioteVault vault)
++{
++    char *path;
++
++    g_return_val_if_fail (vault > SYMBIOTE_VAULT_NONE && vault < SYMBIOTE_N_VAULTS, NULL);
++
++    G_LOCK (paths);
++    load_locked ();
++    path = g_strdup (paths[vault]);
++    G_UNLOCK (paths);
++
++    return path;
++}
++
++gboolean
++symbiote_vaults_set_path (SymbioteVault   vault,
++                          const char     *path,
++                          GError        **error)
++{
++    g_autofree char *settings = settings_path ();
++    g_autofree char *folder = g_path_get_dirname (settings);
++    g_autofree char *target = path != NULL ? real_path (path) : NULL;
++    g_autoptr (GKeyFile) file = g_key_file_new ();
++
++    g_return_val_if_fail (vault > SYMBIOTE_VAULT_NONE && vault < SYMBIOTE_N_VAULTS, FALSE);
++
++    if (target != NULL && !g_file_test (target, G_FILE_TEST_IS_DIR))
++    {
++        g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_NOT_DIRECTORY, "Choose a folder.");
++        return FALSE;
++    }
++    if (g_strcmp0 (target, "/") == 0)
++    {
++        g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT,
++                             "Choose a folder, not the whole computer.");
++        return FALSE;
++    }
++
++    G_LOCK (paths);
++    load_locked ();
++    for (int i = 0; i < SYMBIOTE_N_VAULTS; i++)
++    {
++        if (i != (int) vault && target != NULL && g_strcmp0 (paths[i], target) == 0)
++        {
++            G_UNLOCK (paths);
++            g_set_error (error, G_IO_ERROR, G_IO_ERROR_EXISTS,
++                         "That folder is already the %s vault.", vaults[i].name);
++            return FALSE;
++        }
++    }
++    for (int i = 0; i < SYMBIOTE_N_VAULTS; i++)
++    {
++        const char *value = i == (int) vault ? target : paths[i];
++
++        g_key_file_set_string (file, GROUP, vaults[i].key, value != NULL ? value : "");
++    }
++
++    g_mkdir_with_parents (folder, 0700);
++    if (!g_key_file_save_to_file (file, settings, error))
++    {
++        G_UNLOCK (paths);
++        return FALSE;
++    }
++    g_free (paths[vault]);
++    paths[vault] = g_steal_pointer (&target);
++    G_UNLOCK (paths);
++
++    g_signal_emit_by_name (symbiote_vaults_get (), "changed");
++
++    return TRUE;
++}
++
++/* The deepest vault folder wins, so one vault can sit inside another. */
++static SymbioteVault
++owner_of_real_path (const char *path)
++{
++    SymbioteVault owner = SYMBIOTE_VAULT_NONE;
++    size_t longest = 0;
++
++    G_LOCK (paths);
++    load_locked ();
++    for (int i = 0; i < SYMBIOTE_N_VAULTS; i++)
++    {
++        if (paths[i] != NULL && strlen (paths[i]) > longest && is_inside (path, paths[i]))
++        {
++            owner = i;
++            longest = strlen (paths[i]);
++        }
++    }
++    G_UNLOCK (paths);
++
++    return owner;
++}
++
++SymbioteVault
++symbiote_vaults_owner_of_path (const char *path)
++{
++    g_autofree char *real = real_path (path);
++
++    return owner_of_real_path (real);
++}
++
++/* Where the item itself is. A link counts where the link is, not where it points.
++ * Items in the bin count where they came from, and items in Recent and Starred where they are. */
++static char *
++dup_item_path (GFile *location)
++{
++    g_autofree char *path = NULL;
++    g_autofree char *parent = NULL;
++    g_autofree char *name = NULL;
++    g_autofree char *real = NULL;
++
++    if (g_file_has_uri_scheme (location, "trash"))
++    {
++        g_autoptr (GFile) top = g_object_ref (location);
++        g_autoptr (GFileInfo) info = NULL;
++        GFile *up;
++
++        /* Only the item that was binned knows its old place. */
++        while ((up = g_file_get_parent (top)) != NULL)
++        {
++            g_autoptr (GFile) root = g_file_get_parent (up);
++
++            if (root == NULL)
++            {
++                g_object_unref (up);
++                break;
++            }
++            g_set_object (&top, up);
++            g_object_unref (up);
++        }
++        info = g_file_query_info (top, G_FILE_ATTRIBUTE_TRASH_ORIG_PATH,
++                                  G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS, NULL, NULL);
++        if (info != NULL)
++        {
++            path = g_strdup (g_file_info_get_attribute_byte_string (info, G_FILE_ATTRIBUTE_TRASH_ORIG_PATH));
++        }
++    }
++    else
++    {
++        path = g_file_get_path (location);
++        if (path == NULL)
++        {
++            g_autoptr (GFileInfo) info = g_file_query_info (location, G_FILE_ATTRIBUTE_STANDARD_TARGET_URI,
++                                                            G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS, NULL, NULL);
++            const char *uri = info == NULL ? NULL :
++                              g_file_info_get_attribute_string (info, G_FILE_ATTRIBUTE_STANDARD_TARGET_URI);
++
++            if (uri != NULL)
++            {
++                g_autoptr (GFile) target = g_file_new_for_uri (uri);
++
++                path = g_file_get_path (target);
++            }
++        }
++    }
++
++    if (path == NULL)
++    {
++        return NULL;
++    }
++
++    parent = g_path_get_dirname (path);
++    name = g_path_get_basename (path);
++    real = real_path (parent);
++
++    return g_build_filename (real, name, NULL);
++}
++
++SymbioteVault
++symbiote_vaults_owner (GFile *location)
++{
++    g_autofree char *path = g_file_get_path (location);
++
++    return path != NULL ? symbiote_vaults_owner_of_path (path) : SYMBIOTE_VAULT_NONE;
++}
++
++static SymbioteVault
++held_by_path (const char    *path,
++              SymbioteVault  except)
++{
++    SymbioteVault held = SYMBIOTE_VAULT_NONE;
++
++    G_LOCK (paths);
++    load_locked ();
++    for (int i = 0; i < SYMBIOTE_N_VAULTS && held == SYMBIOTE_VAULT_NONE; i++)
++    {
++        if (i != (int) except && paths[i] != NULL && is_inside (paths[i], path))
++        {
++            held = i;
++        }
++    }
++    G_UNLOCK (paths);
++
++    return held;
++}
++
++SymbioteVault
++symbiote_vaults_held_by (GFile *location)
++{
++    g_autofree char *path = NULL;
++
++    if (!g_file_is_native (location))
++    {
++        return SYMBIOTE_VAULT_NONE;
++    }
++    path = dup_item_path (location);
++
++    return path != NULL ? held_by_path (path, SYMBIOTE_VAULT_NONE) : SYMBIOTE_VAULT_NONE;
++}
++
++gboolean
++symbiote_vaults_crossing (GList         *files,
++                          GFile         *destination,
++                          SymbioteVault *from,
++                          SymbioteVault *to,
++                          guint         *count)
++{
++    *from = SYMBIOTE_VAULT_NONE;
++    *to = symbiote_vaults_owner (destination);
++    *count = 0;
++
++    if (*to == SYMBIOTE_VAULT_NONE)
++    {
++        return FALSE;
++    }
++
++    for (GList *l = files; l != NULL; l = l->next)
++    {
++        g_autofree char *path = dup_item_path (l->data);
++        SymbioteVault owner;
++
++        if (path == NULL)
++        {
++            continue;
++        }
++        owner = owner_of_real_path (path);
++        if (owner == SYMBIOTE_VAULT_NONE || owner == *to)
++        {
++            /* A folder can also have another vault somewhere inside it. */
++            owner = held_by_path (path, *to);
++        }
++        if (owner != SYMBIOTE_VAULT_NONE)
++        {
++            *from = *from == SYMBIOTE_VAULT_NONE ? owner : *from;
++            *count += 1;
++        }
++    }
++
++    return *count > 0;
++}
++
++typedef struct
++{
++    SymbioteVault vault;
++    GtkWidget *widget;
++} ChooseData;
++
++static void
++on_folder_chosen (GObject      *source,
++                  GAsyncResult *result,
++                  gpointer      user_data)
++{
++    ChooseData *data = user_data;
++    g_autoptr (GError) error = NULL;
++    g_autoptr (GFile) folder = gtk_file_dialog_select_folder_finish (GTK_FILE_DIALOG (source), result, NULL);
++    g_autofree char *path = folder != NULL ? g_file_get_path (folder) : NULL;
++
++    if (path != NULL && !symbiote_vaults_set_path (data->vault, path, &error))
++    {
++        AdwDialog *dialog = adw_alert_dialog_new ("The vault was not set", error->message);
++
++        adw_alert_dialog_add_response (ADW_ALERT_DIALOG (dialog), "ok", "OK");
++        adw_dialog_present (dialog, data->widget);
++    }
++
++    g_object_unref (data->widget);
++    g_free (data);
++}
++
++void
++symbiote_vaults_choose_folder (SymbioteVault  vault,
++                               GtkWidget     *widget)
++{
++    g_autoptr (GtkFileDialog) dialog = gtk_file_dialog_new ();
++    g_autofree char *title = g_strdup_printf ("Choose the %s Folder", symbiote_vault_name (vault));
++    g_autofree char *path = symbiote_vaults_dup_path (vault);
++    g_autoptr (GFile) start = g_file_new_for_path (path != NULL ? path : g_get_home_dir ());
++    ChooseData *data = g_new0 (ChooseData, 1);
++    GtkRoot *root = gtk_widget_get_root (widget);
++
++    data->vault = vault;
++    data->widget = g_object_ref (widget);
++    gtk_file_dialog_set_title (dialog, title);
++    gtk_file_dialog_set_accept_label (dialog, "Use This Folder");
++    gtk_file_dialog_set_initial_folder (dialog, start);
++    gtk_file_dialog_select_folder (dialog, GTK_IS_WINDOW (root) ? GTK_WINDOW (root) : NULL, NULL,
++                                   on_folder_chosen, data);
++}
+diff --git a/src/symbiote-vaults.h b/src/symbiote-vaults.h
+new file mode 100644
+index 0000000..645992d
+--- /dev/null
++++ b/src/symbiote-vaults.h
+@@ -0,0 +1,54 @@
++/*
++ * symbiote-vaults.h: the three vaults and the Membrane between them.
++ *
++ * Copyright (C) 2026 SymbioteOS
++ *
++ * This file is free software; you can redistribute it and/or modify it
++ * under the terms of the GNU General Public License as published by the
++ * Free Software Foundation; either version 3 of the License, or (at your
++ * option) any later version.
++ *
++ * SPDX-License-Identifier: GPL-3.0-or-later
++ */
++
++#pragma once
++
++#include <gtk/gtk.h>
++
++typedef enum
++{
++    SYMBIOTE_VAULT_NONE = -1,
++    SYMBIOTE_VAULT_OS,
++    SYMBIOTE_VAULT_COLONY,
++    SYMBIOTE_VAULT_WORK,
++    SYMBIOTE_N_VAULTS
++} SymbioteVault;
++
++const char *symbiote_vault_name (SymbioteVault vault);
++const char *symbiote_vault_css_class (SymbioteVault vault);
++
++/* An object that emits "changed" when a vault gets another folder. Main thread only. */
++GObject *symbiote_vaults_get (void);
++
++/* The rest may be called from any thread. */
++char *symbiote_vaults_dup_path (SymbioteVault vault);
++gboolean symbiote_vaults_set_path (SymbioteVault vault,
++                                   const char   *path,
++                                   GError      **error);
++SymbioteVault symbiote_vaults_owner_of_path (const char *path);
++SymbioteVault symbiote_vaults_owner (GFile *location);
++
++/* The vault that is this folder or sits somewhere inside it. */
++SymbioteVault symbiote_vaults_held_by (GFile *location);
++
++/* Whether bringing these files into the folder takes something from one vault to another.
++ * "from" gets the vault that they leave, "count" how many of the files do. */
++gboolean symbiote_vaults_crossing (GList         *files,
++                                   GFile         *destination,
++                                   SymbioteVault *from,
++                                   SymbioteVault *to,
++                                   guint         *count);
++
++/* Asks for a folder and makes it the vault. */
++void symbiote_vaults_choose_folder (SymbioteVault  vault,
++                                    GtkWidget     *widget);

@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
-# Checks the phone's engine on plain Java (17 or newer), against the same cases as the desktop.
+# Checks the phone's engine on plain Java (17 or newer): files and vaults, and archives.
+# With 7z installed, archives are also compared with it.
+# RAR needs libarchive's library built for this computer: LIBARCHIVE=<folder with libarchive-jni.so> SAMPLES=<folder with archives>.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-JSON=libs/json-20240303.jar
-mkdir -p libs
-[ -f "$JSON" ] || curl -fsSLo "$JSON" https://repo1.maven.org/maven2/org/json/json/20240303/json-20240303.jar
+bash libs.sh
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
-javac -nowarn -d "$work" -cp "$JSON" src/os/symbiote/files/Engine.java test/EngineTest.java
-LC_ALL=C.UTF-8 java -cp "$work:$JSON" os.symbiote.files.EngineTest ../shared
+CP="$(printf '%s:' libs/json-*.jar libs/zip4j-*.jar libs/xz-*.jar libs/commons-*.jar libs/libarchive.jar)"
+javac -nowarn -d "$work" -cp "$CP" src/os/symbiote/files/{Archives,Engine}.java test/{EngineTest,ArchiveTest}.java test/android/system/*.java
+java() { LC_ALL=C.UTF-8 command java -Djava.library.path="${LIBARCHIVE:-}" -cp "$work:$CP" "$@"; }
+java os.symbiote.files.EngineTest ../shared &
+java os.symbiote.files.ArchiveTest ../shared "$(command -v 7z || true)" "${SAMPLES:-}"
+wait $!
