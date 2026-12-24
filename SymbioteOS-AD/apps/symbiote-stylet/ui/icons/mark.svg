@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><title>Symbiote Tube</title><defs><radialGradient id="os" cx=".4" cy=".4"><stop stop-color="#CDAEFF"/><stop offset=".5" stop-color="#9D5CFF"/><stop offset="1" stop-color="#3F1E73"/></radialGradient></defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><title>Symbiote Stylet</title><defs><radialGradient id="os" cx=".4" cy=".4"><stop stop-color="#CDAEFF"/><stop offset=".5" stop-color="#9D5CFF"/><stop offset="1" stop-color="#3F1E73"/></radialGradient></defs>
 <rect width="512" height="512" rx="112" fill="#070709"/>
 <path d="M66 186C62 138 92 116 140 112C214 104 298 104 372 112C420 116 450 138 446 186C442 232 442 280 446 326C450 374 420 396 372 400C298 408 214 408 140 400C92 396 62 374 66 326C70 280 70 232 66 186Z" fill="#130A22" stroke="#9D5CFF" stroke-width="16"/>
 <path d="M208 172C194 164 182 172 182 188C186 234 186 278 182 324C182 340 194 348 208 340C250 312 294 292 340 270C354 263 354 249 340 242C294 220 250 200 208 172Z" fill="url(#os)" stroke="#CDAEFF" stroke-width="8"/>

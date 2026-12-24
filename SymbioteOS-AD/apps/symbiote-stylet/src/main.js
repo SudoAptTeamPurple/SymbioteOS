@@ -1,4 +1,5 @@
 import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, protocol, session, shell } from "electron";
+import { existsSync, renameSync } from "node:fs";
 import { readFile, stat, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { extname, join } from "node:path";
@@ -9,15 +10,21 @@ const root = app.getAppPath();
 const web = join(root, "web");
 const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
 const PAGES = new Set(["index.html", "app.css", "controls.css", "app.js", "icons/mark.svg", "fonts/syne.woff2", "fonts/inter.woff2", "fonts/jetbrains-mono.woff2"]);
-const PAGE = "symtube://app";
+const PAGE = "symstylet://app";
 const home = homedir();
-const base = (name, rest) => join(process.env[name]?.startsWith("/") ? process.env[name] : join(home, rest), "symbiote-tube");
+/** This app's folder. Until 1.1.0 it was called Symbiote Tube, so a folder with that name moves over, once. */
+const base = (name, rest) => {
+  const parent = process.env[name]?.startsWith("/") ? process.env[name] : join(home, rest);
+  const [now, before] = ["symbiote-stylet", "symbiote-tube"].map((n) => join(parent, n));
+  if (!existsSync(now) && existsSync(before)) renameSync(before, now);
+  return now;
+};
 
-app.setName("symbiote-tube");
-app.setDesktopName?.("symbiote-tube.desktop");
+app.setName("symbiote-stylet");
+app.setDesktopName?.("symbiote-stylet.desktop");
 app.setPath("userData", base("XDG_CONFIG_HOME", ".config"));
 for (const off of ["disable-component-update", "disable-background-networking"]) app.commandLine.appendSwitch(off);
-protocol.registerSchemesAsPrivileged([{ scheme: "symtube", privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
+protocol.registerSchemesAsPrivileged([{ scheme: "symstylet", privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 
 let window = null;
 let tube = null;
@@ -32,7 +39,7 @@ const OFFICIAL = ["www.google.com", "www.gstatic.com", "jnn-pa.googleapis.com"];
 function mayLoad(address, withOfficial) {
   let url;
   try { url = new URL(address); } catch { return false; }
-  if (["symtube:", "data:", "blob:"].includes(url.protocol)) return true;
+  if (["symstylet:", "data:", "blob:"].includes(url.protocol)) return true;
   return url.protocol === "https:" && (under(url.hostname, HOSTS) || (withOfficial && OFFICIAL.includes(url.hostname)));
 }
 
@@ -43,7 +50,7 @@ function noDictionary(ses) {
 }
 function guard(ses) {
   noDictionary(ses);
-  ses.setUserAgent(ses.getUserAgent().replace(/ (symbiote-tube|Electron)\/\S+/g, ""));
+  ses.setUserAgent(ses.getUserAgent().replace(/ (symbiote-stylet|Electron)\/\S+/g, ""));
   ses.setPermissionRequestHandler((_contents, permission, allow) => allow(permission === "fullscreen"));
   ses.setPermissionCheckHandler((_contents, permission) => permission === "fullscreen");
   ses.on("will-download", (event) => event.preventDefault());
@@ -52,7 +59,7 @@ function guard(ses) {
   const inOfficial = (details) => { try { return details.frame?.origin === "https://www.youtube.com"; } catch { return false; } };
   ses.webRequest.onBeforeSendHeaders({ urls: ["https://*/*"] }, (details, answer) => {
     const h = details.requestHeaders;
-    if (details.resourceType === "subFrame") h.Referer = "https://os.symbiote.tube/"; // YouTube wants apps to name themselves here
+    if (details.resourceType === "subFrame") h.Referer = "https://os.symbiote.stylet/"; // YouTube wants apps to name themselves here
     else if (!inOfficial(details)) {
       for (const k of Object.keys(h)) if (["cookie", "x-client-data"].includes(k.toLowerCase())) delete h[k];
       if (/^https:\/\/www\.youtube\.com\/(watch\?|$)/.test(details.url)) { // opened like a page; the fixed cookie only says "no" to the consent question
@@ -200,7 +207,7 @@ const calls = {
     return { found: found.length, added: store.followAll(found) };
   },
   exportChannels: async () => {
-    const { filePath } = await dialog.showSaveDialog(window, { title: "Save subscriptions", defaultPath: join(home, "symbiote-tube-subscriptions.json") });
+    const { filePath } = await dialog.showSaveDialog(window, { title: "Save subscriptions", defaultPath: join(home, "symbiote-stylet-subscriptions.json") });
     if (!filePath) return null;
     await writeFile(filePath, writeChannels(store.channels()));
     return store.channels().length;
@@ -233,7 +240,7 @@ async function serve(request) {
 
 function createWindow(ses) {
   window = new BrowserWindow({
-    width: 1280, height: 840, minWidth: 420, minHeight: 480, title: "Symbiote Tube", backgroundColor: "#130A22", autoHideMenuBar: true, show: false,
+    width: 1280, height: 840, minWidth: 420, minHeight: 480, title: "Symbiote Stylet", backgroundColor: "#130A22", autoHideMenuBar: true, show: false,
     webPreferences: { preload: join(root, "dist", "preload.cjs"), session: ses, contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false },
   });
   window.once("ready-to-show", () => window.show());
@@ -258,7 +265,7 @@ else {
     const ses = session.fromPartition("tube");
     guard(ses);
     guard(session.defaultSession);
-    ses.protocol.handle("symtube", serve);
+    ses.protocol.handle("symstylet", serve);
     store = createStore(base("XDG_DATA_HOME", ".local/share"));
     tube = createYouTube({ fetch: (input, init) => ses.fetch(input instanceof URL ? input.href : input, { ...init, credentials: "omit" }), run, prove, country: app.getLocaleCountryCode() || "US" });
     Menu.setApplicationMenu(null);

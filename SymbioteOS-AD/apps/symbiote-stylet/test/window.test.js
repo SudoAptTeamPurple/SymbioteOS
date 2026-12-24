@@ -2,7 +2,7 @@
 // NODE_PATH=$(npm root -g) xvfb-run -a npm test. With REAL_SCRIPT=1 it also runs YouTube's real player script.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -80,8 +80,12 @@ test("search, subscribe, play, seek, go on later, and say so when YouTube refuse
   await page.locator("#places").getByRole("link", { name: "New" }).click();
   await page.waitForFunction(() => document.querySelectorAll(".card").length === 3);
   await app.close();
-  const kept = JSON.parse(readFileSync(join(home, ".local/share/symbiote-tube/tube.json"), "utf8"));
+  const kept = JSON.parse(readFileSync(join(home, ".local/share/symbiote-stylet/stylet.json"), "utf8"));
   assert.ok(kept.history[0].spot >= 25, JSON.stringify(kept.history));
+
+  // The same data as Symbiote Tube 1.0 left it: it moves to the new name.
+  for (const d of [".local/share", ".config"]) renameSync(join(home, d, "symbiote-stylet"), join(home, d, "symbiote-tube"));
+  renameSync(join(home, ".local/share/symbiote-tube/stylet.json"), join(home, ".local/share/symbiote-tube/tube.json"));
 
   // Started again with an address: the video goes on where it stopped.
   ({ app, page } = await start(`https://youtu.be/${FILMS[0][0]}`));
@@ -89,6 +93,9 @@ test("search, subscribe, play, seek, go on later, and say so when YouTube refuse
   await page.getByText(/Going on from 0:2/).waitFor();
   await page.locator("#places").getByRole("link", { name: "History" }).click();
   await page.locator(".seen").waitFor();
+  await page.locator("#places").getByRole("link", { name: "Watch later (1)" }).waitFor();
+  assert.deepEqual(JSON.parse(readFileSync(join(home, ".local/share/symbiote-stylet/stylet.json"), "utf8")).channels, kept.channels);
+  assert.ok(kept.channels.length === 1 && !existsSync(join(home, ".local/share/symbiote-tube")) && !existsSync(join(home, ".config/symbiote-tube")));
 
   // The first address no longer works, as after a change of network: the app asks again by itself.
   yt.seen.stale = 2;
@@ -106,7 +113,7 @@ test("search, subscribe, play, seek, go on later, and say so when YouTube refuse
   await page.getByText(/thinks this connection is a bot/).waitFor();
   await press("Use YouTube's own player");
   await page.frameLocator("iframe").getByText("official player").waitFor();
-  assert.ok(yt.seen.calls.some((c) => c.path.startsWith("/embed/") && c.referer === "https://os.symbiote.tube/"));
+  assert.ok(yt.seen.calls.some((c) => c.path.startsWith("/embed/") && c.referer === "https://os.symbiote.stylet/"));
 
   // What went over the network.
   const others = [...new Set(yt.seen.calls.map((c) => c.host))].filter((h) => !/(^|\.)(youtube|ytimg|googlevideo|ggpht)\.com$/.test(h));
@@ -115,6 +122,6 @@ test("search, subscribe, play, seek, go on later, and say so when YouTube refuse
   assert.equal(yt.seen.cookies, 0);
   assert.ok(yt.seen.calls.every((c) => !/Electron|symbiote/i.test(c.agent)));
   assert.ok(yt.seen.calls.filter((c) => c.host.endsWith("googlevideo.com")).every((c) => c.origin === "https://www.youtube.com"));
-  assert.equal(existsSync(join(home, ".config/symbiote-tube/Partitions")), false);
+  assert.equal(existsSync(join(home, ".config/symbiote-stylet/Partitions")), false);
   assert.deepEqual(errors.filter((e) => !/403|status of 404/.test(e)), []);
 });

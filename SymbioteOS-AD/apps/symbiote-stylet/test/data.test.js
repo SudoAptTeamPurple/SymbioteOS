@@ -54,7 +54,7 @@ test("the private file", () => {
   assert.throws(() => s.dropList("later"), /stays/);
   assert.throws(() => s.set("__proto__", {}), /Unknown/);
   assert.throws(() => s.watched({ id: "../x" }, 1, 2), /not a video/);
-  assert.equal(statSync(join(dir, "tube.json")).mode & 0o777, 0o600);
+  assert.equal(statSync(join(dir, "stylet.json")).mode & 0o777, 0o600);
   s = createStore(dir);
   assert.equal(s.channels().find((c) => c.id === A).picture, "");
   assert.deepEqual([s.spot(v.id), s.history()[0].ways, s.state().lists.map((l) => l.name)], [100, undefined, ["Watch later", "Garden"]]);
@@ -64,7 +64,7 @@ test("the private file", () => {
   s.watched({ ...v, id: "bbbbbbbbbbb" }, 1, 2);
   assert.equal(s.history().length, 1);
   s.dropList(id);
-  writeFileSync(join(dir, "tube.json"), "{broken");
+  writeFileSync(join(dir, "stylet.json"), "{broken");
   assert.deepEqual(createStore(dir).channels(), []);
   assert.ok(readdirSync(dir).some((f) => f.includes("damaged")));
   rmSync(dir, { recursive: true });

@@ -120,7 +120,7 @@ function grid(first, { empty = "Nothing here.", draw = card, kind = "div.grid", 
 }
 
 // ---- Pages ----
-function show(title, ...parts) { document.title = title ? `${title} · Symbiote Tube` : "Symbiote Tube"; main.replaceChildren(...parts.flat()); }
+function show(title, ...parts) { document.title = title ? `${title} · Symbiote Stylet` : "Symbiote Stylet"; main.replaceChildren(...parts.flat()); }
 const head = (title, ...tools) => h("div.head", {}, h("h2", {}, title), h("span.grow"), ...tools);
 const waiting = (words) => h("p.empty.busy", {}, words);
 /** Shows a page's frame, then its content when it arrives, or what went wrong with a way to try again. */
@@ -191,7 +191,7 @@ const pages = {
       h("h3", {}, "Pages"), toggle("shorts", "Shorts on the New page", "Show short vertical videos from your subscriptions."), toggle("comments", "Load comments right away", "Off means comments load only when you ask."),
       h("h3", {}, "Privacy"), toggle("history", "Keep history", "Remember what you watched and where you stopped, on this computer only."),
       h("p.muted", {}, "This app never signs in to YouTube and drops YouTube's cookies. YouTube still sees this computer's internet address and which videos it asks for."),
-      h("p.muted", {}, `Symbiote Tube ${version}. Built with YouTube.js, googlevideo, Shaka Player and Electron. FreeTube was the model.`)));
+      h("p.muted", {}, `Symbiote Stylet ${version}. Built with YouTube.js, googlevideo, Shaka Player and Electron. FreeTube was the model.`)));
   },
   watch,
 };
@@ -251,7 +251,7 @@ async function watch(id, start) {
   try { got = await call("video", id); } catch (error) { if (mine === turn) broken({ words: error.message }); return; }
   if (mine !== turn) return;
   const jump = { id, to: (at) => { video.currentTime = at; main.scrollTo({ top: 0, behavior: "smooth" }); } };
-  document.title = `${got.title || "Video"} · Symbiote Tube`;
+  document.title = `${got.title || "Video"} · Symbiote Stylet`;
 
   const save = h("button", { onclick: () => saveMenu(save, got) }, icon("list"), "Save");
   const share = h("button", { onclick: () => openMenu(share, [["link", "Copy link", () => attempt(async () => { await call("copyLink", id, 0); toast("Link copied."); })], ["later", "Copy link to this moment", () => attempt(async () => { await call("copyLink", id, video.currentTime); toast(`Link to ${clock(video.currentTime)} copied.`); })], ["out", "Open in the browser", () => attempt(() => call("openVideo", id, video.currentTime))], ["play", "Use YouTube's own player", () => attempt(official)]]) }, icon("link"), "Share");

@@ -4,9 +4,9 @@ created: 2026-12-24
 tags: [apps, desktop, video]
 ---
 
-# Symbiote Tube (desktop)
+# Symbiote Stylet (desktop)
 
-Watch YouTube without a Google account. Version 1.0.1, 2026-12-24, an RPM for RHEL 10. Version 1.0.0 opened on the computer, but YouTube refused it as a bot. 1.0.1 played real YouTube video on the build machine and has not run on the computer yet. See **Tests**.
+Watch YouTube without a Google account. Version 1.1.0, 2026-12-24, an RPM for RHEL 10. It was called Symbiote Tube until 1.0.1; a stylet is the thin feeding tube of some parasites and insects. Version 1.0.0 opened on the computer, but YouTube refused it as a bot. Later versions have not been confirmed there yet. See **Tests**.
 
 ## What it does
 
@@ -22,7 +22,7 @@ It has no downloads, no live chat, no SponsorBlock and no proxy setting.
 ## Privacy
 
 - It never signs in, drops YouTube's cookies, and starts a new made-up session for each action.
-- Subscriptions, history and lists are in `~/.local/share/symbiote-tube/tube.json`, readable only by you. History can be turned off.
+- Subscriptions, history and lists are in `~/.local/share/symbiote-stylet/stylet.json`, readable only by you. History can be turned off.
 - The window can only reach YouTube's own hosts. YouTube still sees the computer's internet address and what is asked for.
 - Before it sends video, YouTube makes a browser run a script from Google (`www.google.com/js`) to show it is not a bot. The app runs it as YouTube's site does, in a hidden page with no files, no cookies and no other hosts, and throws the page away after each video. Google sees the internet address and what such a script can read about the browser and screen.
 - **Use YouTube's own player** is the fallback when a video won't play. It can show ads, talks to three more Google hosts, and its cookies are dropped when the page closes.
@@ -34,7 +34,7 @@ YouTube changes often, and that breaks apps like this one. Use YouTube's own pla
 
 ## Install
 
-`sudo dnf install ./symbiote-tube-1.0.1-1.x86_64.rpm`, then open **Symbiote Tube** from the app menu.
+`sudo dnf install ./symbiote-stylet-1.1.0-1.x86_64.rpm`, then open **Symbiote Stylet** from the app menu. It replaces Symbiote Tube, and on the first start it takes over its subscriptions, history and lists. Close Symbiote Tube before you install.
 
 ## Build
 
@@ -49,9 +49,11 @@ npm ci && npm run rpm      # release/*.rpm; needs rpm-build
 - `NODE_PATH=$(npm root -g) xvfb-run -a npm test`: the data code, and the real window against `test/fake-youtube.js`, a stand-in that speaks YouTube's streaming protocol. Needs Playwright, ffmpeg and openssl. `REAL_SCRIPT=1` also runs YouTube's real player script.
 - `npm run test:live`: search, channels, playlists, feeds, video pages and comments from the real YouTube.
 
-Checked on 2026-12-24: all of these, YouTube's own player starting up in the app, and the RPM in an AlmaLinux 10 container (installed and opened). **Not checked:** real YouTube video in the app's own player, because YouTube refuses the data center where it was built, live streams, and the computer itself.
+Checked on 2026-12-24: all of these, YouTube's own player starting up in the app, and the RPM in an AlmaLinux 10 container (installed and opened).
 
 Version 1.0.1, same day: all of these passed, and the app played a real YouTube video at 1080p from the data center, 4 of 4 times with the final code. Live streams are found, but their video was not played. The computer itself is still not checked.
+
+Version 1.1.0, same day, is 1.0.1 with the new name. The data and window tests passed, with data left by the old name, and so did replacing the 1.0.1 RPM in an AlmaLinux 10 container.
 
 ## Credit
 
