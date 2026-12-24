@@ -34,6 +34,7 @@ The script checks every download against `SHA256SUMS` before it runs anything.
 | Docs & Sheets | `docs-sheets/` | HTML tab | `python3 src/build.py` → `docs.html` | Docs tab in Notes |
 | Symbiote Reader | `ebook-reader/` | HTML tab | `python3 src/build.py` → `src/out/` | Reader tab in Notes; Piper voices download on first use |
 | Symbiote Files | `symbiote-files/` | Desktop app (Electron) + Android app (native) | `cd desktop && npm ci && npm run rpm`; then `cd android && SYMBIOTE_KS_PASS=… KS=… bash build.sh` | `sudo dnf install` the RPM; sideload the APK |
+| Symbiote Tube | `symbiote-tube/` | YouTube without an account, desktop app (Electron) | `npm ci && npm run rpm` | `sudo dnf install` the RPM |
 | Remora Launcher | `symbiote-launcher/` | Android home screen app (native) | `SYMBIOTE_KS_PASS=… bash build.sh` | Sideload the APK, then pick Remora as the home app |
 | Toxin Notes | `toxin-notes/` | Claude app + Android APKs | APKs: `cd android && TOXIN_KS_PASS=… bash build-all.sh <code> <name>`; icon pack: `iconpack/build.sh` | Sideload the APKs on the phone |
 | Symbiote Browser | `symbiote-browser/` | Firefox ESR profile + launcher | `python3 notes-tab/build.py` for the Notes tab | `bash install.sh --full` |
@@ -63,3 +64,4 @@ That writes one `.tar.gz` per app, `symbiote-hyprland.tar.gz`, `symbioteos-wallp
 - 2026-12-18: SymbioteOS Launcher 0.1 added (`symbiote-launcher/`): a Linux-desktop style Android home screen in the Orchid look. Prototype, not yet run on a phone.
 - 2026-12-24: `desktop/` added: one RPM with Code, Notes, Mail and Calendar for the app menu. Code and Notes gained RHEL AI and GitHub, Code opens Notes beside the editor, the calendar holds one SymbioteOS calendar with .ics import, and all four follow the brand kit.
 - 2026-12-24: Symbiote Files 1.0.0 added (`symbiote-files/`): a file manager for RHEL and Android that asks before anything crosses between vaults. Not yet run on a phone or on the computer.
+- 2026-12-24: Symbiote Tube 1.0.0 added (`symbiote-tube/`): YouTube on the desktop without a Google account. Not yet run on the computer.
