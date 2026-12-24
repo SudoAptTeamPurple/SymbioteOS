@@ -1,0 +1,48 @@
+plugins { id "com.android.application" version "9.1.1" }
+
+// Firefox's engine, from Mozilla. A new one comes out every few weeks and fixes security holes: raise this,
+// raise versionCode and versionName, and build again. The list is at
+// https://maven.mozilla.org/maven2/org/mozilla/geckoview/geckoview-arm64-v8a/maven-metadata.xml
+def gecko = "162.0.20261218144139"
+// arm64-v8a is every current phone. x86_64 is for the Android emulator: gradle -Pabi=x86_64 …
+def abi = findProperty("abi") ?: "arm64-v8a"
+
+android {
+    namespace = "os.symbiote.browser"
+    compileSdk = 37
+    buildToolsVersion = "37.0.0"
+    defaultConfig {
+        applicationId = "os.symbiote.browser"
+        minSdk = 30
+        targetSdk = 34
+        versionCode = 1
+        versionName = "1.0.0"
+        buildConfigField "long", "BUILT", System.currentTimeMillis() + "L"
+        ndk { abiFilters abi }
+    }
+    sourceSets.main {
+        manifest.srcFile "AndroidManifest.xml"
+        java.srcDirs = ["src"]
+        res.srcDirs = ["res"]
+        assets.srcDirs = ["assets"]
+    }
+    compileOptions { sourceCompatibility = JavaVersion.VERSION_11; targetCompatibility = JavaVersion.VERSION_11 }
+    buildFeatures { buildConfig = true }
+    // Packed libraries make the download about a third smaller.
+    packaging { jniLibs { useLegacyPackaging = true } }
+    signingConfigs {
+        release {
+            // The key and its password are never committed.
+            if (System.getenv("KS")) {
+                storeFile = file(System.getenv("KS"))
+                storePassword = System.getenv("SYMBIOTE_KS_PASS")
+                keyAlias = "symbiote"
+                keyPassword = System.getenv("SYMBIOTE_KS_PASS")
+            }
+        }
+    }
+    buildTypes { release { signingConfig = signingConfigs.release; minifyEnabled = true; proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "keep.pro" } }
+    lint { checkReleaseBuilds = false }
+}
+
+dependencies { implementation "org.mozilla.geckoview:geckoview-${abi}:${gecko}" }
