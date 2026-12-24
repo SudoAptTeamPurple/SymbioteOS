@@ -1,6 +1,6 @@
 # Symbiote Browser
 
-The SymbioteOS web browser. It runs on the Firefox ESR engine that Debian 13 ships, with its own profile, the orchid look, a SymbioteOS start page and settings tuned for Tailscale, WireGuard and ProtonVPN. It sits next to any regular Firefox you have and doesn't touch it. Nothing needs root except installing the engine.
+The SymbioteOS web browser. It runs on the Firefox ESR engine that your system ships (RHEL 10, Debian 13, or Ubuntu with Mozilla's repository), with its own profile, the SymbioteOS brand kit look, a SymbioteOS start page and settings tuned for Tailscale, WireGuard and ProtonVPN. It sits next to any regular Firefox you have and doesn't touch it. Nothing needs root except installing the engine.
 
 Built 16 Dec 2026. Window chrome, start page and icon are original SymbioteOS work; no Mozilla logos or names are used in them.
 
@@ -52,21 +52,21 @@ The launcher refreshes the status every 15 seconds while the browser runs, using
 - `install.sh`: installs to `~/.local/share/symbiote-browser`, `~/.local/bin`, the app menu and icon theme
 - `bin/symbiote-browser`: launcher (refreshes prefs and theme on every start, then runs the engine with `--profile … --name SymbioteBrowser`)
 - `bin/symbiote-netstatus`: writes `start/status.js`
-- `profile/user.js`, `profile/chrome/userChrome.css`, `userContent.css`: preferences and orchid theme
-- `start/`: start page; `icons/`: app icon in 48 to 512 px
+- `profile/user.js`, `profile/chrome/userChrome.css`, `userContent.css`: preferences and theme
+- `start/`: start page with the brand fonts (Syne, Inter and JetBrains Mono, SIL Open Font License, included so nothing is downloaded); `icons/`: app icon in 48 to 512 px
 - `test/run-test.sh`: installs into a throwaway home with fake engine and VPN tools and checks everything
 
-## The system hook (v1.1)
+## The system hook
 
 The ESR engine can load a small startup script (autoconfig). `--system-hook` writes `hook/symbiote.cfg` with `hook/symbiote-hook.js` inside it, because current engines refuse to run privileged scripts from the home folder. It acts only when the running profile path contains `/symbiote-browser/profile`. The hook:
 
 - renames the window title, menus and panels to "Symbiote Browser"
 - replaces Help > About with SymbioteOS's own About page (with the engine's licence credit)
 - makes New Tab open the SymbioteOS start page
-- adds a shield **VPN button** to the toolbar (green: traffic goes through a VPN, amber: VPN up but not the default route, red: no VPN); click opens the start page
+- adds a shield **VPN button** to the toolbar (tick: traffic goes through a VPN, dash: VPN up but not the default route, slash: no VPN); click opens the start page
 - every step is wrapped, so one failing never breaks the browser; results are written to `~/.local/share/symbiote-browser/hook.log`
 
-`userChrome.css` v1.1 gives pill tabs with an orchid glow, a wide rounded address bar, a flat single toolbar, and hides Firefox View, Pocket, Sync/account, sidebar and feedback buttons.
+`userChrome.css` follows the [[Brand-Kit]]: Void black, Symbiote purple, and no gold, which only marks walls. It gives pill tabs, a wide rounded address bar, a flat single toolbar, and hides Firefox View, Pocket, Sync/account, sidebar and feedback buttons.
 
 The only thing root installs is two small files in the engine's folder (`symbiote.cfg` and `defaults/pref/symbiote-autoconfig.js`). Package updates may remove them; run `bash install.sh --full` again if the name goes back to Firefox.
 
