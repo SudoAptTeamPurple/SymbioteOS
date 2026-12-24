@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Symbiote Camera. Photos only in 0.1. No internet access. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="os.symbiote.camera" android:versionCode="2" android:versionName="0.2">
+  <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="29"/>
+  <uses-permission android:name="android.permission.CAMERA"/>
+  <!-- Only Android 6 to 9 need this to save into DCIM; newer versions save without it. -->
+  <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
+  <uses-feature android:name="android.hardware.camera.any" android:required="true"/>
+  <application android:label="Symbiote Camera" android:icon="@mipmap/ic_launcher"
+      android:allowBackup="false" android:theme="@style/Symbiote" android:supportsRtl="true">
+    <activity android:name=".MainActivity" android:label="Camera" android:exported="true"
+        android:screenOrientation="portrait" android:launchMode="singleTask"
+        android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|keyboard|uiMode">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.media.action.STILL_IMAGE_CAMERA"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>

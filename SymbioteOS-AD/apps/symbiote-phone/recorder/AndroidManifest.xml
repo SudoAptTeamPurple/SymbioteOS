@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Symbiote Recorder. No internet access. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="os.symbiote.recorder" android:versionCode="2" android:versionName="0.2">
+  <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="29"/>
+  <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+  <!-- Keep recording with the screen off. -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+  <!-- Only Android 6 to 9 need these to save into the Music folder; newer versions save without them. -->
+  <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
+  <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
+  <application android:label="Symbiote Recorder" android:icon="@mipmap/ic_launcher"
+      android:allowBackup="false" android:theme="@style/Symbiote" android:supportsRtl="true">
+    <activity android:name=".MainActivity" android:label="Recorder" android:exported="true"
+        android:launchMode="singleTask"
+        android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|keyboard|uiMode">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity>
+    <service android:name=".RecordService" android:exported="false"/>
+  </application>
+</manifest>
