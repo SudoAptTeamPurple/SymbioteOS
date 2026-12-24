@@ -43,7 +43,8 @@ final class Voice {
 
     static final int RATE = 16000;
     private static final String ASSET = "voice", TAG = "SymbioteVoice";
-    private static final long QUIET_MS = 12000, UNLOAD_MS = 60000;
+    private static final long UNLOAD_MS = 60000;
+    private static final int QUIET = 12 * RATE; // samples, not clock time, so a slow phone isn't cut off while it catches up
 
     // One thread does all speech work, so the engine is never used twice at once.
     private static Handler worker;
@@ -108,25 +109,29 @@ final class Voice {
                 send(l::ready);
                 short[] buf = new short[RATE / 10];
                 String last = "";
-                long lastWord = System.currentTimeMillis();
+                int quiet = 0;
                 while (!stop) {
                     int n = source.read(buf);
                     if (n < 0) break;
                     if (n == 0) continue;
+                    quiet += n;
                     if (rec.acceptWaveForm(buf, n)) {
                         final String t = field(rec.getResult(), "text");
                         last = "";
-                        if (!t.isEmpty()) send(() -> l.heard(t));
+                        if (!t.isEmpty()) {
+                            quiet = 0;
+                            send(() -> l.heard(t));
+                        }
                         send(() -> l.partial(""));
                     } else {
                         final String t = field(rec.getPartialResult(), "partial");
                         if (!t.equals(last)) {
                             last = t;
-                            lastWord = System.currentTimeMillis();
+                            quiet = 0;
                             send(() -> l.partial(t));
                         }
                     }
-                    if (last.isEmpty() && System.currentTimeMillis() - lastWord > QUIET_MS) break;
+                    if (last.isEmpty() && quiet > QUIET) break;
                 }
             } finally {
                 source.close();

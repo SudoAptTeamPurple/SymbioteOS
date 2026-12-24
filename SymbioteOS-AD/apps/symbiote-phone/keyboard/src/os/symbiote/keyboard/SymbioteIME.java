@@ -273,12 +273,14 @@ public class SymbioteIME extends InputMethodService {
             LinearLayout row = SymbioteViews.row(this);
             row.setGravity(Gravity.CENTER);
             if (page == 0 && r == 1) row.setPadding(Symbiote.dp(this, 16), 0, Symbiote.dp(this, 16), 0);
-            for (String k : rows[r]) row.addView(key(k), new LinearLayout.LayoutParams(0, Symbiote.dp(this, 50), page == 3 ? padWeight(k) : weight(k)));
+            for (int c = 0; c < rows[r].length; c++) {
+                String k = rows[r][c];
+                float w = page != 3 ? weight(k) : c == 0 || c == rows[r].length - 1 ? 1.1f : 1.5f; // the pad keeps straight columns
+                row.addView(key(k), new LinearLayout.LayoutParams(0, Symbiote.dp(this, 50), w));
+            }
             root.addView(row, new LinearLayout.LayoutParams(SymbioteViews.MATCH, SymbioteViews.WRAP));
         }
     }
-
-    private static float padWeight(String k) { return k.length() == 1 && "0123456789*#,.".contains(k) ? 1.5f : 1.1f; }
 
     private static float weight(String k) {
         switch (k) {
