@@ -14,7 +14,8 @@
   const BRAND = /(Mozilla\s+)?Firefox(\s+ESR)?|Nightly|Mozilla/g;
   const log = [];
   const note = (m) => { log.push(new Date().toISOString() + " " + m); };
-  const flush = () => { try { IOUtils.writeUTF8(dataDir + "/hook.log", log.slice(-80).join("\n") + "\n"); } catch (e) {} };
+  let IO; // file access, borrowed from the first window: this scope has none in newer engines
+  const flush = () => { try { IO.writeUTF8(dataDir + "/hook.log", log.slice(-80).join("\n") + "\n"); } catch (e) {} };
   const safe = (label, fn) => { try { fn(); note("ok " + label); } catch (e) { note("FAIL " + label + ": " + e); } };
 
   note("hook loaded, version " + Services.appinfo.version);
@@ -30,7 +31,7 @@
   let vpnState = { state: "off", tip: "Symbiote: reading network status" };
   async function readState() {
     try {
-      const txt = await IOUtils.readUTF8(STATE_FILE);
+      const txt = await IO.readUTF8(STATE_FILE);
       const net = JSON.parse(txt.replace(/^[^{]*/, "").replace(/;\s*$/, ""));
       const ifs = (net.interfaces || []).filter((i) => i.group !== "guard" && i.up);
       const dev = ((net.route || {}).v4 || {}).dev;
@@ -42,7 +43,12 @@
     } catch (e) { vpnState = { state: "off", tip: "Network status unavailable" }; }
   }
   safe("vpn-widget", () => {
-    const { CustomizableUI } = ChromeUtils.importESModule("resource:///modules/CustomizableUI.sys.mjs");
+    let CustomizableUI;
+    try { // newer engines
+      ({ CustomizableUI } = ChromeUtils.importESModule("moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs"));
+    } catch (e) {
+      ({ CustomizableUI } = ChromeUtils.importESModule("resource:///modules/CustomizableUI.sys.mjs"));
+    }
     CustomizableUI.createWidget({
       id: "symbiote-vpn-button",
       type: "button",
@@ -56,6 +62,7 @@
       onCreated(node) {
         node.setAttribute("data-symbiote-state", vpnState.state);
         const win = node.ownerGlobal;
+        IO = IO || win.IOUtils;
         const tick = async () => {
           if (win.closed) return;
           await readState();
@@ -83,6 +90,7 @@
 
   function setupWindow(win) {
     const doc = win.document;
+    IO = IO || win.IOUtils;
     const fix = (s) => s.replace(BRAND, NAME);
 
     safe("title", () => {

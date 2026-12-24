@@ -135,9 +135,10 @@ toolbarbutton[id*="firefox-view"], #sidebar-button, #unified-extensions-button.h
 #symbiote-vpn-button[data-symbiote-state="on"] { --sym-vpn: #7fe0b0; }
 #symbiote-vpn-button[data-symbiote-state="partial"] { --sym-vpn: #ffc46b; }
 #symbiote-vpn-button[data-symbiote-state="off"] { --sym-vpn: #ff8a9a; }
-#symbiote-vpn-button .toolbarbutton-icon { width: 20px; height: 20px; padding: 0 !important;
-  list-style-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' context-fill='red'><path d='M16 3 5 7v8c0 7 4.6 12.2 11 14 6.4-1.8 11-7 11-14V7z' fill='none' stroke='context-fill' stroke-width='2.6' stroke-linejoin='round'/><circle cx='16' cy='15' r='3' fill='context-fill'/></svg>");
-  -moz-context-properties: fill, stroke; fill: var(--sym-vpn); color: var(--sym-vpn); }
+/* The shield is a mask over the state color: engines ignore context-fill in data: images. */
+#symbiote-vpn-button { list-style-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20'/>"); }
+#symbiote-vpn-button .toolbarbutton-icon { width: 20px !important; height: 20px !important; padding: 0 !important; background: var(--sym-vpn) !important;
+  mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 3 5 7v8c0 7 4.6 12.2 11 14 6.4-1.8 11-7 11-14V7z' fill='none' stroke='black' stroke-width='2.6' stroke-linejoin='round'/><circle cx='16' cy='15' r='3'/></svg>") center / 20px no-repeat !important; }
 #symbiote-vpn-button .toolbarbutton-text { display: none; }
 #symbiote-vpn-button { color: var(--sym-vpn) !important; }
 

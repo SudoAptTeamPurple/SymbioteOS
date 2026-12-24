@@ -29,18 +29,24 @@ if [ ! -d "$DATA/defaults" ]; then
   exit 1
 fi
 
+# Snap engines (Ubuntu's default Firefox) can't read the Symbiote profile in ~/.local.
+is_snap() {
+  local p; p="$(readlink -f "$(command -v "$1")")"
+  case "$p" in /snap/*|*/bin/snap) return 0 ;; esac
+  [ "$(head -c 2 "$p" | tr -d '\0')" = '#!' ] && grep -q /snap/bin/ "$p"
+}
 engine=""
 for c in $SYMBIOTE_ENGINE firefox-esr firefox; do
-  if command -v "$c" >/dev/null; then engine="$c"; break; fi
+  if command -v "$c" >/dev/null && ! is_snap "$c"; then engine="$c"; break; fi
 done
 if [ -z "$engine" ]; then
-  alert "The browser engine is missing. Install it with: sudo apt install firefox-esr"
+  alert "The browser engine is missing. From the symbiote-browser folder, run: bash install.sh --full"
   exit 1
 fi
 
 if [ "${1:-}" = "--doctor" ]; then
-  echo "Engine: $(command -v firefox-esr || command -v firefox || echo missing)"
-  A="$(dirname "$(readlink -f "$(command -v firefox-esr || command -v firefox)")" 2>/dev/null)"
+  echo "Engine: $(command -v "$engine")"
+  A="$(dirname "$(readlink -f "$(command -v "$engine")")")"
   for d in /usr/lib/firefox-esr "$A"; do [ -f "$d/symbiote.cfg" ] && { echo "System hook: installed in $d"; found=1; break; }; done
   [ "${found:-0}" = 1 ] || echo "System hook: NOT installed (run: sudo bash install.sh --system-hook)"
   if [ -f "$DATA/hook.log" ]; then echo "--- hook.log"; cat "$DATA/hook.log"; else echo "hook.log: none yet (start the browser once after installing the hook)"; fi
@@ -86,7 +92,7 @@ cp -f "$DATA/defaults/chrome/"*.css "$PROFILE/chrome/"
     printf 'user_pref("network.proxy.socks_remote_dns", true);\n'
     printf 'user_pref("network.proxy.no_proxies_on", "localhost, 127.0.0.1");\n'
   fi
-  [ -f "$CONF/user-overrides.js" ] && { printf '\n// user-overrides.js\n'; cat "$CONF/user-overrides.js"; }
+  if [ -f "$CONF/user-overrides.js" ]; then printf '\n// user-overrides.js\n'; cat "$CONF/user-overrides.js"; fi
 } > "$PROFILE/user.js.new" && mv -f "$PROFILE/user.js.new" "$PROFILE/user.js"
 
 # Keep the start page status fresh while the browser runs.
