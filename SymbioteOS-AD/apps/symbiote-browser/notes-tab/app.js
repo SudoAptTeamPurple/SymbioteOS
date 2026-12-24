@@ -6,7 +6,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const EMB = (() => { try { return window.parent !== window && !!window.parent.document; } catch { return false; } })();
 if (EMB) document.documentElement.classList.add('emb');
-const VERSION = '1.1';
+const VERSION = '1.2';
 let dk = null, preview = false;
 const D = '$HOME/.local/share/symbiote-browser', C = '$HOME/.config/symbiote-browser';
 
@@ -121,7 +121,7 @@ $('peers').onclick = e => { const b = e.target.closest('.peer'); if (b && S.inst
 const Preview = {
   sh(cmd) {
     const ok = (out = '') => Promise.resolve({ code: 0, out, err: '' });
-    if (cmd.includes('engine=')) return ok('engine=/usr/bin/firefox-esr\ninstalled=1\nver=1.0\nhook=1\nhooklog=6/0');
+    if (cmd.includes('engine=')) return ok('engine=/usr/bin/firefox-esr\ninstalled=1\nver=1.1\nhook=1\nhooklog=6/0');
     if (cmd.includes('symbiote-netstatus')) return ok('window.SYM_NET = ' + JSON.stringify({ interfaces: [{ name: 'proton0', group: 'proton', up: true }, { name: 'tailscale0', group: 'tailscale', up: true }], route: { v4: { dev: 'proton0' } }, nm: [], protonKillSwitch: true, tailscale: { installed: true, state: 'Running', magicDNS: true, peers: [{ name: 'nas', dns: 'nas.orchid-lab.ts.net', ips: ['100.101.7.22'], online: true }, { name: 'pixel', ips: ['100.64.3.9'], online: false }] } }) + ';');
     if (cmd.includes('cat ' + C.replace('$HOME', '$HOME') + '/config')) return ok('SYMBIOTE_REQUIRE_VPN=0\nSYMBIOTE_SOCKS=""');
     if (cmd.includes('--doctor')) return ok('Engine: /usr/bin/firefox-esr\nSystem hook: installed in /usr/lib/firefox-esr\n--- hook.log\nok newtab\nok vpn-widget\nok title');

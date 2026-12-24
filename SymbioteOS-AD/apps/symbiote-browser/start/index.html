@@ -10,11 +10,11 @@
 <body>
 <header class="top">
   <div class="row">
-    <div class="ttl"><img src="icon.png" alt="" width="52" height="52"><div><h1>Symbiote Browser</h1><div class="sub" id="greet">SymbioteOS</div></div></div>
+    <div class="ttl"><img src="icon.png" alt="" width="56" height="56"><div><h1>Symbiote Browser</h1><div class="sub" id="greet">SymbioteOS</div></div></div>
     <div class="clock"><div id="time">--:--</div><div class="sub" id="date"></div></div>
   </div>
 </header>
-<div id="banner" hidden><div class="row"><span id="bannerText"></span></div></div>
+<div id="banner" hidden><div class="row"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.8 20h18.4Zm0 6v4.5m0 2.7v.1"/></svg><span id="bannerText"></span></div></div>
 <main>
   <form id="search" role="search" class="search">
     <label for="q" class="vh">Search or type an address</label>
@@ -55,7 +55,7 @@
   </section>
 
   <details class="card tips">
-    <summary><h2>VPN tips</h2></summary>
+    <summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg><h2>VPN tips</h2></summary>
     <ul>
       <li><b>DNS stays with your VPN.</b> The browser uses the system resolver and never its own DNS over HTTPS, so Tailscale MagicDNS names, WireGuard <code>DNS =</code> servers and ProtonVPN's DNS leak protection all apply.</li>
       <li><b>Short names work.</b> Type a tailnet device name such as <code>nas</code> and it opens as <code>http://nas</code>, the same way <code>nas.your-tailnet.ts.net</code> does.</li>

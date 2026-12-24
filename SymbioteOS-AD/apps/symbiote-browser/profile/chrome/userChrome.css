@@ -1,80 +1,94 @@
-/* Symbiote Browser window chrome: SymbioteOS orchid palette.
+/* Symbiote Browser window chrome, SymbioteOS brand kit: Void base, Symbiote purple.
+   Gold is left out on purpose: in the kit it only means a wall that needs approval.
    Uses the engine's own theme variables where it can, so it keeps working
    across ESR updates. Delete this file to get the stock look back. */
 :root {
-  --sym-plum: #3a0033;
-  --sym-wine: #5e0035;
-  --sym-berry: #85004f;
-  --sym-indigo: #1f1330;
-  --sym-night: #150c1d;
-  --sym-ink: #f5e4f5;
-  --sym-mute: #c9a9cb;
-  --sym-line: #4a2d58;
-  --sym-orchid: #b98af0;
-  --sym-accent: #c41f80;
+  --sym-void: #070709;
+  --sym-surface: #101014;
+  --sym-raise: #1A1A21;
+  --sym-line: #2A2A33;
+  --sym-ink: #F3EFF8;
+  --sym-mute: #A9A3B5;
+  --sym-purple: #9D5CFF;
+  --sym-soft: #CDAEFF;
+  --sym-deep: #3F1E73;
+  --sym-tint: #130A22;
 
-  --lwt-accent-color: var(--sym-indigo) !important;
+  --lwt-accent-color: var(--sym-surface) !important;
   --lwt-text-color: var(--sym-ink) !important;
-  --toolbox-bgcolor: var(--sym-indigo) !important;
-  --toolbox-bgcolor-inactive: var(--sym-night) !important;
+  --toolbox-bgcolor: var(--sym-surface) !important;
+  --toolbox-bgcolor-inactive: var(--sym-void) !important;
   --toolbox-textcolor: var(--sym-ink) !important;
   --toolbox-textcolor-inactive: var(--sym-mute) !important;
-  --toolbar-bgcolor: #2a1838 !important;
+  --toolbar-bgcolor: var(--sym-surface) !important;
   --toolbar-color: var(--sym-ink) !important;
-  --toolbar-field-background-color: var(--sym-night) !important;
+  --toolbar-field-background-color: var(--sym-void) !important;
   --toolbar-field-color: var(--sym-ink) !important;
   --toolbar-field-border-color: var(--sym-line) !important;
-  --toolbar-field-focus-background-color: var(--sym-night) !important;
+  --toolbar-field-focus-background-color: var(--sym-void) !important;
   --toolbar-field-focus-color: var(--sym-ink) !important;
-  --toolbar-field-focus-border-color: var(--sym-accent) !important;
-  --focus-outline-color: var(--sym-accent) !important;
-  --tab-selected-bgcolor: #2a1838 !important;
+  --toolbar-field-focus-border-color: var(--sym-purple) !important;
+  --focus-outline-color: var(--sym-purple) !important;
+  --tab-selected-bgcolor: var(--sym-surface) !important;
   --tab-selected-textcolor: var(--sym-ink) !important;
-  --tab-loading-fill: var(--sym-orchid) !important;
-  --tab-hover-background-color: rgba(185, 138, 240, .14) !important;
+  --tab-loading-fill: var(--sym-soft) !important;
+  --tab-hover-background-color: rgba(157, 92, 255, .14) !important;
   --tab-border-radius: 9px !important;
   --chrome-content-separator-color: var(--sym-line) !important;
-  --arrowpanel-background: #24152f !important;
+  --arrowpanel-background: var(--sym-raise) !important;
   --arrowpanel-color: var(--sym-ink) !important;
   --arrowpanel-border-color: var(--sym-line) !important;
   --panel-separator-color: var(--sym-line) !important;
-  --button-hover-bgcolor: rgba(185, 138, 240, .18) !important;
-  --button-active-bgcolor: rgba(185, 138, 240, .28) !important;
-  --urlbarView-highlight-background: var(--sym-berry) !important;
-  --urlbarView-highlight-color: #fff !important;
-  --sidebar-background-color: var(--sym-indigo) !important;
+  --button-hover-bgcolor: rgba(157, 92, 255, .18) !important;
+  --button-active-bgcolor: rgba(157, 92, 255, .28) !important;
+  --urlbarView-highlight-background: var(--sym-deep) !important;
+  --urlbarView-highlight-color: var(--sym-ink) !important;
+  --sidebar-background-color: var(--sym-surface) !important;
   --sidebar-text-color: var(--sym-ink) !important;
-  --newtab-background-color: var(--sym-night) !important;
-  accent-color: var(--sym-accent);
+  --newtab-background-color: var(--sym-void) !important;
+  accent-color: var(--sym-purple);
+
+  /* The same colors under the names newer engines use. */
+  color-scheme: dark !important;
+  --toolbar-background-color: var(--sym-surface) !important;
+  --toolbar-text-color: var(--sym-ink) !important;
+  --toolbar-field-text-color: var(--sym-ink) !important;
+  --toolbar-field-text-color-focus: var(--sym-ink) !important;
+  --toolbar-field-background-color-focus: var(--sym-surface) !important;
+  --toolbar-field-border-color-focus: var(--sym-purple) !important;
+  --urlbarview-background-color-selected: var(--sym-deep) !important;
+  --urlbarview-background-color-hover: rgba(157, 92, 255, .14) !important;
+  --urlbarview-text-color-selected: var(--sym-ink) !important;
+  --link-color: var(--sym-soft) !important;
 }
 
-/* Title bar and tab strip: the plum to indigo band the SymbioteOS apps use. */
+/* Title bar and tab strip */
 #navigator-toolbox {
-  background: linear-gradient(120deg, var(--sym-plum) 0%, var(--sym-indigo) 70%) !important;
+  background: var(--sym-void) !important;
   border-bottom: 1px solid var(--sym-line) !important;
 }
 #TabsToolbar, #titlebar, #toolbar-menubar { background: transparent !important; color: var(--sym-ink) !important; }
 #nav-bar, #PersonalToolbar { background: var(--toolbar-bgcolor) !important; color: var(--sym-ink) !important; }
 
-/* Selected tab gets a berry underline instead of the stock highlight. */
+/* Selected tab gets a purple underline instead of the stock highlight. */
 .tab-background:is([selected], [multiselected]) {
   background: var(--tab-selected-bgcolor) !important;
-  box-shadow: inset 0 -2px 0 var(--sym-accent), 0 0 0 1px var(--sym-line) !important;
+  box-shadow: inset 0 -2px 0 var(--sym-purple), 0 0 0 1px var(--sym-line) !important;
 }
 .tabbrowser-tab:not([selected]) .tab-label { color: var(--sym-mute) !important; }
-.tab-throbber[busy]::before { fill: var(--sym-orchid) !important; }
+.tab-throbber[busy]::before { fill: var(--sym-soft) !important; }
 
 /* Address bar */
-#urlbar-background, #searchbar { border-radius: 10px !important; }
-#urlbar[focused] > #urlbar-background { box-shadow: 0 0 0 2px var(--sym-accent) !important; }
-#identity-box, #tracking-protection-icon-container { color: var(--sym-orchid) !important; }
+#urlbar-background, .urlbar-background, #searchbar { border-radius: 10px !important; }
+#urlbar[focused] > :is(#urlbar-background, .urlbar-background) { box-shadow: 0 0 0 2px var(--sym-purple) !important; }
+#identity-box, #tracking-protection-icon-container { color: var(--sym-soft) !important; }
 
 /* Menus and panels */
-menupopup, panel { --panel-background: #24152f !important; --panel-color: var(--sym-ink) !important; --panel-border-color: var(--sym-line) !important; }
-menupopup menuitem[_moz-menuactive], menupopup menu[_moz-menuactive] { background: var(--sym-berry) !important; color: #fff !important; }
+menupopup, panel { --panel-background-color: var(--sym-raise) !important; --panel-text-color: var(--sym-ink) !important; --panel-background: var(--sym-raise) !important; --panel-color: var(--sym-ink) !important; --panel-border-color: var(--sym-line) !important; }
+menupopup menuitem[_moz-menuactive], menupopup menu[_moz-menuactive] { background: var(--sym-deep) !important; color: var(--sym-ink) !important; }
 
 /* Blank page colour while a page loads, so there is no white flash. */
-#tabbrowser-tabpanels, browser[type="content"] { background-color: var(--sym-night) !important; }
+#tabbrowser-tabpanels, browser[type="content"] { background-color: var(--sym-void) !important; }
 
 
 /* ======================================================================
@@ -89,35 +103,44 @@ menupopup menuitem[_moz-menuactive], menupopup menu[_moz-menuactive] { backgroun
 #TabsToolbar { padding-inline: 8px !important; }
 #nav-bar-customization-target { gap: 4px !important; }
 
-/* Tabs: separate rounded pills, active one glows berry to orchid. */
+/* Tabs: separate rounded pills, the active one is lit purple. */
 .tabbrowser-tab { padding-inline: 2px !important; }
 .tab-background { margin-block: 3px !important; border-radius: 999px !important; border: 1px solid transparent !important; }
-.tabbrowser-tab:hover:not([selected]) .tab-background { background: rgba(185,138,240,.14) !important; border-color: var(--sym-line) !important; }
+.tabbrowser-tab:hover:not([selected]) .tab-background { background: rgba(157,92,255,.14) !important; border-color: var(--sym-line) !important; }
 .tab-background:is([selected], [multiselected]) {
-  background: linear-gradient(120deg, #5e0035, #3a1a58) !important;
-  border-color: #8a3a82 !important;
-  box-shadow: 0 0 14px rgba(196,31,128,.35) !important;
+  background: var(--sym-deep) !important;
+  border-color: var(--sym-purple) !important;
+  box-shadow: none !important;
 }
-.tabbrowser-tab[selected] .tab-label { color: #fff !important; font-weight: 600; }
+.tabbrowser-tab[selected] .tab-label { color: var(--sym-ink) !important; font-weight: 600; }
 .tab-content { padding-inline: 12px !important; }
 .tab-close-button { border-radius: 999px !important; }
 .tab-icon-image { border-radius: 4px; }
-#tabs-newtab-button, #new-tab-button { color: var(--sym-orchid) !important; }
+#tabs-newtab-button, #new-tab-button { color: var(--sym-soft) !important; }
 .tabbrowser-tab[pinned] .tab-background { border-radius: 12px !important; }
 
-/* Address bar: wide pill with a violet ring. */
+/* Address bar: wide pill with a purple ring. */
 #urlbar-container { padding-block: 3px !important; margin-inline: 8px !important; }
 #urlbar, #searchbar { --urlbar-container-height: 40px; }
-#urlbar-background { border-radius: 999px !important; background: rgba(21,12,29,.9) !important; border: 1px solid var(--sym-line) !important; }
-#urlbar:hover > #urlbar-background { border-color: #6a2fb0 !important; }
-#urlbar[focused] > #urlbar-background { border-color: var(--sym-accent) !important; box-shadow: 0 0 0 3px rgba(196,31,128,.3) !important; }
+:is(#urlbar-background, .urlbar-background) { border-radius: 20px !important; background: var(--sym-surface) !important; border: 1px solid var(--sym-line) !important; }
+#urlbar:hover > :is(#urlbar-background, .urlbar-background) { border-color: var(--sym-soft) !important; }
+#urlbar[focused] > :is(#urlbar-background, .urlbar-background) { border-color: var(--sym-purple) !important; box-shadow: 0 0 0 3px rgba(157,92,255,.35) !important; }
+/* Newer engines renamed the address bar's parts and color variables, so the colors are also set directly. */
+#urlbar, #urlbar-input, .urlbar-input { color: var(--sym-ink) !important; }
+#urlbar .urlbar-input::placeholder { color: var(--sym-mute) !important; opacity: 1 !important; }
+#urlbar .searchmode-switcher, #urlbar #urlbar-searchmode-switcher { background: var(--sym-raise) !important; color: var(--sym-ink) !important; }
+#PersonalToolbar .text-link, #personal-toolbar-empty-description .text-link { color: var(--sym-soft) !important; }
+.tab-close-button { color: var(--sym-ink) !important; }
 #urlbar-input { font-size: 14.5px !important; }
-.urlbarView-row[selected] { background: var(--sym-berry) !important; border-radius: 10px !important; }
+.urlbarView-row[selected] { background: var(--sym-deep) !important; border-radius: 10px !important; }
+.urlbarView-url, .urlbarView-action { color: var(--sym-soft) !important; }
+.urlbarView-title, .urlbarView-row { color: var(--sym-ink) !important; }
+.urlbarView-row-label, .urlbarView-row::before { color: var(--sym-mute) !important; opacity: 1 !important; }
 .urlbarView { --urlbarView-separator-color: var(--sym-line) !important; }
 
 /* Toolbar buttons: round, quiet. */
 .toolbarbutton-1 { border-radius: 999px !important; }
-toolbarbutton:hover:not([disabled]) > .toolbarbutton-icon, .toolbarbutton-1:hover:not([disabled]) { background: rgba(185,138,240,.16) !important; }
+toolbarbutton:hover:not([disabled]) > .toolbarbutton-icon, .toolbarbutton-1:hover:not([disabled]) { background: rgba(157,92,255,.16) !important; }
 #nav-bar toolbarbutton { color: var(--sym-ink) !important; fill: currentColor; -moz-context-properties: fill, fill-opacity; }
 
 /* Hide engine-specific extras that don't belong in SymbioteOS. */
@@ -126,33 +149,37 @@ toolbarbutton:hover:not([disabled]) > .toolbarbutton-icon, .toolbarbutton-1:hove
 #appMenu-passwords-button, #appMenu-new-tab-button + toolbarseparator,
 toolbarbutton[id*="firefox-view"], #sidebar-button, #unified-extensions-button.hide-when-empty,
 #appMenu-help-support-button2, #appMenu-more-button2, #menu_referralsPage, #appMenu-referrals-button,
-#menu_FeedbackPage, #appMenu-submit-feedback-button, #helpSafeMode { display: none !important; }
+#appMenu-menu-message, #appMenu-fxa-sign-in-promo, #appMenu-fxa-status2, #appMenu-fxa-separator, #menu_FeedbackPage, #appMenu-submit-feedback-button, #helpSafeMode { display: none !important; }
 #alltabs-button { display: none !important; }
 
 /* Home button becomes the Symbiote glyph; VPN button shows state colour. */
-#home-button { list-style-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' fill='none' stroke='%23b98af0' stroke-width='2.4'><circle cx='16' cy='16' r='9' stroke='%23f5e4f5'/><ellipse cx='16' cy='16' rx='4' ry='9' stroke='%23f5e4f5' stroke-opacity='.6'/><path d='M7 16h18' stroke='%23f5e4f5' stroke-opacity='.6'/><ellipse cx='16' cy='16' rx='14' ry='5' transform='rotate(28 16 16)'/><circle cx='16' cy='16' r='1.8' fill='%23fff' stroke='none'/></svg>") !important; }
-#symbiote-vpn-button { --sym-vpn: #8d7a93; }
-#symbiote-vpn-button[data-symbiote-state="on"] { --sym-vpn: #7fe0b0; }
-#symbiote-vpn-button[data-symbiote-state="partial"] { --sym-vpn: #ffc46b; }
-#symbiote-vpn-button[data-symbiote-state="off"] { --sym-vpn: #ff8a9a; }
+#home-button { list-style-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' fill='none' stroke='%239D5CFF' stroke-width='2.4'><circle cx='16' cy='16' r='9' stroke='%23F3EFF8'/><ellipse cx='16' cy='16' rx='4' ry='9' stroke='%23F3EFF8' stroke-opacity='.6'/><path d='M7 16h18' stroke='%23F3EFF8' stroke-opacity='.6'/><ellipse cx='16' cy='16' rx='14' ry='5' transform='rotate(28 16 16)'/><circle cx='16' cy='16' r='1.8' fill='%23fff' stroke='none'/></svg>") !important; }
+#symbiote-vpn-button { --sym-vpn: #A9A3B5; }
+#symbiote-vpn-button[data-symbiote-state="on"] { --sym-vpn: #B4F5B8; }
+#symbiote-vpn-button[data-symbiote-state="partial"] { --sym-vpn: #FFE08A; }
+#symbiote-vpn-button[data-symbiote-state="off"] { --sym-vpn: #A9A3B5; }
 /* The shield is a mask over the state color: engines ignore context-fill in data: images. */
 #symbiote-vpn-button { list-style-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20'/>"); }
 #symbiote-vpn-button .toolbarbutton-icon { width: 20px !important; height: 20px !important; padding: 0 !important; background: var(--sym-vpn) !important;
   mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 3 5 7v8c0 7 4.6 12.2 11 14 6.4-1.8 11-7 11-14V7z' fill='none' stroke='black' stroke-width='2.6' stroke-linejoin='round'/><circle cx='16' cy='15' r='3'/></svg>") center / 20px no-repeat !important; }
+/* The shape says it too: tick = through a VPN, dash = VPN up but not used, slash = no VPN. */
+#symbiote-vpn-button[data-symbiote-state="on"] .toolbarbutton-icon { mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='2.6' stroke-linejoin='round' stroke-linecap='round'><path d='M16 3 5 7v8c0 7 4.6 12.2 11 14 6.4-1.8 11-7 11-14V7z'/><path d='m11 15.5 3.6 3.6 6.5-7'/></svg>") !important; }
+#symbiote-vpn-button[data-symbiote-state="partial"] .toolbarbutton-icon { mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='2.6' stroke-linejoin='round' stroke-linecap='round'><path d='M16 3 5 7v8c0 7 4.6 12.2 11 14 6.4-1.8 11-7 11-14V7z'/><path d='M11 15.5h10'/></svg>") !important; }
+#symbiote-vpn-button[data-symbiote-state="off"] .toolbarbutton-icon { mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='2.6' stroke-linejoin='round' stroke-linecap='round'><path d='M16 3 5 7v8c0 7 4.6 12.2 11 14 6.4-1.8 11-7 11-14V7z'/><path d='M5 27 27 4'/></svg>") !important; }
 #symbiote-vpn-button .toolbarbutton-text { display: none; }
 #symbiote-vpn-button { color: var(--sym-vpn) !important; }
 
-/* Menus and the app menu panel: orchid. */
-#appMenu-popup, #appMenu-mainView, .panel-subview-body { --panel-background: #24152f !important; --arrowpanel-background: #24152f !important; }
-.subviewbutton:hover:not([disabled]), .subviewbutton[_moz-menuactive] { background: var(--sym-berry) !important; color: #fff !important; border-radius: 8px !important; }
+/* Menus and the app menu panel. */
+#appMenu-popup, #appMenu-mainView, .panel-subview-body { --panel-background: var(--sym-raise) !important; --arrowpanel-background: var(--sym-raise) !important; }
+.subviewbutton:hover:not([disabled]), .subviewbutton[_moz-menuactive] { background: var(--sym-deep) !important; color: var(--sym-ink) !important; border-radius: 8px !important; }
 panelview { border-radius: 14px; }
-.panel-header { background: linear-gradient(120deg,#3a0033,#1f1330) !important; }
+.panel-header { background: var(--sym-tint) !important; }
 menupopup { border-radius: 10px !important; border: 1px solid var(--sym-line) !important; }
 
 /* Find bar, status panel, dialogs. */
-findbar { background: var(--sym-indigo) !important; border-top: 1px solid var(--sym-line) !important; color: var(--sym-ink) !important; }
-#statuspanel-label { background: var(--sym-indigo) !important; color: var(--sym-ink) !important; border-color: var(--sym-line) !important; border-radius: 8px !important; }
+findbar { background: var(--sym-surface) !important; border-top: 1px solid var(--sym-line) !important; color: var(--sym-ink) !important; }
+#statuspanel-label { background: var(--sym-surface) !important; color: var(--sym-ink) !important; border-color: var(--sym-line) !important; border-radius: 8px !important; }
 
 /* Window controls on the right match the band. */
 .titlebar-buttonbox { color: var(--sym-ink) !important; }
-.titlebar-button:hover { background: rgba(185,138,240,.2) !important; }
+.titlebar-button:hover { background: rgba(157,92,255,.2) !important; }

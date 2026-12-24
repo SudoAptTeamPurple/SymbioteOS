@@ -1,9 +1,9 @@
-/* Symbiote Browser: built-in pages (new tab, about:blank) in orchid. */
+/* Symbiote Browser: built-in pages (new tab, about:blank). */
 @-moz-document url("about:newtab"), url("about:home"), url("about:blank"), url("about:privatebrowsing") {
-  html, body { background: #150c1d !important; color: #f5e4f5 !important; }
+  html, body { background: #070709 !important; color: #F3EFF8 !important; }
 }
 
-/* Engine error and info pages in orchid. */
+/* Engine error and info pages. */
 @-moz-document url-prefix("about:neterror"), url-prefix("about:certerror"), url-prefix("about:blocked"), url-prefix("about:reader"), url-prefix("about:preferences"), url-prefix("about:addons"), url-prefix("about:config"), url-prefix("about:downloads"), url-prefix("about:logins"), url-prefix("about:support") {
-  :root { --in-content-page-background: #150c1d !important; --in-content-page-color: #f3e6f3 !important; --in-content-box-background: #21132b !important; --in-content-box-border-color: #372442 !important; --in-content-primary-button-background: #c41f80 !important; --in-content-primary-button-background-hover: #a0176a !important; --in-content-primary-button-text-color: #fff !important; --in-content-accent-color: #b98af0 !important; --in-content-link-color: #ff7ab8 !important; --in-content-border-focus: #c41f80 !important; --in-content-item-selected: #85004f !important; --in-content-category-outline-focus: 2px solid #c41f80 !important; }
+  :root { --in-content-page-background: #070709 !important; --in-content-page-color: #F3EFF8 !important; --in-content-box-background: #101014 !important; --in-content-box-border-color: #2A2A33 !important; --in-content-primary-button-background: #9D5CFF !important; --in-content-primary-button-background-hover: #CDAEFF !important; --in-content-primary-button-text-color: #070709 !important; --in-content-accent-color: #9D5CFF !important; --in-content-link-color: #CDAEFF !important; --in-content-border-focus: #9D5CFF !important; --in-content-item-selected: #3F1E73 !important; --in-content-category-outline-focus: 2px solid #9D5CFF !important; }
 }
