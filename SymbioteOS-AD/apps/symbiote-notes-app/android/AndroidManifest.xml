@@ -19,6 +19,11 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
             </intent-filter>
+            <!-- Other Symbiote apps open a note by its place in a vault. Android 13 and later only let through what is listed here. -->
+            <intent-filter>
+                <action android:name="os.symbiote.notes.OPEN" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
         </activity>
         <receiver android:name=".Bell" android:exported="false">
             <intent-filter>
