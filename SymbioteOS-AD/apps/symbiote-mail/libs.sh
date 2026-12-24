@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # The libraries that build.sh and test/run.sh fetch from Maven Central, each checked against its SHA-256.
 # The newer Android calls come from Robolectric's copy of the Android 14 classes; it is only used to compile.
 API=android-all-14-robolectric-10818077.jar     API_SUM=6be2218c6a53fe3c57bc22ebdc723edcb7270a8a6f187545708aa5c0ed813977
