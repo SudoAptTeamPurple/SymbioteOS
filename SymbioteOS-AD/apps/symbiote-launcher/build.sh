@@ -8,7 +8,7 @@ cd "$(dirname "$0")"
 SDK=${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}
 KS=${KS:-symbiote-launcher.keystore}
 rm -rf out && mkdir -p out/gen out/classes
-aapt package -f -m -J out/gen -M AndroidManifest.xml -S res -I "$SDK" -F out/unsigned.apk
+aapt package -f -m -J out/gen -M AndroidManifest.xml -S res -A assets -I "$SDK" -F out/unsigned.apk
 javac -nowarn -source 8 -target 8 -bootclasspath "$SDK" -d out/classes -sourcepath out/gen:src $(find src out/gen -name '*.java')
 dalvik-exchange --dex --min-sdk-version=23 --output=out/classes.dex out/classes
 (cd out && aapt add unsigned.apk classes.dex >/dev/null)

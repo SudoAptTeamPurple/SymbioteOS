@@ -32,7 +32,7 @@ The script checks every download against `SHA256SUMS` before it runs anything.
 | Symbiote Drive | `proton-drive/` | HTML tab | `python3 src/build.py` → `drive.html` | Drive tab in Notes; needs the `proton-drive` CLI |
 | Docs & Sheets | `docs-sheets/` | HTML tab | `python3 src/build.py` → `docs.html` | Docs tab in Notes |
 | Symbiote Reader | `ebook-reader/` | HTML tab | `python3 src/build.py` → `src/out/` | Reader tab in Notes; Piper voices download on first use |
-| SymbioteOS Launcher | `symbiote-launcher/` | Android home screen app (native, desktop style) | `SYMBIOTE_KS_PASS=… bash build.sh` | Sideload the APK, then pick SymbioteOS as the home app |
+| Remora Launcher | `symbiote-launcher/` | Android home screen app (native) | `SYMBIOTE_KS_PASS=… bash build.sh` | Sideload the APK, then pick Remora as the home app |
 | Toxin Notes | `toxin-notes/` | Claude app + Android APKs | APKs: `cd android && TOXIN_KS_PASS=… bash build-all.sh <code> <name>`; icon pack: `iconpack/build.sh` | Sideload the APKs on the phone |
 | Symbiote Browser | `symbiote-browser/` | Firefox ESR profile + launcher | `python3 notes-tab/build.py` for the Notes tab | `bash install.sh --full` |
 | Media server | `media-server/` | Jellyfin + Immich (Docker) | none | `bash setup.sh` |

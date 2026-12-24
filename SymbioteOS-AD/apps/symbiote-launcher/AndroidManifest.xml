@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="os.symbiote.launcher" android:versionCode="1" android:versionName="0.1">
+    package="os.symbiote.launcher" android:versionCode="7" android:versionName="0.7">
   <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="29"/>
   <!-- Only to show whether the VPN (Tailscale) is on. No INTERNET permission: the launcher itself never goes online. -->
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
@@ -8,9 +8,9 @@
     <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent>
     <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>
   </queries>
-  <application android:label="SymbioteOS" android:icon="@mipmap/ic_launcher"
+  <application android:label="Remora" android:icon="@mipmap/ic_launcher"
       android:allowBackup="false" android:theme="@style/Symbiote">
-    <activity android:name=".MainActivity" android:label="SymbioteOS"
+    <activity android:name=".MainActivity" android:label="Remora"
         android:launchMode="singleTask" android:exported="true"
         android:clearTaskOnLaunch="true" android:stateNotNeeded="true"
         android:excludeFromRecents="true"
