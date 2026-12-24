@@ -50,6 +50,7 @@ test("search, subscribe, play, seek, go on later, and say so when YouTube refuse
   assert.ok(Math.abs(f.of - 40) < 1);
   assert.equal(await page.locator(".cover").count(), 0);
   assert.ok(yt.seen.addresses.some((a) => a.includes("rr2---test")), "followed the redirect");
+  assert.ok(yt.seen.proofs > 0 && yt.seen.waited === 2);
   assert.ok(yt.seen.sabr.some((s) => s.itag === 140) && yt.seen.sabr.some((s) => s.itag !== 140));
   if (real) assert.ok(yt.seen.addresses[0].includes("n=") && !yt.seen.addresses[0].includes("n=abcdefghijklmnop"), yt.seen.addresses[0]);
   await page.keyboard.press("c");
@@ -96,14 +97,15 @@ test("search, subscribe, play, seek, go on later, and say so when YouTube refuse
   await shot("6-refused");
   yt.seen.mode = "bot";
   await press("Try again");
-  await page.getByText(/prove it is not a bot/).waitFor();
+  await page.getByText(/thinks this connection is a bot/).waitFor();
   await press("Use YouTube's own player");
   await page.frameLocator("iframe").getByText("official player").waitFor();
   assert.ok(yt.seen.calls.some((c) => c.path.startsWith("/embed/") && c.referer === "https://os.symbiote.tube/"));
 
   // What went over the network.
   const others = [...new Set(yt.seen.calls.map((c) => c.host))].filter((h) => !/(^|\.)(youtube|ytimg|googlevideo|ggpht)\.com$/.test(h));
-  assert.deepEqual(others, []);
+  assert.deepEqual(others, ["www.google.com"]);
+  assert.ok(yt.seen.calls.filter((c) => c.host === "www.google.com").every((c) => c.path === "/js/th/made-up.js"));
   assert.equal(yt.seen.cookies, 0);
   assert.ok(yt.seen.calls.every((c) => !/Electron|symbiote/i.test(c.agent)));
   assert.ok(yt.seen.calls.filter((c) => c.host.endsWith("googlevideo.com")).every((c) => c.origin === "https://www.youtube.com"));

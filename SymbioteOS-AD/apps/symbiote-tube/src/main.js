@@ -55,8 +55,13 @@ function guard(ses) {
     if (details.resourceType === "subFrame") h.Referer = "https://os.symbiote.tube/"; // YouTube wants apps to name themselves here
     else if (!inOfficial(details)) {
       for (const k of Object.keys(h)) if (["cookie", "x-client-data"].includes(k.toLowerCase())) delete h[k];
-      h.Referer = "https://www.youtube.com/";
-      h.Origin = "https://www.youtube.com";
+      if (/^https:\/\/www\.youtube\.com\/(watch\?|$)/.test(details.url)) { // opened like a page; the fixed cookie only says "no" to the consent question
+        for (const k of Object.keys(h)) if (["referer", "origin"].includes(k.toLowerCase())) delete h[k];
+        Object.assign(h, { Cookie: "SOCS=CAI", "Sec-Fetch-Dest": "document", "Sec-Fetch-Mode": "navigate", "Sec-Fetch-Site": "none", "Sec-Fetch-User": "?1" });
+      } else {
+        h.Referer = "https://www.youtube.com/";
+        h.Origin = "https://www.youtube.com";
+      }
     }
     answer({ requestHeaders: h });
   });
@@ -84,6 +89,55 @@ async function run(script) {
   let timer;
   const slow = new Promise((_, no) => { timer = setTimeout(() => { if (!here.isDestroyed()) here.destroy(); no(new Error("YouTube's script took too long.")); }, 15000); });
   try { return JSON.parse(await Promise.race([here.webContents.executeJavaScript(`JSON.stringify((() => {${script}\n})() ?? null)`), slow])); } finally { clearTimeout(timer); }
+}
+
+// ---- YouTube's "not a bot" check ----
+const PROOF = [/^https:\/\/www\.google\.com\/js\//, /^https:\/\/www\.youtube\.com\/youtubei\/v1\/att\/get\?/, /^https:\/\/www\.youtube\.com\/api\/jnn\/v1\/GenerateIT$/];
+let proofs = Promise.resolve();
+let proofPage = null;
+/** YouTube's site makes a browser run a script before it sends video. It runs here in a hidden page that is thrown away after each video. */
+function prove(ask) {
+  const mine = proofs.then(async () => {
+    const ses = session.fromPartition("proof", { cache: false });
+    if (!proofPage) {
+      noDictionary(ses);
+      ses.setUserAgent(session.fromPartition("tube").getUserAgent());
+      ses.setPermissionRequestHandler((_contents, _permission, allow) => allow(false));
+      ses.setPermissionCheckHandler(() => false);
+      ses.on("will-download", (event) => event.preventDefault());
+      ses.webRequest.onBeforeRequest((details, answer) => answer({ cancel: !(details.url.startsWith("data:") || PROOF.some((p) => p.test(details.url))) }));
+      ses.webRequest.onBeforeSendHeaders({ urls: ["https://*/*"] }, (details, answer) => {
+        const h = details.requestHeaders;
+        for (const k of Object.keys(h)) if (["cookie", "x-client-data"].includes(k.toLowerCase())) delete h[k];
+        h.Referer = "https://www.youtube.com/";
+        if (details.url.startsWith("https://www.youtube.com/")) Object.assign(h, { Origin: "https://www.youtube.com", "Sec-Fetch-Site": "same-origin" });
+        answer({ requestHeaders: h });
+      });
+      ses.webRequest.onHeadersReceived({ urls: ["https://*/*"] }, (details, answer) => {
+        const h = Object.fromEntries(Object.entries(details.responseHeaders || {}).filter(([k]) => !["set-cookie", "access-control-allow-origin", "access-control-allow-headers", "cross-origin-resource-policy"].includes(k.toLowerCase())));
+        answer({ responseHeaders: { ...h, "Access-Control-Allow-Origin": ["*"], "Access-Control-Allow-Headers": ["*"] }, ...(details.method === "OPTIONS" && { statusLine: "HTTP/1.1 200 OK" }) });
+      });
+      proofPage = await readFile(join(root, "dist", "proof.js"), "utf8");
+    }
+    const page = new BrowserWindow({ show: false, width: 1920, height: 1080, webPreferences: { session: ses, sandbox: true, contextIsolation: true, nodeIntegration: false, spellcheck: false, backgroundThrottling: false } });
+    let timer;
+    const slow = new Promise((_, no) => { timer = setTimeout(() => no(new Error("YouTube's check took too long.")), 20000); });
+    try {
+      page.webContents.setAudioMuted(true);
+      page.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+      page.webContents.on("will-navigate", (event) => event.preventDefault());
+      await page.loadURL("data:text/html,<!DOCTYPE html><html lang=en><title></title><body></body></html>", { baseURLForDataURL: "https://www.youtube.com/" });
+      const token = await Promise.race([page.webContents.executeJavaScript(`${proofPage}\nprove(${JSON.stringify(ask)})`), slow]);
+      if (typeof token !== "string" || !/^[\w\-=]{20,2000}$/.test(token)) throw new Error("YouTube's check gave no proof.");
+      return token;
+    } finally {
+      clearTimeout(timer);
+      if (!page.isDestroyed()) page.destroy();
+      ses.clearStorageData().catch(() => {});
+    }
+  });
+  proofs = mine.catch(() => {});
+  return mine;
 }
 
 // ---- The "New" page ----
@@ -118,7 +172,7 @@ const calls = {
   suggest: (words) => tube.suggest(words),
   more: (token) => tube.more(token),
   video: async (id) => ({ ...(await tube.video(id)), spot: store.spot(id) }),
-  reload: (id, context) => tube.reload(id, context),
+  reload: (id, context, proven) => tube.reload(id, context, proven),
   comments: (id, sort) => tube.comments(id, sort),
   channel: (id, tab) => tube.channel(id, tab),
   playlist: (id) => tube.playlist(id),
@@ -206,7 +260,7 @@ else {
     guard(session.defaultSession);
     ses.protocol.handle("symtube", serve);
     store = createStore(base("XDG_DATA_HOME", ".local/share"));
-    tube = createYouTube({ fetch: (input, init) => ses.fetch(input instanceof URL ? input.href : input, { ...init, credentials: "omit" }), run, country: app.getLocaleCountryCode() || "US" });
+    tube = createYouTube({ fetch: (input, init) => ses.fetch(input instanceof URL ? input.href : input, { ...init, credentials: "omit" }), run, prove, country: app.getLocaleCountryCode() || "US" });
     Menu.setApplicationMenu(null);
     createWindow(ses);
   });

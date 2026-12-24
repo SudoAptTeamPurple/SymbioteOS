@@ -7,6 +7,7 @@ mkdir -p web/fonts web/icons web/licenses dist
 esbuild=node_modules/.bin/esbuild
 $esbuild src/main.js --bundle --platform=node --format=esm --target=node22 --external:electron --metafile=dist/main.meta.json --outfile=dist/main.js --log-level=warning --banner:js='import { createRequire as __cr } from "node:module"; const require = __cr(import.meta.url);'
 $esbuild ui/app.js --bundle --format=iife --target=chrome140 --metafile=dist/app.meta.json --outfile=web/app.js --log-level=warning --minify-whitespace --minify-syntax
+$esbuild src/proof.js --bundle --format=iife --target=chrome140 --metafile=dist/proof.meta.json --outfile=dist/proof.js --log-level=warning --minify-whitespace
 cp src/preload.cjs dist/
 cp ui/index.html ui/app.css web/
 cp ui/icons/mark.svg web/icons/
@@ -21,7 +22,7 @@ done
 node - <<'JS'
 const { cpSync, existsSync, readdirSync, readFileSync, writeFileSync } = require("node:fs");
 const names = new Set();
-for (const meta of ["main", "app"]) for (const path of Object.keys(JSON.parse(readFileSync(`dist/${meta}.meta.json`)).inputs)) { const m = /.*node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(path); if (m) names.add(m[1]); }
+for (const meta of ["main", "app", "proof"]) for (const path of Object.keys(JSON.parse(readFileSync(`dist/${meta}.meta.json`)).inputs)) { const m = /.*node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(path); if (m) names.add(m[1]); }
 for (const name of names) {
   const dir = `node_modules/${name}`;
   const file = readdirSync(dir).find((f) => /^licen[sc]e/i.test(f));

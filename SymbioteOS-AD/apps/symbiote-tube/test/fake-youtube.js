@@ -48,10 +48,12 @@ export async function fakeYouTube({ script } = {}) {
   sh("ffmpeg", "-y", "-i", join(dir, "134.mp4"), "-frames:v", "1", join(dir, "still.jpg"));
   const still = readFileSync(join(dir, "still.jpg"));
 
-  const seen = { calls: [], sabr: [], cookies: 0, mode: "ok", redirected: false, addresses: [] };
-  const player = (id) => ({
-    responseContext: {}, playabilityStatus: seen.mode === "bot" ? { status: "LOGIN_REQUIRED", reason: "Sign in to confirm you’re not a bot" } : { status: "OK", playableInEmbed: true },
-    ...(seen.mode !== "bot" && {
+  const seen = { calls: [], sabr: [], cookies: 0, mode: "ok", redirected: false, waited: 0, proofs: 0, addresses: [] };
+  // Like the real one: without a proof made for this video, it calls the app a bot.
+  const proven = (token, id) => Buffer.from(token || "", "base64url").toString("latin1").endsWith(`proof for ${id}`);
+  const player = (id, ok) => ({
+    responseContext: {}, playabilityStatus: !ok ? { status: "LOGIN_REQUIRED", reason: "Sign in to confirm you’re not a bot" } : { status: "OK", playableInEmbed: true },
+    ...(ok && {
       streamingData: { expiresInSeconds: "21540", serverAbrStreamingUrl: "https://rr1---test.googlevideo.com/videoplayback?expire=1&sabr=1&n=abcdefghijklmnop", adaptiveFormats: formats.map((f) => ({ itag: f.itag, mimeType: f.mime, bitrate: Math.round((f.data.length * 8) / LENGTH), averageBitrate: Math.round((f.data.length * 8) / LENGTH), lastModified: f.lmt, contentLength: String(f.data.length), approxDurationMs: String(LENGTH * 1000), initRange: { start: "0", end: String(f.init.end) }, indexRange: { start: String(f.index.start), end: String(f.index.end) }, projectionType: "RECTANGULAR", ...(f.height ? { width: (f.height * 16) / 9, height: f.height, quality: "medium", qualityLabel: `${f.height}p`, fps: 24 } : { quality: "tiny", audioQuality: "AUDIO_QUALITY_MEDIUM", audioSampleRate: "44100", audioChannels: 2 }) })) },
       playerConfig: { mediaCommonConfig: { mediaUstreamerRequestConfig: { videoPlaybackUstreamerConfig: Buffer.from("made-up config").toString("base64") } } },
       captions: { playerCaptionsTracklistRenderer: { captionTracks: [{ baseUrl: `https://www.youtube.com/api/timedtext?v=${id}&lang=en`, name: { simpleText: "English" }, vssId: ".en", languageCode: "en", isTranslatable: false }], audioTracks: [{ captionTrackIndices: [0] }], translationLanguages: [], defaultAudioTrackIndex: 0 } },
@@ -80,10 +82,12 @@ export async function fakeYouTube({ script } = {}) {
     const n = Math.max(0, f.pieces.findLastIndex((p) => p.start <= ms + 20));
     const piece = f.pieces[n];
     seen.sabr.push({ itag: f.itag, isInit, ms, client: ask.streamerContext.clientInfo.clientName });
+    if (!Buffer.from(ask.streamerContext.poToken || []).toString("latin1").includes("proof for filmfilm")) throw new Error("no proof in the video request");
     const buffer = new CompositeBuffer();
     const out = new UmpWriter(buffer);
-    out.write(UMPPartId.NEXT_REQUEST_POLICY, NextRequestPolicy.encode({ backoffTimeMs: 0, playbackCookie: undefined }).finish());
+    out.write(UMPPartId.NEXT_REQUEST_POLICY, NextRequestPolicy.encode({ backoffTimeMs: !isInit && seen.waited < 2 ? 700 : 0, playbackCookie: undefined }).finish());
     if (!seen.redirected) { seen.redirected = true; out.write(UMPPartId.SABR_REDIRECT, SabrRedirect.encode({ url: "https://rr2---test.googlevideo.com/videoplayback?expire=1&sabr=1" }).finish()); return buffer.chunks; }
+    if (!isInit && seen.waited < 2) { seen.waited++; return buffer.chunks; } // only "wait", as before an ad
     const data = isInit ? f.data.subarray(0, f.index.end + 1) : f.data.subarray(piece.from, piece.to);
     out.write(UMPPartId.MEDIA_HEADER, MediaHeader.encode({ headerId: 1, itag: f.itag, lmt: f.lmt, xtags: "", formatId: { itag: f.itag, lastModified: f.lmt, xtags: "" }, isInitSeg: isInit, isInitializationSegment: isInit, segmentNum: isInit ? undefined : n + 1, sequenceNumber: isInit ? undefined : n + 1, startMs: String(Math.round(piece.start)), durationMs: String(Math.round(piece.span)), segmentLengthBytes: String(data.length), contentLength: String(data.length) }).finish());
     for (let i = 0; i < data.length; i += 50000) out.write(UMPPartId.MEDIA, Buffer.concat([Buffer.from([1]), data.subarray(i, i + 50000)]));
@@ -97,7 +101,7 @@ export async function fakeYouTube({ script } = {}) {
     const body = Buffer.concat(parts);
     const url = new URL(request.url, `https://${request.headers.host}`);
     seen.calls.push({ host: url.hostname, path: url.pathname, origin: request.headers.origin, referer: request.headers.referer, agent: request.headers["user-agent"] });
-    if (request.headers.cookie) seen.cookies++;
+    if (request.headers.cookie && !(url.pathname === "/watch" && request.headers.cookie === "SOCS=CAI")) seen.cookies++;
     const json = (o) => { response.setHeader("set-cookie", "VISITOR=follow-me; Secure; SameSite=None"); response.setHeader("content-type", "application/json"); response.end(JSON.stringify(o)); };
     try {
       if (url.hostname.endsWith(".googlevideo.com")) {
@@ -108,12 +112,19 @@ export async function fakeYouTube({ script } = {}) {
         return response.end();
       }
       if (url.hostname.endsWith("ytimg.com")) { response.setHeader("content-type", "image/jpeg"); return response.end(still); }
+      if (url.pathname === "/watch") {
+        const check = JSON.stringify({ bgChallenge: { interpreterUrl: { privateDoNotAccessOrElseTrustedResourceUrlWrappedValue: "//www.google.com/js/th/made-up.js" }, program: "made-up program", globalName: "madeUp" } }).replace(/[{}"]/g, (c) => `\\x${c.charCodeAt(0).toString(16)}`);
+        const config = { INNERTUBE_API_KEY: "made-up", INNERTUBE_API_VERSION: "v1", INNERTUBE_CONTEXT: { client: { hl: "en", gl: "US", clientName: "WEB", clientVersion: "2.20261222.00.00", visitorData: "made-up", osName: "X11", osVersion: "" }, user: {}, request: {} } };
+        return response.end(`<script>ytcfg.set(${JSON.stringify(config)});</script><script>window.ytAtN({'R': '${check}', 'T': 'x'}); delete window.ytAtN;</script>`);
+      }
+      if (url.pathname.startsWith("/js/th/")) return response.end(`window.madeUp = { a: (program, ready) => { ready((done, args) => { args[2][0] = async (key) => async (id) => new Uint8Array([...key, ...new TextEncoder().encode("proof for "), ...id]); done("signals"); }); return [() => ""]; } };`);
+      if (url.pathname === "/api/jnn/v1/GenerateIT") { response.setHeader("content-type", "application/json+protobuf"); if (request.method === "POST") { seen.proofs++; if (JSON.parse(body)[1] !== "signals") throw new Error("no signals"); } return response.end(JSON.stringify([Buffer.from("made-up integrity ").toString("base64")])); }
       if (script && (url.pathname === "/iframe_api" || url.pathname.startsWith("/s/player/"))) return response.end(await script(url.href));
       if (url.pathname === "/feeds/videos.xml") return response.end(feed(url.searchParams.get("channel_id")));
       if (url.pathname === "/api/timedtext") { response.setHeader("content-type", "text/vtt"); return response.end("WEBVTT\n\n00:00:00.000 --> 00:00:40.000\nMoss takes its time.\n"); }
       if (url.pathname.startsWith("/embed/")) { response.setHeader("content-type", "text/html"); return response.end("<body style='color:#fff;background:#222'>official player"); }
       const asked = body.length ? JSON.parse(body) : {};
-      if (url.pathname.endsWith("/v1/player")) return json(player(asked.videoId));
+      if (url.pathname.endsWith("/v1/player")) return json(player(asked.videoId, seen.mode !== "bot" && proven(asked.serviceIntegrityDimensions?.poToken, asked.videoId)));
       if (url.pathname.endsWith("/v1/next")) return json(next(asked.videoId));
       if (url.pathname.endsWith("/v1/search")) return json(search());
     } catch (error) { seen.error = error; }

@@ -6,7 +6,7 @@ tags: [apps, desktop, video]
 
 # Symbiote Tube (desktop)
 
-Watch YouTube without a Google account. Version 1.0.0, 2026-12-24, an RPM for RHEL 10. It has not run on the computer itself yet, and real YouTube video has not been played with it yet. See **Tests**.
+Watch YouTube without a Google account. Version 1.0.1, 2026-12-24, an RPM for RHEL 10. Version 1.0.0 opened on the computer, but YouTube refused it as a bot. Real YouTube video has not been played with it yet. See **Tests**.
 
 ## What it does
 
@@ -24,16 +24,17 @@ It has no downloads, no live chat, no SponsorBlock and no proxy setting.
 - It never signs in, drops YouTube's cookies, and starts a new made-up session for each action.
 - Subscriptions, history and lists are in `~/.local/share/symbiote-tube/tube.json`, readable only by you. History can be turned off.
 - The window can only reach YouTube's own hosts. YouTube still sees the computer's internet address and what is asked for.
+- Before it sends video, YouTube makes a browser run a script from Google (`www.google.com/js`) to show it is not a bot. The app runs it as YouTube's site does, in a hidden page with no files, no cookies and no other hosts, and throws the page away after each video. Google sees the internet address and what such a script can read about the browser and screen.
 - **Use YouTube's own player** is the fallback when a video won't play. It can show ads, talks to three more Google hosts, and its cookies are dropped when the page closes.
 - Electron, which draws the window, is built on Chromium, the open source base of Chrome. Chrome itself is not used.
 
 ## When videos stop playing
 
-YouTube changes often, and that breaks apps like this one. Use YouTube's own player until there is an update. To update, raise `youtubei.js` and `googlevideo` in `package.json`, run the tests, and build a new RPM. "Prove it is not a bot" comes from YouTube and often means a VPN is on.
+YouTube changes often, and that breaks apps like this one. Use YouTube's own player until there is an update. To update, raise `youtubei.js` and `googlevideo` in `package.json`, run the tests, and build a new RPM. If YouTube calls the connection a bot, the app has already answered its check (`src/proof.js`) and was refused anyway. That often means a VPN is on. "Details for a bug report" shows what each way of asking got back.
 
 ## Install
 
-`sudo dnf install ./symbiote-tube-1.0.0-1.x86_64.rpm`, then open **Symbiote Tube** from the app menu.
+`sudo dnf install ./symbiote-tube-1.0.1-1.x86_64.rpm`, then open **Symbiote Tube** from the app menu.
 
 ## Build
 
@@ -50,6 +51,8 @@ npm ci && npm run rpm      # release/*.rpm; needs rpm-build
 
 Checked on 2026-12-24: all of these, YouTube's own player starting up in the app, and the RPM in an AlmaLinux 10 container (installed and opened). **Not checked:** real YouTube video in the app's own player, because YouTube refuses the data center where it was built, live streams, and the computer itself.
 
+1.0.1 passed the data and window tests, with a made-up check in place of YouTube's, and the live tests.
+
 ## Credit
 
-Our own code. [FreeTube](https://github.com/FreeTubeApp/FreeTube) (AGPL-3.0) was studied as a reference; none of its code, artwork or text is included. YouTube's protocol comes from [YouTube.js](https://github.com/LuanRT/YouTube.js) and [googlevideo](https://github.com/LuanRT/googlevideo) (MIT), which FreeTube uses too, and `ui/player.js` follows a googlevideo example. Playback is [Shaka Player](https://github.com/shaka-project/shaka-player) (Apache-2.0). Their licenses are in the package.
+Our own code. [FreeTube](https://github.com/FreeTubeApp/FreeTube) (AGPL-3.0) was studied as a reference; none of its code, artwork or text is included. YouTube's protocol comes from [YouTube.js](https://github.com/LuanRT/YouTube.js), [googlevideo](https://github.com/LuanRT/googlevideo) and [bgutils-js](https://github.com/LuanRT/BgUtils) (MIT), which FreeTube uses too, and `ui/player.js` follows a googlevideo example. Playback is [Shaka Player](https://github.com/shaka-project/shaka-player) (Apache-2.0). Their licenses are in the package.

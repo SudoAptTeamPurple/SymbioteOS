@@ -1,7 +1,8 @@
 // Talks to YouTube without an account and turns its answers into small plain objects for the page.
 // The YouTube protocol itself is youtubei.js (MIT). FreeTube was read as a reference; none of its code is here.
-import { Constants, Innertube, Log, Platform, Player, Utils, YT } from "youtubei.js";
+import { Constants, Innertube, Log, Platform, Player, Session, Utils, YT } from "youtubei.js";
 import { buildSabrFormat } from "googlevideo/utils";
+import { parseLooseJSON } from "bgutils-js/utils";
 
 Log.setLevel(Log.Level.NONE);
 const VIDEO_ID = /^[\w-]{11}$/;
@@ -102,7 +103,7 @@ export function toPieces(t) {
 }
 
 const reasons = [
-  [/not a bot/i, "bot", "YouTube asked this connection to prove it is not a bot. A VPN often causes this. Try again later or without the VPN."],
+  [/not a bot/i, "bot", "YouTube thinks this connection is a bot, even after the app answered its check. A VPN often causes this. Try without the VPN, or use another VPN server."],
   [/confirm your age|inappropriate/i, "age", "YouTube only shows this video to signed-in adults, and this app never signs in."],
   [/private/i, "private", "This video is private."],
   [/members/i, "members", "This video is for paying members of the channel."],
@@ -116,10 +117,12 @@ const refusal = (status) => {
 /**
  * @param fetch the app's own fetch: no cookies, only YouTube's hosts
  * @param run runs a piece of YouTube's player script somewhere it can't touch the app, and gives back the result
+ * @param prove answers YouTube's "not a bot" check for one video, the way its own site does, and gives back the proof
  */
-export function createYouTube({ fetch, run, country = "US" }) {
+export function createYouTube({ fetch, run, prove, country = "US" }) {
   Platform.shim.eval = (script) => run(script.output);
   const later = new Map(); // "Show more" tokens
+  const visitors = new Map(); // video -> the session and proof it plays with
   let laterId = 0;
   let player = null;
   let playerAt = 0;
@@ -155,33 +158,74 @@ export function createYouTube({ fetch, run, country = "US" }) {
     return { items: nodes.map((n) => (n.type === "CommentThread" ? n.comment : n)).filter((n) => n?.type === "CommentView").map((c) => toComment(c)), more: again ? keep(() => replies(actions, again)) : "" };
   }
 
+  /** Opens YouTube's own page for a video, or its front page, and reads the session and the check it holds. */
+  async function visit(address) {
+    const html = await (await fetch(address, { headers: { "Accept-Language": "en-US,en;q=0.9" } })).text();
+    const config = JSON.parse(/ytcfg\.set\((\{.+?\})\);/s.exec(html)?.[1] || "null");
+    const check = /window\.ytAtN\(\s*(\{.*?\})\s*\)/s.exec(html)?.[1];
+    if (!config?.INNERTUBE_CONTEXT || !check) throw new Error("YouTube's page had no check in it.");
+    return { config, check: parseLooseJSON(check) };
+  }
+  /** Asks for a video the way YouTube's site does: with a session from its page and a proof made for this video. */
+  async function askProven(id) {
+    const { config, check } = await visit(`https://www.youtube.com/watch?v=${id}&bpctr=9999999999&has_verified=1`).catch(() => visit("https://www.youtube.com/"));
+    const { clickTracking, ...context } = config.INNERTUBE_CONTEXT;
+    const yt = new Innertube(new Session(context, config.INNERTUBE_API_KEY, config.INNERTUBE_API_VERSION, 0, undefined, undefined, undefined, fetch));
+    const [proof, js] = await Promise.all([prove({ id, context, check, config }), script().catch(() => undefined)]);
+    // A copy, because the script is shared between videos and a proof belongs to one.
+    if (js) yt.session.player = Object.assign(Object.create(Object.getPrototypeOf(js)), js, { po_token: proof });
+    const visitor = { yt, proof };
+    const play = await askPlayer(yt, id, undefined, visitor);
+    const details = play.data.videoDetails;
+    if (details?.isLive && !play.data.streamingData?.hlsManifestUrl) { // the desktop site sends no list for live video
+      const phone = (await askPlayer(yt, id, undefined, { ...visitor, client: "MWEB" })).data;
+      if (phone.streamingData) Object.assign(play.data, { streamingData: phone.streamingData, playabilityStatus: phone.playabilityStatus });
+    }
+    return { play, visitor };
+  }
+
   /** Every way this video could be played, best first. The page tries them in order. */
-  async function streams(info, yt, videoId) {
+  async function streams(info, yt, videoId, visitor) {
     const data = info.streaming_data;
     if (!data) return [];
     const js = yt.session.player;
     // Without YouTube's script the address goes unchanged. Not every address needs it.
     const read = (url) => (js ? js.decipher(url) : url);
+    // In these addresses the part the script has to change ("n") is in the path.
+    const list = async (url) => {
+      const n = /\/n\/([^/]+)/.exec(url)?.[1];
+      const changed = n && js ? new URL(await js.decipher(`https://www.youtube.com/?n=${n}`)).searchParams.get("n") : n;
+      return `${n ? url.replace(`/n/${n}`, `/n/${changed}`) : url}${visitor ? `/pot/${encodeURIComponent(visitor.proof)}` : ""}`;
+    };
     const ways = [];
     const live = info.basic_info.is_live === true;
     if (!live && data.server_abr_streaming_url && data.adaptive_formats?.length) {
       const own = Constants.CLIENTS.VISIONOS;
+      for (const track of (visitor && info.captions?.caption_tracks) || []) {
+        const url = new URL(track.base_url, "https://www.youtube.com");
+        for (const [k, v] of [["potc", "1"], ["pot", visitor.proof], ["c", "WEB"]]) url.searchParams.set(k, v);
+        track.base_url = url.href;
+      }
       const web = yt.session.context.client;
       const sabr = {
         kind: "sabr", id: videoId, url: await read(data.server_abr_streaming_url), config: info.player_config?.media_common_config?.media_ustreamer_request_config?.video_playback_ustreamer_config,
         formats: data.adaptive_formats.map(buildSabrFormat), manifest: await info.toDash({ manifest_options: { is_sabr: true, captions_format: "vtt", include_thumbnails: false } }),
       };
       const client = (name, version, osName, osVersion) => ({ clientName: Number(Constants.CLIENT_NAME_IDS[name]), clientVersion: version, osName, osVersion });
-      if (sabr.config) ways.push({ ...sabr, client: client(web.clientName, web.clientVersion, web.osName, web.osVersion) }, { ...sabr, client: client(own.NAME, own.VERSION, own.OS_NAME, own.OS_VERSION) });
+      if (visitor) {
+        const url = new URL(sabr.url);
+        url.searchParams.set("cpn", info.cpn);
+        if (sabr.config) ways.push({ ...sabr, url: url.href, proof: visitor.proof, client: client(web.clientName, web.clientVersion, web.osName, web.osVersion) });
+      } else if (sabr.config) ways.push({ ...sabr, client: client(web.clientName, web.clientVersion, web.osName, web.osVersion) }, { ...sabr, client: client(own.NAME, own.VERSION, own.OS_NAME, own.OS_VERSION) });
     }
-    if (data.hls_manifest_url) ways.push({ kind: "list", url: await read(data.hls_manifest_url), type: "application/x-mpegurl", live });
-    if (live && data.dash_manifest_url) ways.push({ kind: "list", url: `${await read(data.dash_manifest_url)}/mpd_version/7`, type: "application/dash+xml", live });
+    if (data.hls_manifest_url) ways.push({ kind: "list", url: await list(data.hls_manifest_url), type: "application/x-mpegurl", live });
+    if (live && data.dash_manifest_url) ways.push({ kind: "list", url: `${await list(data.dash_manifest_url)}/mpd_version/7`, type: "application/dash+xml", live });
     for (const f of data.formats || []) if (f.url || (js && (f.signature_cipher || f.cipher))) ways.push({ kind: "file", url: js ? await f.decipher(js) : f.url, type: f.mime_type.split(";")[0] });
     return ways;
   }
 
-  const askPlayer = (yt, id, reload) => yt.actions.execute("/player", {
-    videoId: id, contentCheckOk: true, racyCheckOk: true, client: "VISIONOS",
+  const askPlayer = (yt, id, reload, visitor) => yt.actions.execute("/player", {
+    videoId: id, contentCheckOk: true, racyCheckOk: true, client: visitor ? visitor.client : "VISIONOS", ...(visitor && { serviceIntegrityDimensions: { poToken: visitor.proof } }),
     playbackContext: { contentPlaybackContext: { signatureTimestamp: yt.session.player?.signature_timestamp }, ...(reload && { reloadPlaybackContext: reload }) },
   });
 
@@ -202,19 +246,38 @@ export function createYouTube({ fetch, run, country = "US" }) {
       need(VIDEO_ID.test(id), "video");
       const yt = await session();
       yt.session.player = await script().catch(() => undefined);
-      const cpn = Utils.generateRandomString(16);
-      const [play, next] = await Promise.all([askPlayer(yt, id), yt.actions.execute("/next", { videoId: id, contentCheckOk: true, racyCheckOk: true })]);
-      const info = new YT.VideoInfo([play, next], yt.actions, cpn);
+      // Two ways to ask: with a proof, like YouTube's site, and plainly, like one of its apps. Either can be refused.
+      const [proven, plain, next] = await Promise.all([
+        prove ? askProven(id).catch((error) => ({ error })) : {}, askPlayer(yt, id).catch((error) => ({ error })),
+        yt.actions.execute("/next", { videoId: id, contentCheckOk: true, racyCheckOk: true }),
+      ]);
+      visitors.delete(id);
+      if (visitors.size > 5) visitors.delete(visitors.keys().next().value);
+      if (proven.visitor) visitors.set(id, proven.visitor);
+      const tries = [["proven", proven.play, proven.visitor?.yt, proven.visitor, proven.error], ["plain", plain.data && plain, yt, undefined, plain.error]];
+      let info = null;
+      let problem = null;
+      const ways = [];
+      const notes = [];
+      for (const [name, play, from, visitor, error] of tries) {
+        if (error) notes.push(`${name}: ${error.message}`);
+        if (!play) continue;
+        const one = new YT.VideoInfo([play, next], from.actions, Utils.generateRandomString(16));
+        const status = one.playability_status;
+        info ||= one;
+        if (status?.status !== "OK") { problem ||= refusal(status); notes.push(`${name}: ${status?.status} ${text(status?.reason)}`); continue; }
+        try {
+          const found = await streams(one, from, id, visitor);
+          if (found.length && !ways.length) info = one;
+          ways.push(...found);
+          notes.push(`${name}: ${found.length} ways`);
+        } catch (e) { problem ||= { code: "changed", words: "YouTube changed how its videos are served and this version can't read it." }; notes.push(`${name}: ${e.message}`); }
+      }
+      if (!info) throw plain.error;
+      problem = ways.length ? null : { ...(problem || { code: "none", words: "YouTube sent no video for this page." }), detail: notes.join("; ") };
       const one = info.primary_info;
       const owner = info.secondary_info?.owner;
       const basic = info.basic_info;
-      let ways = [];
-      let problem = null;
-      if (info.playability_status?.status !== "OK") problem = refusal(info.playability_status);
-      else {
-        try { ways = await streams(info, yt, id); } catch (error) { problem = { code: "changed", words: "YouTube changed how its videos are served and this version can't read it.", detail: error.message }; }
-        if (!ways.length && !problem) problem = { code: "none", words: "YouTube sent no video for this page." };
-      }
       return {
         id, title: text(one?.title) || basic.title || "", author: text(owner?.author?.name) || basic.author || "", authorId: owner?.author?.id || basic.channel_id || "", authorPicture: picture(owner?.author?.thumbnails, 88),
         followers: text(owner?.subscriber_count), views: text(one?.view_count?.view_count) || text(one?.view_count?.short_view_count), when: text(one?.published), ago: text(one?.relative_date),
@@ -222,11 +285,12 @@ export function createYouTube({ fetch, run, country = "US" }) {
       };
     },
     /** The server sometimes asks for a fresh address in the middle of a video. */
-    async reload(id, context) {
+    async reload(id, context, proven) {
       need(VIDEO_ID.test(id), "video");
-      const yt = await session();
-      yt.session.player = await script().catch(() => undefined);
-      const info = new YT.VideoInfo([await askPlayer(yt, id, context)], yt.actions, Utils.generateRandomString(16));
+      const visitor = proven === true ? visitors.get(id) : undefined;
+      const yt = visitor?.yt || await session();
+      if (!visitor) yt.session.player = await script().catch(() => undefined);
+      const info = new YT.VideoInfo([await askPlayer(yt, id, context, visitor)], yt.actions, Utils.generateRandomString(16));
       const url = info.streaming_data?.server_abr_streaming_url;
       if (!url) throw new Error(refusal(info.playability_status).words);
       return { url: yt.session.player ? await yt.session.player.decipher(url) : url, config: info.player_config?.media_common_config?.media_ustreamer_request_config?.video_playback_ustreamer_config };

@@ -273,7 +273,7 @@ async function watch(id, start) {
   const from = Number(start) || got.spot || 0;
   try {
     player = await createPlayer(box, video, {
-      reload: (videoId, context) => call("reload", videoId, context),
+      reload: (videoId, context, proven) => call("reload", videoId, context, proven),
       onBroken: (error) => { if (mine !== turn) return; spot(); started = false; broken({ words: "The video stopped and can't go on.", detail: `Shaka ${error.code} ${error.data?.[1] ?? ""}` }); },
     });
     if (mine !== turn) return void player.stop();

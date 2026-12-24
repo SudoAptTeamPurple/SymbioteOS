@@ -31,7 +31,8 @@ async function readUmp(response, meta, cache, abort, onProgress, smallest) {
     for (;;) {
       const { value, done } = await reader.read();
       if (done) {
-        if (meta.isSABR && (meta.streamInfo?.redirect || meta.streamInfo?.sabrContextUpdate)) return null; // the adapter asks again
+        const { redirect, sabrContextUpdate, nextRequestPolicy } = (meta.isSABR && meta.streamInfo) || {};
+        if (redirect || sabrContextUpdate || nextRequestPolicy?.backoffTimeMs > 0) return null; // asked again, after the wait YouTube wants
         throw netError(Code.HTTP_ERROR, "The answer held no video.");
       }
       loaded += value.byteLength;
@@ -105,6 +106,7 @@ class ShakaSource {
   registerRequestInterceptor(change) {
     this.onRequest = async (type, request, context) => {
       if (type !== SEGMENT || !isMedia(request.uris[0])) return;
+      request.first = { uri: request.uris[0], headers: { ...request.headers } };
       const now = await change({ headers: request.headers, url: request.uris[0], method: request.method, body: request.body, segment: { getStartTime: () => context?.segment?.getStartTime() ?? null, isInit: () => !context?.segment } });
       if (now) Object.assign(request, { uris: [now.url], method: now.method, headers: now.headers, body: now.body });
     };
@@ -122,6 +124,9 @@ class ShakaSource {
       };
       const now = await change({ url: response.originalRequest.uris[0], method: response.originalRequest.method, headers: response.headers, data: response.data, makeRequest });
       if (now) { response.data = now.data ?? response.data; Object.assign(response.headers, now.headers); }
+      const { first } = response.originalRequest;
+      if (response.data.byteLength || !first?.uri.startsWith("sabr:") || source !== this) return;
+      response.data = (await makeRequest(first.uri, first.headers)).data; // only "wait" came back; the adapter holds this one until then
     };
     net.registerResponseFilter(this.onResponse);
   }
@@ -167,7 +172,7 @@ export async function createPlayer(box, video, { reload, onBroken }) {
     });
     let stop;
     const failed = new Promise((_, no) => {
-      const timer = setTimeout(() => no(new Error("The video did not start in 30 seconds.")), 30000);
+      const timer = setTimeout(() => no(new Error("The video did not start in 45 seconds.")), 45000);
       const wrong = (event) => no(event.detail);
       player.addEventListener("error", wrong);
       stop = () => { clearTimeout(timer); player.removeEventListener("error", wrong); };
@@ -177,11 +182,12 @@ export async function createPlayer(box, video, { reload, onBroken }) {
         sabr = new SabrStreamingAdapter({ playerAdapter: new ShakaSource(), clientInfo: way.client });
         const mine = sabr;
         sabr.onReloadPlayerResponse(async (context) => {
-          const next = await reload(way.id, context);
+          const next = await reload(way.id, context, !!way.proof);
           if (mine.isDisposed) return;
           mine.setStreamingURL(next.url);
           if (next.config) mine.setUstreamerConfig(next.config);
         });
+        if (way.proof) sabr.onMintPoToken(async () => way.proof);
         sabr.attach(player);
         sabr.setStreamingURL(way.url);
         sabr.setUstreamerConfig(way.config);
