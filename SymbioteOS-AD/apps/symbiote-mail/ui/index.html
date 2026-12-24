@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<!-- Inline styles are only for the emails, which are shown in a frame that runs no scripts. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src data:; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Mail &amp; Calendar</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header id="top"></header>
+<main id="main" tabindex="-1"></main>
+<button type="button" id="new" class="main" hidden></button>
+<nav id="tabs" aria-label="Mail and calendar"></nav>
+<dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="shell.js"></script>
+<script src="purify.js"></script>
+<script src="icons.js"></script>
+<script src="letter.js"></script>
+<script src="plan.js"></script>
+<script src="calendar.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
