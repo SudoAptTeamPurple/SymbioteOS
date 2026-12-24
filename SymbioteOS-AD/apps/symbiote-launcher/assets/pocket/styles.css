@@ -60,10 +60,11 @@ button.ghost, .action.ghost { background: transparent; color: var(--accent); }
 .search::before { content: "⌕"; position: absolute; left: 12px; top: 9px; color: var(--muted); }
 
 .list { display: flex; flex-direction: column; gap: 8px; }
-.list-item { display: flex; justify-content: space-between; gap: 10px; padding: 11px 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); text-align: left; width: 100%; }
+.list-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); text-align: left; width: 100%; }
 .list-item.active { border-color: var(--accent-2); background: var(--panel-2); }
-.list-item .title { font-weight: 620; }
-.list-item .sub { color: var(--muted); font-size: 12px; margin-top: 3px; }
+.list-item > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.list-item .title { display: block; font-weight: 620; }
+.list-item .sub { display: block; color: var(--muted); font-size: 12px; margin-top: 3px; }
 
 .badge { display: inline-block; border-radius: 999px; padding: 3px 8px; font-size: 10px; letter-spacing: .05em; border: 1px solid var(--line); color: var(--muted); }
 .badge.ok { color: var(--accent); border-color: var(--accent-2); }

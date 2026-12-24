@@ -31,6 +31,7 @@ Back closes the app list first, then returns to the home slide; Home always goes
 - The clock, the alarm cards and the Photo and Voice buttons open Symbiote Clock, Camera and Recorder when they are installed. If you chose another default for alarms or photos, yours is used.
 - The vault grid and the dashboard row leave out the word "Symbiote", which would have cut off the app's own name. Search still finds both.
 - Dashboard labels sit centered under their icons.
+- In Nucleus, a note's folder path sits on its own line under the name. The two used to run together.
 - Updates 0.7 in place when signed with the same key, and keeps your pins.
 
 ## New in 0.7
