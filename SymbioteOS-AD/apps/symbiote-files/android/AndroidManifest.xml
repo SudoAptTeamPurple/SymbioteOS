@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="os.symbiote.files" android:versionCode="1" android:versionName="1.0.0">
+    <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="34" />
+    <!-- A file manager needs this. There is no INTERNET permission: the app itself cannot send files anywhere. -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+    <queries><package android:name="os.symbiote.sorter" /></queries>
+    <application android:label="Symbiote Files" android:icon="@mipmap/ic_launcher" android:theme="@style/App" android:allowBackup="false">
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|fontScale">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <!-- Lends one file to the app the person picked. Not reachable without that permission. -->
+        <provider android:name=".Share" android:authorities="os.symbiote.files.share" android:exported="false" android:grantUriPermissions="true" />
+    </application>
+</manifest>
