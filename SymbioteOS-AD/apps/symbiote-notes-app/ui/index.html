@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Symbiote Notes</title>
+<link rel="stylesheet" href="app.css">
+</head><body data-vault="os" data-form="desk">
+<div id="app">
+  <aside id="side" aria-label="Vault"></aside>
+  <main id="main">
+    <div id="tabs"></div>
+    <section id="screen" tabindex="-1"></section>
+    <section id="note" hidden>
+      <header id="notebar"></header>
+      <div id="banner" hidden></div>
+      <div id="page"><div class="col">
+        <input id="title" aria-label="Note title" placeholder="Title" autocomplete="off" spellcheck="false" autocapitalize="sentences">
+        <p id="meta" class="mono"></p>
+        <div id="edit"></div>
+        <article id="read" class="md" hidden></article>
+        <div id="under"></div>
+      </div></div>
+      <div id="tools" role="toolbar" aria-label="Formatting" hidden></div>
+    </section>
+    <nav id="nav" aria-label="Main"></nav>
+  </main>
+  <aside id="right" aria-label="About this note" hidden></aside>
+</div>
+<div id="toast" role="status" hidden></div>
+<input type="file" id="pickpicture" accept="image/*" multiple hidden>
+<script src="app.js"></script>
+</body></html>
