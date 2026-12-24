@@ -1,12 +1,9 @@
-# Content Calendar & Mail
+# Symbiote Mail & Calendar
 
-A desktop app (installable from Claude as a Linux app) for the desktop. Content calendar and Proton inbox side by side, talking only to Proton Mail Bridge on this computer.
-
-- Live app: (private link removed) 
-- This folder is a copy of the artifact's source as of the latest version (15 Dec 2026). The artifact is the live copy; edit there.
+A calendar and a Proton inbox side by side, talking only to Proton Mail Bridge on this computer. On RHEL, install the package in `../desktop`; it also runs as a Claude desktop app.
 
 ## Files
-- `index.html` – the calendar app (three calendars: Small Business Vault for content, SymbioteOS for project work, LifeOS for everyday life) plus the Mail tab. SymbioteOS and LifeOS items are saved in their own collections (`sos_items`, `life_items`), separate from content `items`, each with its own .ics export.
+- `index.html`, `calendar.js` – the SymbioteOS calendar: build sessions, ship dates, deadlines, reviews and events, saved in the collection `sos_items`. Times are this computer's own. **Import .ics** brings in items from another calendar or an older copy of this app (repeating events come in once); **Export .ics** writes them all.
 - `mail.js`, `mail.css` – Mail tab. Filters: built-in All / Unread / Starred / Last 7 days, a sender-or-subject search, and saved custom filters (name, from, subject, date range, unread) stored in db collection `mail_filters`. Filters run as read-only IMAP SEARCH on Bridge; they never move or label mail.
 - `bridge_helper.py` – local helper (stdlib Python). Host fixed to 127.0.0.1, IMAP 1143 / SMTP 1025, TLS cert pinned on first use, mailboxes read-only, sending refused until turned on. Config: `~/.config/symbiote-mail/config.json`. Keyring service: `symbiote-mail`. Attachments saved to `~/Downloads/Mail attachments`.
 - `purify.min.js` (+ license) – DOMPurify, bundled locally for HTML cleaning
@@ -30,11 +27,11 @@ Not in v1: whole-mailbox search, multiple accounts.
    secret-tool clear service test account test
    ```
 3. Open Proton Mail Bridge, sign in, open Mailbox details. Note the Bridge password; ports should be IMAP 1143, SMTP 1025.
-4. Open the app → Mail → Connect to Bridge (allow full access). In Settings, enter the Proton address and the Bridge password (not the Proton login), Save.
+4. Open Symbiote Mail (in the Claude app: Mail, then Connect to Bridge). In Settings, enter the Proton address and the Bridge password (not the Proton login), Save.
 
 Status: tested against a simulated Bridge only; first real connection not yet confirmed.
 
 ## Build notes
 
-- No build step. Publish the folder as a Claude artifact and Install as app.
+- No build step here. `../desktop` packages it; for the Claude app, publish the folder as an artifact and Install as app.
 - `bridge_helper.py` is plain Python 3 (standard library only); the app runs it through the desktop capability. Set up Proton Mail Bridge and the keyring first (see Setup above).

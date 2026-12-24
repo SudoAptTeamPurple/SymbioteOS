@@ -24,11 +24,12 @@ The script checks every download against `SHA256SUMS` before it runs anything.
 
 | App | Folder | Kind | Build | Install |
 |---|---|---|---|---|
-| Symbiote Notes | `symbiote-notes/` | Claude desktop app (HTML) | no build step; `apps/*.html` are copies of the built tabs below | Publish the folder as a Claude artifact, then **Install as app** |
+| **Desktop package: Code, Notes, Mail and Calendar** | `desktop/` | Linux apps (Electron), RPM for RHEL 10 | `npm ci && npm run rpm` | `sudo dnf install ./symbiote-apps-*.rpm` |
+| Symbiote Notes | `symbiote-notes/` | in the desktop package; also a Claude desktop app (HTML) | no build step; `apps/*.html` are copies of the built tabs below | Desktop package, or publish the folder as a Claude artifact, then **Install as app** |
 | Symbiote Notes (Writing) | `symbiote-notes-writing/` | Claude desktop app (HTML) | `python3 writing-apps/build.py` writes `apps/*.html` | as above |
 | Vault apps (Journal, Protocol Runner, Network Phases, Clipper, Mail Routing, Project Tracker, Workspace) | `vault-apps/` | HTML tabs | `python3 build.py` (sources in `src/`) | Tabs in Notes' Apps panel |
-| Content Calendar & Mail | `content-calendar-mail/` | Claude desktop app + `bridge_helper.py` | none | as Notes; needs Proton Mail Bridge (see its README) |
-| Symbiote Code | `symbiote-code/` | HTML tab | `bash build/build.sh` rebuilds the Monaco and xterm bundles (needs Node + esbuild) | Code tab in Notes |
+| Symbiote Mail & Calendar | `content-calendar-mail/` | in the desktop package; also a Claude desktop app + `bridge_helper.py` | none | desktop package, or as Notes; needs Proton Mail Bridge (see its README) |
+| Symbiote Code | `symbiote-code/` | in the desktop package; also an HTML tab | `bash build/build.sh` rebuilds the Monaco and xterm bundles (needs Node + esbuild) | Desktop package, or the Code tab in Notes |
 | Symbiote Drive | `proton-drive/` | HTML tab | `python3 src/build.py` → `drive.html` | Drive tab in Notes; needs the `proton-drive` CLI |
 | Docs & Sheets | `docs-sheets/` | HTML tab | `python3 src/build.py` → `docs.html` | Docs tab in Notes |
 | Symbiote Reader | `ebook-reader/` | HTML tab | `python3 src/build.py` → `src/out/` | Reader tab in Notes; Piper voices download on first use |
@@ -59,3 +60,4 @@ That writes one `.tar.gz` per app, `symbiote-hyprland.tar.gz`, `symbioteos-wallp
 
 - 2026-12-17: app source, build notes, install script and first release (`apps-2026.12.17`) added. Personal names, paths, links and the brand name scrubbed; content calendar renamed Small Business Vault. Toxin APKs rebuilt as 2.3.1 from the scrubbed source with the same signing key.
 - 2026-12-18: SymbioteOS Launcher 0.1 added (`symbiote-launcher/`): a Linux-desktop style Android home screen in the Orchid look. Prototype, not yet run on a phone.
+- 2026-12-24: `desktop/` added: one RPM with Code, Notes, Mail and Calendar for the app menu. Code and Notes gained RHEL AI and GitHub, Code opens Notes beside the editor, the calendar holds one SymbioteOS calendar with .ics import, and all four follow the brand kit.
