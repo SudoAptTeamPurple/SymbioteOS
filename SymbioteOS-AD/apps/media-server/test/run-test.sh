@@ -35,4 +35,21 @@ grep -q 'Suites: bookworm' "$S" || fail "bookworm fallback"
 bash "$SRC/setup.sh" --uninstall immich >/dev/null 2>&1 || fail "uninstall"
 [ -f "$E" ] && [ -d "$HOME/Pictures/Immich" ] && [ ! -e "$XDG_DATA_HOME/applications/symbiote-immich.desktop" ] || fail "uninstall keeps data"
 bash "$SRC/setup.sh" --uninstall immich --purge >/dev/null 2>&1; [ ! -e "$E" ] && [ -d "$HOME/Pictures/Immich" ] || fail purge
+# RHEL: rootless Podman services instead of packages, reachable from this computer and the tailnet only
+printf 'ID="rhel"\nID_LIKE="centos fedora"\nVERSION_ID="10.3"\n' > "$H/root/etc/os-release"
+export HOME="$H/home/rhel"; export XDG_DATA_HOME="$HOME/.local/share" XDG_CONFIG_HOME="$HOME/.config"; mkdir -p "$HOME"
+P="$H/rhelbin"; mkdir "$P"
+for t in podman loginctl dnf; do printf '#!/bin/sh\necho "%s $*" >> "$HOME/log"\n' $t > "$P/$t"; done
+printf '#!/bin/sh\necho "${TS_IP:-}"\n' > "$P/tailscale"; chmod +x "$P"/*
+TS_IP=100.64.0.9 PATH="$P:$PATH" bash "$SRC/setup.sh" > "$H/out3" 2>&1 || fail "rhel setup: $(tail -5 "$H/out3")"
+U="$XDG_CONFIG_HOME/containers/systemd"
+grep -q "apt-get\|docker " "$HOME/log" && fail "rhel used apt or docker"
+for a in jellyfin:8096 immich-server:2283; do grep -qx "PublishPort=127.0.0.1:${a#*:}:${a#*:}" "$U/symbiote-${a%:*}.container" && grep -qx "PublishPort=100.64.0.9:${a#*:}:${a#*:}" "$U/symbiote-${a%:*}.container" || fail "ports $a"; done
+[ "$(cat "$U"/*.container | grep -c ^PublishPort)" = 4 ] || fail "other ports published"
+grep -q '^Image=ghcr.io/immich-app/immich-server:' "$U/symbiote-immich-server.container" && ! grep -q 'Image=.*\$' "$U"/*.container || fail "images"
+pw="$(sed -n 's/^DB_PASSWORD=//p' "$XDG_DATA_HOME/symbiote-media/immich/.env")"
+[ ${#pw} = 32 ] && ! grep -rq "$pw" "$U" "$H/out3" || fail "password shown"
+grep -qx "POSTGRES_PASSWORD=$pw" "$XDG_DATA_HOME/symbiote-media/immich/database.env" && [ "$(stat -c %a "$XDG_DATA_HOME/symbiote-media/immich/database.env")" = 600 ] || fail "database.env"
+PATH="$P:$PATH" bash "$SRC/setup.sh" jellyfin >/dev/null 2>&1; [ "$(grep -c ^PublishPort "$U/symbiote-jellyfin.container")" = 1 ] || fail "ports without tailscale"
+PATH="$P:$PATH" bash "$SRC/setup.sh" --uninstall immich --purge >/dev/null 2>&1; [ ! -e "$U/symbiote-immich-server.container" ] && [ -d "$HOME/Pictures/Immich" ] || fail "rhel purge"
 echo "PASS"

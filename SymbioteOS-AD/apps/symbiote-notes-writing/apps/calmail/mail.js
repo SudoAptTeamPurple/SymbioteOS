@@ -93,7 +93,7 @@ async function connect(){
  S.conf=st.conf;badge();
  if(st.bridge){note('');$('mmain').hidden=false;$('mfil').hidden=false;await loadFolders();return loadList()}
  $('mmain').hidden=true;$('mfil').hidden=true;
- if(!st.keyring)return note('Your system keyring tool isn\'t installed. In a terminal, run <code>sudo apt install libsecret-tools</code>, then press Refresh.',true);
+ if(!st.keyring)return note('Your system keyring tool isn\'t installed. In a terminal, run <code>sudo dnf install libsecret</code> (Debian, Ubuntu: <code>sudo apt install libsecret-tools</code>), then press Refresh.',true);
  if(!S.conf.user||!st.password)return settings('Add your Bridge address and mailbox password to start.');
  const e=st.error.replace(/^[A-Z]+: /,'');
  note(esc(e)+(/CERTCHANGED/.test(st.error)?' <button class="ghost" id="mset2">Settings</button>':''),true);
@@ -322,7 +322,7 @@ function keyring(user,pw){
  return new Promise((res,rej)=>{
   const p=S.dk.childProcess.spawn('secret-tool',['store','--label=Proton Mail Bridge (Small Business Vault Notes)','service','gun-mail','account',user]);
   let err='';p.stderr.on('data',d=>err+=d);
-  p.on('error',e=>rej(new Error(/ENOENT/.test(e.message)?'secret-tool isn\'t installed. Run: sudo apt install libsecret-tools':e.message)));
+  p.on('error',e=>rej(new Error(/ENOENT/.test(e.message)?'secret-tool isn\'t installed. Run: sudo dnf install libsecret (Debian, Ubuntu: sudo apt install libsecret-tools)':e.message)));
   p.on('exit',code=>code===0?res():rej(new Error('The keyring didn\'t save the password'+(err?': '+err.trim():'.'))));
   p.stdin.write(pw).then(()=>p.stdin.end()).catch(rej);
  });
