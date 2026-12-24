@@ -1,0 +1,27 @@
+{
+  "extension": [["a.JPG", "jpg"], [".bashrc", ""], ["a.tar.gz", "gz"], ["dot.", ""], ["none", ""]],
+  "numbered": [["a.txt", 2, false, "a (2).txt"], ["a.b", 3, true, "a.b (3)"], [".env", 2, false, ".env (2)"], ["x", 2, false, "x (2)"]],
+  "nameOk": [["a.txt", true], ["", false], ["  ", false], [".", false], ["..", false], ["a/b", false], ["ä ö", true], [".hidden", true]],
+  "matches": [["Holiday Beach.JPG", "beach holi", true], ["Holiday.jpg", "beach", false], ["a", "  ", false], ["ÄRGER.txt", "ärger", true]],
+  "inside": [["/a/b", "/a", true], ["/ab", "/a", false], ["/a", "/a", true], ["/a", "", false], ["/a", "/", true]],
+  "encodePath": [["/a b/ü&#%.txt", "/a%20b/%C3%BC%26%23%25.txt"], ["Work/it's (1)!.md", "Work/it's%20(1)!.md"]],
+  "tidy": [
+    {"name": "by kind", "by": "kind", "tree": ["a.jpg", "b.pdf", "c.xyz", ".h.jpg", "d.part", "sub/e.jpg"], "expect": ["a.jpg > Pictures", "b.pdf > Documents"], "stay": ["c.xyz"]},
+    {"name": "sidecar follows", "by": "kind", "tree": ["a.jpg", "a.xmp", "b.mp4", "b.mp4.srt"], "expect": ["a.jpg > Pictures", "a.xmp > Pictures", "b.mp4 > Videos", "b.mp4.srt > Videos"], "stay": []},
+    {"name": "shared sidecar stays", "by": "kind", "tree": ["a.jpg", "a.mp4", "a.xmp"], "expect": ["a.jpg > Pictures", "a.mp4 > Videos"], "stay": ["a.xmp"]},
+    {"name": "stops at a vault", "by": "kind", "tree": ["a.jpg", "b.pdf", "Pictures/x"], "vaults": {"colony": "{R}/Pictures"}, "expect": ["b.pdf > Documents"], "stay": ["a.jpg"]},
+    {"name": "a file in the way", "by": "kind", "tree": ["a.jpg", "Pictures"], "expect": [], "stay": ["Pictures", "a.jpg"]}
+  ],
+  "check": [
+    {"name": "vault to vault", "tree": ["Work/a", "Colony/b"], "vaults": {"work": "{R}/Work", "colony": "{R}/Colony"}, "action": "move", "paths": ["Work/a"], "dest": "Colony", "items": 1, "crossings": 1, "clashes": 0, "refused": 0},
+    {"name": "loose to vault", "tree": ["Down/a", "Colony/b"], "vaults": {"colony": "{R}/Colony"}, "action": "move", "paths": ["Down/a"], "dest": "Colony", "items": 1, "crossings": 0, "clashes": 0, "refused": 0},
+    {"name": "folder holding a vault, copied", "tree": ["All/Work/a", "Colony/b"], "vaults": {"work": "{R}/All/Work", "colony": "{R}/Colony"}, "action": "copy", "paths": ["All"], "dest": "Colony", "items": 1, "crossings": 1, "clashes": 0, "refused": 0},
+    {"name": "folder holding a vault, moved", "tree": ["All/Work/a", "Out/b"], "vaults": {"work": "{R}/All/Work"}, "action": "move", "paths": ["All"], "dest": "Out", "items": 0, "crossings": 0, "clashes": 0, "refused": 1},
+    {"name": "into itself", "tree": ["A/B/c"], "action": "copy", "paths": ["A"], "dest": "A/B", "items": 0, "crossings": 0, "clashes": 0, "refused": 1},
+    {"name": "clash", "tree": ["A/x", "B/x"], "action": "copy", "paths": ["A/x"], "dest": "B", "items": 1, "crossings": 0, "clashes": 1, "refused": 0},
+    {"name": "two with one name", "tree": ["A/x", "B/x", "C/y"], "action": "copy", "paths": ["A/x", "B/x"], "dest": "C", "items": 2, "crossings": 0, "clashes": 1, "refused": 0},
+    {"name": "move to the same place", "tree": ["A/x"], "action": "move", "paths": ["A/x"], "dest": "A", "items": 0, "crossings": 0, "clashes": 0, "refused": 1},
+    {"name": "copy to the same place", "tree": ["A/x"], "action": "copy", "paths": ["A/x"], "dest": "A", "items": 1, "crossings": 0, "clashes": 0, "refused": 0},
+    {"name": "gone", "tree": ["A/x"], "action": "copy", "paths": ["A/z"], "dest": "A", "items": 0, "crossings": 0, "clashes": 0, "refused": 1}
+  ]
+}
