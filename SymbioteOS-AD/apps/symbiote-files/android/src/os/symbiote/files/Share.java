@@ -22,7 +22,7 @@ public class Share extends ContentProvider {
   }
   private File file(Uri uri) throws FileNotFoundException {
     try {
-      File f = new File(Engine.real(Phone.engine(getContext()).allowed(String.valueOf(uri.getPath()))));
+      File f = new File(Engine.real(Phone.engine(getContext()).viewable(String.valueOf(uri.getPath()))));
       if (f.isFile()) return f;
     } catch (IOException | JSONException e) { /* not one of ours */ }
     throw new FileNotFoundException("No such file");

@@ -90,8 +90,8 @@ public class MainActivity extends Activity {
     Engine engine = Phone.engine(this);
     if (name.equals("stop")) { engine.stop(); return true; }
     if (name.equals("places")) return Phone.places(this);
-    if (name.equals("picture")) return picture(engine.allowed(a.getString(0)), a.optBoolean(1));
-    if (name.equals("open")) { open(engine.allowed(a.getString(0))); return true; }
+    if (name.equals("picture")) return picture(engine.viewable(a.getString(0)), a.optBoolean(1));
+    if (name.equals("open")) { open(engine, engine.viewable(a.getString(0))); return true; }
     if (name.equals("share")) { share(engine, a.getJSONArray(0)); return true; }
     if (name.equals("sorter")) {
       Intent sorter = getPackageManager().getLaunchIntentForPackage(SORTER);
@@ -103,7 +103,7 @@ public class MainActivity extends Activity {
     try {
       Object value = engine.answer(name, a, new Engine.Tell() { @Override public void at(JSONObject p) { try { js("filesEvent(" + p.put("kind", "progress") + ")"); } catch (JSONException e) { throw new IllegalStateException(e); } } });
       if (value == engine) throw new IOException("Unknown call.");
-      if (Arrays.asList("transfer", "tidy", "bin", "undo", "rename", "make").contains(name)) {
+      if (Arrays.asList("transfer", "tidy", "bin", "undo", "rename", "make", "unpack", "pack", "change").contains(name)) {
         String record = name.equals("undo") ? a.getString(0) : ((JSONObject) value).optString("id");
         if (!record.isEmpty()) Phone.tellGallery(this, engine, record);
       }
@@ -116,7 +116,7 @@ public class MainActivity extends Activity {
   }
 
   private JSONObject info() throws JSONException, IOException {
-    return new JSONObject().put("phone", true).put("version", "1.0.0").put("access", Environment.isExternalStorageManager()).put("openVaults", new JSONArray(Arrays.asList("colony", "work")))
+    return new JSONObject().put("phone", true).put("version", "2.0.0").put("access", Environment.isExternalStorageManager()).put("openVaults", new JSONArray(Arrays.asList("colony", "work")))
         .put("kinds", Phone.engine(this).kindLists()).put("sorter", getPackageManager().getLaunchIntentForPackage(SORTER) != null).put("start", "").put("binDays", 30);
   }
 
@@ -138,10 +138,10 @@ public class MainActivity extends Activity {
   }
 
   // ---------- other apps ----------
-  private void open(String path) throws IOException {
+  private void open(Engine engine, String path) throws IOException {
     if (!new File(path).isFile()) throw new IOException("That is not a file.");
     if (Engine.extension(Engine.leaf(path)).equals("apk")) throw new IOException("Install apps from Android's own Files app. Symbiote Files does not ask for that permission.");
-    Intent view = new Intent(Intent.ACTION_VIEW).setDataAndType(Share.link(path), Share.type(path)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+    Intent view = new Intent(Intent.ACTION_VIEW).setDataAndType(Share.link(path), Share.type(path)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | (engine.isPeek(path) ? 0 : Intent.FLAG_GRANT_WRITE_URI_PERMISSION)); // changes to a file from an archive would be lost
     try { startActivity(view); } catch (ActivityNotFoundException e) { throw new IOException("No app on this phone opens this kind of file."); }
   }
   private void share(Engine engine, JSONArray paths) throws IOException {

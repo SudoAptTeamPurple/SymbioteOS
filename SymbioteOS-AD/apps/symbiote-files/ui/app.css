@@ -25,7 +25,7 @@ button.gold{background:var(--gold);border-color:var(--gold);color:#1A1404;font-w
 button.icon{padding:8px;min-width:40px}
 :focus-visible{outline:2px solid var(--soft);outline-offset:2px}
 main:focus{outline:none}
-input:not([type=radio]),select{width:100%;min-height:40px;padding:8px 12px;background:var(--void);border:1px solid var(--line);border-radius:8px}
+input:not([type=radio],[type=checkbox]),select{width:100%;min-height:40px;padding:8px 12px;background:var(--void);border:1px solid var(--line);border-radius:8px}
 .muted{color:var(--muted)}
 .grow{flex:1;min-width:0}
 .path{font-family:"JetBrains Mono",monospace;font-size:13px;overflow-wrap:anywhere}
@@ -117,6 +117,9 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 20px;margin:0}
 dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 fieldset{border:0;margin:0;padding:0;display:grid;gap:4px}
 legend{padding:0 0 6px;font-weight:650}
+.row{grid-auto-flow:column;grid-auto-columns:1fr}
+.secret{display:grid;gap:4px}.secret[hidden]{display:none}
+input[type=checkbox]{accent-color:var(--bright);width:18px;height:18px;margin:0;flex:none}
 .pick{display:flex;gap:10px;align-items:center;min-height:40px}
 input[type=radio]{accent-color:var(--bright);width:18px;height:18px;margin:0;flex:none}
 .lines{list-style:none;margin:0;padding:0;display:grid}
@@ -125,7 +128,7 @@ input[type=radio]{accent-color:var(--bright);width:18px;height:18px;margin:0;fle
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100vw - 32px);display:flex;gap:12px;align-items:center;padding:10px 16px;border-radius:12px;background:var(--raised);border:1px solid var(--soft);z-index:5}
 #toast:empty{display:none}
 
-@media(pointer:coarse){button,input:not([type=radio]),select,.pick{min-height:48px}button.icon{min-width:48px}.crumbs button{min-height:48px}}
+@media(pointer:coarse){button,input:not([type=radio],[type=checkbox]),select,.pick{min-height:48px}button.icon{min-width:48px}.crumbs button{min-height:48px}}
 @media(max-width:760px){
   body{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"head" "main" "bars"}
   header{padding:8px 12px;gap:8px;flex-wrap:wrap}

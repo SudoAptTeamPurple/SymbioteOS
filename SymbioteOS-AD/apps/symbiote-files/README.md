@@ -1,64 +1,90 @@
 ---
 type: reference
 created: 2026-12-24
+updated: 2026-12-24
 tags: [apps, android, desktop, files]
 ---
 
 # Symbiote Files (desktop and Android)
 
-A file manager that knows the three vaults. Version 1.0.0, 2026-12-24. The desktop app is an RPM for RHEL 10; the phone app is an APK for Android 11 or later (package `os.symbiote.files`). Both share one interface and pass the same list of cases.
+A file manager that knows the three vaults. Version 2.0.0, 2026-12-24.
+
+- **Desktop**: GNOME Files (Nautilus 47.6, with Red Hat's patches for RHEL 10), plus the vaults and the Symbiote look. An RPM for RHEL 10.
+- **Phone**: our own app, now with archives. An APK for Android 11 or later (package `os.symbiote.files`).
 
 Not yet run on a real phone or on the computer itself. See **Tests**.
 
-## What it does
-
-- Browse folders and drives, sort, search, and look inside pictures and text files.
-- Copy, move, rename, make folders and files. When a name is taken, you choose what happens.
-- **Bin**: the desktop uses the normal Trash, so other file managers see the same items. The phone keeps its own bin and empties items after 30 days.
-- **Tidy** moves the loose files of a folder into folders by kind or by month. It shows the list first, then does exactly that list.
-- **History** lists the last 200 jobs and can undo a whole job or one file.
-- A stopped or interrupted copy never leaves a half file under the real name. Leftovers are cleaned up at the next start.
-
 ## The three vaults
 
-- Choose a folder for each vault: Symbiote OS, Symbiote Colony and Work/Personal. If Symbiote Sorter already has its folders on the computer, the first start takes them over.
-- Copying or moving something from one vault to another crosses the **Membrane**. It needs your approval every time.
-- A search stays in the vault where it started.
+- Choose a folder for each vault: Symbiote OS, Symbiote Colony and Work/Personal. On the computer they are at the top of the sidebar: click one to choose its folder, right-click to change or forget it. The first start takes over the folders of version 1 or of Symbiote Sorter.
+- Bringing something from one vault into another crosses the **Membrane**: copy, move, drag, extract and compress. It needs your approval every time.
+- A vault folder can't be moved, renamed or binned by accident. A search stays in the vault where it started.
 - Remora, the phone, carries Symbiote Colony and Work/Personal only. The Symbiote OS vault stays on the computer.
 
-## What it can't do yet
+## Desktop
 
-Make or open zip files, drag and drop, eject drives, or read network shares. On the phone, install an APK from Android's own Files app. Tidy refuses system folders and Git projects.
+Everything GNOME Files does: grid and list, tabs, drag and drop, archives, drives and eject, network shares, Trash, starred files. It installs beside GNOME Files in `/opt/symbiote-files` and doesn't replace it.
 
-The apps make no internet connections: the phone app has no internet permission, and the desktop app blocks all host names.
+Changed from version 1: **Tidy** is gone (Symbiote Sorter does that), and the **History** of 200 jobs is now GNOME's undo and redo of the last action.
+
+It is a copy of the source, so fixes that GNOME or Red Hat make to their Files do **not** arrive here by themselves. To take a newer one, change the two commits at the top of `desktop/build.sh` and make `symbiote.patch` fit.
+
+| File in `desktop/` | What it is |
+|---|---|
+| `rename.sh` | Gives the copy its own name, app id and settings, and takes out GNOME's app artwork |
+| `symbiote.patch` | Our changes: the vaults, the Membrane check, the colors |
+| `symbiote-files.spec`, `build.sh` | The RPM and its source package |
+
+## Phone
+
+- Browse, search, sort, look at pictures and text, copy, move, rename, share.
+- **Bin** of its own, emptied after 30 days. **Tidy** sorts loose files into folders. **History** can undo the last 200 jobs.
+- **Archives**: tap one to look inside like a folder, open one file, or extract all or some of it.
+
+| | Kinds |
+|---|---|
+| Make | ZIP, 7Z, TAR.GZ, TAR.XZ. ZIP and 7Z can have a password (AES-256). File names stay readable. |
+| Open | The same, and TAR, GZ, BZ2, XZ, LZMA, ZST, LZ4, RAR (4 and 5), ISO, CAB, LHA, CPIO, and archives in parts |
+| Change | ZIP: add and remove files. The old one goes to the bin, so it can be undone. |
+
+An archive can't harm the rest of the phone:
+
+- Files whose names point outside the folder are left out, and so are links. You are told.
+- Everything is unpacked under a hidden name first. A stop, a fault or a full drive leaves nothing behind.
+- It stops before the drive is full, and asks first when an archive grows more than 200 times past 1 GB.
+- Passwords are never written down, also not in the history.
+
+It can't open a RAR with a password, make an archive in parts, or open an archive sent from another app.
+
+The phone app has no internet permission. Install APKs from Android's own Files app.
 
 ## Install
 
-Computer: `sudo dnf install ./symbiote-files-1.0.0-1.x86_64.rpm`, then open **Symbiote Files** from the app menu. It does not replace the current file manager unless you choose it for folders.
+Computer: `sudo dnf install ./symbiote-files-2.0.0-1.x86_64.rpm`, also over version 1. Then open **Symbiote Files** from the app menu.
 
-Phone: open the APK, allow the install, then turn on **All files access** when the app asks.
-
-Vault folders and history are in `~/.local/share/symbiote-files` on the computer.
+Phone: open the APK, allow the install, then turn on **All files access** when the app asks. It updates version 1.
 
 ## Build
 
 ```sh
-cd desktop && npm ci && npm run rpm          # release/*.rpm; needs rpm-build
-cd ../android && SYMBIOTE_KS_PASS=… KS=/path/to/your.keystore bash build.sh   # out/*.apk
+cd desktop && bash build.sh      # release/*.rpm, on RHEL 10 or a rebuild; what it needs is at its top
+cd ../android && SYMBIOTE_KS_PASS=… KS=/path/to/your.keystore bash build.sh   # out/*.apk, on Debian or Ubuntu
 ```
 
-The Android build needs the fonts that the desktop build copies, and the Debian/Ubuntu tools named at the top of `build.sh`. Updates only install over an app signed with the **same key**, which is the key Symbiote Sorter uses. The key and its password are never committed.
-
-`node icons.js` redraws the PNG icons from `ui/icons/mark.svg`.
+Updates only install over an app signed with the **same key**, which is the key Symbiote Sorter uses. The key and its password are never committed. `node icons.js` redraws the phone's icons from `ui/icons/mark.svg`.
 
 ## Tests
 
-- `cd desktop && npm test`: the file engine, and the real window when Playwright and a display are present.
-- `bash android/test/run.sh`: the phone's engine on the same cases (`shared/cases.json`).
+- `python3 desktop/test/window.py`: works the installed desktop app in a private session: vaults, crossing, undo, bin, search.
+- `bash android/test/run.sh`: the phone's engine, and archives of every kind, harmful ones too.
 - `node android/test/page.test.mjs`: the phone's screens on the phone's engine, in a phone-sized browser.
 
-Checked on 2026-12-24: all of these, the RPM in an AlmaLinux 10 container (installed and opened), and the phone app in Robolectric (a simulated Android 14). Not checked: a real phone, a real SD card, SELinux, and the computer itself.
+Checked on 2026-12-24: all of these; the RPM in an AlmaLinux 10 container, also as an update of 1.0.0; and the phone app in Robolectric (a simulated Android 14). RAR and the other libarchive kinds were tested with about 170 sample files, most from libarchive's own tests and many damaged on purpose, on a computer build of the library.
 
-## Credit
+Not checked: a real phone or SD card, the Android build of libarchive on a phone, the question when *extracting or compressing* between vaults on the desktop (it uses the same check as copy), SELinux, a real GNOME desktop, and the computer itself.
 
-Our own code. [FilePipe](https://github.com/bikram-agarwal/FilePipe) (GPL-3.0) was studied as a reference; none of its code, artwork or text is included. A few path helpers and the build scripts come from Symbiote Sorter.
+## Credit and license
+
+The desktop app is a changed copy of [GNOME Files](https://gitlab.gnome.org/GNOME/nautilus), by its authors, under the GNU GPL version 3 or later (`desktop/LICENSE`). Our changes to it are under the same license. It is not made or endorsed by GNOME or Red Hat.
+
+The phone app is our own code. [ZArchiver](https://play.google.com/store/apps/details?id=ru.zdevs.zarchiver) was the model for what its archives should do; it is closed source, and only its public description was read. [FilePipe](https://github.com/bikram-agarwal/FilePipe) (GPL-3.0) was studied as a reference. Nothing of either is included. The archive libraries (zip4j, Apache Commons Compress, XZ for Java, libarchive) and their licenses are in `android/NOTICE.txt`.
