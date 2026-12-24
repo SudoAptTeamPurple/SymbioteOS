@@ -14,7 +14,7 @@ import android.view.View;
 public class Icon extends View {
     public static final int CLOCK = 0, ALARM = 1, TIMER = 2, STOPWATCH = 3, PLUS = 4, GEAR = 5, TRASH = 6,
             GLOBE = 7, CLOSE = 8, PLAY = 9, PAUSE = 10, FLAG = 11, RESET = 12, BELL_OFF = 13, CHECK = 14,
-            DIALPAD = 15, PERSON = 16, PHONE = 17, MESSAGE = 18, SEARCH = 19;
+            DIALPAD = 15, PERSON = 16, PHONE = 17, MESSAGE = 18, SEARCH = 19, MIC = 20;
 
     private final int kind;
     private int color;
@@ -125,6 +125,11 @@ public class Icon extends View {
                     if (yy == 3 && xx != 1) continue;
                     cv.drawCircle(6 + xx * 6, 3.5f + yy * 5.7f, 1.9f, p);
                 }
+                break;
+            case MIC:
+                r.set(9, 3, 15, 14); cv.drawRoundRect(r, 3, 3, p);
+                r.set(5.5f, 5, 18.5f, 17.5f); cv.drawArc(r, 0, 180, false, p);
+                line(cv, 12, 17.5f, 12, 21); line(cv, 8.5f, 21, 15.5f, 21);
                 break;
             case PERSON:
                 cv.drawCircle(12, 8, 4, p);

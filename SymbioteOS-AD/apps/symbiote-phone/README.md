@@ -14,9 +14,20 @@ The five simple phone apps from the Toxin suite, moved into the Symbiote suite: 
 | Symbiote Calculator | os.symbiote.calculator | Exact decimals, brackets, %, scientific row, history |
 | Symbiote Recorder | os.symbiote.recorder | Voice memos (.m4a), pause/resume, saves to Recordings/Symbiote |
 | Symbiote Camera | os.symbiote.camera | Photos, front/back, flash, saves to DCIM/Symbiote |
-| Symbiote Keyboard | os.symbiote.keyboard | Private QWERTY keyboard that keeps nothing you type |
+| Symbiote Keyboard | os.symbiote.keyboard | Private QWERTY keyboard with word suggestions, password manager autofill and offline voice typing; keeps nothing you type or say |
 
 All five are signed with the one shared Symbiote phone key (certificate SHA-256 `dd0fcdca…a528`, the same key as the Remora launcher). The key and the APKs are not in Git: build the APKs with the steps below, or take them from a release.
+
+## Symbiote Keyboard 0.3
+
+- **Word suggestions.** Up to three words above the keys: the rest of the word, or the likely word after a typo ("teh", "dont", "i"). Tap to use one; nothing is changed by itself. They come from a fixed list of 60,000 English words in the app. It doesn't learn, so your own names and words are not suggested, and it doesn't guess the next word.
+- **Autofill** (Android 11 or later). Logins from the phone's password manager show up above the keys. Android draws and fills them, so the keyboard never sees the password. The manager must support keyboard ("inline") suggestions and be chosen as Android's autofill service.
+- **Voice typing.** The microphone key turns speech into text on the phone with the open-source [Vosk](https://alphacephei.com/vosk/) engine and its small US English model, both inside the app. No Google service, no download, no internet permission. Sound is never saved. Say "comma", "full stop" (or "period" at the end), "question mark", "exclamation mark", "new line" or "new paragraph". It stops after 12 seconds of quiet, when you tap the key again, or when you type.
+- **Number pad.** Phone boxes open a dial pad (letters under the digits, `*`, `#`, hold 0 for `+`). Number, PIN, date and time boxes open the same pad with `-`, `.`, `/` and `:`. Anywhere else: `?123`, then the `12 34` key.
+- **Permission:** the microphone, asked for the first time the key is tapped. Everything else works without it.
+- **Passwords:** password boxes get no word suggestions and no microphone key. Boxes for addresses, or whose app asks for none, get no word suggestions.
+- **Space:** the first use of voice typing unpacks the model, about 70 MB, into the app's own storage.
+- Credits and licenses: [[Symbiote Keyboard credits]].
 
 ## What changed from Toxin 0.1
 
@@ -63,7 +74,7 @@ Recorder
 - Clock isn't "direct boot" aware: after an overnight restart, alarms come back only once the phone is first unlocked. Fixing it needs a newer Android SDK than Ubuntu ships.
 - Recorder: if Android kills the app mid-recording (low memory, battery dies), that recording isn't playable.
 - Remora groups only the packages in its own list under "Remora"; `os.symbiote.` isn't on it yet, so these apps show in the general app list. That's a one-line change in the Remora launcher.
-- None of these has run on a phone or emulator yet. Built and checked with aapt/apksigner, the Clock time-math checks and 31 calculator checks.
+- The keyboard has run on an Android 11 emulator, not on a real phone. The other four have run on neither. Built and checked with aapt/apksigner, the Clock time-math checks and 31 calculator checks.
 
 ## Install
 
@@ -76,10 +87,17 @@ Recorder
 
 ```sh
 sudo apt install aapt apksigner zipalign dalvik-exchange android-sdk-platform-23
-SYMBIOTE_KS=/path/to/symbiote-phone.keystore SYMBIOTE_KS_PASS=<password> bash build.sh clock   # or calculator, recorder, camera, keyboard
+SYMBIOTE_KS=/path/to/symbiote-phone.keystore SYMBIOTE_KS_PASS=<password> bash build.sh clock   # or calculator, recorder, camera
 ```
 
-The APK lands in `out/<app>/os.symbiote.<app>-0.2.apk`. Java is `-source 8` with no lambdas, because dx can't read them. Keep the keystore out of Git.
+The keyboard has its own script, because autofill needs a newer Android SDK and voice typing needs the Vosk engine and model (downloaded once and checked):
+
+```sh
+sdkmanager "platforms;android-35" "build-tools;35.0.0"
+ANDROID_HOME=/path/to/sdk SYMBIOTE_KS=/path/to/keystore SYMBIOTE_KS_PASS=<password> bash keyboard/build.sh
+```
+
+The APK lands in `out/<app>/os.symbiote.<app>-<version>.apk`. Except in the keyboard, Java is `-source 8` with no lambdas, because dx can't read them. Keep the keystore out of Git.
 
 ## Tests
 
@@ -87,6 +105,8 @@ The APK lands in `out/<app>/os.symbiote.<app>-0.2.apk`. Java is `-source 8` with
 J=/usr/lib/android-sdk/platforms/android-23/android.jar
 javac -source 8 -target 8 -cp out/clock/classes:$J -d /tmp/t tests/LogicTest.java && java -cp /tmp/t:out/clock/classes:$J LogicTest
 javac -source 8 -target 8 -cp out/calculator/classes:$J -d /tmp/t tests/CalcTest.java && java -cp /tmp/t:out/calculator/classes:$J CalcTest
+K=keyboard/src/os/symbiote/keyboard
+javac --release 8 -d /tmp/t $K/Words.java $K/Dictation.java tests/KeyboardTest.java && java -cp /tmp/t os.symbiote.keyboard.KeyboardTest keyboard/assets/words.txt
 ```
 
 ## Layout
@@ -97,7 +117,7 @@ symbiote-phone/
   LICENSE           GPL-3.0
   symbiote-base/    colors, theme, views, icons and Android-version helpers shared by every app
   clock/ calculator/ recorder/ camera/ keyboard/
-  tests/            LogicTest (clock time math), CalcTest (calculator)
+  tests/            LogicTest (clock time math), CalcTest (calculator), KeyboardTest (suggestions, dictated text)
 ```
 
 Phone, Contacts and Messages come next in their own folders, then Remora (Toxin).

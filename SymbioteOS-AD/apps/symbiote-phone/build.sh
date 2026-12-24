@@ -1,11 +1,13 @@
 #!/bin/bash
 # Builds a Symbiote phone app (default: clock) with the shared symbiote-base, using Ubuntu's Android tools.
 # Needs: sudo apt install aapt apksigner zipalign dalvik-exchange android-sdk-platform-23
+# The keyboard has its own script: keyboard/build.sh.
 # Signing: the one shared Symbiote phone key (same key as the Remora launcher), so the suite shares one signature.
 #   SYMBIOTE_KS=/path/to/keystore SYMBIOTE_KS_PASS=... bash build.sh [app-folder]
 set -e
 here="$(cd "$(dirname "$0")" && pwd)"
 APP=${1:-clock}
+[ "$APP" != keyboard ] || exec bash "$here/keyboard/build.sh"
 SDK=${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}
 KS=${SYMBIOTE_KS:-$here/symbiote-phone.keystore}  # never committed; see .gitignore
 ALIAS=${SYMBIOTE_KS_ALIAS:-symbiote}
