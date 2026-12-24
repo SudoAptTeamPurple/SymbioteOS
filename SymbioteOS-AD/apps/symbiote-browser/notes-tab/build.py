@@ -16,14 +16,15 @@ with tarfile.open(fileobj=buf, mode='w:gz') as t:
 pkg = base64.b64encode(buf.getvalue()).decode()
 icon = 'data:image/png;base64,' + base64.b64encode(open(os.path.join(P, 'icons/symbiote-browser-128.png'), 'rb').read()).decode()
 core = open(os.path.join(P, '..', 'proton-drive', 'src', 'core.css')).read()
+syne = base64.b64encode(open(os.path.join(P, 'start/fonts/syne-latin-wght-normal.woff2'), 'rb').read()).decode()
 html = f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Symbiote Browser</title>
 <script type="application/json" id="claude-artifacts-manifest">{{"permissions": ["full-access"]}}</script>
 <style>
 {core}
+@font-face{{font-family:"Syne";font-weight:400 800;src:url(data:font/woff2;base64,{syne}) format("woff2")}}
 {r('app.css')}
-#hicon{{border-radius:12px}}
 </style></head><body>
 {r('body.html').replace('@ICON@', icon)}
 <script>window.PKG_B64="{pkg}";</script>

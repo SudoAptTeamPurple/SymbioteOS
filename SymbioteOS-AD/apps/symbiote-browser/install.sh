@@ -103,7 +103,8 @@ command -v python3 >/dev/null || echo "Note: python3 is missing, so the start pa
 mkdir -p "$DATA/defaults/chrome" "$DATA/start" "$DATA/bin" "$DATA/profile" "$CONF" "$BIN" "$APPS"
 cp -f "$SRC/profile/user.js" "$DATA/defaults/user.js"
 cp -f "$SRC/profile/chrome/"*.css "$DATA/defaults/chrome/"
-cp -f "$SRC/start/index.html" "$SRC/start/about.html" "$SRC/start/start.css" "$SRC/start/start.js" "$SRC/start/icon.png" "$DATA/start/"
+cp -f "$SRC/start/index.html" "$SRC/start/about.html" "$SRC/start/start.css" "$SRC/start/start.js" "$SRC/start/icon.png" "$SRC/start/fonts.css" "$DATA/start/"
+mkdir -p "$DATA/start/fonts"; cp -f "$SRC/start/fonts/"* "$DATA/start/fonts/"
 cp -f "$SRC/bin/symbiote-netstatus" "$SRC/bin/symbiote-browser" "$DATA/bin/"
 chmod +x "$DATA/bin/"*
 ln -sf "$DATA/bin/symbiote-browser" "$BIN/symbiote-browser"
