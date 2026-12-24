@@ -138,12 +138,22 @@ export function createYouTube({ fetch, run, country = "US" }) {
   const page = (list, nodes, wrap = toItems) => ({ items: wrap(nodes(list)), more: list.has_continuation ? keep(async () => page(await list.getContinuation(), nodes, wrap)) : "" });
   const need = (ok, what) => { if (!ok) throw new Error(`That is not a ${what}.`); };
 
-  const toComment = (c, thread) => ({
+  const toComment = (c, thread, actions) => ({
     id: c.comment_id, author: text(c.author?.name) || "Unknown", authorId: CHANNEL_ID.test(c.author?.id || "") ? c.author.id : "", picture: picture(c.author?.thumbnails, 48), pieces: toPieces(c.content), when: text(c.published_time), likes: text(c.like_count),
     pinned: c.is_pinned === true, owner: c.author_is_channel_owner === true, replies: thread?.has_replies ? text(c.reply_count) || "1" : "",
-    more: thread?.has_replies ? keep(async () => replies(await thread.getReplies())) : "",
+    more: thread?.has_replies ? keep(() => replies(actions, thread)) : "",
   });
-  const replies = (thread) => ({ items: (thread.replies || []).map((c) => toComment(c)), more: thread.has_continuation ? keep(async () => replies(await thread.getContinuation())) : "" });
+  /** Replies, asked for directly: YouTube moved their "more" token and the library still looks in the old place. */
+  async function replies(actions, from) {
+    const data = from.comment_replies_data;
+    const next = data ? [...(data.sub_threads || []), ...(data.contents || [])].find((n) => n.type === "ContinuationItem") : from;
+    const endpoint = next?.button?.endpoint || next?.endpoint;
+    if (!endpoint) throw new Error("YouTube sent no replies.");
+    const answer = await endpoint.call(actions, { parse: true });
+    const nodes = [...(answer.on_response_received_endpoints || [])].flatMap((e) => [...(e.contents || [])]);
+    const again = nodes.find((n) => n.type === "ContinuationItem");
+    return { items: nodes.map((n) => (n.type === "CommentThread" ? n.comment : n)).filter((n) => n?.type === "CommentView").map((c) => toComment(c)), more: again ? keep(() => replies(actions, again)) : "" };
+  }
 
   /** Every way this video could be played, best first. The page tries them in order. */
   async function streams(info, yt, videoId) {
@@ -223,8 +233,9 @@ export function createYouTube({ fetch, run, country = "US" }) {
     },
     async comments(id, sort) {
       need(VIDEO_ID.test(id), "video");
-      const list = await (await session()).getComments(id, sort === "new" ? "NEWEST_FIRST" : "TOP_COMMENTS");
-      return page(list, (l) => l.contents, (threads) => [...threads].filter((t) => t.comment).map((t) => toComment(t.comment, t)));
+      const yt = await session();
+      const list = await yt.getComments(id, sort === "new" ? "NEWEST_FIRST" : "TOP_COMMENTS");
+      return page(list, (l) => l.contents, (threads) => [...threads].filter((t) => t.comment).map((t) => toComment(t.comment, t, yt.actions)));
     },
     async channel(id, tab = "videos") {
       need(CHANNEL_ID.test(id), "channel");

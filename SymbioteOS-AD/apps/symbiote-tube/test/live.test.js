@@ -40,7 +40,8 @@ test("a video page with its related videos and comments", async (t) => {
   const talk = await tube.comments(FILM);
   assert.ok(talk.items.length > 5 && talk.items.every((c) => c.author && c.id));
   const busy = talk.items.find((c) => c.more);
-  assert.ok((await tube.more(busy.more)).items.length);
+  const answers = await tube.more(busy.more);
+  assert.ok(answers.items.length && answers.items.every((c) => c.author && c.pieces.length), JSON.stringify(answers).slice(0, 600));
   // Data centers are refused as bots, so the video itself can only be checked from a home connection.
   if (v.problem) t.diagnostic(`no stream here: ${v.problem.words}`);
   else assert.ok(v.ways.length, "no way to play");
