@@ -34,6 +34,7 @@ The script checks every download against `SHA256SUMS` before it runs anything.
 | Docs & Sheets | `docs-sheets/` | HTML tab | `python3 src/build.py` → `docs.html` | Docs tab in Notes |
 | Symbiote Reader | `ebook-reader/` | HTML tab | `python3 src/build.py` → `src/out/` | Reader tab in Notes; Piper voices download on first use |
 | Symbiote Files | `symbiote-files/` | Desktop app (GNOME Files with our changes, GPL-3.0) + Android app (native) | `cd desktop && bash build.sh` on RHEL 10; then `cd android && SYMBIOTE_KS_PASS=… KS=… bash build.sh` | `sudo dnf install` the RPM; sideload the APK |
+| Symbiote Theme | `symbiote-theme/` | Look for the whole GNOME desktop (RHEL 10, GNOME 49) | `bash build.sh` | `sudo dnf install` the RPM, then `symbiote-theme apply` |
 | Remora Launcher | `symbiote-launcher/` | Android home screen app (native) | `SYMBIOTE_KS_PASS=… bash build.sh` | Sideload the APK, then pick Remora as the home app |
 | Toxin Notes | `toxin-notes/` | Claude app + Android APKs | APKs: `cd android && TOXIN_KS_PASS=… bash build-all.sh <code> <name>`; icon pack: `iconpack/build.sh` | Sideload the APKs on the phone |
 | Symbiote Browser | `symbiote-browser/` | Firefox ESR profile + launcher | `python3 notes-tab/build.py` for the Notes tab | `bash install.sh --full` |
