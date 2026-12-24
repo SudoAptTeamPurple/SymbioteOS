@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # Pictures of the main places, after "symbiote-theme apply", in $SHOTS.
 symbiote-theme apply >/dev/null; sleep 7
 shot overview; ev 'Main.overview.hide()'; sleep 1; shot desktop

@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # Applies the look over settings and a stylesheet of the user's own, twice, and checks that undo puts everything back.
 set -u
 css=$HOME/.config/gtk-4.0/gtk.css; fail=0
