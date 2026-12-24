@@ -1,7 +1,7 @@
 .gradle/
 .kotlin/
 build/
-extern/
-out/
+build-tree/
+__pycache__/
 local.properties
 *.keystore

@@ -34,7 +34,7 @@ The script checks every download against `SHA256SUMS` before it runs anything.
 | Docs & Sheets | `docs-sheets/` | HTML tab | `python3 src/build.py` → `docs.html` | Docs tab in Notes |
 | Symbiote Reader | `ebook-reader/` | HTML tab | `python3 src/build.py` → `src/out/` | Reader tab in Notes; Piper voices download on first use |
 | Symbiote Files | `symbiote-files/` | Desktop app (GNOME Files with our changes, GPL-3.0) + Android app (native) | `cd desktop && bash build.sh` on RHEL 10; then `cd android && SYMBIOTE_KS_PASS=… KS=… bash build.sh` | `sudo dnf install` the RPM; sideload the APK |
-| Symbiote Stream | `symbiote-stream/` | Android app (Kotlin), GPL-3.0-or-later | `bash get-extractor.sh`, then `KS=… SYMBIOTE_KS_PASS=… sh gradlew :app:assembleRelease` | Sideload the APK |
+| Symbiote Stream | `symbiote-stream/` | Android app (NewPipe's source with our changes), GPL-3.0-or-later, and a Python receiver for Jellyfin | `bash get-source.sh`, then `cd build-tree && KS=… SYMBIOTE_KS_PASS=… sh gradlew :app:assembleRelease -x lintVitalRelease` | Sideload the APK; `python3 receiver/symbiote-stream-receiver.py install` on the computer |
 | Remora Launcher | `symbiote-launcher/` | Android home screen app (native) | `SYMBIOTE_KS_PASS=… bash build.sh` | Sideload the APK, then pick Remora as the home app |
 | Toxin Notes | `toxin-notes/` | Claude app + Android APKs | APKs: `cd android && TOXIN_KS_PASS=… bash build-all.sh <code> <name>`; icon pack: `iconpack/build.sh` | Sideload the APKs on the phone |
 | Symbiote Browser | `symbiote-browser/` | Firefox ESR profile + launcher | `python3 notes-tab/build.py` for the Notes tab | `bash install.sh --full` |
@@ -65,4 +65,4 @@ That writes one `.tar.gz` per app, `symbiote-hyprland.tar.gz`, `symbioteos-wallp
 - 2026-12-24: `desktop/` added: one RPM with Code, Notes, Mail and Calendar for the app menu. Code and Notes gained RHEL AI and GitHub, Code opens Notes beside the editor, the calendar holds one SymbioteOS calendar with .ics import, and all four follow the brand kit.
 - 2026-12-24: Symbiote Files 1.0.0 added (`symbiote-files/`): a file manager for RHEL and Android that asks before anything crosses between vaults. Not yet run on a phone or on the computer.
 - 2026-12-24: Symbiote Files 2.0.0: the desktop app is now built from the source of GNOME Files, with the vaults added, and the phone app makes and opens archives. Not yet run on a phone or on the computer.
-- 2026-12-24: Symbiote Stream 1.0.0 added (`symbiote-stream/`): YouTube, PeerTube, SoundCloud, Bandcamp and media.ccc.de on the phone without an account, built on NewPipe Extractor. Not yet run on a phone.
+- 2026-12-24: Symbiote Stream 2.0.0 added (`symbiote-stream/`): NewPipe's own app with our name and look, for YouTube, PeerTube, SoundCloud, Bandcamp and media.ccc.de without an account. It can send downloads to Jellyfin over Tailscale. Not yet run on a phone.
