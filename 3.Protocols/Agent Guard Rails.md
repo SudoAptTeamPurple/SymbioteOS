@@ -30,7 +30,7 @@ Full rule list, skills split and apply steps: `SymbioteOS-AD/guardrails/README.m
 
 ### Accounts
 
-- **Account One (`symbioteos`)**: vault, server, admin. Strict deny list, ask-first on `sudo`, `apt`, `systemctl`, `git push`, `docker`, firewall, backups.
+- **Account One (`symbioteos`)**: vault, server, admin. Strict deny list, ask-first on `sudo`, `apt`, `dnf`, `systemctl`, `git push`, `docker`, `podman`, firewall, backups.
 - **Account Two (`creative`)**: writing, newsletter, brand, mail. No `sudo`, ask-first on anything that publishes, sends, shares or uploads, and folder fences that keep brands apart and keep the private folder out of posts.
 
 ### Rules that hold on both

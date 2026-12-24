@@ -1,6 +1,6 @@
 # SymbioteOS media: Jellyfin + Immich
 
-One script sets up both on the desktop (Debian 13), with orchid launchers in the app menu.
+One script sets up both on the desktop (RHEL 10 with Podman, or Debian 13), with orchid launchers in the app menu.
 
 | App | What for | Address | Your files |
 |---|---|---|---|
@@ -28,6 +28,16 @@ In Jellyfin add libraries from `~/Media/...`. For Immich, install its phone app 
 - **Immich**: installs Docker Engine + Compose v2 from Docker's repository if missing (stops and explains if Debian's `docker.io` is installed, since Immich doesn't support it well),
   downloads Immich's official `docker-compose.yml` and `.env` to `~/.local/share/symbiote-media/immich/`, sets a random database password, your time zone and the photo folder, and starts it.
   Immich has no custom CSS option, so the orchid touch is its launcher icon only.
+
+## On RHEL
+
+The same commands run both apps with **Podman**, which RHEL ships, instead of packages and Docker (`podman.sh`):
+
+- They run as your own user, without root, as systemd user services (`symbiote-jellyfin`, `symbiote-immich-*` in `~/.config/containers/systemd/`), and start with the computer.
+- They listen on `127.0.0.1` and, if Tailscale is up during setup, on this computer's tailnet address. Never on every address. Run setup again after connecting Tailscale.
+- RHEL's firewall still blocks other devices. Setup prints the command that lets in your tailnet only, and leaves running it to you.
+- Jellyfin sees your media as `/media` (read-only). Immich uses the images named in its current official release; its database is in the Podman volume `symbiote-immich-db`.
+- SELinux stays on. Setup labels `~/Media` and the photo folder so the containers can read them.
 
 ## Other commands
 

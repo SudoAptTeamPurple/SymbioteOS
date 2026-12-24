@@ -9,7 +9,16 @@ IMMICH_VERSION=v3
 DB_PASSWORD=postgres
 DB_USERNAME=postgres
 DB_DATABASE_NAME=immich';;
- *docker-compose.yml) body='name: immich';;
+ *docker-compose.yml) body='name: immich
+services:
+  immich-server:
+    image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION:-release}
+  immich-machine-learning:
+    image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION:-release}
+  redis:
+    image: docker.io/valkey/valkey:9@sha256:abc
+  database:
+    image: ghcr.io/immich-app/postgres:19-x';;
  *localhost*) exit 0;;
  *) body='KEY';;
 esac

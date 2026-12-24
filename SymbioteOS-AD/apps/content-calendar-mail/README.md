@@ -22,7 +22,7 @@ A desktop app (installable from Claude as a Linux app) for the desktop. Content 
 Not in v1: whole-mailbox search, multiple accounts.
 
 ## Setup on the desktop
-1. `sudo apt install gnome-keyring libsecret-tools seahorse`. In Passwords and Keys, make sure a keyring named `login` exists.
+1. `sudo dnf install gnome-keyring libsecret` on RHEL, or `sudo apt install gnome-keyring libsecret-tools seahorse` on Debian and Ubuntu. In Passwords and Keys, make sure a keyring named `login` exists.
 2. Check the keyring:
    ```
    echo test | secret-tool store --label=test service test account test

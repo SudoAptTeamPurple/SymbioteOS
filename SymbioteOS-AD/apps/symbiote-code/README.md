@@ -15,7 +15,7 @@ Standalone install cancels on the desktop (like the vault apps), so since 16 Dec
 - Terminal (xterm.js on a real shell), with one-click launchers for Claude Code and GitHub Copilot CLI.
 - **GitHub Copilot**: inline ghost-text suggestions via GitHub's official `@github/copilot-language-server` (LSP over stdio), run as `npx -y @github/copilot-language-server@latest --stdio` through `bash -lic` (both changeable in Settings). Sign in with GitHub device code from the Copilot view. Needs Node.js 20.8+.
 - **Claude**: chat panel that sees the open file and selection and can list/read/search files in the open folder; code blocks get Copy, Insert and Apply (always a diff first). Ctrl+I edits the selection or file from an instruction and shows a diff to accept. Quick actions: Explain, Find bugs, Improve, Write tests, Add comments.
-- Default folder: /home/user (user asked 16 Dec 2026); vault folders are quick picks in Open folder. Browser preview runs on sample files.
+- Default folder: your home folder; vault folders are quick picks in Open folder. Browser preview runs on sample files.
 
 ## Files
 index.html, app.js, app.css, icons.js (shared orchid icons + new `code` icon), monaco.js/.css + editor.worker.js (Monaco 0.58.0 bundle), xterm.js/.css (xterm 6.0.0). build/ has the esbuild entries and build.sh.

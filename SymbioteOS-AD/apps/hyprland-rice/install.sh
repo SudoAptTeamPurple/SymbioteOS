@@ -32,6 +32,10 @@ PKGS=(waybar fuzzel mako-notifier kitty swaybg grim slurp wl-clipboard cliphist
 POLKIT_CHOICES=(hyprpolkitagent polkit-kde-agent-1 mate-polkit lxpolkit)
 
 install_deps() {
+  if ! command -v apt-get >/dev/null; then
+    echo "  This installs packages on Debian 13 only. RHEL doesn't ship Hyprland, so use its GNOME desktop there." >&2
+    exit 1
+  fi
   p "Installing packages (sudo will ask for your password)"
   run sudo apt-get update
   local bpo=""

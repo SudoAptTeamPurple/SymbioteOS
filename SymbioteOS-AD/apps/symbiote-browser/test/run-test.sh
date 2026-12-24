@@ -52,4 +52,9 @@ grep -q "keyrings\|install -y" "$U/log" && fail "changed the system after a wron
 KEY=35BAA0B33E9EB396F59CA838C0BA5CE6DC6315A3 run --full >/dev/null || true
 grep -q "tee /etc/apt/sources.list.d/mozilla.sources" "$U/log" || fail "repository not added"
 grep -q "apt-get install -y firefox-esr" "$U/log" || fail "engine not installed"
+# RHEL: no engine yet (its Flatpak doesn't count), so --full installs the package with dnf.
+rm "$U/bin/firefox" "$U/bin/apt-get" "$U/bin/apt-cache"; : > "$U/log"
+printf '#!/bin/sh\nexit 0\n' > "$U/bin/dnf"; chmod +x "$U/bin/dnf"
+run --full >/dev/null || true
+grep -qx "dnf install -y firefox" "$U/log" || fail "RHEL engine not installed"
 echo "PASS ($H)"

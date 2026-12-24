@@ -34,7 +34,7 @@ async function refresh() {
 echo "installed=$([ -x ${D}/bin/symbiote-browser ] && echo 1 || echo 0)"
 echo "ver=$(cat ${D}/VERSION 2>/dev/null)"
 a="$(dirname "$(readlink -f "$(command -v firefox-esr || command -v firefox)" 2>/dev/null)" 2>/dev/null)"
-echo "hook=$([ -f /usr/lib/firefox-esr/symbiote.cfg ] || [ -f "$a/symbiote.cfg" ] && echo 1 || echo 0)"
+echo "hook=$([ -f /usr/lib/firefox-esr/symbiote.cfg ] || [ -f /usr/lib64/firefox/symbiote.cfg ] || [ -f "$a/symbiote.cfg" ] && echo 1 || echo 0)"
 echo "hooklog=$(grep -c '^.* ok ' ${D}/hook.log 2>/dev/null || echo 0)/$(grep -c 'FAIL' ${D}/hook.log 2>/dev/null || echo 0)"`);
   const kv = Object.fromEntries(r.out.split('\n').map(l => { const i = l.indexOf('='); return i > 0 ? [l.slice(0, i), l.slice(i + 1).trim()] : null; }).filter(Boolean));
   S = { engine: kv.engine || '', installed: kv.installed === '1', ver: kv.ver || '', hook: kv.hook === '1', hookLog: kv.hooklog || '0/0' };
@@ -61,8 +61,8 @@ function drawStatus() {
 async function act(btn, title, fn) { const keep = btn.textContent; btn.disabled = true; btn.textContent = 'Working…'; try { await fn(); } finally { btn.disabled = false; btn.textContent = keep; await refresh(); } }
 
 $('btnEngine').onclick = e => act(e.target, 'Install engine', async () => {
-  const r = await sh('pkexec apt-get install -y firefox-esr 2>&1 || sudo -n apt-get install -y firefox-esr 2>&1');
-  logOut('Install engine', r.out + r.err + (r.code ? '\nIf no password window appeared, run in a terminal: sudo apt install firefox-esr' : ''));
+  const r = await sh('if command -v dnf >/dev/null; then set -- dnf install -y firefox; else set -- apt-get install -y firefox-esr; fi; pkexec "$@" 2>&1 || sudo -n "$@" 2>&1');
+  logOut('Install engine', r.out + r.err + (r.code ? '\nIf no password window appeared, run in a terminal: sudo apt install firefox-esr (on RHEL: sudo dnf install firefox)' : ''));
 });
 $('btnInstall').onclick = e => act(e.target, 'Install', async () => {
   const r = await sh(`set -e; mkdir -p ${D}/pkg; base64 -d | tar xz -C ${D}/pkg --strip-components=1; chmod +x ${D}/pkg/install.sh ${D}/pkg/bin/*; bash ${D}/pkg/install.sh && echo ${VERSION} > ${D}/VERSION`, { input: window.PKG_B64 });

@@ -26,6 +26,7 @@ say()  { printf '\n\033[1;35m== %s\033[0m\n' "$*"; }
 ok()   { printf '   \033[32m✓\033[0m %s\n' "$*"; }
 warn() { printf '   \033[33m!\033[0m %s\n' "$*"; }
 die()  { printf '\n\033[31mStopped:\033[0m %s\n' "$*"; exit 1; }
+rhel_like() { . "$R/etc/os-release"; case " ${ID:-} ${ID_LIKE:-} " in *" rhel "*|*" fedora "*) return 0;; esac; return 1; }
 need_sudo() { [ -z "$SUDO" ] && return; command -v sudo >/dev/null || die "sudo isn't installed. As root run:  apt install sudo && usermod -aG sudo $USER   then log out and in."; }
 codename() { . "$R/etc/os-release"; echo "${VERSION_CODENAME:-}"; }
 distro()   { . "$R/etc/os-release"; case "${ID:-} ${ID_LIKE:-}" in *ubuntu*) echo ubuntu;; *) echo debian;; esac; }
@@ -51,6 +52,18 @@ D
 }
 
 # ---------------- Jellyfin ----------------
+branding() { # Jellyfin's branding.xml with the orchid theme
+  python3 - "$SRC/jellyfin/orchid.css" <<'PY'
+import sys, html
+css = open(sys.argv[1], encoding="utf-8").read()
+print('<?xml version="1.0" encoding="utf-8"?>')
+print('<BrandingOptions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">')
+print('  <LoginDisclaimer>SymbioteOS media · grow together</LoginDisclaimer>')
+print('  <CustomCss>' + html.escape(css, quote=False) + '</CustomCss>')
+print('  <SplashscreenEnabled>false</SplashscreenEnabled>')
+print('</BrandingOptions>')
+PY
+}
 jellyfin_install() {
   say "Jellyfin"
   need_sudo
@@ -80,16 +93,7 @@ jellyfin_install() {
 
   # Orchid theme: Jellyfin reads its Custom CSS from branding.xml
   local B="$R/etc/jellyfin/branding.xml" tmp; tmp="$(mktemp)"
-  python3 - "$SRC/jellyfin/orchid.css" > "$tmp" <<'PY'
-import sys, html
-css = open(sys.argv[1], encoding="utf-8").read()
-print('<?xml version="1.0" encoding="utf-8"?>')
-print('<BrandingOptions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">')
-print('  <LoginDisclaimer>SymbioteOS media · grow together</LoginDisclaimer>')
-print('  <CustomCss>' + html.escape(css, quote=False) + '</CustomCss>')
-print('  <SplashscreenEnabled>false</SplashscreenEnabled>')
-print('</BrandingOptions>')
-PY
+  branding > "$tmp"
   $SUDO mkdir -p "$R/etc/jellyfin"
   if [ -f "$B" ] && ! $SUDO cmp -s "$B" "$tmp" && [ ! -f "$B.before-orchid" ]; then
     $SUDO cp -p "$B" "$B.before-orchid"; warn "Your old branding settings are saved as $B.before-orchid"
@@ -142,6 +146,18 @@ docker_install() {
 }
 
 # ---------------- Immich ----------------
+immich_env() { # fill in Immich's example settings
+  local pw tz; pw="$(LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 32)"
+  tz="$(timedatectl show -p Timezone --value 2>/dev/null || cat /etc/timezone 2>/dev/null || echo Etc/UTC)"
+  sed -i \
+    -e "s|^UPLOAD_LOCATION=.*|UPLOAD_LOCATION=$PHOTOS|" \
+    -e "s|^DB_DATA_LOCATION=.*|DB_DATA_LOCATION=$IMMICH/postgres|" \
+    -e "s|^DB_PASSWORD=.*|DB_PASSWORD=$pw|" \
+    -e "s|^# *TZ=.*|TZ=$tz|" "$IMMICH/.env"
+  grep -q '^TZ=' "$IMMICH/.env" || echo "TZ=$tz" >> "$IMMICH/.env"
+  chmod 600 "$IMMICH/.env"
+  ok "Settings written to $IMMICH/.env (photos in $PHOTOS, random database password)"
+}
 immich_install() {
   say "Immich"
   need_sudo
@@ -151,16 +167,7 @@ immich_install() {
   curl -fsSL -o "$IMMICH/docker-compose.yml" https://github.com/immich-app/immich/releases/latest/download/docker-compose.yml
   if [ ! -f "$IMMICH/.env" ]; then
     curl -fsSL -o "$IMMICH/.env" https://github.com/immich-app/immich/releases/latest/download/example.env
-    local pw tz; pw="$(LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 32)"
-    tz="$(timedatectl show -p Timezone --value 2>/dev/null || cat /etc/timezone 2>/dev/null || echo Etc/UTC)"
-    sed -i \
-      -e "s|^UPLOAD_LOCATION=.*|UPLOAD_LOCATION=$PHOTOS|" \
-      -e "s|^DB_DATA_LOCATION=.*|DB_DATA_LOCATION=$IMMICH/postgres|" \
-      -e "s|^DB_PASSWORD=.*|DB_PASSWORD=$pw|" \
-      -e "s|^# *TZ=.*|TZ=$tz|" "$IMMICH/.env"
-    grep -q '^TZ=' "$IMMICH/.env" || echo "TZ=$tz" >> "$IMMICH/.env"
-    chmod 600 "$IMMICH/.env"
-    ok "Settings written to $IMMICH/.env (photos in $PHOTOS, random database password)"
+    immich_env
   else
     ok "Keeping your existing $IMMICH/.env"
   fi
@@ -205,6 +212,9 @@ say "Next"
 echo "   Open Jellyfin and Immich from your app menu. The first visit asks you to make an admin account."
 echo "   Jellyfin: add libraries from $MEDIA. Immich: install the phone app and point it at http://$(host_name):$IM_PORT"
 }
+# RHEL, its rebuilds and Fedora run both apps with Podman instead (same commands and folders).
+if rhel_like; then . "$SRC/podman.sh"; fi
+
 case "${1:-all}" in
   all) jellyfin_install; immich_install; status; next ;;
   jellyfin) jellyfin_install; next ;;
