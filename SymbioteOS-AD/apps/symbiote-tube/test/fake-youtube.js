@@ -48,7 +48,7 @@ export async function fakeYouTube({ script } = {}) {
   sh("ffmpeg", "-y", "-i", join(dir, "134.mp4"), "-frames:v", "1", join(dir, "still.jpg"));
   const still = readFileSync(join(dir, "still.jpg"));
 
-  const seen = { calls: [], sabr: [], cookies: 0, mode: "ok", redirected: false, waited: 0, proofs: 0, addresses: [] };
+  const seen = { calls: [], sabr: [], cookies: 0, mode: "ok", redirected: false, waited: 0, proofs: 0, stale: 0, addresses: [] };
   // Like the real one: without a proof made for this video, it calls the app a bot.
   const proven = (token, id) => Buffer.from(token || "", "base64url").toString("latin1").endsWith(`proof for ${id}`);
   const player = (id, ok) => ({
@@ -106,7 +106,7 @@ export async function fakeYouTube({ script } = {}) {
     try {
       if (url.hostname.endsWith(".googlevideo.com")) {
         seen.addresses.push(url.href);
-        if (seen.mode === "refuse") { response.statusCode = 403; return response.end(); }
+        if (seen.mode === "refuse" || seen.stale > 0) { response.statusCode = 403; return response.end(); }
         response.setHeader("content-type", "application/vnd.yt-ump");
         for (const chunk of sabr(body)) response.write(chunk);
         return response.end();
@@ -124,6 +124,7 @@ export async function fakeYouTube({ script } = {}) {
       if (url.pathname === "/api/timedtext") { response.setHeader("content-type", "text/vtt"); return response.end("WEBVTT\n\n00:00:00.000 --> 00:00:40.000\nMoss takes its time.\n"); }
       if (url.pathname.startsWith("/embed/")) { response.setHeader("content-type", "text/html"); return response.end("<body style='color:#fff;background:#222'>official player"); }
       const asked = body.length ? JSON.parse(body) : {};
+      if (url.pathname.endsWith("/v1/player") && proven(asked.serviceIntegrityDimensions?.poToken, asked.videoId)) seen.stale--;
       if (url.pathname.endsWith("/v1/player")) return json(player(asked.videoId, seen.mode !== "bot" && proven(asked.serviceIntegrityDimensions?.poToken, asked.videoId)));
       if (url.pathname.endsWith("/v1/next")) return json(next(asked.videoId));
       if (url.pathname.endsWith("/v1/search")) return json(search());

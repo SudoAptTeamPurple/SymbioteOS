@@ -271,20 +271,41 @@ async function watch(id, start) {
 
   if (got.problem) return broken(got.problem);
   const from = Number(start) || got.spot || 0;
+  // An address stops working when the connection changes (a VPN, another network). Then ask once more from the start.
+  let asked = 0;
+  const load = async (at) => {
+    const options = { quality: state.settings.quality };
+    try { return await player.load(got.ways, at, options); } catch (error) {
+      if (mine !== turn || Date.now() - asked < 60000) throw error;
+      asked = Date.now();
+      const next = await call("video", id).catch(() => null);
+      if (mine !== turn) return null;
+      if (!next?.ways.length) throw error;
+      got.ways = next.ways;
+      return player.load(got.ways, at, options);
+    }
+  };
+  const failed = (error) => { if (mine === turn) { started = false; broken({ words: "This video could not be played here.", detail: (error.failures || [error.message]).join("; ") }); } };
   try {
     player = await createPlayer(box, video, {
       reload: (videoId, context, proven) => call("reload", videoId, context, proven),
-      onBroken: (error) => { if (mine !== turn) return; spot(); started = false; broken({ words: "The video stopped and can't go on.", detail: `Shaka ${error.code} ${error.data?.[1] ?? ""}` }); },
+      onBroken: () => {
+        if (mine !== turn) return;
+        const at = video.currentTime;
+        spot();
+        started = false;
+        cover(waiting("Opening the video again…"));
+        load(at).then((done) => { if (done && mine === turn) { started = true; cover(); } }, failed);
+      },
     });
     if (mine !== turn) return void player.stop();
     video.volume = Math.min(1, Math.max(0, state.settings.volume));
     video.defaultPlaybackRate = state.settings.speed;
-    const failures = await player.load(got.ways, from, { quality: state.settings.quality });
+    const failures = await load(from);
     if (failures === null || mine !== turn) return;
     if (failures.length) console.info("Ways that did not work:", failures);
   } catch (error) {
-    if (mine === turn) broken({ words: "This video could not be played here.", detail: (error.failures || [error.message]).join("; ") });
-    return;
+    return failed(error);
   }
   started = true;
   cover();

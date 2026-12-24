@@ -6,7 +6,7 @@ tags: [apps, desktop, video]
 
 # Symbiote Tube (desktop)
 
-Watch YouTube without a Google account. Version 1.0.1, 2026-12-24, an RPM for RHEL 10. Version 1.0.0 opened on the computer, but YouTube refused it as a bot. Real YouTube video has not been played with it yet. See **Tests**.
+Watch YouTube without a Google account. Version 1.0.1, 2026-12-24, an RPM for RHEL 10. Version 1.0.0 opened on the computer, but YouTube refused it as a bot. 1.0.1 played real YouTube video on the build machine and has not run on the computer yet. See **Tests**.
 
 ## What it does
 
@@ -51,7 +51,7 @@ npm ci && npm run rpm      # release/*.rpm; needs rpm-build
 
 Checked on 2026-12-24: all of these, YouTube's own player starting up in the app, and the RPM in an AlmaLinux 10 container (installed and opened). **Not checked:** real YouTube video in the app's own player, because YouTube refuses the data center where it was built, live streams, and the computer itself.
 
-1.0.1 passed the data and window tests, with a made-up check in place of YouTube's, and the live tests.
+Version 1.0.1, same day: all of these passed, and the app played a real YouTube video at 1080p from the data center, 4 of 4 times with the final code. Live streams are found, but their video was not played. The computer itself is still not checked.
 
 ## Credit
 

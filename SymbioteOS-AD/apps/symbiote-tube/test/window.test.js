@@ -90,6 +90,12 @@ test("search, subscribe, play, seek, go on later, and say so when YouTube refuse
   await page.locator("#places").getByRole("link", { name: "History" }).click();
   await page.locator(".seen").waitFor();
 
+  // The first address no longer works, as after a change of network: the app asks again by itself.
+  yt.seen.stale = 2;
+  await page.evaluate((id) => { location.hash = `#/watch/${id}`; }, FILMS[2][0]);
+  await until((v) => v.at > 1 && v.height > 0, "did not ask again");
+  assert.equal(yt.seen.stale, 0);
+
   // YouTube refuses: the app says why and offers other ways.
   yt.seen.mode = "refuse";
   await page.evaluate((id) => { location.hash = `#/watch/${id}`; }, FILMS[1][0]);

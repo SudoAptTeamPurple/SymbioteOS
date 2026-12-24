@@ -214,7 +214,7 @@ export async function createPlayer(box, video, { reload, onBroken }) {
           return failures;
         } catch (error) {
           if (mine !== turn) return null;
-          failures.push(`${way.kind}: ${error?.code ? `Shaka ${error.code} ${[error.data?.[1]].filter((d) => typeof d === "number" || d instanceof Error).join("")}`.trim() : error?.message || error}`);
+          failures.push(`${way.kind}: ${error?.code ? `Shaka ${error.code} ${(error.data || []).filter((d) => typeof d === "number" || d instanceof Error).map((d) => (d.code ? `Shaka ${d.code} ${d.data?.find((x) => x instanceof Error || typeof x === "number" || / /.test(x)) ?? ""}` : d)).join(" ")}`.trim() : error?.message || error}`);
         }
       }
       drop();
