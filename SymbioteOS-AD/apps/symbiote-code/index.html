@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Symbiote Code</title>
-<meta name="claude:search" content="Symbiote Code is a desktop code editor for SymbioteOS in a dark orchid theme, similar to VS Code or VSCodium. Open a folder, browse files, edit in tabs, search, review git changes and run a terminal. GitHub Copilot gives inline suggestions and a Claude chat panel explains, fixes and rewrites code.">
+<meta name="claude:search" content="Symbiote Code is a desktop code editor for SymbioteOS in the dark SymbioteOS style, similar to VS Code or VSCodium. Open a folder, browse files, edit in tabs, search, review git changes and run a terminal. It connects to your linked notes and to GitHub. RHEL AI or Claude explains, fixes and rewrites code, and GitHub Copilot gives inline suggestions.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
 <link rel="stylesheet" href="monaco.css">
 <link rel="stylesheet" href="xterm.css">
@@ -21,7 +21,7 @@
     <div class="sp"></div>
     <button class="ib" id="tSide" title="Toggle sidebar (Ctrl+B)"><span class="cg">&#xebf3;</span></button>
     <button class="ib" id="tPanel" title="Toggle terminal (Ctrl+`)"><span class="cg">&#xebf2;</span></button>
-    <button class="ib" id="tAi" title="Toggle Claude (Ctrl+L)"><span class="cg">&#xebf4;</span></button>
+    <button class="ib" id="tAi" title="Toggle AI chat (Ctrl+L)"><span class="cg">&#xebf4;</span></button>
   </header>
   <div id="banner" hidden></div>
   <div id="main">
@@ -29,8 +29,9 @@
       <button data-v="explorer" title="Explorer (Ctrl+Shift+E)"><span class="cg">&#xeaf0;</span></button>
       <button data-v="search" title="Search (Ctrl+Shift+F)"><span class="cg">&#xea6d;</span></button>
       <button data-v="git" title="Source control (Ctrl+Shift+G)"><span class="cg">&#xea68;</span><i class="dot" id="gitDot" hidden></i></button>
+      <button data-v="notes" id="notesBtn" title="Notes (Ctrl+Shift+N)" hidden><span class="cg">&#xeaa4;</span></button>
       <button data-v="copilot" title="GitHub Copilot"><span class="cg">&#xec1e;</span><i class="dot" id="copDot"></i></button>
-      <button data-v="claude" title="Claude (Ctrl+L)"><span class="cg">&#xec10;</span></button>
+      <button data-v="claude" title="AI chat (Ctrl+L)"><span class="cg">&#xec10;</span></button>
       <div class="grow"></div>
       <button data-v="settings" title="Settings (Ctrl+,)"><span class="cg">&#xeb51;</span></button>
     </nav>
@@ -65,6 +66,7 @@
       </section>
     </aside>
     <div class="gut" id="g1" role="separator" aria-label="Resize sidebar"></div>
+    <section id="notes" aria-label="Notes" hidden></section>
     <section id="center">
       <div id="tabs" role="tablist"></div>
       <div id="stage">
@@ -75,7 +77,7 @@
           <div class="in">
             <canvas id="wlogo" width="176" height="176" aria-hidden="true"></canvas>
             <h1>Symbiote Code</h1>
-            <p class="mut">Code for SymbioteOS, with GitHub Copilot suggestions as you type and Claude beside you.</p>
+            <p class="mut">Code, linked notes, GitHub and AI in one place.</p>
             <div class="acts" id="wacts"></div>
             <div class="recent" id="wrecent"></div>
           </div>
@@ -86,9 +88,9 @@
         <div id="pbody"><div id="out" hidden></div></div>
       </div>
     </section>
-    <div class="gut" id="g2" role="separator" aria-label="Resize Claude panel"></div>
-    <aside id="ai" aria-label="Claude">
-      <div class="vh"><span class="cg" style="color:var(--accink)">&#xec10;</span><span class="t">&nbsp;Claude</span>
+    <div class="gut" id="g2" role="separator" aria-label="Resize AI panel"></div>
+    <aside id="ai" aria-label="AI chat">
+      <div class="vh"><span class="cg" style="color:var(--accink)">&#xec10;</span><select id="aiBy" aria-label="Which AI answers"></select>
         <button class="ib" id="aiNew" title="New chat"><span class="cg">&#xea7f;</span></button>
         <button class="ib" id="aiClose" title="Close"><span class="cg">&#xea76;</span></button></div>
       <div id="ctx"></div>
@@ -97,9 +99,9 @@
         <div id="quick"></div>
         <form id="ask">
           <div class="box">
-            <textarea id="aiIn" rows="3" placeholder="Ask Claude about your code. Enter sends, Shift+Enter for a new line."></textarea>
+            <textarea id="aiIn" rows="3" placeholder="Ask about your code. Enter sends, Shift+Enter for a new line."></textarea>
             <div class="row">
-              <select id="aiTier" aria-label="Claude speed"><option value="quick">Quick</option><option value="default">Balanced</option><option value="complex">Deep</option></select>
+              <select id="aiTier" aria-label="Speed"><option value="quick">Quick</option><option value="default">Balanced</option><option value="complex">Deep</option></select>
               <span class="sp"></span>
               <button type="button" class="ib" id="aiStop" title="Stop" hidden><span class="cg">&#xead7;</span></button>
               <button type="submit" class="btn pri" id="aiSend"><span class="cg">&#xec0f;</span>Send</button>
@@ -117,6 +119,7 @@
 <script src="icons.js"></script>
 <script src="monaco.js"></script>
 <script src="xterm.js"></script>
+<script src="rhel-ai.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

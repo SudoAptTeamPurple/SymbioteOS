@@ -1,0 +1,23 @@
+{
+  "name": "symbiote-apps",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Symbiote Code, Notes, Mail and Calendar as desktop apps",
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "src/main.js",
+  "scripts": {
+    "stage": "bash build/stage.sh",
+    "start": "npm run stage && electron . --app=notes",
+    "test": "node --test test/*.test.js",
+    "package": "npm run stage && electron-packager . symbiote-apps --platform=linux --arch=x64 --out=release --overwrite --asar.unpack='*.py' --icon=page/icons/symbiote-code.png --ignore='^/(?!(src|page|web|package\\.json)(/|$))'",
+    "rpm": "npm run package && bash build/rpm.sh"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource-variable/jetbrains-mono": "5.3.1",
+    "@fontsource-variable/syne": "5.3.1",
+    "electron": "45.8.1"
+  }
+}

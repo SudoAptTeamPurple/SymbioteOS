@@ -32,15 +32,17 @@ view.innerHTML=`
 const tabs=$('tabs');
 function show(v){
  document.body.classList.toggle('mail',v==='mail');
- $('calview').hidden=v==='mail';view.hidden=v!=='mail';
+ $('calview').hidden=v==='mail';view.hidden=v!=='mail';$('ctitle').textContent=v==='mail'?'Mail':'Calendar';
  for(const b of tabs.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.v===v);
- if(v!=='mail'&&window.calSwitch)window.calSwitch(v);
  if(v==='mail'&&!S.started)boot();
 }
-tabs.onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;history.replaceState(null,'',v==='sos'?location.pathname+location.search:'#'+v);show(v)};
-const hv=()=>location.hash==='#mail'?'mail':'sos';
+tabs.onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;history.replaceState(null,'',v==='mail'?'#mail':location.pathname+location.search);show(v)};
+const hv=()=>location.hash==='#mail'?'mail':'calendar';
 addEventListener('hashchange',()=>show(hv()));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('mdlg').querySelector('#cX2,#sX2'))$('sX2')?.click()});
 show(hv());
+// In the installed app, Mail and Calendar are two menu entries for this one window.
+claude.use('desktop').then(d=>d?.sos?.onEvent(m=>{if(m.kind==='open'&&(m.app==='mail'||m.app==='calendar'))show(m.app)})).catch(()=>{});
 
 function note(html,warn){$('mmsg').innerHTML=html?`<p class="notice${warn?' warn':''}">${html}</p>`:''}
 function busy(t){note(esc(t))}
@@ -48,6 +50,7 @@ function busy(t){note(esc(t))}
 /* ---------- helper process ---------- */
 async function helperPath(){return (await S.dk.os.homedir())+'/.local/share/symbiote-mail/bridge_helper.py'}
 async function installHelper(){
+ if(S.dk.sos)return(await S.dk.sos.info()).mailHelper; // comes with the installed app
  const src=await fetch('bridge_helper.py',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('helper file missing');return r.text()});
  const p=await helperPath();const dir=p.slice(0,p.lastIndexOf('/'));
  await S.dk.fs.mkdir(dir,{recursive:true});
@@ -190,7 +193,7 @@ async function open(uid){
 const size=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 
 function render(m){
- const host=$('mhost');const root=host.shadowRoot||host.attachShadow({mode:'open'});root.innerHTML='';
+ const host=$('mhost');const root=host.shadowRoot||host.attachShadow({mode:'open'});root.innerHTML='';host.classList.toggle('plain',!m.html);
  let blocked=0;
  if(m.html&&window.DOMPurify){
   let html=m.html.replace(/cid:([^"'\s)>]+)/gi,(x,id)=>m.cid[id]||m.cid[decodeURIComponent(id)]||'about:blank');
@@ -208,7 +211,7 @@ function render(m){
   P.removeAllHooks();
   root.appendChild(dom);
  }else{
-  const pre=document.createElement('pre');pre.className='mtext';
+  const pre=document.createElement('pre');pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font:inherit';
   pre.textContent=m.text??(m.html?new DOMParser().parseFromString(m.html,'text/html').body.textContent:'(This message has no text.)');
   root.appendChild(pre);
  }
@@ -244,7 +247,7 @@ const split=s=>s.split(/[,;\s]+/).map(x=>x.trim()).filter(Boolean);
 function compose(d){
  const D=$('mdlg');const off=!S.conf?.send_enabled;
  D.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-label="New email"><div><h3>${d.in_reply_to?'Reply':'New email'}</h3>
- ${off?'<p class="notice warn">Sending is off, so this can\'t be sent yet. Turn it on in Settings when you\'re ready. Copy keeps your text.</p>':''}
+ ${off?'<p class="notice">Sending is off, so this can\'t be sent yet. Turn it on in Settings when you\'re ready. Copy keeps your text.</p>':''}
  <form id="cf"><label>To<input id="cT" autocomplete="off" value="${esc(d.to)}"></label><label>Cc<input id="cC" autocomplete="off" value="${esc(d.cc)}"></label>
  <label>Subject<input id="cS" value="${esc(d.subject)}"></label><label>Message (plain text)<textarea id="cB">${esc(d.body)}</textarea></label>
  <div class="btns"><button class="act" type="submit" ${off?'disabled':''}>Review before sending</button><button class="ghost" type="button" id="cCopy">Copy text</button><button class="ghost" type="button" id="cX">Discard</button></div></form></div></div>`;
@@ -256,8 +259,8 @@ function compose(d){
 function review(d){
  const D=$('mdlg');
  const n=d.to.length+d.cc.length;
- D.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-label="Confirm send"><div class="review"><h3>Send this email?</h3>
- <p class="notice">It goes out through Bridge from <b>${esc(S.conf.user)}</b> to ${n} ${n===1?'person':'people'}. Sent mail can't be taken back.</p>
+ D.innerHTML=`<div class="dlg" role="dialog" aria-modal="true" aria-label="Confirm send"><div class="review gate"><b class="glabel">Membrane</b><h3>Send this email?</h3>
+ <p>It goes out through Bridge from <strong>${esc(S.conf.user)}</strong> to ${n} ${n===1?'person':'people'}. Sent mail can't be taken back.</p>
  <dl><dt>To</dt><dd>${esc(d.to.join(', ')||'(nobody)')}</dd>${d.cc.length?`<dt>Cc</dt><dd>${esc(d.cc.join(', '))}</dd>`:''}<dt>Subject</dt><dd>${esc(d.subject||'(no subject)')}</dd></dl>
  <pre>${esc(d.body)}</pre><p id="rErr"></p>
  <div class="btns" style="display:flex;gap:8px;flex-wrap:wrap"><button class="act" id="rGo" ${d.to.length?'':'disabled'}>Send now</button><button class="ghost" id="rBack">Back to editing</button></div></div></div>`;
@@ -269,18 +272,17 @@ function review(d){
 $('mnew').onclick=()=>compose({to:'',cc:'',subject:'',body:''});
 
 /* ---------- this week's plan ---------- */
-const CHN={build:'Build',ship:'Ship',deadline:'Deadline',review:'Review'};
 function plan(){
- const all=(window.calItems?window.calItems():[]);
+ const all=window.CAL?window.CAL.items():[];
  const k=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
  const s=new Date();s.setHours(0,0,0,0);const e=new Date(s);e.setDate(e.getDate()+6);
- const t12=tm=>{let[h,m]=tm.split(':').map(Number);const ap=h<12?'AM':'PM';h=h%12||12;return h+(m?':'+String(m).padStart(2,'0'):'')+' '+ap};
+ const t12=window.CAL?.when||(x=>x);
  const f=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
  let body=`SymbioteOS plan, ${f(s)} to ${f(e)}\n`;
  for(let d=new Date(s);d<=e;d.setDate(d.getDate()+1)){
   const its=all.filter(i=>i.d===k(d)).sort((a,b)=>a.tm<b.tm?-1:1);if(!its.length)continue;
   body+=`\n${d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}\n`;
-  for(const i of its)body+=`  ${i.done?'[done] ':''}${t12(i.tm)}  ${CHN[i.ch]||i.ch}: ${i.title}\n${i.notes?'      '+i.notes+'\n':''}`;
+  for(const i of its)body+=`  ${i.done?'[done] ':''}${t12(i.tm)}  ${window.CAL.CH[i.ch]?.[0]||'Event'}: ${i.title}\n${i.notes?'      '+i.notes+'\n':''}`;
  }
  if(!/\n\n/.test(body))body+='\nNothing scheduled this week.\n';
  return {to:S.conf?.user||'',cc:'',subject:`SymbioteOS plan: ${f(s)} to ${f(e)}`,body};
@@ -321,7 +323,7 @@ function settings(msg){
 }
 function keyring(user,pw){
  return new Promise((res,rej)=>{
-  const p=S.dk.childProcess.spawn('secret-tool',['store','--label=Proton Mail Bridge (Content Calendar & Mail)','service','symbiote-mail','account',user]);
+  const p=S.dk.childProcess.spawn('secret-tool',['store','--label=Proton Mail Bridge (Symbiote Mail)','service','symbiote-mail','account',user]);
   let err='';p.stderr.on('data',d=>err+=d);
   p.on('error',e=>rej(new Error(/ENOENT/.test(e.message)?'secret-tool isn\'t installed. Run: sudo dnf install libsecret (Debian, Ubuntu: sudo apt install libsecret-tools)':e.message)));
   p.on('exit',code=>code===0?res():rej(new Error('The keyring didn\'t save the password'+(err?': '+err.trim():'.'))));

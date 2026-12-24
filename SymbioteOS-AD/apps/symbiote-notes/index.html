@@ -4,22 +4,21 @@
 <meta name="claude:search" content="A private notes app for a folder of Markdown files on your own computer. Write notes, join them with [[wiki links]], see backlinks, tags, full-text search, daily notes and a graph of how notes connect. Opens the SymbioteOS vault folder. A dark sidebar with a vault switcher and file tree beside a clean writing and reading pane. Like a personal wiki, second brain or Markdown vault editor. An Apps panel adds a code editor with GitHub Copilot and Claude, a daily check-in journal, a checklist runner, a network phase board, a clipper and inbox, a mail routing helper and a project tracker.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fcf8fc,#150c1d);--ink:light-dark(#22122a,#f3e6f3);--mut:light-dark(#6b5570,#b9a2bd);--line:light-dark(#ead9e8,#372442);--soft:light-dark(#f6ecf5,#21132b);
---side:#1f1330;--sideink:#f5e4f5;--sidemut:#b79bbd;--sidehi:#2e1a3d;--acc:#c41f80;--accink:light-dark(#85004f,#ff7ab8);--moss:light-dark(#6a2fb0,#b98af0);--mosssoft:light-dark(#efe4fb,#2c1a45);--miss:light-dark(#a08aa4,#8a7590)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#070709;--ink:#F3EFF8;--mut:#A9A3B5;--line:#2A2A33;--soft:#1A1A21;--side:#101014;--sideink:#F3EFF8;--sidemut:#A9A3B5;--sidehi:#1A1A21;--acc:#9D5CFF;--onacc:#070709;--accink:#CDAEFF;--moss:#CDAEFF;--mosssoft:#130A22;--miss:#A9A3B5;--gold:#F2C230;--goldink:#FFE08A;--ok:#B4F5B8;--bad:#F2A6A6;
+--display:Syne,var(--body);--body:Inter,system-ui,-apple-system,"Segoe UI",Cantarell,sans-serif;--mono:"JetBrains Mono",ui-monospace,"DejaVu Sans Mono",Menlo,monospace}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Ubuntu,sans-serif;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--body);overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 body{display:flex;flex-direction:column;height:100vh;height:100dvh}#app{flex:1;min-height:0;display:grid;grid-template-columns:280px minmax(0,1fr) 260px}
 #app.noright{grid-template-columns:280px minmax(0,1fr)}
 /* sidebar */
-#side{background:linear-gradient(170deg,#3a0033 0%,#1f1330 55%);color:var(--sideink);display:flex;flex-direction:column;overflow:hidden}
+#side{background:var(--side);color:var(--sideink);display:flex;flex-direction:column;overflow:hidden}
 .brand{display:flex;align-items:center;gap:10px;padding:14px 14px 8px}
 .brand canvas{width:28px;height:28px;border-radius:7px}
-.brand b{font-size:17px;letter-spacing:.2px}
+.brand b{font:800 16px/1.2 var(--display)}
 .brand small{display:block;color:var(--sidemut);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vaults{display:flex;flex-direction:column;gap:2px;padding:2px 10px 6px}
 .vaults button{display:flex;align-items:center;gap:10px;min-height:34px;border:0;border-radius:8px;background:transparent;color:var(--sidemut);font-size:14px;padding:0 10px;text-align:start}
@@ -31,14 +30,14 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh}#app{flex:1;m
 .tabs button{flex:1;min-height:36px;border:0;border-radius:8px;background:transparent;color:var(--sidemut);font-size:13px;font-weight:600}
 .tabs button[aria-pressed=true]{background:var(--sidehi);color:var(--sideink)}
 .sact{display:flex;gap:6px;padding:4px 10px 8px}
-.sact button{flex:1;min-height:36px;border:1px solid #4a2d58;border-radius:8px;background:transparent;color:var(--sideink);font-size:13px}
-.sact button.p{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.sact button{flex:1;min-height:36px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--sideink);font-size:13px}
+.sact button.p{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:600}
 .pane{flex:1;overflow:auto;padding:4px 6px 16px}
-.pane input[type=search]{width:100%;min-height:38px;border-radius:8px;border:1px solid #4a2d58;background:#170d20;color:var(--sideink);padding:0 10px;font-size:16px;margin:4px 0 8px}
+.pane input[type=search]{width:100%;min-height:38px;border-radius:8px;border:1px solid var(--line);background:#070709;color:var(--sideink);padding:0 10px;font-size:16px;margin:4px 0 8px}
 .tree ul{list-style:none;margin:0;padding:0 0 0 12px}
 .tree>ul{padding:0}
 .tree .row{display:flex;align-items:center;gap:6px;width:100%;min-height:32px;padding:3px 8px;border:0;border-radius:6px;background:transparent;color:var(--sideink);text-align:start;font-size:14px}
-.tree .row:hover{background:#2a1838}
+.tree .row:hover{background:var(--sidehi)}
 .tree .row.on{background:var(--sidehi);box-shadow:inset 3px 0 0 var(--acc)}
 .tree .row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tree .dir{color:var(--sidemut);font-weight:600}
@@ -47,16 +46,16 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh}#app{flex:1;m
 .tree .shut>ul{display:none}
 .tree .row.drop{outline:2px dashed var(--acc)}
 .hit{display:block;width:100%;text-align:start;border:0;background:transparent;color:var(--sideink);padding:8px;border-radius:6px}
-.hit:hover{background:#2a1838}
+.hit:hover{background:var(--sidehi)}
 .hit b{display:block;font-size:14px}
 .hit small{display:block;color:var(--sidemut);font-size:13px;line-height:1.4}
-.hit mark{background:#c41f8055;color:inherit;border-radius:2px}
+.hit mark{background:#9D5CFF55;color:inherit;border-radius:2px}
 .taglist{display:flex;flex-wrap:wrap;gap:6px;padding:4px}
-.taglist button{border:1px solid #4a2d58;background:transparent;color:var(--sideink);border-radius:14px;min-height:32px;padding:0 10px;font-size:13px}
+.taglist button{border:1px solid var(--line);background:transparent;color:var(--sideink);border-radius:14px;min-height:32px;padding:0 10px;font-size:13px}
 .taglist button i{font-style:normal;color:var(--sidemut);margin-left:4px}
-.sfoot{padding:8px 10px;border-top:1px solid #33203f;display:flex;gap:6px}
+.sfoot{padding:8px 10px;border-top:1px solid var(--line);display:flex;gap:6px}
 .sfoot button{flex:1;min-height:34px;border:0;border-radius:8px;background:transparent;color:var(--sidemut);font-size:13px}
-.sfoot button:hover{color:var(--sideink);background:#2a1838}
+.sfoot button:hover{color:var(--sideink);background:var(--sidehi)}
 .empty{color:var(--sidemut);font-size:13px;padding:8px}
 /* main */
 #main{display:flex;flex-direction:column;overflow:hidden}
@@ -74,24 +73,24 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh}#app{flex:1;m
 #doc.split #edwrap{border-right:1px solid var(--line)}
 #edwrap,#readwrap{overflow:auto;position:relative}
 .inner{max-width:760px;margin:0 auto;padding:28px 28px 120px}
-#title{width:100%;border:0;background:transparent;font:700 clamp(28px,4vw,38px)/1.1 Charter,"Bitstream Charter","Iowan Old Style",Georgia,serif;padding:0;margin:0 0 14px;color:var(--ink)}
+#title{width:100%;border:0;background:transparent;font:800 clamp(26px,3.6vw,34px)/1.15 var(--display);padding:0;margin:0 0 14px;color:var(--ink)}
 #title:focus{outline:none}
-#ed{width:100%;min-height:60vh;border:0;background:transparent;resize:none;font:15.5px/1.7 ui-monospace,"JetBrains Mono","DejaVu Sans Mono",Menlo,monospace;padding:0;tab-size:2;color:var(--ink)}
+#ed{width:100%;min-height:60vh;border:0;background:transparent;resize:none;font:15.5px/1.7 var(--mono);padding:0;tab-size:2;color:var(--ink)}
 #ed:focus{outline:none}
 #ac{position:sticky;top:8px;z-index:5;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px #0003;max-height:260px;overflow:auto;margin-bottom:8px}
 #ac button{display:block;width:100%;text-align:start;border:0;background:transparent;padding:8px 12px;min-height:36px}
 #ac button[aria-selected=true]{background:var(--soft);box-shadow:inset 3px 0 0 var(--acc)}
 #ac small{color:var(--mut);margin-left:8px}
 /* reading */
-.md{font:17px/1.7 Charter,"Bitstream Charter","Iowan Old Style",Georgia,serif;overflow-wrap:break-word}
-.md h1,.md h2,.md h3,.md h4{line-height:1.2;margin:1.4em 0 .5em}
+.md{font:16px/1.7 var(--body);overflow-wrap:break-word}
+.md h1,.md h2,.md h3,.md h4{font-family:var(--display);font-weight:800;letter-spacing:-.02em;line-height:1.2;margin:1.4em 0 .5em}
 .md h1{font-size:30px}.md h2{font-size:24px}.md h3{font-size:20px}
 .md>:first-child{margin-top:0}
 .md a{color:var(--accink)}
 .md a.wl{text-decoration:none;border-bottom:1px solid currentColor}
 .md a.wl.miss{color:var(--miss);border-bottom-style:dashed}
-.md .tag{display:inline-block;background:var(--mosssoft);color:var(--moss);border-radius:12px;padding:0 8px;font:600 13px/1.8 Inter,system-ui,sans-serif;text-decoration:none;border:0;cursor:pointer}
-.md code{font:14px ui-monospace,Menlo,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+.md .tag{display:inline-block;background:var(--mosssoft);color:var(--moss);border-radius:12px;padding:0 8px;font:600 13px/1.8 var(--body);text-decoration:none;border:0;cursor:pointer}
+.md code{font:14px var(--mono);background:var(--soft);padding:1px 5px;border-radius:4px}
 .md pre{background:var(--soft);padding:14px;border-radius:8px;overflow-x:auto}
 .md pre code{background:none;padding:0}
 .md blockquote{margin:1em 0;padding:2px 16px;border-left:3px solid var(--acc);color:var(--mut)}
@@ -101,21 +100,21 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh}#app{flex:1;m
 .md li.task{list-style:none;margin-left:-1.3em}
 .md input[type=checkbox]{width:17px;height:17px;accent-color:var(--acc);vertical-align:-2px;margin-right:6px}
 .md hr{border:0;border-top:1px solid var(--line);margin:2em 0}
-.props{font:13px/1.6 ui-monospace,Menlo,monospace;color:var(--mut);background:var(--soft);border-radius:8px;padding:8px 12px;margin-bottom:18px;white-space:pre-wrap}
-.rtitle{font:700 clamp(28px,4vw,38px)/1.1 Charter,"Bitstream Charter","Iowan Old Style",Georgia,serif;margin:0 0 14px}
+.props{font:13px/1.6 var(--mono);color:var(--mut);background:var(--soft);border-radius:8px;padding:8px 12px;margin-bottom:18px;white-space:pre-wrap}
+.rtitle{font:800 clamp(26px,3.6vw,34px)/1.15 var(--display);margin:0 0 14px}
 .callout{border:1px solid var(--line);border-left:4px solid var(--cc,var(--acc));background:color-mix(in srgb,var(--cc,var(--acc)) 8%,transparent);border-radius:8px;padding:10px 14px;margin:1em 0;font-size:16px}
-.callout .ct{display:flex;gap:8px;align-items:center;font:600 15px/1.4 Inter,system-ui,sans-serif;color:var(--cc,var(--acc));cursor:default}
+.callout .ct{display:flex;gap:8px;align-items:center;font:600 15px/1.4 var(--body);color:var(--cc,var(--acc));cursor:default}
 .callout summary.ct{cursor:pointer}
-.callout .ct i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--cc,var(--acc));color:#fff;font-size:12px;flex:none}
+.callout .ct i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--cc,var(--acc));color:#070709;font-size:12px;flex:none}
 .callout .cb>:first-child{margin-top:6px}.callout .cb>:last-child{margin-bottom:0}
-.c-tip,.c-success,.c-check,.c-done{--cc:var(--moss)}.c-info,.c-note,.c-todo,.c-abstract,.c-summary,.c-tldr{--cc:light-dark(#2f5d8a,#7fb0e0)}.c-warning,.c-caution,.c-attention,.c-important,.c-question,.c-help,.c-faq{--cc:light-dark(#a8741a,#e2b04f)}.c-danger,.c-error,.c-bug,.c-failure,.c-fail,.c-missing{--cc:var(--accink)}.c-example{--cc:light-dark(#6a4f9a,#b8a1e6)}.c-quote,.c-cite{--cc:var(--mut)}
-.props dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 16px;margin:0;font:14px/1.6 Inter,system-ui,sans-serif;white-space:normal}
+.c-tip,.c-success,.c-check,.c-done{--cc:var(--ok)}.c-info,.c-note,.c-todo,.c-abstract,.c-summary,.c-tldr{--cc:#CDAEFF}.c-warning,.c-caution,.c-attention,.c-important,.c-question,.c-help,.c-faq{--cc:#A9A3B5}.c-danger,.c-error,.c-bug,.c-failure,.c-fail,.c-missing{--cc:var(--bad)}.c-example{--cc:#9D5CFF}.c-quote,.c-cite{--cc:var(--mut)}
+.props dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 16px;margin:0;font:14px/1.6 var(--body);white-space:normal}
 .props dt{color:var(--mut)}.props dd{margin:0;color:var(--ink);overflow-wrap:anywhere}
 .props a{color:var(--accink)}
 .embed{display:block;border-left:3px solid var(--line);padding:4px 0 4px 16px;margin:1em 0}
-.embed .et{font:600 13px Inter,system-ui,sans-serif;border:0!important}
+.embed .et{font:600 13px var(--body);border:0!important}
 .embed .eb{display:block}
-.basev{display:block;margin:1em 0 1.6em;font:14.5px/1.5 Inter,system-ui,sans-serif}
+.basev{display:block;margin:1em 0 1.6em;font:14.5px/1.5 var(--body)}
 .basev .bh{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;margin-bottom:6px}
 .basev .bh a{font-size:12px;color:var(--mut);border:0!important}.basev .bh i{font-style:normal;color:var(--mut);font-size:12px}
 .basev .bg{display:block;font-weight:600;margin:12px 0 4px;color:var(--mut)}
@@ -144,18 +143,18 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh}#app{flex:1;m
 /* welcome */
 #welcome{flex:1;overflow:auto}
 #welcome .inner{padding-top:8vh}
-#welcome h1{font:700 clamp(32px,5vw,48px)/1.05 Charter,"Bitstream Charter",Georgia,serif;margin:0 0 12px}
+#welcome h1{font:800 clamp(30px,4.6vw,44px)/1.08 var(--display);margin:0 0 12px}
 #welcome p{color:var(--mut);max-width:60ch}
 .vrow{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
 .vrow input{flex:1 1 260px;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--bg);font-size:16px}
-.btn{min-height:44px;padding:0 18px;border-radius:8px;border:0;background:var(--acc);color:#fff;font-weight:600}
+.btn{min-height:44px;padding:0 18px;border-radius:8px;border:0;background:var(--acc);color:var(--onacc);font-weight:600}
 .btn2{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:transparent}
 .err{color:var(--accink);font-size:14px}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:14px;color:var(--mut);margin-top:24px}
-.keys kbd{justify-self:start;font:12px ui-monospace,monospace;background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:1px 6px;color:var(--ink)}
+.keys kbd{justify-self:start;font:12px var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:1px 6px;color:var(--ink)}
 /* banner, modal, toast */
-#banner{background:var(--acc);color:#fff;font-size:14px;padding:8px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-#banner button{border:1px solid #fff9;background:transparent;color:#fff;border-radius:6px;min-height:32px;padding:0 10px;font-weight:600}
+#banner{background:#130A22;color:var(--ink);border-bottom:1px solid var(--acc);font-size:14px;padding:8px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#banner button{border:1px solid var(--line);background:var(--sidehi);color:var(--ink);border-radius:6px;min-height:32px;padding:0 10px;font-weight:600}
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:0;width:min(560px,92vw);box-shadow:0 20px 60px #0005}
 dialog::backdrop{background:#0006}
 #qs input{width:100%;border:0;border-bottom:1px solid var(--line);padding:16px;font-size:17px;background:transparent}
@@ -173,14 +172,29 @@ dialog::backdrop{background:#0006}
 @media(max-width:1100px){#app,#app.noright{grid-template-columns:260px minmax(0,1fr)}#right{display:none}#doc.split{grid-template-columns:minmax(0,1fr)}#doc.split #readwrap{display:none}}
 @media(max-width:760px){#app,#app.noright{grid-template-columns:minmax(0,1fr)}#side{position:fixed;inset:0 20% 0 0;z-index:40;transform:translateX(-102%);transition:transform .2s;visibility:hidden}#side.open{transform:none;visibility:visible;box-shadow:0 0 40px #0006}.bar .menu{display:inline-block}.inner{padding:20px 16px 100px}.seg button{padding:0 9px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-.sapps{padding:0 10px 8px}.sapps button{width:100%;min-height:36px;border:1px solid #4a2d58;border-radius:8px;background:#2e1a3d;color:var(--sideink);font-size:13px;font-weight:600}
-#appsov{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:var(--bg,#fcf8fc)}
+.sapps{padding:0 10px 8px}.sapps button{width:100%;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--sidehi);color:var(--sideink);font-size:13px;font-weight:600}
+#appsov{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:var(--bg)}
 #appsov[hidden]{display:none}
-.aobar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 10px;background:#1f1330}
-.aobar button{min-height:36px;border:0;border-radius:8px;background:transparent;color:#b79bbd;font-size:14px;font-weight:600;padding:0 12px}
-.aobar button[aria-pressed=true]{background:#2e1a3d;color:#f5e4f5}
-.aobar #aoclose{margin-left:auto;border:1px solid #4a2d58;color:#f5e4f5}
+.aobar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 10px;background:var(--side)}
+.aobar button{min-height:36px;border:0;border-radius:8px;background:transparent;color:var(--sidemut);font-size:14px;font-weight:600;padding:0 12px}
+.aobar button[aria-pressed=true]{background:var(--sidehi);color:var(--sideink)}
+.aobar #aoclose{margin-left:auto;border:1px solid var(--line);color:var(--sideink)}
 #aoframe{flex:1;border:0;width:100%;background:transparent}
+/* vault tools: sync and RHEL AI */
+.sy{padding:4px 6px;font-size:13px;color:var(--sideink)}.sy p{margin:6px 0 10px;color:var(--sidemut)}
+.sy .st{display:flex;align-items:center;gap:8px;font:600 12px var(--mono);color:var(--sidemut);margin:4px 0 8px}
+.sy .st::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}.sy .st.ok{color:var(--ok)}
+.sy label{display:flex;gap:8px;align-items:center;min-height:32px;cursor:pointer}.sy label span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sy label i{font:normal 12px var(--mono);color:var(--sidemut)}
+.sy input[type=checkbox]{width:17px;height:17px;accent-color:var(--acc);flex:none}
+.sy textarea{width:100%;min-height:64px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 10px;resize:vertical;margin:8px 0}
+.sy .row2{display:flex;flex-wrap:wrap;gap:8px}.sb{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);font-weight:600;font-size:13px}
+.sb:hover:not(:disabled){border-color:var(--acc)}.sb.p{background:var(--acc);border-color:var(--acc);color:var(--onacc)}.sb:disabled{opacity:.5;cursor:default}
+.gate{border:1px dashed var(--gold);border-radius:14px;padding:12px 14px;margin:10px 0}.gate b{display:block;font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--goldink);margin-bottom:4px}.gate p{margin:0 0 8px;color:var(--ink)}
+#aibox{width:min(680px,94vw)}#aibox .b{padding:20px}#aibox h2{font:800 20px var(--display);margin:0 0 6px}#aibox p{color:var(--mut);margin:0 0 10px}
+#aiq{width:100%;min-height:72px;border:1px solid var(--line);border-radius:8px;background:var(--side);padding:10px 12px;resize:vertical}
+#aia{white-space:pre-wrap;overflow-wrap:anywhere;max-height:42vh;overflow:auto;background:var(--side);border:1px solid var(--line);border-radius:8px;padding:12px;margin:10px 0;font-size:14px;line-height:1.6}
+#aibox .r{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#ask h2{font-family:var(--display);font-weight:800}
+.emb .brand canvas,.emb .sapps{display:none!important}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 </style></head><body>
 <div id="banner" hidden><span id="bannertxt"></span><button id="bannerbtn" hidden></button></div>
 <div id="app" class="noright">
@@ -188,12 +202,13 @@ dialog::backdrop{background:#0006}
   <div class="brand"><canvas id="logo" width="56" height="56"></canvas><div><b>Symbiote Notes</b><small id="vaultname">Starting…</small></div></div>
   <div class="vaults" id="vaults" role="group" aria-label="Vaults"></div>
   <div class="tabs" role="group" aria-label="Sidebar view">
-   <button data-p="files" aria-pressed="true">Files</button><button data-p="search" aria-pressed="false">Search</button><button data-p="tags" aria-pressed="false">Tags</button>
+   <button data-p="files" aria-pressed="true">Files</button><button data-p="search" aria-pressed="false">Search</button><button data-p="tags" aria-pressed="false">Tags</button><button data-p="sync" aria-pressed="false">GitHub</button>
   </div>
   <div class="sact"><button class="p" id="newnote" title="New note (Ctrl+N)">New note</button><button id="newdir" title="New folder">New folder</button><button id="daily" title="Today's note (Ctrl+D)">Today</button></div>
   <div class="pane" id="p-files"><div class="tree" id="tree"></div></div>
   <div class="pane" id="p-search" hidden><input type="search" id="q" placeholder="Search all notes" aria-label="Search all notes"><div id="hits"></div></div>
   <div class="pane" id="p-tags" hidden><div class="taglist" id="tags"></div></div>
+  <div class="pane" id="p-sync" hidden><div class="sy" id="sync"></div></div>
   <div class="sapps" style="display:flex;gap:6px"><button id="codebtn" title="Symbiote Code: code editor with GitHub Copilot and Claude">Code</button><button id="appsbtn" title="Code, journal, protocols, network, clipper, mail routing, projects">Apps</button></div>
   <div class="sfoot"><button id="gbtn" title="Graph (Ctrl+G)">Graph</button><button id="qsbtn" title="Quick open (Ctrl+O)">Quick open</button><button id="vbtn">Folders</button></div>
  </aside>
@@ -203,16 +218,19 @@ dialog::backdrop{background:#0006}
    <div class="crumb" id="crumb"></div>
    <span class="state" id="state"></span>
    <div class="seg" role="group" aria-label="View mode" id="modes"><button data-m="edit" aria-pressed="false">Edit</button><button data-m="split" aria-pressed="false">Split</button><button data-m="read" aria-pressed="true">Read</button></div>
+   <button class="ib" id="aibtn" title="Ask RHEL AI about this note" hidden>Ask RHEL AI</button>
+   <button class="ib" id="tocode" title="Open this note in Symbiote Code" hidden>Open in Code</button>
    <button class="ib" id="tplbtn" title="Insert template (Ctrl+T)" hidden>Template</button>
    <button class="ib" id="more" aria-label="Note actions" title="Note actions">⋯</button>
   </div>
   <div id="welcome" hidden><div class="inner">
-   <h1>Your SymbioteOS vault, as plain files</h1>
-   <p>The vault is your SymioteOSSystem folder of Markdown notes on this computer, so it stays yours: back it up, sync it with git or open it with Obsidian. Press Open and allow file access. If you move the folder, change the path here.</p>
-   <div id="vlist"></div>
-   <p class="err" id="verr" hidden></p>
+   <h1>Your notes, as plain files</h1>
+   <p>Your vault is a folder of Markdown notes on this computer, so it stays yours. You can back it up, sync it with GitHub, or open it with Obsidian.</p>
+   <p id="pickrow" hidden><button class="btn" id="vpick">Choose folder</button></p>
+   <div id="typed"><div id="vlist"></div>
    <p>Or open any other folder of notes:</p>
-   <div class="vrow"><input id="vpath" placeholder="~/Documents/Notes" aria-label="Other notes folder" spellcheck="false"><button class="btn2" id="vopen">Open folder</button></div>
+   <div class="vrow"><input id="vpath" placeholder="~/Documents/Notes" aria-label="Other notes folder" spellcheck="false"><button class="btn2" id="vopen">Open folder</button></div></div>
+   <p class="err" id="verr" hidden></p>
    <div class="keys"><kbd>Ctrl O</kbd><span>Quick open or create a note</span><kbd>Ctrl N</kbd><span>New note</span><kbd>Ctrl D</kbd><span>Today's daily note</span><kbd>Ctrl E</kbd><span>Switch between edit and read</span><kbd>Ctrl Shift F</kbd><span>Search all notes</span><kbd>Ctrl G</kbd><span>Graph of linked notes</span><kbd>Ctrl T</kbd><span>Insert a note from your Templates folder</span><kbd>[[</kbd><span>Link to another note while typing</span></div>
   </div></div>
   <div id="doc" hidden>
@@ -229,7 +247,13 @@ dialog::backdrop{background:#0006}
 </div>
 <dialog id="qs"><input id="qsi" placeholder="Open a note, or type a new name and press Enter" aria-label="Quick open"><div id="qsl" role="listbox"></div></dialog>
 <dialog id="ask"><form class="b" method="dialog"><h2 id="askh"></h2><p id="askp"></p><input id="aski"><div class="r"><button class="btn2" value="no" type="submit" id="askno">Cancel</button><button class="btn" value="yes" type="submit" id="askyes">OK</button></div></form></dialog>
-<div id="toast" hidden></div>
+<dialog id="aibox" aria-labelledby="aih"><div class="b"><h2 id="aih">Ask RHEL AI</h2><p id="aip"></p>
+ <label class="sr" for="aiq">Your question</label><textarea id="aiq" placeholder="What do you want to know or change?"></textarea>
+ <div class="r" id="aiqk"></div>
+ <div class="gate" id="aigate"><b>Membrane</b><p id="aigt"></p><div class="r"><button class="sb p" id="aigo">Send to RHEL AI</button><button class="sb" id="aistop" hidden>Stop</button></div></div>
+ <div id="aia" hidden aria-live="polite"></div>
+ <div class="r"><button class="sb" id="aiins" hidden>Add to this note</button><button class="sb" id="ainew" hidden>Save as a new note</button><button class="sb" id="aicopy" hidden>Copy</button><button class="sb" id="aix">Close</button></div></div></dialog>
+<div id="toast" hidden role="status"></div>
 <div id="appsov" hidden><div class="aobar" role="tablist" id="aotabs"></div><iframe id="aoframe" title="Vault app"></iframe></div>
 <script>{
 const APPS=[['code','Code'],['docs','Docs & Sheets'],['drive','Drive'],['journal','Journal'],['protocols','Protocols'],['network','Network'],['clipper','Clipper'],['mail-routing','Mail routing'],['projects','Projects']];
@@ -246,5 +270,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden&&!docume
 <script src="purify.min.js"></script>
 <script src="bases.js"></script>
 <script src="icons.js"></script>
+<script src="rhel-ai.js"></script>
+<script src="sync.js"></script>
 <script src="app.js"></script>
 </body></html>
