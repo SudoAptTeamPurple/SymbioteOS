@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<style-scheme id="symbiote" name="SymbioteOS" parent-scheme="Adwaita-dark" version="1.0">
+  <author>SymbioteOS</author>
+  <description>The SymbioteOS colors for text and code</description>
+  <metadata><property name="variant">dark</property></metadata>
+  <color name="ink" value="#F3EFF8"/><color name="muted" value="#A9A3B5"/><color name="base" value="#0D0915"/><color name="line" value="#171026"/>
+  <color name="bright" value="#B78AFF"/><color name="soft" value="#CDAEFF"/><color name="green" value="#A5E3B0"/><color name="cyan" value="#8FD6E6"/><color name="red" value="#F2A6A6"/>
+  <style name="text" foreground="ink" background="base"/>
+  <style name="selection" foreground="#FFFFFF" background="#5A2FA6"/>
+  <style name="cursor" foreground="soft"/>
+  <style name="current-line" background="line"/>
+  <style name="line-numbers" foreground="#8A8399" background="base"/>
+  <style name="current-line-number" foreground="soft" background="line" bold="true"/>
+  <style name="bracket-match" foreground="#FFFFFF" background="#3F1E73" bold="true"/>
+  <style name="def:comment" foreground="muted" italic="true"/>
+  <style name="def:string" foreground="green"/>
+  <style name="def:constant" foreground="cyan"/>
+  <style name="def:keyword" foreground="bright" bold="true"/>
+  <style name="def:type" foreground="soft"/>
+  <style name="def:identifier" foreground="soft"/>
+  <style name="def:preprocessor" foreground="red"/>
+  <style name="def:heading" foreground="soft" bold="true"/>
+</style-scheme>
