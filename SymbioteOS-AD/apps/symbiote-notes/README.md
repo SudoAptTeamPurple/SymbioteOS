@@ -16,7 +16,9 @@ An original, Obsidian-style notes app for the desktop: a folder of plain Markdow
 - Edit, Split and Read modes; tick task boxes in Read mode. Autosaves as you type.
 - Picks up changes made outside the app (another editor, sync) when the window gets focus and every 8 seconds.
 - Ignores dot-folders (`.git`, `.obsidian`, `.trash`), so an existing Obsidian vault folder opens as is.
-- No network calls: Markdown (marked 15.0.12) and HTML cleaning (DOMPurify 3.5.0) are bundled, fonts are system fonts. Deleting moves to the system Trash.
+- **Ask RHEL AI** (desktop package): asks Red Hat's `goose` about the open note, after a confirm step. Answers can be added to the note or kept as a new one.
+- **GitHub tab** (desktop package): commit chosen notes, get changes, send. Hidden files are left out.
+- No network calls by the app itself: Markdown (marked 15.0.12) and HTML cleaning (DOMPurify 3.5.0) are bundled, fonts are system fonts, or the brand fonts in the desktop package. Deleting moves to the system Trash.
 
 ## Obsidian compatibility
 - Callouts (`> [!tip] Title`, foldable `[!tip]-`), escaped `\|` links in tables, front matter shown as properties.
@@ -24,6 +26,9 @@ An original, Obsidian-style notes app for the desktop: a folder of plain Markdow
 - Templates: notes in a `Templates` folder, inserted with the Template button or Ctrl+T; `{{title}}`, `{{date}}`, `{{time}}`, `{{date:FORMAT}}`.
 
 ## Install on the desktop
+
+On RHEL, use the package in `../desktop`. As a Claude app instead:
+
 1. In the Claude desktop app, open the artifact link, then Install as app.
 2. Open Symbiote Notes from your apps, press Open next to a vault (change its path first if you like) and allow file access when asked. After that it reopens the last vault you used.
 

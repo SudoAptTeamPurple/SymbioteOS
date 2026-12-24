@@ -1,187 +1,26 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Content Calendar &amp; Mail</title>
-<meta name="claude:search" content="A project calendar plus a private mail client in one desktop app. The calendar lays out build sessions, ship dates, deadlines and reviews week by week, colour-coded, with ticking, editing and an .ics export. The Mail tab reads and sends through a local mail bridge, blocks trackers and remote images, and can email the week's plan. Like a planner plus a simple mail client.">
+<title>Symbiote Mail &amp; Calendar</title>
+<meta name="claude:search" content="A project calendar plus a private mail client in one desktop app, in the dark SymbioteOS style. The calendar shows a month of build sessions, ship dates, deadlines, reviews and events, with ticking, editing, and .ics import and export. The Mail tab reads and sends through a local mail bridge, blocks trackers and remote images, and can email the week's plan. Like a planner plus a simple mail client.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
-
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fcf8fc,#150c1d);--ink:light-dark(#22122a,#f3e6f3);--band:#1f1330;--bandink:#f5e4f5;--gold:#c41f80;--line:light-dark(#ead9e8,#372442);--soft:light-dark(#f6ecf5,#21132b);--sun:light-dark(#f1e2f4,#2a1838);--mut:light-dark(#6b5570,#b9a2bd);
---letter:#7a2333;--threads:light-dark(#1b1916,#ece7de);--pin:#d0243a;--metrics:#5b6f68;--build:#6a2fb0;--ship:#85004f;--deadline:#d0243a;--review:#5e3a8a;--health:#2e7d5b;--appt:#3d5a99;--home:#8a5a2b;--money:#6b6b1f;--self:#9a3f73}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Ubuntu,sans-serif;overflow-x:clip}
-header{background:linear-gradient(120deg,#5e0035 0%,#3a0033 35%,#1f1330 80%);color:var(--bandink);padding:24px 0 20px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
-h1{font:600 clamp(32px,5vw,46px)/1.05 system-ui,sans-serif;margin:0 0 6px}
-header p{margin:0;max-width:62ch;opacity:.9}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
-button,select,input,textarea{font:inherit;font-size:16px}
-.chip{font-weight:600;font-size:14px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid rgba(255,255,255,.35);background:transparent;color:var(--bandink);cursor:pointer;display:flex;align-items:center;gap:8px}
-.chip[aria-pressed=true]{background:var(--bandink);color:#3a0033}
-.chip i{width:10px;height:10px;border-radius:50%;display:inline-block;border:1px solid #fff}
-.act{min-height:44px;padding:0 16px;border-radius:8px;border:0;background:var(--gold);color:#fff;font-weight:600;cursor:pointer}
-.ghost{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
-header .ghost{border-color:rgba(255,255,255,.35);color:var(--bandink)}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.status{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;margin:18px 0 4px;font-size:15px;color:var(--mut)}.status b{color:var(--ink)}
-.bar{flex:1 1 200px;height:8px;background:var(--line);border-radius:4px;overflow:hidden;align-self:center}.bar i{display:block;height:100%;background:var(--gold)}
-.dow,.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.dow{font-size:13px;color:var(--mut);margin:14px 0 6px}
-.wk{font:600 13px system-ui,sans-serif;color:var(--mut);margin:14px 0 4px}
-.day{display:flex;flex-direction:column;align-items:stretch;text-align:left;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:6px;min-height:92px;cursor:pointer;color:inherit}
-.day.sun{background:var(--sun)}.day.today{border:2px solid var(--gold)}.day.sel{outline:3px solid var(--gold)}
-.n{font-size:13px;color:var(--mut);margin-bottom:4px}
-.it{display:block;font-size:13px;line-height:1.3;padding:3px 6px;border-radius:4px;margin-bottom:3px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.it.letter{background:var(--letter);white-space:normal}.it.threads{background:var(--threads);color:var(--bg)}.it.pin{background:var(--pin)}.it.metrics{background:var(--metrics)}.it.build{background:var(--build)}.it.ship{background:var(--ship)}.it.deadline{background:var(--deadline);white-space:normal}.it.review{background:var(--review)}.it.health{background:var(--health)}.it.appt{background:var(--appt)}.it.home{background:var(--home)}.it.money{background:var(--money)}.it.self{background:var(--self)}
-.it.done{opacity:.45;text-decoration:line-through}
-#panel{position:sticky;bottom:0;background:var(--bg);border-top:3px solid var(--gold);padding:14px 0 18px;margin-top:20px;box-shadow:0 -8px 20px rgba(0,0,0,.1);max-height:70vh;overflow:auto}
-#panel h2{font:600 26px/1.1 system-ui,sans-serif;margin:0}
-.ph{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
-#pl{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-#pl li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:start;border-left:4px solid var(--c);padding-left:8px}
-#pl input[type=checkbox]{width:24px;height:24px;margin:10px;accent-color:var(--gold)}
-#pl b{display:block}#pl span{font-size:14px;color:var(--mut);display:block}
-#pl li.done b{text-decoration:line-through;opacity:.6}
-form{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-top:8px}
-form label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
-form .wide{grid-column:1/-1}
-input,select,textarea{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink)}
-textarea{min-height:90px;resize:vertical}
-.btns{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
-.del{margin-left:auto;color:#d0243a;border-color:#d0243a}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:10px;display:flex;gap:10px;align-items:center;z-index:9}
-#toast button{min-height:40px;border:0;border-radius:8px;background:var(--gold);color:#fff;font-weight:600;padding:0 12px;cursor:pointer}
-.note{font-size:13px;color:var(--mut)}
-footer{color:var(--mut);font-size:13px;padding:20px 0 40px}
-#tabs .chip{min-width:96px;justify-content:center}
-@media(max-width:700px){.day{min-height:64px;padding:4px}.it{font-size:0;height:8px;padding:0;margin-bottom:2px}.n{font-size:12px}}
-</style><link rel="stylesheet" href="mail.css"><script src="icons.js"></script></head><body>
-<header><div class="wrap"><h1 id="ctitle">SymbioteOS Projects</h1>
-<nav class="row" id="tabs" aria-label="Views"><button class="chip" aria-pressed="true" data-v="sos">SymbioteOS</button><button class="chip" aria-pressed="false" data-v="mail">Mail</button></nav>
-<p class="calonly" id="cintro"></p>
-<div class="row" id="keys"></div>
-<div class="row"><button class="ghost" id="exp" hidden>Export .ics for Proton</button><button class="ghost" id="inst" hidden>Install as app</button><span class="note" id="mode" style="color:var(--bandink);opacity:.85"></span></div></div></header>
-<main class="wrap" id="calview">
-<div class="status"><span id="next"></span><span id="prog"></span><span class="bar"><i id="barf" style="width:0"></i></span></div>
-<div class="dow"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
-<div id="cal"></div>
-<div id="empty" hidden><p id="emptyt">No items saved yet.</p><button class="act" id="seed">Load the Dec–Feb plan</button></div>
-<section id="panel" hidden><div class="ph"><h2 id="ph"></h2><div class="row" style="margin:0"><button class="act" id="add">Add item</button><button class="ghost" id="close" aria-label="Close">Close</button></div></div><ul id="pl"></ul><div id="ed"></div></section>
-<footer id="cfoot"></footer></main>
+<link rel="stylesheet" href="mail.css"><script src="icons.js"></script></head><body>
+<header id="top">
+ <canvas id="logo" width="64" height="64" aria-hidden="true"></canvas><h1 id="ctitle">Calendar</h1>
+ <nav class="seg" id="tabs" aria-label="Views"><button aria-pressed="true" data-v="calendar">Calendar</button><button aria-pressed="false" data-v="mail">Mail</button></nav>
+ <span class="note" id="mode" role="status"></span><button class="ghost" id="inst" hidden>Install as app</button>
+</header>
+<main id="calview">
+ <div class="mbar">
+  <button class="ghost sq" id="prev" aria-label="Month before">‹</button><button class="ghost" id="tod">Today</button><button class="ghost sq" id="nextm" aria-label="Month after">›</button>
+  <h2 id="month" aria-live="polite"></h2><span class="sp"></span>
+  <button class="ghost" id="imp">Import .ics</button><button class="ghost" id="exp" hidden>Export .ics</button><button class="act" id="quick">New item</button>
+  <input type="file" id="impf" accept=".ics,text/calendar" hidden>
+ </div>
+ <div class="mfrow" id="keys" role="group" aria-label="Show"></div>
+ <p class="status"><span id="next"></span><span id="prog"></span></p>
+ <div class="cgrid"><div><div class="dow" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div><div id="cal"></div></div>
+ <aside id="panel" aria-label="Chosen day"><div class="ph"><h2 id="ph"></h2><button class="ghost" id="add">Add</button></div><ul id="pl"></ul><div id="ed"></div></aside></div>
+</main>
 <section id="mailview" hidden></section>
-<div id="toast" hidden><span id="tmsg"></span><button id="undo">Undo</button></div>
-<script>
-{
-const SEED=[{"id": "letter-1213", "d": "2026-12-13", "tm": "19:00", "ch": "letter", "title": "Writing Letter: Folklore Is Not Set Dressing", "notes": "Sunday letter. Draft finalized. Publish at 7 PM. Pair: Threads musing tomorrow, pin set today.", "done": true}, {"id": "thr-1214", "d": "2026-12-14", "tm": "10:00", "ch": "threads", "title": "Paired Musing: Folklore Is Not Set Dressing", "notes": "Draft ready. Post + link to Sunday letter.", "done": false}, {"id": "thr-1215", "d": "2026-12-15", "tm": "10:00", "ch": "threads", "title": "Folklore: Release-Day Repost", "notes": "Main idea post linking home.", "done": false}, {"id": "pin-1214", "d": "2026-12-15", "tm": "14:00", "ch": "pin", "title": "Folklore Pin Set (5)", "notes": "Moved from Mon Dec 14 (missed). Pins remade at 2:3 (1000x1500) and ready: project files /pinterest/ + pinterest-copy.md. Pins 1–4 link to the Folklore note; Ledger teaser pin links to the profile only.", "done": false}, {"id": "thr-1216", "d": "2026-12-16", "tm": "10:00", "ch": "threads", "title": "Folklore: Question Post", "notes": "Family rule nobody could explain. Draft ready.", "done": false}, {"id": "thr-1219", "d": "2026-12-19", "tm": "10:00", "ch": "threads", "title": "Folklore: Weekend Echo", "notes": "Jar pull-quote + link.", "done": false}, {"id": "met-1220", "d": "2026-12-20", "tm": "16:00", "ch": "metrics", "title": "Folklore letter + Threads set (7-day)", "notes": "Log in Engagement Tracker: open rate, follower flow to Substack.", "done": false}, {"id": "letter-1220", "d": "2026-12-20", "tm": "20:00", "ch": "letter", "title": "The Machine Doesn’t Get to Dream: Where I Draw My AI Line", "notes": "Sunday letter (user essay, tracker #1). Draft finalized. Possible personal hook from your archive: the 4th-grade copied poem in 'Different Eyes' (Sep 30). Publish 8 PM ET. Pair: Threads musing + pin set tomorrow.", "done": false}, {"id": "thr-1221", "d": "2026-12-21", "tm": "10:00", "ch": "threads", "title": "Paired Musing: The Machine Doesn’t Get to Dream", "notes": "Draft ready. Tokarczuk hook leads.", "done": false}, {"id": "pin-1221", "d": "2026-12-21", "tm": "14:00", "ch": "pin", "title": "Machine Pin Set (5)", "notes": "Render from ritual-card template; Pin 3 = bill-attached pull-quote.", "done": false}, {"id": "thr-1223", "d": "2026-12-23", "tm": "10:00", "ch": "threads", "title": "Machine: Question Post", "notes": "Two-columns tool sort. Draft ready.", "done": false}, {"id": "thr-1226", "d": "2026-12-26", "tm": "10:00", "ch": "threads", "title": "Machine: Weekend Echo", "notes": "Bill-attached pull-quote + link.", "done": false}, {"id": "met-1227", "d": "2026-12-27", "tm": "16:00", "ch": "metrics", "title": "Machine letter + Threads set (7-day)", "notes": "Log in Engagement Tracker. Compare against Folklore.", "done": false}, {"id": "letter-1227b", "d": "2026-12-27", "tm": "20:00", "ch": "letter", "title": "Why I'm Not Serializing My Novel", "notes": "New idea #1. Substack's serial-fiction revival; why chapters stay off Substack (protecting traditional publication) and what readers get instead: recipes, research, craft. Follows the Machine essay's authorship theme. Draft Dec 21–24 content blocks. Publish 8 PM ET.", "done": false}, {"id": "thr-1228b", "d": "2026-12-28", "tm": "10:00", "ch": "threads", "title": "Paired Musing: Why I'm Not Serializing", "notes": "To draft. Post + link to Sunday letter.", "done": false}, {"id": "pin-1227", "d": "2026-12-28", "tm": "14:00", "ch": "pin", "title": "Not Serializing Pin Set (5)", "notes": "Pins for \"Why I'm Not Serializing My Novel\": pull-quote on what readers get instead of chapters. 2:3 (1000x1500). Link pins to the letter; any Ledger teaser pin links to the profile only. No spoilers, no chapter text, no witchcraft framing.", "done": false}, {"id": "thr-q-1227", "d": "2026-12-30", "tm": "10:00", "ch": "threads", "title": "Not Serializing: Question Post", "notes": "Question post for \"Why I'm Not Serializing My Novel\". Ask readers something they can answer in one line. Link the letter.", "done": false}, {"id": "thr-e-1227", "d": "2027-01-02", "tm": "10:00", "ch": "threads", "title": "Not Serializing: Weekend Echo", "notes": "Pull-quote from the letter + link.", "done": false}, {"id": "letter-0103b", "d": "2027-01-03", "tm": "20:00", "ch": "letter", "title": "1893 in Five Objects", "notes": "New idea #4. Research post: the new electric streetcar and dime fare, the icehouse, cane syrup grinding season, Liebig's extract, gas lamps vs electric light. Source: vault Historical Accuracy Check. No plot. Publish 8 PM ET.", "done": false}, {"id": "thr-0104b", "d": "2027-01-04", "tm": "10:00", "ch": "threads", "title": "Paired Musing: 1893 in Five Objects", "notes": "To draft. Post + link to Sunday letter.", "done": false}, {"id": "pin-0103", "d": "2027-01-04", "tm": "14:00", "ch": "pin", "title": "1893 Objects Pin Set (5)", "notes": "Pins for \"1893 in Five Objects\": one pin per object (streetcar, icehouse, cane syrup, Liebig's tin, lamp). 2:3 (1000x1500). Link pins to the letter; any Ledger teaser pin links to the profile only. No spoilers, no chapter text, no witchcraft framing.", "done": false}, {"id": "thr-q-0103", "d": "2027-01-06", "tm": "10:00", "ch": "threads", "title": "1893 Objects: Question Post", "notes": "Question post for \"1893 in Five Objects\". Ask readers something they can answer in one line. Link the letter.", "done": false}, {"id": "thr-e-0103", "d": "2027-01-09", "tm": "10:00", "ch": "threads", "title": "1893 Objects: Weekend Echo", "notes": "Pull-quote from the letter + link.", "done": false}, {"id": "letter-0110b", "d": "2027-01-10", "tm": "20:00", "ch": "letter", "title": "Cook From the Book: Violet's Kitchen No. 1", "notes": "New idea #2, first monthly recipe card. Creole Soup Powder (or the cornbread muffins already in the manuscript) + Violet's margin note + a line on the scene. No Rose Water, Demeter's, Eve's Tea or private-garden roses. Recipe only, never chapter text. Publish 8 PM ET.", "done": false}, {"id": "thr-0111b", "d": "2027-01-11", "tm": "10:00", "ch": "threads", "title": "Paired Musing: Violet's Kitchen No. 1", "notes": "To draft. Post + link to Sunday letter.", "done": false}, {"id": "pin-0110", "d": "2027-01-11", "tm": "14:00", "ch": "pin", "title": "Violet's Kitchen Pin Set (5)", "notes": "Pins for \"Cook From the Book: Violet's Kitchen No. 1\": recipe-card pin with Violet's margin note (save-friendly). 2:3 (1000x1500). Link pins to the letter; any Ledger teaser pin links to the profile only. No spoilers, no chapter text, no witchcraft framing.", "done": false}, {"id": "thr-q-0110", "d": "2027-01-13", "tm": "10:00", "ch": "threads", "title": "Violet's Kitchen: Question Post", "notes": "Question post for \"Cook From the Book: Violet's Kitchen No. 1\". Ask readers something they can answer in one line. Link the letter.", "done": false}, {"id": "thr-e-0110", "d": "2027-01-16", "tm": "10:00", "ch": "threads", "title": "Violet's Kitchen: Weekend Echo", "notes": "Pull-quote from the letter + link.", "done": false}, {"id": "letter-0117b", "d": "2027-01-17", "tm": "20:00", "ch": "letter", "title": "The Shelf Behind Example Novel", "notes": "New idea #3. Reading list: the Gothic novels you write toward, leaning into Black women writing Southern Gothic. Sources: Electric Lit, Gasoline Books, CrimeReads Best Gothic 2026. Publish 8 PM ET.", "done": false}, {"id": "thr-0118b", "d": "2027-01-18", "tm": "10:00", "ch": "threads", "title": "Paired Musing: The Shelf Behind Example Novel", "notes": "To draft. Post + link to Sunday letter.", "done": false}, {"id": "pin-0117", "d": "2027-01-18", "tm": "14:00", "ch": "pin", "title": "The Shelf Pin Set (5)", "notes": "Pins for \"The Shelf Behind Example Novel\": book-stack / reading-list pins. 2:3 (1000x1500). Link pins to the letter; any Ledger teaser pin links to the profile only. No spoilers, no chapter text, no witchcraft framing.", "done": false}, {"id": "thr-q-0117", "d": "2027-01-20", "tm": "10:00", "ch": "threads", "title": "The Shelf: Question Post", "notes": "Question post for \"The Shelf Behind Example Novel\". Ask readers something they can answer in one line. Link the letter.", "done": false}, {"id": "thr-e-0117", "d": "2027-01-23", "tm": "10:00", "ch": "threads", "title": "The Shelf: Weekend Echo", "notes": "Pull-quote from the letter + link.", "done": false}, {"id": "letter-0124b", "d": "2027-01-24", "tm": "20:00", "ch": "letter", "title": "What the Kitchen Never Said", "notes": "New idea #5. Personal journal-style letter pairing a real family dish with one of Violet's. Fits the profile line 'what families pass down in silence.' Publish 8 PM ET.", "done": false}, {"id": "thr-0125b", "d": "2027-01-25", "tm": "10:00", "ch": "threads", "title": "Paired Musing: What the Kitchen Never Said", "notes": "To draft. Post + link to Sunday letter.", "done": false}, {"id": "pin-0124", "d": "2027-01-25", "tm": "14:00", "ch": "pin", "title": "Kitchen Never Said Pin Set (5)", "notes": "Pins for \"What the Kitchen Never Said\": family-table pull-quote. 2:3 (1000x1500). Link pins to the letter; any Ledger teaser pin links to the profile only. No spoilers, no chapter text, no witchcraft framing.", "done": false}, {"id": "thr-q-0124", "d": "2027-01-27", "tm": "10:00", "ch": "threads", "title": "Kitchen Never Said: Question Post", "notes": "Question post for \"What the Kitchen Never Said\". Ask readers something they can answer in one line. Link the letter.", "done": false}, {"id": "thr-e-0124", "d": "2027-01-30", "tm": "10:00", "ch": "threads", "title": "Kitchen Never Said: Weekend Echo", "notes": "Pull-quote from the letter + link.", "done": false}, {"id": "letter-0131b", "d": "2027-01-31", "tm": "20:00", "ch": "letter", "title": "From the Ledger: The Iceberg Was Right All Along", "notes": "Craft arc part 1 of 3 (moved from Dec 27). Prep: anonymized Secrets Matrix screenshot, no Rose spoilers. Link 'Different Eyes' as craft precedent. Publish 8 PM ET.", "done": false}, {"id": "thr-0201b", "d": "2027-02-01", "tm": "10:00", "ch": "threads", "title": "Paired Musing: Reader-Facing vs Writer-Facing Worlds", "notes": "To draft. Post + link to Sunday letter.", "done": false}, {"id": "pin-0131", "d": "2027-02-01", "tm": "14:00", "ch": "pin", "title": "Iceberg Pin Set (5)", "notes": "Pins for \"From the Ledger: The Iceberg Was Right All Along\": iceberg diagram, writer-facing vs reader-facing (no spoilers). 2:3 (1000x1500). Link pins to the letter; any Ledger teaser pin links to the profile only. No spoilers, no chapter text, no witchcraft framing.", "done": false}, {"id": "thr-q-0131", "d": "2027-02-03", "tm": "10:00", "ch": "threads", "title": "Iceberg: Question Post", "notes": "Question post for \"From the Ledger: The Iceberg Was Right All Along\". Ask readers something they can answer in one line. Link the letter.", "done": false}, {"id": "thr-e-0131", "d": "2027-02-06", "tm": "10:00", "ch": "threads", "title": "Iceberg: Weekend Echo", "notes": "Pull-quote from the letter + link.", "done": false}, {"id": "letter-0207b", "d": "2027-02-07", "tm": "20:00", "ch": "letter", "title": "From the Ledger: One Rule That Runs a Novel", "notes": "Craft arc part 2 of 3 (moved from Jan 3). Ghost anchor + Substack tease; check Brand Kit v2 images. Rule = amplifies what's present, never invents; effects before explanations. Publish 8 PM ET.", "done": false}, {"id": "thr-0208b", "d": "2027-02-08", "tm": "10:00", "ch": "threads", "title": "Paired Musing: One Rule That Runs a Novel", "notes": "To draft. Post + link to Sunday letter.", "done": false}, {"id": "pin-0207", "d": "2027-02-08", "tm": "14:00", "ch": "pin", "title": "One Rule Pin Set (5)", "notes": "Pins for \"From the Ledger: One Rule That Runs a Novel\": the rule as a quote card. 2:3 (1000x1500). Link pins to the letter; any Ledger teaser pin links to the profile only. No spoilers, no chapter text, no witchcraft framing.", "done": false}, {"id": "thr-q-0207", "d": "2027-02-10", "tm": "10:00", "ch": "threads", "title": "One Rule: Question Post", "notes": "Question post for \"From the Ledger: One Rule That Runs a Novel\". Ask readers something they can answer in one line. Link the letter.", "done": false}, {"id": "thr-e-0207", "d": "2027-02-13", "tm": "10:00", "ch": "threads", "title": "One Rule: Weekend Echo", "notes": "Pull-quote from the letter + link.", "done": false}, {"id": "letter-0214b", "d": "2027-02-14", "tm": "20:00", "ch": "letter", "title": "Folk Horror Is Having a Moment — and My Bayou Was Already There", "notes": "Craft arc capstone (moved from Jan 10). Extra sources: vault Horror Scriptorium folk horror + Southern Gothic transcripts. Publish 8 PM ET.", "done": false}, {"id": "thr-0215b", "d": "2027-02-15", "tm": "10:00", "ch": "threads", "title": "Paired Musing: Folk Horror and the Bayou", "notes": "To draft. Post + link to Sunday letter.", "done": false}, {"id": "pin-0214", "d": "2027-02-15", "tm": "14:00", "ch": "pin", "title": "Folk Horror Pin Set (5)", "notes": "Pins for \"Folk Horror Is Having a Moment\": bayou-atmosphere pins + genre pull-quote. 2:3 (1000x1500). Link pins to the letter; any Ledger teaser pin links to the profile only. No spoilers, no chapter text, no witchcraft framing.", "done": false}, {"id": "thr-q-0214", "d": "2027-02-17", "tm": "10:00", "ch": "threads", "title": "Folk Horror: Question Post", "notes": "Question post for \"Folk Horror Is Having a Moment\". Ask readers something they can answer in one line. Link the letter.", "done": false}, {"id": "thr-e-0214", "d": "2027-02-20", "tm": "10:00", "ch": "threads", "title": "Folk Horror: Weekend Echo", "notes": "Pull-quote from the letter + link.", "done": false}];
-const ICS_HEAD="BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Muse//December Work Schedule//EN\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\nX-WR-CALNAME:December Work Schedule\r\nX-WR-TIMEZONE:America/New_York\r\nBEGIN:VTIMEZONE\r\nTZID:America/New_York\r\nBEGIN:STANDARD\r\nDTSTART:19701101T020000\r\nRRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU\r\nTZOFFSETFROM:-0400\r\nTZOFFSETTO:-0500\r\nTZNAME:EST\r\nEND:STANDARD\r\nBEGIN:DAYLIGHT\r\nDTSTART:19700308T020000\r\nRRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU\r\nTZOFFSETFROM:-0500\r\nTZOFFSETTO:-0400\r\nTZNAME:EDT\r\nEND:DAYLIGHT\r\nEND:VTIMEZONE\r\n", ICS_REC="BEGIN:VEVENT\r\nUID:novel-block-mon@user\r\nDTSTAMP:20261213T120000Z\r\nDTSTART;TZID=America/New_York:20261214T000000\r\nDTEND;TZID=America/New_York:20261214T023000\r\nRRULE:FREQ=WEEKLY;BYDAY=MO,WE,FR;UNTIL=20270109T050000Z\r\nSUMMARY:📝 NOVEL — Revisions (peak block)\r\nDESCRIPTION:Protected creative peak. Story Bible in hand. Revisions on Mon/Wed/Fri.\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:novel-block-tue@user\r\nDTSTAMP:20261213T120000Z\r\nDTSTART;TZID=America/New_York:20261215T000000\r\nDTEND;TZID=America/New_York:20261215T023000\r\nRRULE:FREQ=WEEKLY;BYDAY=TU,TH;UNTIL=20270109T050000Z\r\nSUMMARY:📝 NOVEL — New Drafting (peak block)\r\nDESCRIPTION:Protected creative peak. Story Bible in hand. New drafting on Tue/Thu.\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:novel-block-sat@user\r\nDTSTAMP:20261213T120000Z\r\nDTSTART;TZID=America/New_York:20261219T000000\r\nDTEND;TZID=America/New_York:20261219T030000\r\nRRULE:FREQ=WEEKLY;BYDAY=SA;UNTIL=20270110T050000Z\r\nSUMMARY:📝 NOVEL — Extended Night Session (Sat)\r\nDESCRIPTION:Long Saturday session. Go deep.\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:slow-start@user\r\nDTSTAMP:20261213T120000Z\r\nDTSTART;TZID=America/New_York:20261214T100000\r\nDTEND;TZID=America/New_York:20261214T110000\r\nRRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR,SA;UNTIL=20270110T050000Z\r\nSUMMARY:☕ Slow Start — Admin Triage\r\nDESCRIPTION:Light only: Inbox/AgentMail triage, trackers, idea capture. No heavy thinking.\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:career-block@user\r\nDTSTAMP:20261213T120000Z\r\nDTSTART;TZID=America/New_York:20261214T110000\r\nDTEND;TZID=America/New_York:20261214T123000\r\nRRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;UNTIL=20270109T050000Z\r\nSUMMARY:💼 Career Block\r\nDESCRIPTION:Resumes, job apps, Symbiote-OS portfolio artifacts, freelance pitches (Fiverr/Upwork).\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:break-lunch@user\r\nDTSTAMP:20261213T120000Z\r\nDTSTART;TZID=America/New_York:20261214T123000\r\nDTEND;TZID=America/New_York:20261214T133000\r\nRRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR,SA;UNTIL=20270110T050000Z\r\nSUMMARY:🍽️ Break\r\nDESCRIPTION:Meal, walk, away from screens.\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:content-block@user\r\nDTSTAMP:20261213T120000Z\r\nDTSTART;TZID=America/New_York:20261214T133000\r\nDTEND;TZID=America/New_York:20261214T143000\r\nRRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;UNTIL=20270109T050000Z\r\nSUMMARY:✍️ Content Block — Old Roots, New Rituals\r\nDESCRIPTION:Essays, social captions, Ghost world-building posts.\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:flex-block@user\r\nDTSTAMP:20261213T120000Z\r\nDTSTART;TZID=America/New_York:20261214T143000\r\nDTEND;TZID=America/New_York:20261214T170000\r\nRRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;UNTIL=20270109T050000Z\r\nSUMMARY:🌀 Flex Block\r\nDESCRIPTION:Portfolio artifacts, research/reading, appointments, HiSET, or catching up on slips.\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nUID:winddown@user\r\nDTSTAMP:20261213T120000Z\r\nDTSTART;TZID=America/New_York:20261214T230000\r\nDTEND;TZID=America/New_York:20261215T000000\r\nRRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR,SA;UNTIL=20270110T050000Z\r\nSUMMARY:🌙 Wind-down + Novel Prep\r\nDESCRIPTION:Skim tomorrow's continuity notes so the 12 AM session starts hot.\r\nEND:VEVENT\r\n";
-const CH={letter:['Sunday letter','var(--letter)','📰 PUBLISH'],threads:['Threads','var(--threads)','📣 THREADS'],pin:['Pinterest','var(--pin)','📌 PINTEREST'],metrics:['Metrics','var(--metrics)','📊 METRICS']};
-const CALS={cal:{coll:'items',CH,seed:SEED,rec:ICS_REC,file:'content-calendar.ics',title:'Small Business Vault',next:['letter','Next letter'],
-  intro:'Sunday letters at 8 PM ET, with Threads Mon/Wed/Sat at 10 AM and a Pinterest pin set Monday at 2 PM. Tap a day to tick posts off, edit, move or add.',
-  foot:'Daily work blocks (novel sessions, career, content and flex) repeat each week; they aren\'t shown here but are included in the export.'},
- sos:{coll:'sos_items',CH:{build:['Build','var(--build)','🛠 BUILD'],ship:['Ship','var(--ship)','🚀 SHIP'],deadline:['Deadline','var(--deadline)','⏳ DEADLINE'],review:['Review','var(--review)','🔍 REVIEW']},seed:[],rec:'',file:'symbioteos-projects.ics',title:'SymbioteOS Projects',next:['deadline','Next deadline'],
-  intro:'Your SymbioteOS project work: build sessions, ship dates, deadlines and reviews. Tap a day to add, tick off, edit or move items.',
-  foot:'This calendar is kept apart from your content calendar; its export is a separate .ics file.'},
- life:{coll:'life_items',CH:{appt:['Appointments','var(--appt)','📅 APPOINTMENT'],health:['Health','var(--health)','🌿 HEALTH'],home:['Home & errands','var(--home)','🏠 HOME'],money:['Money','var(--money)','💵 MONEY'],self:['Self-care','var(--self)','🌙 SELF-CARE']},seed:[],rec:'',file:'lifeos.ics',title:'LifeOS',next:['appt','Next appointment'],
-  intro:'Everyday life: appointments, health, home and errands, money and self-care. Tap a day to add, tick off, edit or move items.',
-  foot:'This calendar is kept apart from your other calendars; its export is a separate .ics file.'}};
-const ST={cal:{items:SEED.slice(),on:new Set(Object.keys(CH))},sos:{items:[],on:new Set(Object.keys(CALS.sos.CH))},life:{items:[],on:new Set(Object.keys(CALS.life.CH))}};
-let cur='cal',C=CALS.cal,on=ST.cal.on;
-const $=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
-const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const today=key(new Date());
-const fmt=d=>d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
-const t12=tm=>{let[h,m]=tm.split(':').map(Number);const ap=h<12?'AM':'PM';h=h%12||12;return h+(m?':'+String(m).padStart(2,'0'):'')+' '+ap};
-let needSeed=false, items=ST.cal.items, db=null, sel=null, editing=null, lastDel=null;
-function keys(){$('keys').innerHTML=Object.entries(C.CH).map(([k,[n,c]])=>`<button class="chip" aria-pressed="true" data-k="${k}"><i style="background:${k==='threads'?'#fff':c}"></i>${n}</button>`).join('')}
-keys();
-$('keys').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;on.has(k)?on.delete(k):on.add(k);b.setAttribute('aria-pressed',on.has(k));draw()};
-function range(){const ds=items.map(i=>i.d).sort();const s=pd(ds[0]||today),e=pd(ds[ds.length-1]||today);
- if(cur!=='cal'){const t=pd(today);if(t<s)s.setTime(t.getTime());const m=new Date(t);m.setDate(m.getDate()+27);if(e<m)e.setTime(m.getTime())}
- s.setDate(s.getDate()-s.getDay());return[s,e]}
-function switchCal(k){if(!CALS[k]||k===cur){return}ST[cur].items=items;cur=k;C=CALS[k];items=ST[k].items;on=ST[k].on;sel=null;
- $('panel').hidden=true;$('ed').innerHTML='';$('ctitle').textContent=C.title;$('cintro').textContent=C.intro;$('cfoot').textContent=C.foot;
- $('empty').hidden=!(k==='cal'&&needSeed);keys();draw()}
-window.calSwitch=switchCal;
-function draw(){
- const by={};items.filter(i=>on.has(i.ch)).sort((a,b)=>(a.tm>b.tm)-(a.tm<b.tm)).forEach(i=>(by[i.d]=by[i.d]||[]).push(i));
- const[s,e]=range();let h='';
- for(const w=new Date(s);w<=e;w.setDate(w.getDate()+7)){
-  h+=`<div class="wk">Week of ${w.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div><div class="week">`;
-  for(let i=0;i<7;i++){const d=new Date(w);d.setDate(d.getDate()+i);const k=key(d);const it=by[k]||[];
-   h+=`<button class="day${i===0?' sun':''}${k===today?' today':''}${k===sel?' sel':''}" data-d="${k}" aria-label="${esc(fmt(d))}, ${it.length} items"><span class="n">${d.getDate()===1||i===0&&w.getTime()===s.getTime()?d.toLocaleDateString('en-US',{month:'short'})+' ':''}${d.getDate()}</span>${it.map(x=>`<span class="it ${x.ch}${x.done?' done':''}">${esc(x.ch==='letter'?x.title:x.title.replace(/^Paired Musing: /,'Musing: '))}</span>`).join('')}</button>`}
-  h+='</div>'}
- $('cal').innerHTML=h;
- const all=items.length,dn=items.filter(i=>i.done).length;
- $('prog').innerHTML=`<b>${dn}</b> of ${all} done`;$('barf').style.width=(all?dn/all*100:0)+'%';
- const nx=items.filter(i=>i.ch===C.next[0]&&!i.done&&i.d>=today).sort((a,b)=>a.d<b.d?-1:1)[0];
- $('next').innerHTML=nx?`${C.next[1]}: <b>${esc(nx.title)}</b>, ${esc(fmt(pd(nx.d)))} at ${esc(t12(nx.tm))}`:'';
- if(sel)list();
-}
-function list(){
- $('ph').textContent=fmt(pd(sel));
- const it=items.filter(i=>i.d===sel&&on.has(i.ch)).sort((a,b)=>a.tm<b.tm?-1:1);
- $('pl').innerHTML=it.length?it.map(x=>`<li class="${x.done?'done':''}" style="--c:${(C.CH[x.ch]||[0,'var(--line)'])[1]}"><input type="checkbox" data-t="${esc(x.id)}" ${x.done?'checked':''} aria-label="Done: ${esc(x.title)}"><div><b>${esc(t12(x.tm))} · ${esc(x.title)}</b><span>${esc(x.notes)}</span></div><button class="ghost" data-e="${esc(x.id)}">Edit</button></li>`).join(''):'<li style="--c:var(--line)"><span></span><span>Nothing scheduled. Use Add item.</span></li>';
-}
-function form(x){
- editing=x;
- $('ed').innerHTML=`<form id="f"><label class="wide">Title<input id="fT" required value="${esc(x.title)}"></label>
- <label>Date<input type="date" id="fD" required value="${esc(x.d)}"></label><label>Time<input type="time" id="fM" required value="${esc(x.tm)}"></label>
- <label>Channel<select id="fC">${Object.entries(C.CH).map(([k,[n]])=>`<option value="${k}" ${k===x.ch?'selected':''}>${n}</option>`).join('')}</select></label>
- <label class="wide">Notes<textarea id="fN">${esc(x.notes)}</textarea></label>
- <div class="btns"><button class="act" type="submit">Save</button><button class="ghost" type="button" id="fX">Cancel</button>${x.id?'<button class="ghost del" type="button" id="fDel">Delete</button>':''}</div></form>`;
- $('fT').focus();
- $('f').onsubmit=ev=>{ev.preventDefault();const n={...x,title:$('fT').value.trim(),d:$('fD').value,tm:$('fM').value,ch:$('fC').value,notes:$('fN').value};
-  if(!n.id)n.id='u'+Date.now().toString(36);save(n);$('ed').innerHTML='';sel=n.d;draw()};
- $('fX').onclick=()=>{$('ed').innerHTML=''};
- if(x.id)$('fDel').onclick=()=>{remove(x);$('ed').innerHTML=''};
-}
-async function save(n){const coll=C.coll;if(coll==='items'&&db&&needSeed){needSeed=false;$('empty').hidden=true;for(const x of items)if(x.id!==n.id)await db.doc('items/'+x.id).set(x).catch(()=>{})}const i=items.findIndex(x=>x.id===n.id);i<0?items.push(n):items[i]=n;ST[cur].items=items;draw();
- if(db)try{await db.doc(coll+'/'+n.id).set(n)}catch(e){toast('Couldn\'t save: '+e.message)}}
-async function remove(x){const coll=C.coll;items=items.filter(i=>i.id!==x.id);ST[cur].items=items;lastDel=x;draw();toast('Deleted “'+x.title+'”',true);
- if(db)try{await db.doc(coll+'/'+x.id).delete()}catch(e){toast('Couldn\'t delete: '+e.message)}}
-let tt;function toast(m,u){$('tmsg').textContent=m;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,6000)}
-$('undo').onclick=()=>{if(lastDel){save(lastDel);lastDel=null}$('toast').hidden=true};
-$('cal').onclick=e=>{const b=e.target.closest('.day');if(!b)return;sel=b.dataset.d;$('ed').innerHTML='';$('panel').hidden=false;draw()};
-$('pl').onclick=e=>{const c=e.target.closest('[data-t]');if(c){const x=items.find(i=>i.id===c.dataset.t);if(x)save({...x,done:c.checked});return}
- const b=e.target.closest('[data-e]');if(b){const x=items.find(i=>i.id===b.dataset.e);if(x)form(x)}};
-$('add').onclick=()=>form({id:'',d:sel,tm:'10:00',ch:Object.keys(C.CH)[cur==='cal'?1:0],title:'',notes:'',done:false});
-$('close').onclick=()=>{$('panel').hidden=true;sel=null;draw()};
-$('seed').onclick=async()=>{needSeed=false;$('empty').hidden=true;for(const x of SEED)await db?.doc('items/'+x.id).set(x).catch(()=>{})};
-function ics(){const e=s=>String(s).replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');
- const st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
- const ev=items.map(x=>{const[h,m]=x.tm.split(':').map(Number);const len=x.ch==='letter'?60:x.ch==='build'?120:30;const em=h*60+m+len;
-  const dt=x.d.replace(/-/g,'');const t1=x.tm.replace(':','')+'00';const t2=String(Math.floor(em/60)%24).padStart(2,'0')+String(em%60).padStart(2,'0')+'00';
-  return ['BEGIN:VEVENT','UID:'+x.id+'@user','DTSTAMP:'+st,'DTSTART;TZID=America/New_York:'+dt+'T'+t1,'DTEND;TZID=America/New_York:'+dt+'T'+t2,
-   'SUMMARY:'+e((x.done?'✓ ':'')+(C.CH[x.ch]||[0,0,x.ch])[2]+' — '+x.title),'DESCRIPTION:'+e(x.notes),'END:VEVENT'].join('\r\n')}).join('\r\n');
- const head=cur==='cal'?ICS_HEAD:ICS_HEAD.replace(/December Work Schedule/g,C.title);
- return head+C.rec+ev+(ev?'\r\n':'')+'END:VCALENDAR\r\n'}
-window.calItems=()=>(cur==='sos'?items:ST.sos.items).slice();
-draw();
-// Only the SymbioteOS calendar is shown (15 Dec 2026). The other calendars' saved data is kept, just not shown.
-switchCal('sos');
-(async()=>{
- const dl=await claude.use('downloads').catch(()=>null);
- if(dl){$('exp').hidden=false;$('exp').onclick=()=>dl.save({filename:C.file,data:ics()}).catch(e=>toast('Export didn\'t finish: '+e.message))}
-})();
-(async()=>{
- const dk=await claude.use('desktop').catch(()=>null);
- if(dk?.app){dk.app.dock.setIcon(orchidIcon('mail').toDataURL('image/png')).catch(()=>{});return}
- const st=await dk?.install?.state().catch(()=>'unavailable');
- if(st==='available'||(st==='installed'&&dk.install.open)){const b=$('inst');b.hidden=false;b.textContent=st==='installed'?'Open app':'Install as app';
-  b.onclick=()=>dk.install[st==='installed'?'open':'request']().then(r=>{if(r==='installed'){b.textContent='Installed'}}).catch(()=>{})}
-})();
-(async()=>{
- const to=setTimeout(()=>{$('mode').textContent='Saving is offline right now; changes stay on this screen.'},10000);
- db=await claude.use('db').catch(()=>null);
- if(!db){clearTimeout(to);$('mode').textContent='View only here: open it in Claude, signed in, to save changes.';return}
- try{db.collection('items').onSnapshot(snap=>{clearTimeout(to);$('mode').textContent='';
-   if(!snap.docs.length){if(!snap.metadata?.fromCache){needSeed=true;if(cur==='cal')$('empty').hidden=false}return}
-   const got=snap.docs.map(d=>({...d.data(),id:d.id}));ST.cal.items=got;if(cur==='cal'){$('empty').hidden=true;items=got;draw()}},err=>{clearTimeout(to);$('mode').textContent='Couldn\'t load saved items: '+err.message});
-  for(const k of ['sos','life'])db.collection(CALS[k].coll).onSnapshot(snap=>{const got=snap.docs.map(d=>({...d.data(),id:d.id}));if(!got.length&&snap.metadata?.fromCache)return;ST[k].items=got;if(cur===k){items=got;draw()}},err=>{if(cur===k)$('mode').textContent='Couldn\'t load '+CALS[k].title+' items: '+err.message})}
- catch(e){clearTimeout(to);$('mode').textContent='Couldn\'t load saved items: '+e.message}
-})();
-}
-</script>
-<script src="purify.min.js"></script><script src="mail.js"></script></body></html>
+<div id="toast" hidden role="status"><span id="tmsg"></span><button id="undo" class="ghost">Undo</button></div>
+<script src="calendar.js"></script><script src="purify.min.js"></script><script src="mail.js"></script></body></html>

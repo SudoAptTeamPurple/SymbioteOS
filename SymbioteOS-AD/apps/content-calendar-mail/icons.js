@@ -1,15 +1,15 @@
-// SymbioteOS orchid app icons: a plum tile with faint mycelium strands, a glowing node and one light glyph.
-const ORCHID = { ink: '#f8e8f6', soft: 'rgba(248,232,246,.55)', berry: '#e0359a', red: '#ff4f6d', violet: '#b98af0' };
+// SymbioteOS app icons: a Void tile with a purple edge, faint mycelium strands, a glowing node and one light glyph.
+const ORCHID = { ink: '#F3EFF8', soft: 'rgba(243,239,248,.55)', berry: '#9D5CFF', red: '#CDAEFF', violet: '#9D5CFF' };
 function orchidTile(g, S = 256) {
   const k = S / 256; g.save(); g.scale(k, k);
   const r = 56, m = 8;
-  g.beginPath(); g.moveTo(m + r, m); g.arcTo(256 - m, m, 256 - m, 256 - m, r); g.arcTo(256 - m, 256 - m, m, 256 - m, r); g.arcTo(m, 256 - m, m, m, r); g.arcTo(m, m, 256 - m, m, r); g.closePath();
-  const bg = g.createLinearGradient(0, 0, 256, 256); bg.addColorStop(0, '#85004f'); bg.addColorStop(.45, '#3a0033'); bg.addColorStop(1, '#1f1330');
-  g.fillStyle = bg; g.fill(); g.save(); g.clip();
-  const gl = g.createRadialGradient(70, 60, 4, 70, 60, 170); gl.addColorStop(0, 'rgba(224,53,154,.45)'); gl.addColorStop(1, 'rgba(224,53,154,0)'); g.fillStyle = gl; g.fillRect(0, 0, 256, 256);
-  g.lineCap = 'round'; g.strokeStyle = 'rgba(185,138,240,.22)'; g.lineWidth = 2.5;
+  const tile = new Path2D(); tile.roundRect(m, m, 256 - 2 * m, 256 - 2 * m, r);
+  const bg = g.createLinearGradient(0, 0, 256, 256); bg.addColorStop(0, '#3F1E73'); bg.addColorStop(.5, '#130A22'); bg.addColorStop(1, '#070709');
+  g.fillStyle = bg; g.fill(tile); g.save(); g.clip(tile);
+  const gl = g.createRadialGradient(70, 60, 4, 70, 60, 170); gl.addColorStop(0, 'rgba(157,92,255,.45)'); gl.addColorStop(1, 'rgba(157,92,255,0)'); g.fillStyle = gl; g.fillRect(0, 0, 256, 256);
+  g.lineCap = 'round'; g.strokeStyle = 'rgba(205,174,255,.22)'; g.lineWidth = 2.5;
   for (const [a, b, c, d] of [[[-10, 210], [60, 170], [120, 230], [270, 180]], [[0, 120], [40, 90], [30, 40], [90, -10]], [[180, 270], [200, 210], [250, 190], [270, 120]]]) { g.beginPath(); g.moveTo(...a); g.bezierCurveTo(...b, ...c, ...d); g.stroke(); }
-  g.restore(); g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.10)'; g.stroke();
+  g.restore(); g.lineWidth = 4; g.strokeStyle = '#9D5CFF'; g.stroke(tile);
   return () => g.restore();
 }
 function glow(g, x, y, r, c = ORCHID.red) {
@@ -21,7 +21,7 @@ const ICONS = {
     const I = ORCHID; g.lineCap = g.lineJoin = 'round';
     g.fillStyle = I.ink; g.beginPath(); g.roundRect(62, 52, 132, 156, 16); g.fill();
     g.fillStyle = I.berry; g.beginPath(); g.arc(128, 98, 16, 0, 7); g.fill(); g.strokeStyle = I.berry; g.lineWidth = 6; for (let a = 0; a < 8; a++) { const c = Math.cos(a * Math.PI / 4), d = Math.sin(a * Math.PI / 4); g.beginPath(); g.moveTo(128 + c * 24, 98 + d * 24); g.lineTo(128 + c * 31, 98 + d * 31); g.stroke(); }
-    g.strokeStyle = I.berry; g.lineWidth = 9; [140, 164, 188].forEach((y, i) => { g.beginPath(); g.moveTo(84, y - 2); g.lineTo(90, y + 4); g.lineTo(100, y - 8); g.stroke(); g.strokeStyle = '#3a0033'; g.lineWidth = 8; g.beginPath(); g.moveTo(114, y - 2); g.lineTo(i === 2 ? 150 : 172, y - 2); g.stroke(); g.strokeStyle = I.berry; g.lineWidth = 9; });
+    g.strokeStyle = I.berry; g.lineWidth = 9; [140, 164, 188].forEach((y, i) => { g.beginPath(); g.moveTo(84, y - 2); g.lineTo(90, y + 4); g.lineTo(100, y - 8); g.stroke(); g.strokeStyle = '#130A22'; g.lineWidth = 8; g.beginPath(); g.moveTo(114, y - 2); g.lineTo(i === 2 ? 150 : 172, y - 2); g.stroke(); g.strokeStyle = I.berry; g.lineWidth = 9; });
     glow(g, 194, 58, 9);
   },
   protocols(g) { // checklist with a play head
@@ -47,7 +47,7 @@ const ICONS = {
   mailroute(g) { // envelope whose line splits to two folders
     const I = ORCHID; g.lineCap = g.lineJoin = 'round';
     g.fillStyle = I.ink; g.beginPath(); g.roundRect(36, 74, 112, 80, 12); g.fill();
-    g.strokeStyle = '#3a0033'; g.lineWidth = 8; g.beginPath(); g.moveTo(46, 86); g.lineTo(92, 120); g.lineTo(138, 86); g.stroke();
+    g.strokeStyle = '#130A22'; g.lineWidth = 8; g.beginPath(); g.moveTo(46, 86); g.lineTo(92, 120); g.lineTo(138, 86); g.stroke();
     g.strokeStyle = I.berry; g.lineWidth = 10; g.beginPath(); g.moveTo(150, 114); g.lineTo(170, 114); g.bezierCurveTo(186, 114, 186, 70, 202, 70); g.moveTo(170, 114); g.bezierCurveTo(186, 114, 186, 178, 202, 178); g.stroke();
     g.fillStyle = I.violet; g.beginPath(); g.arc(210, 70, 14, 0, 7); g.fill(); glow(g, 210, 178, 12);
   },
@@ -66,10 +66,10 @@ const ICONS = {
     const I = ORCHID; g.lineCap = g.lineJoin = 'round';
     g.fillStyle = I.ink; g.beginPath(); g.roundRect(48, 54, 140, 124, 16); g.fill();
     g.fillStyle = I.berry; g.beginPath(); g.roundRect(48, 54, 140, 34, [16, 16, 0, 0]); g.fill();
-    g.fillStyle = '#3a0033'; g.fillRect(78, 40, 12, 30); g.fillRect(146, 40, 12, 30);
-    g.fillStyle = 'rgba(58,0,51,.55)'; for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) g.fillRect(64 + c * 30, 102 + r * 28, 18, 14);
+    g.fillStyle = '#130A22'; g.fillRect(78, 40, 12, 30); g.fillRect(146, 40, 12, 30);
+    g.fillStyle = 'rgba(19,10,34,.55)'; for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) g.fillRect(64 + c * 30, 102 + r * 28, 18, 14);
     g.fillStyle = I.violet; g.beginPath(); g.roundRect(118, 138, 100, 70, 10); g.fill();
-    g.strokeStyle = '#1f1330'; g.lineWidth = 7; g.beginPath(); g.moveTo(128, 148); g.lineTo(168, 176); g.lineTo(208, 148); g.stroke();
+    g.strokeStyle = '#130A22'; g.lineWidth = 7; g.beginPath(); g.moveTo(128, 148); g.lineTo(168, 176); g.lineTo(208, 148); g.stroke();
     glow(g, 206, 52, 8);
   },
 };
@@ -78,3 +78,18 @@ function orchidIcon(name, S = 256) {
   const done = orchidTile(g, S); ICONS[name](g); done();
   return c;
 }
+
+// Symbiote Mail: one envelope. Symbiote Calendar: one page with today lit.
+ICONS.envelope = function (g) {
+  const I = ORCHID; g.lineCap = g.lineJoin = 'round';
+  g.fillStyle = I.ink; g.beginPath(); g.roundRect(44, 76, 168, 118, 16); g.fill();
+  g.strokeStyle = '#130A22'; g.lineWidth = 11; g.beginPath(); g.moveTo(58, 92); g.lineTo(128, 146); g.lineTo(198, 92); g.stroke();
+  glow(g, 204, 74, 12, ORCHID.berry);
+};
+ICONS.calendar = function (g) {
+  const I = ORCHID;
+  g.fillStyle = I.ink; g.beginPath(); g.roundRect(50, 62, 156, 142, 16); g.fill();
+  g.fillStyle = I.berry; g.beginPath(); g.roundRect(50, 62, 156, 38, [16, 16, 0, 0]); g.fill();
+  g.fillStyle = I.red; g.fillRect(84, 46, 13, 32); g.fillRect(159, 46, 13, 32);
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) { const now = r === 1 && c === 2; g.fillStyle = now ? I.berry : 'rgba(19,10,34,.5)'; g.beginPath(); g.roundRect(67 + c * 32, 113 + r * 29, 24, 19, 4); g.fill(); }
+};
