@@ -1,0 +1,39 @@
+/* SymbioteOS: depth, type and shape on top of the recolored stylesheet. GNOME Shell draws the shadow of a large rounded
+   gradient as a square, so depth here comes from the gradient and a lit edge. */
+
+/* Top bar */
+#panel { background-gradient-direction: vertical; background-gradient-start: rgba(24, 14, 42, 0.97); background-gradient-end: rgba(9, 7, 14, 0.97);
+  box-shadow: 0 1px 0 0 rgba(157, 92, 255, 0.35); }
+#panel:overview, #panel.unlock-screen, #panel.login-screen { background-gradient-direction: none; background-color: transparent; box-shadow: none; }
+#panel .panel-button#panelActivities .workspace-dot { background-color: #cdaeff; }
+
+/* Overview */
+#overviewGroup { background-gradient-direction: vertical; background-gradient-start: #1f1138; background-gradient-end: #08070c; }
+.workspace-background { box-shadow: 0 2px 6px 0 rgba(0, 0, 0, 0.4); }
+.workspace-thumbnail-indicator { border-color: #9d5cff; }
+.search-entry { border: 1px solid rgba(157, 92, 255, 0.35); }
+.search-entry:focus { box-shadow: 0 0 12px 1px rgba(157, 92, 255, 0.35) !important; }
+
+/* Dock: the one in the overview and Dash to Dock */
+#dash .dash-background, #dashtodockContainer #dash .dash-background {
+  background-color: rgba(26, 18, 42, 0.92); background-gradient-direction: vertical;
+  background-gradient-start: rgba(47, 29, 80, 0.92); background-gradient-end: rgba(16, 12, 26, 0.94);
+  border: 1px solid rgba(205, 174, 255, 0.22); box-shadow: none; }
+.app-grid-running-dot { background-color: #cdaeff; }
+.dash-item-container .overview-tile:hover .overview-icon, .dash-item-container .overview-tile.focused .overview-icon,
+.dash-item-container .show-apps:hover .overview-icon { background-color: rgba(157, 92, 255, 0.28); }
+
+/* Menus, the calendar and quick settings */
+.popup-menu-content, .candidate-popup-content { background-gradient-direction: vertical; background-gradient-start: #251a3b; background-gradient-end: #131118;
+  border: 1px solid rgba(157, 92, 255, 0.30); box-shadow: none; }
+.modal-dialog, .switcher-list, .notification-banner { border: 1px solid rgba(157, 92, 255, 0.30); box-shadow: none; }
+.modal-dialog, .switcher-list { background-gradient-direction: vertical; background-gradient-start: #251a3b; background-gradient-end: #131118; }
+.osd-window { border: 1px solid rgba(157, 92, 255, 0.35); }
+
+/* What is on glows, so that on and off differ in more than color */
+.quick-toggle:checked, .quick-toggle-has-menu .quick-toggle:checked { background-gradient-direction: vertical; background-gradient-start: #8b4cf0; background-gradient-end: #6a30c8; }
+.quick-toggle:checked:hover, .quick-toggle-has-menu .quick-toggle:checked:hover { background-gradient-start: #955af5; background-gradient-end: #7539d6; }
+.calendar .calendar-today { background-gradient-direction: vertical; background-gradient-start: #8b4cf0; background-gradient-end: #6a30c8; }
+
+/* Syne for the date. The lock screen runs without extensions, so nothing here reaches it. */
+.datemenu-today-button .date-label { font-family: "Syne"; font-weight: 700; }

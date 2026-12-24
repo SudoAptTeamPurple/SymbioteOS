@@ -1,0 +1,26 @@
+/* symbiote-theme: written by "symbiote-theme apply". "symbiote-theme undo" puts your own file back.
+   Your own rules can go below the last line. */
+:root {
+  --window-bg-color: #0f0b18; --window-fg-color: #f3eff8;
+  --view-bg-color: #0d0915; --view-fg-color: #f3eff8;
+  --headerbar-bg-color: #211738; --headerbar-fg-color: #f3eff8; --headerbar-backdrop-color: #171026;
+  --sidebar-bg-color: #1b1430; --sidebar-fg-color: #f3eff8; --sidebar-backdrop-color: #151023;
+  --secondary-sidebar-bg-color: #161026; --secondary-sidebar-fg-color: #f3eff8; --secondary-sidebar-backdrop-color: #120d1e;
+  --card-bg-color: #1e182d; --card-fg-color: #f3eff8;
+  --overview-bg-color: #130a22; --overview-fg-color: #f3eff8;
+  --thumbnail-bg-color: #1e182d; --thumbnail-fg-color: #f3eff8;
+  --dialog-bg-color: #1e182d; --dialog-fg-color: #f3eff8;
+  --popover-bg-color: #251c38; --popover-fg-color: #f3eff8;
+  --accent-bg-color: #7c3fe0; --accent-fg-color: #ffffff; --accent-color: #cdaeff;
+  --destructive-bg-color: #c23636; --destructive-fg-color: #ffffff; --destructive-color: #f2a6a6;
+  --error-bg-color: #c23636; --error-fg-color: #ffffff; --error-color: #f2a6a6;
+}
+/* Depth: a light edge on top, a purple line under the header, raised cards and buttons. */
+headerbar { box-shadow: inset 0 1px rgb(205 174 255 / 10%); }
+.raised > .top-bar, .top-bar.raised { box-shadow: 0 1px color-mix(in srgb, var(--accent-color) 22%, transparent), 0 3px 10px rgb(0 0 0 / 40%); }
+list.boxed-list, .card { box-shadow: 0 0 0 1px rgb(205 174 255 / 9%), 0 2px 8px rgb(0 0 0 / 35%); }
+button.suggested-action:not(:disabled) { background-image: linear-gradient(rgb(255 255 255 / 9%), rgb(0 0 0 / 14%)); }
+popover > contents { border: 1px solid rgb(205 174 255 / 16%); }
+/* Symbiote Files: its header must still show when you are inside the Symbiote OS vault. */
+window.vault-os { --headerbar-bg-color: #3f1e73; --headerbar-backdrop-color: #2d1553; --view-bg-color: #130a22; }
+/* end of symbiote-theme */

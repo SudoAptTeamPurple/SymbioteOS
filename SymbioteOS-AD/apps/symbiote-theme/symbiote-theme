@@ -1,0 +1,171 @@
+#!/usr/bin/env bash
+# The SymbioteOS look for GNOME, for one user. Never needs sudo.
+set -euo pipefail
+SHARE=${SYMBIOTE_SHARE:-/usr/share}
+STATE=${XDG_STATE_HOME:-$HOME/.local/state}/symbiote-theme
+CONFIG=${XDG_CONFIG_HOME:-$HOME/.config}
+DATA=${XDG_DATA_HOME:-$HOME/.local/share}
+UT='user-theme@gnome-shell-extensions.gcampax.github.com'
+DOCK='dash-to-dock@micxgx.gmail.com'
+I=/org/gnome/desktop/interface B=/org/gnome/desktop/background L=/org/gnome/desktop/screensaver D=/org/gnome/shell/extensions/dash-to-dock
+WALL="file://$SHARE/backgrounds/symbiote/symbiote-tendrils.png"
+
+usage() {
+  cat <<TXT
+symbiote-theme apply [--flatpak]   Turn the SymbioteOS look on. Your current look is saved first.
+                                   --flatpak: Flatpak apps get it too (they may read ~/.config/gtk-4.0).
+symbiote-theme undo                Put back the look you had before.
+symbiote-theme status              Show what is on.
+
+If the desktop is unusable: press Ctrl+Alt+F3, sign in, run "symbiote-theme undo", then "sudo reboot".
+TXT
+}
+
+# key<TAB>value, in dconf's own notation
+settings() {
+  cat <<TXT
+$I/color-scheme	'prefer-dark'
+$I/accent-color	'purple'
+$I/gtk-theme	'Symbiote'
+$I/icon-theme	'Symbiote'
+$I/font-name	'Inter 11'
+$I/document-font-name	'Inter 11'
+$I/monospace-font-name	'JetBrains Mono 10'
+/org/gnome/desktop/wm/preferences/titlebar-font	'Inter Bold 11'
+$B/picture-uri	'$WALL'
+$B/picture-uri-dark	'$WALL'
+$B/picture-options	'zoom'
+$B/primary-color	'#130A22'
+$B/secondary-color	'#070709'
+$B/color-shading-type	'solid'
+$L/picture-uri	'$WALL'
+$L/picture-options	'zoom'
+$L/primary-color	'#130A22'
+/org/gnome/shell/extensions/user-theme/name	'Symbiote'
+$D/apply-custom-theme	false
+$D/custom-theme-shrink	false
+$D/transparency-mode	'DEFAULT'
+$D/custom-background-color	false
+$D/running-indicator-style	'DOTS'
+$D/disable-overview-on-startup	false
+/org/gnome/shell/disable-user-extensions	false
+/org/gnome/TextEditor/style-scheme	'symbiote'
+TXT
+  local id; id=$(dconf read /org/gnome/Ptyxis/default-profile-uuid | tr -d "'")
+  if [ -n "$id" ]; then printf '%s\t%s\n' "/org/gnome/Ptyxis/Profiles/$id/palette" "'symbiote'"; fi
+}
+
+need_session() {
+  [ "$(id -u)" != 0 ] || { echo "Run this as yourself, without sudo: the look belongs to your own account." >&2; exit 1; }
+  [ -n "${DBUS_SESSION_BUS_ADDRESS:-}" ] || export DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$(id -u)/bus"
+  gsettings writable org.gnome.desktop.interface gtk-theme >/dev/null || { echo "GNOME's settings can't be reached." >&2; exit 1; }
+}
+
+# extensions add|remove <list key> <uuid>: prints nothing, exit 1 when there was nothing to do
+extension() {
+  python3 - "$1" "$2" "$3" <<'PY'
+import ast, subprocess, sys
+op, key, uuid = sys.argv[1:]
+now = subprocess.check_output(['gsettings', 'get', 'org.gnome.shell', key], text=True).strip().removeprefix('@as ')
+items = ast.literal_eval(now)
+if (uuid in items) == (op == 'add'): sys.exit(1)
+items = items + [uuid] if op == 'add' else [i for i in items if i != uuid]
+subprocess.check_call(['gsettings', 'set', 'org.gnome.shell', key, str(items)])
+PY
+}
+
+apply() {
+  local flatpak=0 u
+  case "${1:-}" in '') ;; --flatpak) flatpak=1 ;; *) usage >&2; exit 2 ;; esac
+  need_session
+  # The terminal makes its first profile when it first starts; make it now, so that the colors have a place.
+  if gsettings list-schemas | grep -x org.gnome.Ptyxis >/dev/null && [ -z "$(dconf read /org/gnome/Ptyxis/default-profile-uuid | tr -d "'")" ]; then
+    local id; id=$(tr -d - < /proc/sys/kernel/random/uuid)
+    dconf write /org/gnome/Ptyxis/default-profile-uuid "'$id'"
+    dconf write /org/gnome/Ptyxis/profile-uuids "['$id']"
+  fi
+  for f in themes/Symbiote/gnome-shell/gnome-shell.css symbiote-theme/gtk-4.0.css icons/Symbiote/index.theme; do
+    [ -f "$SHARE/$f" ] || { echo "Missing: $SHARE/$f. Install the symbiote-theme package again." >&2; exit 1; }
+  done
+  for u in "$UT" "$DOCK"; do
+    [ -d "$SHARE/gnome-shell/extensions/$u" ] || [ -d "$DATA/gnome-shell/extensions/$u" ] || { echo "The extension $u is not installed." >&2; exit 1; }
+  done
+
+  # The first apply saves the look; a second one must not save our own look over it.
+  if [ ! -f "$STATE/settings" ]; then
+    mkdir -p "$STATE"
+    local tmp; tmp=$(mktemp "$STATE/.settings.XXXXXX")
+    settings | while IFS=$'\t' read -r k _; do printf '%s\t%s\n' "$k" "$(dconf read "$k")"; done > "$tmp"
+    [ ! -e "$CONFIG/gtk-4.0/gtk.css" ] && [ ! -L "$CONFIG/gtk-4.0/gtk.css" ] || cp -a "$CONFIG/gtk-4.0/gtk.css" "$STATE/gtk-4.0.css"
+    : > "$STATE/extensions"
+    mv "$tmp" "$STATE/settings"
+  fi
+  mkdir -p "$CONFIG/gtk-4.0" "$DATA/org.gnome.Ptyxis/palettes"
+  local css; css=$(mktemp "$CONFIG/gtk-4.0/.gtk.XXXXXX")
+  cat "$SHARE/symbiote-theme/gtk-4.0.css" > "$css"
+  # Rules the user added below our last line stay.
+  if grep -qs '^/\* end of symbiote-theme \*/$' "$CONFIG/gtk-4.0/gtk.css"; then sed '1,/^\/\* end of symbiote-theme \*\/$/d' "$CONFIG/gtk-4.0/gtk.css" >> "$css"
+  elif [ -f "$STATE/gtk-4.0.css" ]; then cat "$STATE/gtk-4.0.css" >> "$css"; fi
+  chmod 644 "$css"; mv -f "$css" "$CONFIG/gtk-4.0/gtk.css"
+  cp "$SHARE/symbiote-theme/symbiote.palette" "$DATA/org.gnome.Ptyxis/palettes/symbiote.palette"
+  settings | while IFS=$'\t' read -r k v; do
+    # A terminal profile made after the first apply
+    grep -qF "$k	" "$STATE/settings" || printf '%s\t%s\n' "$k" "$(dconf read "$k")" >> "$STATE/settings"
+    dconf write "$k" "$v"
+  done
+  for u in "$UT" "$DOCK"; do
+    if extension remove disabled-extensions "$u"; then echo "disabled $u" >> "$STATE/extensions"; fi
+    if extension add enabled-extensions "$u"; then echo "enabled $u" >> "$STATE/extensions"; fi
+  done
+  if [ $flatpak = 1 ]; then
+    command -v flatpak >/dev/null || { echo "Flatpak is not installed." >&2; exit 1; }
+    flatpak override --user --filesystem=xdg-config/gtk-4.0:ro
+    touch "$STATE/flatpak"
+  fi
+  echo "The SymbioteOS look is on. Log out and in once, so that GNOME finds the extensions and every app starts with it."
+  echo "To go back: symbiote-theme undo"
+}
+
+undo() {
+  need_session
+  [ -f "$STATE/settings" ] || { echo "Nothing to undo: the SymbioteOS look is not on."; exit 0; }
+  local k v what u
+  while read -r what u; do
+    case $what in
+      enabled) extension remove enabled-extensions "$u" || true ;;
+      disabled) extension add disabled-extensions "$u" || true ;;
+    esac
+  done < "$STATE/extensions"
+  while IFS=$'\t' read -r k v; do
+    if [ -n "$v" ]; then dconf write "$k" "$v"; else dconf reset "$k"; fi
+  done < "$STATE/settings"
+  if [ -e "$STATE/gtk-4.0.css" ] || [ -L "$STATE/gtk-4.0.css" ]; then
+    rm -f "$CONFIG/gtk-4.0/gtk.css"; cp -a "$STATE/gtk-4.0.css" "$CONFIG/gtk-4.0/gtk.css"
+  elif grep -qs '^/\* end of symbiote-theme \*/$' "$CONFIG/gtk-4.0/gtk.css"; then
+    # Keep only what the user added below our last line.
+    sed -i '1,/^\/\* end of symbiote-theme \*\/$/d' "$CONFIG/gtk-4.0/gtk.css"
+    [ -s "$CONFIG/gtk-4.0/gtk.css" ] || rm -f "$CONFIG/gtk-4.0/gtk.css"
+  fi
+  rm -f "$DATA/org.gnome.Ptyxis/palettes/symbiote.palette"
+  if [ -f "$STATE/flatpak" ]; then
+    echo "Flatpak apps can still read ~/.config/gtk-4.0. To take that back too: flatpak override --user --nofilesystem=xdg-config/gtk-4.0"
+  fi
+  rm -rf "$STATE"
+  echo "Your earlier look is back. Log out and in once, so that open apps follow."
+}
+
+status() {
+  need_session
+  if [ -f "$STATE/settings" ]; then echo "SymbioteOS look: on"; else echo "SymbioteOS look: off"; fi
+  settings | while IFS=$'\t' read -r k v; do [ "$(dconf read "$k")" = "$v" ] || echo "  changed: $k"; done | if [ -f "$STATE/settings" ]; then cat; else cat >/dev/null; fi
+  local on; on=$(gsettings get org.gnome.shell enabled-extensions)
+  for u in "$UT" "$DOCK"; do case $on in *"$u"*) echo "Extension on:  $u" ;; *) echo "Extension off: $u" ;; esac; done
+}
+
+case "${1:-}" in
+  apply) shift; apply "$@" ;;
+  undo) undo ;;
+  status) status ;;
+  -h|--help|help) usage ;;
+  *) usage >&2; exit 2 ;;
+esac
