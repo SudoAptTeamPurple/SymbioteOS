@@ -55,7 +55,7 @@ The APK lands in `app/build/outputs/apk/release/`. Updates only install over an 
 - `sh gradlew :app:testDebugUnitTest`: the manifest writer, import and export, the database.
 - `sh gradlew :app:connectedDebugAndroidTest`: on a connected phone or emulator. Plays an open film, changes quality, jumps, plays sound only and in the background, and checks that history off keeps nothing. It clears the app's history first, so don't run it on a phone where you use the app.
 
-Checked on 2026-12-24: all of these, on an Android 12 emulator; the signed APK opens there. The library reads YouTube's search, channels, new videos and video links. Playing was checked with an open film, not with a YouTube video. Not checked: the other four sites, a real phone, the small window, headset buttons and lock screen, and Android versions other than 12.
+Checked on 2026-12-24: all of these, on an Android 12 emulator; the signed APK opens there. The library reads YouTube's search, channels, new videos and video links. In the signed APK, YouTube search with pictures works and a PeerTube video plays with its page and related videos. Its first start failed in the emulator's sound decoder and **Try again** played it. Not checked: playing a YouTube video (its video servers were blocked during the test), SoundCloud, Bandcamp and media.ccc.de, a real phone, the small window, headset buttons and lock screen, and Android versions other than 12.
 
 ## License and credit
 
