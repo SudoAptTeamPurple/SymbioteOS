@@ -7,6 +7,8 @@ tags: [record, network, tailscale, phase-3]
 
 # Tailnet Record
 
+> **2026-12-24:** the machine was reinstalled with RHEL 10.3. Everything below was recorded on Debian and has not been checked since.
+
 Single-node tailnet state, recorded per [[Network Phase Tracker]] Phase 3.
 Companion deferred plan: [[WireGuard-Standalone-Setup]].
 

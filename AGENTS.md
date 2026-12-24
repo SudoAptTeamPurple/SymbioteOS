@@ -28,16 +28,18 @@ for *what the system is*.
 
 ## 2. The machine
 
+**Reinstalled with RHEL on 2026-12-24.** Only the OS and login rows were confirmed on the new system. Everything marked *(Debian era)* was recorded before the reinstall: check it before relying on it.
+
 | Fact | Value (verify before relying on it) |
 |---|---|
-| Hostname / tailnet node | `[host-redacted]` / `[node-redacted]`, Tailscale `[tailnet-ip-redacted]` |
-| Hardware | Surface Pro 4, i5-6300U, 8 GiB RAM, Intel HD 520 |
-| OS | Debian 13 (trixie), GNOME 48, Wayland, systemd |
-| Kernel | linux-surface (`uname -r`, was `7.3.6-1-surface` on 2026-11-30) |
-| Network | Wi-Fi only (`wlp2s0`), shared router, no port forwards |
-| Login | `[user-redacted]` (in `sudo`) |
-| Installed | `apt`, `git`, `gh`, `tailscale`, `claude`, `copilot`, `openssh-server` (2026-11-29, **disabled** 2026-12-01 until hardened), `apache2` (2026-11-09, unplanned, **disabled** 2026-12-01), Proton VPN app |
-| Not yet installed | Docker/Podman, restic/borg, Proton Drive CLI, a host firewall front-end |
+| Hostname / tailnet node | *(Debian era)* `[host-redacted]` / `[node-redacted]`, Tailscale `[tailnet-ip-redacted]` |
+| Hardware | *(Debian era)* Surface Pro 4, i5-6300U, 8 GiB RAM, Intel HD 520 |
+| OS | RHEL 10.3 (Coughlan), confirmed by the human 2026-12-24 |
+| Kernel | Check with `uname -r`. The Debian system ran linux-surface (`7.3.6-1-surface`) |
+| Network | *(Debian era)* Wi-Fi only (`wlp2s0`), shared router, no port forwards |
+| Login | `[user-redacted]` (in `wheel`, which gives `sudo`) |
+| Installed | Not recorded since the reinstall. Check with `rpm -q <package>` and `systemctl is-enabled <unit>` |
+| To check first | `sshd`, `firewalld`, SELinux (`getenforce`), Tailscale and Red Hat remote management (`sudo rhc status`) |
 
 One box plays two roles (see [[Tailnet Record]]): **Account One** = future headless server account
 (scoped sudo, SSH target, runs services); **Account Two** = admin desktop (GUI, Obsidian, VS Code, full sudo).
@@ -48,8 +50,8 @@ Run `id` and confirm which account you're in before doing admin work.
 ### Approval tiers
 | Tier | Examples | Rule |
 |---|---|---|
-| **Free** (read-only) | `systemctl status`, `journalctl`, `ip a`, `ss -tulpn`, `tailscale status`, `df -h`, `free -h`, `apt list --upgradable`, `SymbioteOS-AD/backend/bin/status.sh` | Run freely |
-| **Ask first** | `sudo` anything, `apt install/upgrade/remove`, `systemctl enable/disable/restart`, edits under `/etc` or `/srv`, sudoers, SSH config, firewall rules, containers, cron/systemd timers | State the exact command and its effect, then wait |
+| **Free** (read-only) | `systemctl status`, `journalctl`, `ip a`, `ss -tulpn`, `tailscale status`, `df -h`, `free -h`, `dnf check-upgrade`, `rpm -q`, `getenforce`, `SymbioteOS-AD/backend/bin/status.sh` | Run freely |
+| **Ask first** | `sudo` anything, `dnf install/upgrade/remove`, `rpm -i/-e`, `flatpak install`, `setenforce`, `rhc connect/disconnect`, `systemctl enable/disable/restart`, edits under `/etc` or `/srv`, sudoers, SSH config, firewall rules, containers, cron/systemd timers | State the exact command and its effect, then wait |
 | **Never** | Disable/replace the linux-surface kernel, `rm -rf` on `/`, `/etc`, `/srv`, `/home`; expose ports publicly; root SSH or password SSH; store keys on disk unencrypted; Tailscale exit node without explicit request | Refuse and explain |
 
 ### How to make a change
@@ -62,10 +64,12 @@ Run `id` and confirm which account you're in before doing admin work.
 
 ### System conventions
 - Service data lives under `/srv/hybridcloud/{config,databases,documents,photos,media,models,backups}`.
+- On RHEL, services run as rootless Podman containers (`SymbioteOS-AD/apps/media-server/setup.sh`), not Docker.
 - Planned services (tailnet only): Immich `:2283`, Jellyfin `:8096`, Open WebUI `:3000`. Nextcloud is **dropped**.
 - Backups: encrypted and incremental (restic/borg), pushed with the Proton Drive CLI. Proton Drive is **never the only copy**.
   A backup isn't trusted until a restore has been tested in isolation.
 - Reserved ranges: Tailscale 100.x CGNAT; standalone WireGuard `10.100.0.0/24` (deferred).
+- Red Hat Hybrid Cloud Console: remote management (`yggdrasil`) conflicts with Tailscale being the only remote admin path. Don't enable it.
 - Proton VPN is outbound-only, never the server's peer config. Enable it only after kill-switch/DNS coexistence with Tailscale is tested.
 - Don't remove the desktop environment from Account One until browser-based logins (e.g. `proton-drive auth login`) are done.
 - Wi-Fi powersave stays off (`wifi.powersave 2`); lid/suspend must be disabled before going headless.
