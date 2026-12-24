@@ -327,7 +327,7 @@ async function renameItem(p) {
   if (await fs.exists(to)) return toast(name + ' already exists.');
   try {
     await fs.rename(p, to);
-    for (const d of [...docs.values()]) if (d.path === p || d.path.startsWith(p + '/')) { const wasActive = d === active; const np = to + d.path.slice(p.length); const text = d.model.getValue(); await closeDoc(d, true); if (isDirty(d)) await fs.write(np, text); if (wasActive) openFile(np); }
+    for (const d of [...docs.values()]) if (d.path === p || d.path.startsWith(p + '/')) { const wasActive = d === active, wasDirty = isDirty(d); const np = to + d.path.slice(p.length); const text = d.model.getValue(); await closeDoc(d, true); if (wasDirty) await fs.write(np, text); if (wasActive) openFile(np); }
     refreshTree(); gitSoon();
   } catch (e) { toast('Could not rename: ' + errMsg(e)); }
 }
@@ -355,12 +355,12 @@ async function openFolder(p, quiet) {
   renderTree(); renderWelcome(); gitRefresh(); copilot.workspace();
   return true;
 }
-const DEFAULT_ROOT = '/home/user';
+const DEFAULT_ROOT = '~'; // your home folder
 const FOLDERS = [['Home', DEFAULT_ROOT], ['SymbioteOS vault', '~/SymioteOSSystem'], ['SymbioteOS (Downloads)', '~/Downloads/SymioteOSSystem']];
 async function pickFolder() {
   if (!REAL) return toast('In the browser preview only the sample folder is available. Install the app to open your own folders.');
   if (!(await ensureAccess())) return;
-  let cur = S.root || DEFAULT_ROOT;
+  let cur = S.root || expand(DEFAULT_ROOT);
   const input = h('input', { value: tilde(cur), 'aria-label': 'Folder path' });
   const list = h('div', { class: 'dirs' });
   const quick = h('div', { style: 'display:flex;flex-wrap:wrap;gap:6px' }, FOLDERS.map(([l, p]) => h('button', { class: 'btn', onclick: () => go(expand(p)) }, l)));
@@ -550,12 +550,14 @@ async function gitRefresh() {
   const top = await git(['rev-parse', '--show-toplevel']);
   if (top.code !== 0) { gitInfo = null; gitMarks = new Map(); body.replaceChildren(h('div', { class: 'empty', text: /not found|ENOENT/i.test(top.stderr) ? 'Git is not installed.' : 'This folder is not a git repository.' }), h('div', { class: 'pad' }, h('button', { class: 'btn', onclick: async () => { const r = await git(['init']); toast(r.code ? r.stderr : 'Repository created.'); gitRefresh(); } }, 'Initialize repository'))); updateStatus(); $('#gitDot').hidden = true; return; }
   const root = top.stdout.trim();
-  const st = await git(['status', '--porcelain=v1', '-b', '-uall']);
-  const lines = st.stdout.split('\n').filter(Boolean);
+  // -z keeps file names exact (accents, quotes, arrows); a rename is followed by its old name.
+  const st = await git(['status', '--porcelain=v1', '-b', '-uall', '-z']);
+  const parts = st.stdout.split('\0').filter(Boolean), lines = [];
+  for (let i = 0; i < parts.length; i++) { lines.push(parts[i]); if (!parts[i].startsWith('##') && /[RC]/.test(parts[i].slice(0, 2))) i++; }
   const head = lines[0]?.startsWith('##') ? lines.shift().slice(3) : '';
   const branchName = head.split('...')[0].replace(/^No commits yet on /, '');
   const ahead = /ahead (\d+)/.exec(head)?.[1] || 0, behind = /behind (\d+)/.exec(head)?.[1] || 0;
-  const files = lines.map(l => { const x = l[0], y = l[1]; let p = l.slice(3); if (p.includes(' -> ')) p = p.split(' -> ')[1]; p = p.replace(/^"|"$/g, ''); return { x, y, p: join(root, p), staged: x !== ' ' && x !== '?', code: x === '?' ? 'U' : (y !== ' ' ? y : x) }; });
+  const files = lines.map(l => { const x = l[0], y = l[1]; const p = l.slice(3); return { x, y, p: join(root, p), staged: x !== ' ' && x !== '?', code: x === '?' ? 'U' : (y !== ' ' ? y : x) }; });
   gitInfo = { root, branch: branchName, ahead: +ahead, behind: +behind, files };
   gitMarks = new Map(); for (const f of files) { gitMarks.set(f.p, f.code); let d = dirOf(f.p); while (d.length > root.length && !gitMarks.has(d)) { gitMarks.set(d, 'M'); d = dirOf(d); } }
   $('#gitDot').hidden = !files.length;
@@ -563,12 +565,14 @@ async function gitRefresh() {
 }
 function renderGit() {
   const g = gitInfo, body = $('#gitBody'); if (!g) return;
-  const msg = h('textarea', { rows: '3', placeholder: 'Commit message (Ctrl+Enter commits)', 'aria-label': 'Commit message', id: 'gMsg' });
+  // Refreshes happen on every save and window switch: keep the message being written.
+  const old = $('#gMsg'), typing = old && document.activeElement === old;
+  const msg = old?.dataset.root === g.root ? old : h('textarea', { 'data-root': g.root, rows: '3', placeholder: 'Commit message (Ctrl+Enter commits)', 'aria-label': 'Commit message', id: 'gMsg' });
   const staged = g.files.filter(f => f.staged), changed = g.files.filter(f => f.y !== ' ' || f.x === '?');
   const commit = async () => {
     if (!msg.value.trim()) return toast('Write a commit message first.');
     if (!staged.length) { const r = await git(['add', '-A']); if (r.code) return toast(r.stderr); }
-    const r = await git(['commit', '-m', msg.value.trim()]); toast(r.code ? (r.stderr || r.stdout) : 'Committed.'); gitRefresh();
+    const r = await git(['commit', '-m', msg.value.trim()]); toast(r.code ? (r.stderr || r.stdout) : 'Committed.'); if (!r.code) msg.value = ''; gitRefresh();
   };
   msg.onkeydown = ev => { if (ev.key === 'Enter' && ev.ctrlKey) { ev.preventDefault(); commit(); } };
   const row = (f, isStaged) => h('div', { class: 'lrow', title: tilde(f.p), onclick: () => gitDiff(f) }, fileIcon(f.p), h('span', { class: 'nm', text: base(f.p) }), h('span', { class: 'meta', text: rel(dirOf(f.p)) === dirOf(f.p) ? '' : rel(dirOf(f.p)) }),
@@ -584,6 +588,7 @@ function renderGit() {
     staged.length ? h('div', { class: 'sec pad', text: `Staged changes (${staged.length})` }) : null, ...staged.map(f => row(f, true)),
     h('div', { class: 'sec pad', text: `Changes (${changed.length})` }), ...changed.map(f => row(f, false)),
     !g.files.length ? h('div', { class: 'empty', text: 'No changes. Everything is committed.' }) : null);
+  if (typing) msg.focus();
 }
 async function gitDiff(f) {
   const r = await git(['show', 'HEAD:' + f.p.slice(gitInfo.root.length + 1)]);
@@ -636,7 +641,7 @@ function showPanel(id) {
 }
 function launchTool(which) {
   const T = { claude: ['Claude Code', 'claude', 'curl -fsSL https://claude.ai/install.sh | bash'], copilot: ['Copilot CLI', 'copilot', 'npm install -g @github/copilot'] }[which];
-  newTerminal({ title: T[0], cmd: `command -v ${T[1]} >/dev/null && ${T[1]} || echo "${T[0]} is not installed. Install it with:  ${T[2]}"` });
+  newTerminal({ title: T[0], cmd: `if command -v ${T[1]} >/dev/null; then ${T[1]}; else echo "${T[0]} is not installed. Install it with:  ${T[2]}"; fi` });
 }
 let outBuf = '';
 function log(line) { outBuf = (outBuf + line + '\n').slice(-200000); const o = $('#out'); const atEnd = o.scrollTop + o.clientHeight >= o.scrollHeight - 20; o.textContent = outBuf; if (atEnd) o.scrollTop = o.scrollHeight; }
@@ -1065,7 +1070,7 @@ async function boot() {
       for (const p of S.tabs || []) if (await fs.exists(p).catch(() => false)) await openFile(p, { keepFocus: true });
       const a = docs.get(S.active); if (a) activate(a);
       copilot.start();
-    } else if (!granted) banner('Symbiote Code needs file access to open your folders, run the terminal and start Copilot.', 'Allow access and open /home/user', async () => { if (await ensureAccess()) { $('#banner').hidden = true; if (await openFolder(S.root || DEFAULT_ROOT)) copilot.start(); } });
+    } else if (!granted) banner('Symbiote Code needs file access to open your folders, run the terminal and start Copilot.', 'Allow access and open your home folder', async () => { if (await ensureAccess()) { $('#banner').hidden = true; if (await openFolder(S.root || DEFAULT_ROOT)) copilot.start(); } });
     else if (await openFolder(DEFAULT_ROOT, true)) copilot.start();
     else { S.root = ''; renderTree(); }
   } else {

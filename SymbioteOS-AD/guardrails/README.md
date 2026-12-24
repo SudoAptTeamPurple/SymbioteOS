@@ -51,7 +51,7 @@ another way.
 | No Read or Edit of `/srv/hybridcloud` backups, databases, photos, documents | Server data |
 | No Edit of `Archive/` (and the older `7.Archive/`) | Archive stays read-only |
 | No `tailscale down/logout`, no stopping `tailscaled` | Would cut remote access |
-| **Ask first:** `sudo`, `apt`, `systemctl` changes, `git push`, `rm -rf`, `docker`, firewall tools, `restic`, `proton-drive`, edits to `.gitignore`, `AGENTS.md`, `CLAUDE.md`, `/etc`, `/srv` | Privileged or hard to undo |
+| **Ask first:** `sudo`, `apt`, `dnf`, `rpm`, `flatpak`, `systemctl` changes, `git push`, `rm -rf`, `docker`, `podman`, firewall tools, `restic`, `proton-drive`, edits to `.gitignore`, `AGENTS.md`, `CLAUDE.md`, `/etc`, `/srv` | Privileged or hard to undo |
 
 ### Account Two (`creative`) adds
 
@@ -93,7 +93,8 @@ you add `--apply`.
 ### Both accounts, once (from an admin account)
 
 ```bash
-sudo apt-get install bubblewrap socat
+sudo apt-get install bubblewrap socat   # Debian, Ubuntu
+sudo dnf install bubblewrap socat       # RHEL, Fedora
 ```
 
 The sandbox needs these, and the profiles refuse to start Claude without a working sandbox.

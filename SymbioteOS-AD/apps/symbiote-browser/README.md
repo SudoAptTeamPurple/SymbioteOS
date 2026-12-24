@@ -20,7 +20,9 @@ This installs the engine if it is missing, the browser for your user, and the sy
 
 **On Ubuntu**, `firefox` is a snap, which can't read the Symbiote profile, and there is no `firefox-esr` package. `--full` therefore adds [Mozilla's own package repository](https://support.mozilla.org/kb/manually-install-firefox-linux), after checking its signing key, and installs Firefox ESR from there. Your regular Firefox stays as it is.
 
-To do the steps separately: install `firefox-esr`, run `bash install.sh` (add `--default` to make it the default browser), then `sudo bash install.sh --system-hook` (undo with `--remove-system-hook`). After one launch, `symbiote-browser --doctor` shows whether the hook loaded.
+**On RHEL 10**, Firefox comes as a Flatpak since 10.2, which can't take the Symbiote look. `--full` installs the `firefox` package (also an ESR) with `dnf` next to it.
+
+To do the steps separately: install `firefox-esr` (`firefox` on RHEL), run `bash install.sh` (add `--default` to make it the default browser), then `sudo bash install.sh --system-hook` (undo with `--remove-system-hook`). After one launch, `symbiote-browser --doctor` shows whether the hook loaded.
 
 Then open **Symbiote Browser** from the app menu, or run `symbiote-browser`.
 Update: run `bash install.sh --full` again. Remove: `bash install.sh --uninstall` (keeps your profile; add `--purge` to delete it too).

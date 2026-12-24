@@ -78,6 +78,7 @@ import json,sys
 s=json.load(open(sys.argv[1]))
 assert s["model"]=="x" and "Bash(npm test)" in s["permissions"]["allow"]
 assert "Read(~/.ssh/**)" in s["permissions"]["deny"]
+assert {"Bash(apt *)","Bash(dnf *)","Bash(rpm *)","Bash(podman *)","Bash(firewall-cmd *)"} <= set(s["permissions"]["ask"])
 assert "Read(/"+sys.argv[2]+"/**)" in s["permissions"]["deny"]
 assert s["sandbox"]["enabled"] is True
 assert len(s["hooks"]["PreToolUse"])==1

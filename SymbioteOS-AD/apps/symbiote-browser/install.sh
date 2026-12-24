@@ -33,8 +33,15 @@ find_engine() {
 
 # Ubuntu has no firefox-esr package, so it comes from Mozilla's own repository there:
 # https://support.mozilla.org/kb/manually-install-firefox-linux
-# The regular Firefox snap is left alone.
+# The regular Firefox snap is left alone. On RHEL and its rebuilds the "firefox" package is the
+# ESR. RHEL 10.2 and later install Firefox as a Flatpak instead, which can't take the Symbiote
+# look, so the package is added next to it.
 install_engine() {
+  if command -v dnf >/dev/null; then
+    echo "Installing Firefox, the browser engine. sudo may ask for your password."
+    sudo dnf install -y firefox
+    return
+  fi
   command -v apt-get >/dev/null || { echo "Install Firefox ESR with your package manager first."; exit 1; }
   echo "Installing Firefox ESR, the browser engine. sudo may ask for your password."
   sudo apt-get update
@@ -58,7 +65,7 @@ install_engine() {
 hook_cfg() { sed -e "/@HOOK@/{r $SRC/hook/symbiote-hook.js" -e 'd}' "$SRC/hook/symbiote.cfg"; }
 
 appdir() {
-  for d in /usr/lib/firefox-esr /usr/lib64/firefox-esr /usr/lib/firefox /opt/firefox; do [ -d "$d" ] && { echo "$d"; return; }; done
+  for d in /usr/lib/firefox-esr /usr/lib64/firefox-esr /usr/lib64/firefox /usr/lib/firefox /opt/firefox; do [ -d "$d" ] && { echo "$d"; return; }; done
   local e; e="$(find_engine)" || return 0
   dirname "$(readlink -f "$(command -v "$e")")"
 }
@@ -91,7 +98,7 @@ engine="$(find_engine)" || {
   echo "  bash install.sh --full"
   exit 1
 }
-command -v python3 >/dev/null || echo "Note: python3 is missing, so the start page can't show VPN status (sudo apt install python3)."
+command -v python3 >/dev/null || echo "Note: python3 is missing, so the start page can't show VPN status (install the python3 package)."
 
 mkdir -p "$DATA/defaults/chrome" "$DATA/start" "$DATA/bin" "$DATA/profile" "$CONF" "$BIN" "$APPS"
 cp -f "$SRC/profile/user.js" "$DATA/defaults/user.js"
