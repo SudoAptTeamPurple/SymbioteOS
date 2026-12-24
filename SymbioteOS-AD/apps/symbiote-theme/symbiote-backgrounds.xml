@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<!DOCTYPE wallpapers SYSTEM "gnome-wp-list.dtd">
+<wallpapers>
+  <wallpaper deleted="false"><name>SymbioteOS Tendrils</name><filename>/usr/share/backgrounds/symbiote/symbiote-tendrils.png</filename><options>zoom</options><shade_type>solid</shade_type><pcolor>#130A22</pcolor><scolor>#070709</scolor></wallpaper>
+  <wallpaper deleted="false"><name>SymbioteOS Emblem</name><filename>/usr/share/backgrounds/symbiote/symbiote-emblem.png</filename><options>zoom</options><shade_type>solid</shade_type><pcolor>#070709</pcolor><scolor>#070709</scolor></wallpaper>
+</wallpapers>
