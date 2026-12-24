@@ -6,7 +6,7 @@ tags: [apps, android, launcher]
 
 # Remora Launcher (Android)
 
-The home screen for Remora, the phone in The Hive. It carries only the **Symbiote Colony** and **Work/Personal** vaults; the Symbiote OS vault stays off the phone. Three slides, styled to the SymbioteOS brand kit (dark first, each vault on its own black variant, gold only for the membrane and warnings). Native Android (Java; the Nucleus slide is a local web view), minSdk 23, package `os.symbiote.launcher`, shown as **Remora**. Version 0.7, 2026-12-23.
+The home screen for Remora, the phone in The Hive. It carries only the **Symbiote Colony** and **Work/Personal** vaults; the Symbiote OS vault stays off the phone. Three slides, styled to the SymbioteOS brand kit (dark first, each vault on its own black variant, gold only for the membrane and warnings). Native Android (Java; the Nucleus slide is a local web view), minSdk 23, package `os.symbiote.launcher`, shown as **Remora**. Version 0.8, 2026-12-24.
 
 ## What it does
 
@@ -16,13 +16,22 @@ Swipe sideways between three slides, or tap the page dots.
 2. **Dashboard:** tailnet (tap opens Tailscale, or Android's VPN settings), battery and free storage with meters, next alarm, the current vault (tap to switch), quick capture (Note opens Nucleus on Capture, Photo, Voice, Alarm, Search) and a row of Remora apps.
 3. **Nucleus:** Nucleus Pocket, the mobile side of the Nucleus workspace, bundled inside the APK. Tabs: Notes, Missions, Capture, Schedule and Settings, with approval cards for agent actions. It keeps its data on the phone only, imports Markdown notes picked from Syncthing or any folder (pick the files; there is no folder picker), and asks where to save each export. `soul.md` is imported and kept but hidden from the note list and links. Styled in the Work/Personal orange.
 
-The app list opens over any slide from the Remora button or the search bar: search (Go opens the first match), a **Remora** section first (the phone apps `me.toxin.*`, whose package names have not changed, Obsidian, Tailscale, Proton apps and Syncthing when installed), then all apps A to Z. Long-press any app to pin it to the current vault, move it to the other vault, add it to the dock, or open App info / Uninstall. Settings sits at the top.
+The app list opens over any slide from the Remora button or the search bar: search (Go opens the first match), a **Remora** section first (every Symbiote phone app, `os.symbiote.*`, plus the older `me.toxin.*` apps, Obsidian, Tailscale, Proton apps and Syncthing when installed), then all apps A to Z. Long-press any app to pin it to the current vault, move it to the other vault, add it to the dock, or open App info / Uninstall. Settings sits at the top.
 
 Back closes the app list first, then returns to the home slide; Home always goes to the home slide. Each vault's black variant is the background, and the status bar matches it.
 
 - **No server shortcuts:** the launcher does not link to server services or admin pages.
 - **First run** puts the installed Remora apps in the Symbiote Colony vault and the phone, messages, browser and camera apps in the dock.
+- **Symbiote apps place themselves once.** The first time one shows up it is pinned to its vault: Remora (Toxin) to Work/Personal, the others to Symbiote Colony. Unpin or move it and it stays that way. An app that isn't installed leaves no icon.
 - **Settings:** "Show my phone wallpaper" (off by default), "Make Remora my home screen" and "Change wallpaper".
+
+## New in 0.8
+
+- Knows the Symbiote phone apps. Any app whose package starts with `os.symbiote.` joins the Remora section and the dashboard row, so an app added to the suite later needs no launcher update. Today that covers Browser, Calculator, Camera, Cleaner, Clock, Contacts, Files, Gallery, Keyboard, Mail & Calendar, Messages, Notes, Office, Phone, Player, Recorder, Remora (Toxin), Sorter and Stream.
+- The clock, the alarm cards and the Photo and Voice buttons open Symbiote Clock, Camera and Recorder when they are installed. If you chose another default for alarms or photos, yours is used.
+- The vault grid and the dashboard row leave out the word "Symbiote", which would have cut off the app's own name. Search still finds both.
+- Dashboard labels sit centered under their icons.
+- Updates 0.7 in place when signed with the same key, and keeps your pins.
 
 ## New in 0.7
 
