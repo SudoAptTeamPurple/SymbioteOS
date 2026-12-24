@@ -47,7 +47,7 @@ fi
 if [ "${1:-}" = "--doctor" ]; then
   echo "Engine: $(command -v "$engine")"
   A="$(dirname "$(readlink -f "$(command -v "$engine")")")"
-  for d in /usr/lib/firefox-esr "$A"; do [ -f "$d/symbiote.cfg" ] && { echo "System hook: installed in $d"; found=1; break; }; done
+  for d in /usr/lib/firefox-esr /usr/lib64/firefox-esr /usr/lib64/firefox "$A"; do [ -f "$d/symbiote.cfg" ] && { echo "System hook: installed in $d"; found=1; break; }; done
   [ "${found:-0}" = 1 ] || echo "System hook: NOT installed (run: sudo bash install.sh --system-hook)"
   if [ -f "$DATA/hook.log" ]; then echo "--- hook.log"; cat "$DATA/hook.log"; else echo "hook.log: none yet (start the browser once after installing the hook)"; fi
   exit 0
