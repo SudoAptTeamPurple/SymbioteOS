@@ -31,7 +31,7 @@ public class Harness {
         if (name.equals("info")) value = new JSONObject().put("phone", true).put("access", true).put("openVaults", new JSONArray("[\"colony\",\"work\"]")).put("kinds", e.kindLists()).put("sorter", true).put("start", "").put("binDays", 30);
         else if (name.equals("places")) value = new JSONObject().put("folders", new JSONArray().put(place("home", "Phone storage", phone)).put(place("downloads", "Downloads", phone + "/Download")).put(place("pictures", "Pictures", phone + "/Pictures")))
             .put("drives", new JSONArray().put(place("", "Phone storage", phone).put("free", 61000000000L).put("all", 128000000000L)).put(place("", "SD card", card).put("free", 20000000000L).put("all", 64000000000L)));
-        else if (name.equals("picture")) value = Base64.getEncoder().encodeToString(Files.readAllBytes(new File(e.allowed(args.getString(0))).toPath()));
+        else if (name.equals("picture")) value = Base64.getEncoder().encodeToString(Files.readAllBytes(new File(e.viewable(args.getString(0))).toPath()));
         else if (name.equals("stop")) { e.stop(); value = true; }
         else if (name.equals("share") || name.equals("open") || name.equals("exit")) value = true;
         else value = e.answer(name, args, Engine.QUIET);

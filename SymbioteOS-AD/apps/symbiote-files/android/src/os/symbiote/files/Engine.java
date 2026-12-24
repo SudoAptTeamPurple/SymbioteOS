@@ -39,13 +39,16 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import net.lingala.zip4j.ZipFile;
+import net.lingala.zip4j.exception.ZipException;
+import net.lingala.zip4j.model.FileHeader;
+import net.lingala.zip4j.model.ZipParameters;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
- * The file engine for the phone: the same rules as desktop/src/engine.js. shared/cases.json tests both.
- * Plain Java, so the tests run without Android.
+ * The file engine for the phone. Plain Java, so the tests run without Android.
  */
 final class Engine {
   static final String[] VAULTS = {"os", "colony", "work"};
@@ -63,7 +66,7 @@ final class Engine {
   static final Tell QUIET = new Tell() { @Override public void at(JSONObject p) {} };
   private static final class Stopped extends IOException { Stopped() { super("Stopped"); } }
 
-  private final File folder, stateFile, jobFile, historyDir;
+  private final File folder, stateFile, jobFile, historyDir, peekDir;
   private final Map<String, Set<String>> kinds = new LinkedHashMap<String, Set<String>>();
   private final JSONObject folders;
   private final Place place;
@@ -76,6 +79,8 @@ final class Engine {
     jobFile = new File(folder, "job.json");
     historyDir = new File(folder, "history");
     historyDir.mkdirs();
+    peekDir = new File(folder, "peek");
+    wipe(peekDir.getPath());
     for (Iterator<String> it = kindLists.keys(); it.hasNext();) { String k = it.next(); kinds.put(k, new LinkedHashSet<String>(strings(kindLists.getJSONArray(k)))); }
     clearPart();
   }
@@ -185,6 +190,7 @@ final class Engine {
     if (e instanceof FileSystemException && ((FileSystemException) e).getReason() != null) m = ((FileSystemException) e).getReason();
     if (m.contains("ENOSPC") || m.contains("No space left")) return "The drive is full";
     if (m.contains("EPERM") || m.contains("EACCES") || m.contains("not permitted")) return "No permission";
+    if (m.contains("File too large")) return "This drive takes no files over 4 GB";
     if (m.contains("Invalid argument")) return "This drive does not allow that name";
     return m;
   }
@@ -244,9 +250,14 @@ final class Engine {
   String allowed(String path) throws IOException {
     if (!path.startsWith("/") || path.indexOf('\0') >= 0) throw new IOException("That is not a full path.");
     String at = real(path);
-    for (String r : place.roots()) if (inside(at, real(r))) return path;
+    for (String r : place.roots()) if (!climbs(at) && inside(at, real(r))) return path;
     throw new IOException("That is not in the phone's storage.");
   }
+  /** What may be shown or lent to another app: the phone's storage, and the one file that was opened inside an archive. */
+  String viewable(String path) throws IOException { return isPeek(path) ? path : allowed(path); }
+  boolean isPeek(String path) { return path.startsWith("/") && path.indexOf('\0') < 0 && !climbs(real(path)) && inside(real(path), real(peekDir.getPath())); }
+  /** A ".." that is still there after links are followed goes through something that is not a folder. */
+  private static boolean climbs(String at) { return (at + "/").contains("/../"); }
   private List<String> several(JSONArray paths) throws IOException {
     Set<String> out = new LinkedHashSet<String>();
     for (String p : strings(paths)) out.add(spot(allowed(p)));
@@ -276,6 +287,7 @@ final class Engine {
   // ---------- one job at a time ----------
   private static final class Job {
     volatile boolean stop;
+    volatile Runnable halt;
     int done, total;
     long bytes, all, shown;
     String name = "";
@@ -296,7 +308,7 @@ final class Engine {
     return busy;
   }
   private synchronized void end() { busy = null; }
-  synchronized void stop() { if (busy != null) busy.stop = true; }
+  synchronized void stop() { if (busy != null) { busy.stop = true; if (busy.halt != null) busy.halt.run(); } }
   synchronized boolean isBusy() { return busy != null; }
 
   /** A copy grows under a hidden name. Its path is written down first, so a cut-off copy can be cleared away later. */
@@ -562,6 +574,322 @@ final class Engine {
     } finally { end(); }
   }
 
+  // ---------- archives ----------
+  private static final int MAX_SHOWN = 30000, MAX_ITEMS = 200000;
+  /** Kept free on the drive, and from how much on an archive that grows more than 200 times asks first. Tests make them small. */
+  long reserve = 200L << 20, big = 1L << 30;
+  private volatile int opening;
+  private static final class TooBig extends IOException { TooBig() { super("It grows more than 200 times"); } }
+
+  private static char[] password(JSONObject options) { String p = options.optString("password"); return p.isEmpty() ? null : p.toCharArray(); }
+  private static JSONObject ask(String what) throws JSONException { return new JSONObject().put("ask", what); }
+  private String archiveAt(String path) throws IOException {
+    String at = Archives.first(real(allowed(path)));
+    allowed(at);
+    if (Archives.type(leaf(at)).isEmpty()) throw new IOException("This is not an archive this app can open.");
+    if (!new File(at).isFile()) throw new IOException(at.equals(real(path)) ? "It is gone." : "The first part, " + leaf(at) + ", is not here.");
+    return at;
+  }
+
+  /** What is in an archive, without unpacking it. A newer call, or stopSearch, ends this one with null. */
+  Object archive(String path, String password) throws IOException, JSONException {
+    final String at = archiveAt(path);
+    final int mine = ++opening;
+    final JSONArray entries = new JSONArray();
+    final int[] left = new int[3]; // unsafe names, more than fits, password
+    try {
+      Archives.walk(at, password.isEmpty() ? null : password.toCharArray(), true, new Archives.Visit() {
+        @Override public boolean at(Archives.Item x, Archives.Source data) throws IOException {
+          if (mine != opening) return false;
+          if (x.name == null) { left[0]++; return true; }
+          if (x.name.isEmpty()) return true;
+          if (entries.length() >= MAX_SHOWN) { left[1] = 1; return false; }
+          if (x.locked) left[2] = 1;
+          try { entries.put(new JSONObject().put("name", x.name).put("dir", x.dir).put("link", x.link).put("size", x.size).put("mtime", x.time)); } catch (JSONException e) { throw new IOException(e); }
+          return true;
+        }
+        @Override public void read(long bytes) {}
+      });
+    } catch (Archives.Locked e) { return ask(e.wrong ? "wrong" : "password"); } catch (IOException e) { throw say(e); }
+    if (mine != opening) return null;
+    return new JSONObject().put("path", at).put("vault", ownerOf(at, vaults())).put("entries", entries).put("unsafe", left[0]).put("more", left[1] > 0).put("locked", left[2] > 0)
+        .put("change", leaf(at).toLowerCase(Locale.ROOT).endsWith(".zip") && !Archives.isSplit(at) && new File(parent(at)).canWrite());
+  }
+
+  /** The archive leaves its vault when its files are put in another one, the same as when it is copied there. */
+  JSONObject checkUnpack(String path, String dest) throws IOException, JSONException {
+    String at = archiveAt(path), target = real(allowed(dest));
+    if (!isFolder(target)) throw new IOException("That folder is not there any more.");
+    for (String r : place.roots()) if (inside(target, binOf(r))) throw new IOException("Files can't be extracted into the bin.");
+    JSONObject v = vaults();
+    String from = ownerOf(at, v), to = ownerOf(target, v);
+    return new JSONObject().put("path", at).put("dest", target).put("from", from).put("to", to).put("crossing", !to.isEmpty() && !from.isEmpty() && !from.equals(to));
+  }
+  private static void approve(boolean crossing, JSONObject options) throws IOException { if (crossing && !Boolean.TRUE.equals(options.opt("allowCrossing"))) throw new IOException("This crosses the Membrane. Approve the crossing first."); }
+
+  /**
+   * Unpacks into a folder that is new and empty. Only plain files and folders are made, never links, so nothing in
+   * the archive can lead a later file outside. Names that point outside are left out and told.
+   */
+  private int pull(final String at, final List<String> chosen, final String into, JSONObject options, final Job b, final JSONArray failed) throws IOException {
+    final char[] password = password(options);
+    final boolean trust = Boolean.TRUE.equals(options.opt("big"));
+    final long packed = Math.max(1, Archives.size(at)), room = new File(into).getUsableSpace() - reserve;
+    final int[] count = new int[2]; // seen, made
+    final long[] sum = new long[2]; // written, declared
+    final Map<String, Long> times = new LinkedHashMap<String, Long>();
+    final class Pick {
+      /** Where it goes below the new folder, or null when it was not chosen. */
+      String of(String name) {
+        if (chosen == null) return name;
+        for (String c : chosen) if (inside(name, c)) return c.indexOf('/') < 0 ? name : name.substring(c.lastIndexOf('/') + 1);
+        return null;
+      }
+      void fail(String name, String note) throws IOException { try { if (failed.length() < 500) failed.put(new JSONObject().put("path", name).put("note", note)); } catch (JSONException e) { throw new IOException(e); } }
+    }
+    final Pick pick = new Pick();
+    final boolean quick = Archives.quick(at);
+    if (quick) {
+      Archives.walk(at, password, true, new Archives.Visit() {
+        @Override public boolean at(Archives.Item x, Archives.Source data) throws IOException { b.check(); if (x.name != null && !x.dir && pick.of(x.name) != null) sum[1] += Math.max(0, x.size); return ++count[0] <= MAX_ITEMS; }
+        @Override public void read(long bytes) {}
+      });
+      if (sum[1] > room || sum[1] < 0) throw new IOException("The drive does not have enough free space for what is in it");
+      if (!trust && sum[1] > big && sum[1] / packed > 200) throw new TooBig();
+      count[0] = 0;
+    }
+    b.all = quick ? sum[1] : packed;
+    Archives.walk(at, password, false, new Archives.Visit() {
+      @Override public void read(long bytes) { b.bytes = bytes; }
+      @Override public boolean at(Archives.Item x, Archives.Source data) throws IOException {
+        b.check();
+        if (++count[0] > MAX_ITEMS) throw new IOException("It holds more than " + MAX_ITEMS + " files, which is too many to extract here");
+        if (x.name == null) { if (chosen == null) pick.fail("a file in the archive", "Its name points outside the folder, so it was left out"); return true; }
+        String rel = pick.of(x.name);
+        if (rel == null || rel.isEmpty()) return true;
+        if (x.link) { pick.fail(x.name, "Links are left out"); return true; }
+        b.name = leaf(rel);
+        b.tell(false);
+        String to = join(into, rel);
+        try {
+          Files.createDirectories(path(x.dir ? to : parent(to)));
+          if (x.dir) { times.put(to, x.time); return true; }
+          to = free(to, false);
+          try (InputStream in = data.open(); FileOutputStream out = new FileOutputStream(to)) {
+            byte[] buffer = new byte[1 << 16];
+            for (int n; (n = in.read(buffer)) > 0;) {
+              b.check();
+              sum[0] += n;
+              if (sum[0] > room) throw new TooFull();
+              if (!trust && sum[0] > big && sum[0] / packed > 200) throw new TooBig();
+              out.write(buffer, 0, n);
+              if (quick) b.bytes = sum[0];
+              b.tell(false);
+            }
+          }
+          if (x.time > 0) setTime(to, FileTime.fromMillis(x.time));
+          count[1]++;
+        } catch (Archives.Damaged e) {
+          wipe(to);
+          if (!Archives.type(leaf(at)).equals("zip")) throw e; // only a zip can go on after a damaged file
+          pick.fail(x.name, why(e));
+        } catch (FileSystemException e) { wipe(to); pick.fail(x.name, why(e)); }
+        return true;
+      }
+    });
+    List<String> dirs = new ArrayList<String>(times.keySet());
+    Collections.reverse(dirs);
+    for (String d : dirs) if (times.get(d) > 0) setTime(d, FileTime.fromMillis(times.get(d)));
+    return count[1];
+  }
+  private static final class TooFull extends IOException { TooFull() { super("The drive is nearly full, so it stopped"); } }
+
+  /**
+   * Extracts everything, or the chosen paths. All of it is unpacked under a hidden name first, so a stop or a fault leaves nothing behind.
+   * An archive with one thing at the top gives that thing. Any other gets a folder of its own.
+   */
+  JSONObject unpack(String path, JSONArray names, String dest, JSONObject options, Tell tell) throws IOException, JSONException {
+    JSONObject plan = checkUnpack(path, dest);
+    boolean crossing = plan.getBoolean("crossing");
+    approve(crossing, options);
+    String at = plan.getString("path"), target = plan.getString("dest");
+    List<String> chosen = names == null ? null : strings(names);
+    if (chosen != null && chosen.isEmpty()) throw new IOException("Choose something first.");
+    String part = join(target, ".symbiote-part-" + newId());
+    Job b = begin(0, tell);
+    try {
+      Record record = new Record("unpack", target, crossing);
+      writeJson(jobFile, new JSONObject().put("part", part));
+      int files = 0;
+      JSONArray made = new JSONArray();
+      try {
+        Files.createDirectory(path(part));
+        files = pull(at, chosen, part, options, b, record.failed);
+        String[] top = names(part);
+        if (chosen == null && top.length > 1) {
+          String to = free(join(target, Archives.stem(leaf(at))), true);
+          Files.move(path(part), path(to), StandardCopyOption.ATOMIC_MOVE);
+          record.add(line(at, to));
+          made.put(to);
+        } else for (String n : top) {
+          String to = free(join(target, n), isFolder(join(part, n)));
+          Files.move(path(join(part, n)), path(to), StandardCopyOption.ATOMIC_MOVE);
+          record.add(line(at, to));
+          made.put(to);
+        }
+      } catch (Stopped e) { files = 0; } catch (Archives.Locked e) { return ask(e.wrong ? "wrong" : "password"); } catch (TooBig e) { return ask("big"); } catch (IOException e) { throw say(e);
+      } finally { wipe(part); jobFile.delete(); record.close(); }
+      return record.result(b.stop).put("files", files).put("made", made);
+    } finally { end(); }
+  }
+
+  /** Unpacks one file to the app's own folder, to look at it. The next look removes it. */
+  JSONObject peek(String path, String name, JSONObject options, Tell tell) throws IOException, JSONException {
+    String at = archiveAt(path);
+    Job b = begin(0, tell);
+    try {
+      wipe(peekDir.getPath());
+      File into = new File(peekDir, newId());
+      Files.createDirectories(into.toPath());
+      JSONArray failed = new JSONArray();
+      int files = pull(at, Collections.singletonList(name), into.getPath(), options, b, failed);
+      if (files != 1) throw new IOException(failed.length() > 0 ? failed.getJSONObject(0).getString("note") : "It is not in the archive any more");
+      return new JSONObject().put("path", join(into.getPath(), leaf(name)));
+    } catch (Archives.Locked e) { return ask(e.wrong ? "wrong" : "password"); } catch (TooBig e) { return ask("big"); } catch (IOException e) { throw say(e); } finally { end(); }
+  }
+
+  private void packTree(String from, String name, Archives.Maker out, Job b, Record record) throws IOException, JSONException {
+    b.check();
+    BasicFileAttributes st = attributes(from);
+    if (st.isDirectory()) {
+      out.begin(name, true, 0, st.lastModifiedTime().toMillis());
+      out.end();
+      for (String n : names(from)) packTree(join(from, n), name + "/" + n, out, b, record);
+    } else if (st.isRegularFile()) {
+      b.name = leaf(from);
+      try (InputStream in = new FileInputStream(from)) {
+        java.io.OutputStream to = out.begin(name, false, st.size(), st.lastModifiedTime().toMillis());
+        byte[] buffer = new byte[1 << 16];
+        long size = 0;
+        for (int n; (n = in.read(buffer)) > 0;) { b.check(); if ((size += n) > st.size()) break; to.write(buffer, 0, n); b.bytes += n; b.tell(false); }
+        if (size != st.size()) throw new IOException(leaf(from) + " changed while it was packed");
+        out.end();
+      }
+      b.done++;
+    } else record.failed.put(new JSONObject().put("path", from).put("note", "Links are left out"));
+  }
+  /** Makes one archive of the items. It grows under a hidden name and gets its real one when it is complete. */
+  JSONObject pack(JSONArray paths, String dest, String name, JSONObject options, Tell tell) throws IOException, JSONException {
+    JSONObject plan = checkTransfer("copy", paths, dest);
+    boolean crossing = plan.getJSONArray("crossings").length() > 0;
+    approve(crossing, options);
+    String format = options.optString("format", "zip"), level = options.optString("level", "normal"), target = plan.getString("dest");
+    if (!Archives.FORMATS.contains(format) || !Arrays.asList("fast", "normal", "best").contains(level)) throw new IOException("Unknown choice.");
+    char[] password = password(options);
+    if (password != null && !Archives.takesPassword(format)) throw new IOException("Only ZIP and 7Z can have a password.");
+    String full = goodName(goodName(name) + "." + format);
+    JSONArray items = plan.getJSONArray("items");
+    if (items.length() == 0) throw new IOException(plan.getJSONArray("refused").getJSONObject(0).getString("note") + ".");
+    String part = join(target, ".symbiote-part-" + newId());
+    Job b = begin(0, tell);
+    try {
+      Record record = new Record("pack", target, crossing);
+      for (int i = 0; i < plan.getJSONArray("refused").length(); i++) record.failed.put(plan.getJSONArray("refused").get(i));
+      writeJson(jobFile, new JSONObject().put("part", part));
+      JSONArray made = new JSONArray();
+      try {
+        for (int i = 0; i < items.length(); i++) weigh(items.getJSONObject(i).getString("from"), b);
+        Set<String> used = new HashSet<String>();
+        try (Archives.Maker out = Archives.make(new File(part), format, level, password)) {
+          for (int i = 0; i < items.length(); i++) { // results of a search can share a name
+            String from = items.getJSONObject(i).getString("from"), top = leaf(from);
+            for (int n = 2; !used.add(top); n++) top = numbered(leaf(from), n, items.getJSONObject(i).getBoolean("dir"));
+            packTree(from, top, out, b, record);
+          }
+        } catch (RuntimeException | OutOfMemoryError e) { throw new IOException("It could not be packed: " + e); }
+        String to = free(join(target, full), false);
+        Files.move(path(part), path(to), StandardCopyOption.ATOMIC_MOVE);
+        record.add(line("", to));
+        made.put(to);
+      } catch (Stopped e) { /* nothing is left of it */ } catch (IOException e) { throw say(e); } finally { wipe(part); jobFile.delete(); record.close(); }
+      return record.result(b.stop).put("files", b.done).put("made", made).put("bytes", made.length() > 0 ? new File(made.getString(0)).length() : 0);
+    } finally { end(); }
+  }
+
+  /** Takes files out of a zip, or puts files in. A copy is changed, and the zip as it was goes to the bin. */
+  JSONObject change(String path, JSONArray remove, JSONArray add, String into, JSONObject options, Tell tell) throws IOException, JSONException {
+    String at = archiveAt(path), dir = parent(at);
+    if (!at.toLowerCase(Locale.ROOT).endsWith(".zip") || Archives.isSplit(at)) throw new IOException("Only a zip in one piece can be changed.");
+    if (Archives.clean(into) == null) throw new IOException("That is not a place in the archive.");
+    String inner = Archives.clean(into);
+    boolean crossing = false;
+    List<String> items = new ArrayList<String>(), gone = remove == null ? new ArrayList<String>() : strings(remove);
+    if (add != null) {
+      JSONObject plan = checkTransfer("copy", add, dir);
+      crossing = plan.getJSONArray("crossings").length() > 0;
+      approve(crossing, options);
+      if (plan.getJSONArray("refused").length() > 0) throw new IOException(plan.getJSONArray("refused").getJSONObject(0).getString("note") + ".");
+      for (int i = 0; i < plan.getJSONArray("items").length(); i++) { String from = plan.getJSONArray("items").getJSONObject(i).getString("from"); if (from.equals(at)) throw new IOException("An archive cannot go into itself."); items.add(from); }
+    }
+    if (items.isEmpty() && gone.isEmpty()) throw new IOException("Choose something first.");
+    char[] password = password(options);
+    String part = join(dir, ".symbiote-part-" + newId()), copy = join(part, "a.zip");
+    final Job b = begin(0, tell);
+    try {
+      Record record = new Record("change", dir, crossing);
+      writeJson(jobFile, new JSONObject().put("part", part));
+      try {
+        Files.createDirectory(path(part));
+        for (String x : items) weigh(x, b);
+        b.all += new File(at).length();
+        if (b.all > new File(dir).getUsableSpace() - reserve) throw new IOException("The drive does not have enough free space");
+        copyTree(at, copy, b, new ArrayList<Copied>());
+        try (final ZipFile zip = new ZipFile(copy, password)) {
+          b.halt = new Runnable() { @Override public void run() { zip.getProgressMonitor().setCancelAllTasks(true); } };
+          List<String> raw = new ArrayList<String>();
+          FileHeader secret = null;
+          int kept = 0;
+          for (FileHeader h : zip.getFileHeaders()) {
+            String n = Archives.clean(h.getFileName());
+            boolean out = false;
+            for (String g : gone) if (n != null && inside(n, g)) out = true;
+            if (out) raw.add(h.getFileName()); else kept++;
+            if (h.isEncrypted()) secret = h;
+          }
+          if (!items.isEmpty() && secret != null) { // new files get the same password as the old ones
+            if (password == null) throw new Archives.Locked(false);
+            try (InputStream in = zip.getInputStream(secret)) { in.read(); }
+          }
+          if (!gone.isEmpty()) {
+            if (raw.isEmpty()) throw new IOException("It is not in the archive any more");
+            if (kept == 0 && items.isEmpty()) throw new IOException("That would leave the archive empty. Bin the archive itself instead");
+            zip.removeFiles(raw);
+          }
+          for (String x : items) {
+            b.check();
+            b.name = leaf(x);
+            b.tell(true);
+            if (attributes(x).isSymbolicLink()) { record.failed.put(new JSONObject().put("path", x).put("note", "Links are left out")); continue; }
+            ZipParameters p = Archives.zipParameters("normal", secret != null);
+            p.setRootFolderNameInZip(inner);
+            p.setSymbolicLinkAction(ZipParameters.SymbolicLinkAction.INCLUDE_LINK_ONLY);
+            p.setExcludeFileFilter(new net.lingala.zip4j.model.ExcludeFileFilter() { @Override public boolean isExcluded(File f) { return Files.isSymbolicLink(f.toPath()); } });
+            if (isFolder(x)) zip.addFolder(new File(x), p); else zip.addFile(new File(x), p);
+          }
+          b.check();
+        } finally { b.halt = null; }
+        String saved = binItem(at, b, new String[1]);
+        try { Files.move(path(copy), path(at), StandardCopyOption.ATOMIC_MOVE); } catch (IOException e) { unbin(saved, new Job()); throw e; }
+        record.add(line("", at).put("saved", saved));
+      } catch (Stopped e) { /* the archive is as it was */ } catch (Archives.Locked e) { return ask("password");
+      } catch (ZipException e) {
+        if (e.getType() == ZipException.Type.WRONG_PASSWORD) return ask("wrong");
+        if (!b.stop) throw new IOException("The archive could not be changed: " + why(e) + ".");
+      } catch (IOException e) { throw say(e); } finally { wipe(part); jobFile.delete(); record.close(); }
+      return record.result(b.stop);
+    } finally { end(); }
+  }
+
   // ---------- tidy ----------
   private static final class Tidy { String id, dir; List<String[]> files = new ArrayList<String[]>(); }
   private Tidy planned;
@@ -645,7 +973,7 @@ final class Engine {
       return;
     }
     if (action.equals("bin")) { unbin(to, b); return; }
-    if (action.equals("copy")) { if (there != null) binItem(to, b, new String[1]); }
+    if (Arrays.asList("copy", "pack", "unpack", "change").contains(action)) { if (there != null) binItem(to, b, new String[1]); }
     else {
       if (there == null) throw new IOException("It is not there any more");
       String hold = held(to);
@@ -794,7 +1122,7 @@ final class Engine {
   }
 
   private volatile int searching;
-  void stopSearch() { searching++; }
+  void stopSearch() { searching++; opening++; }
   private final class Search { int id, closed; String owner, words; boolean hidden; JSONObject vaults; final List<JSONObject> hits = new ArrayList<JSONObject>(); final Collection<String> notes = new LinkedHashSet<String>(); }
   /** Looks for names below a folder. Stays in the vault it starts in, and out of links. A new search ends the last one. */
   Object search(String dir, String words, boolean hidden) throws IOException, JSONException {
@@ -851,7 +1179,7 @@ final class Engine {
     for (String n : in) count(join(at, n), false, sum, until);
   }
   JSONObject text(String at) throws IOException, JSONException {
-    File f = new File(allowed(at));
+    File f = new File(viewable(at));
     if (!f.isFile()) throw new IOException("That is not a file.");
     byte[] buffer = new byte[(int) Math.min(f.length(), MAX_TEXT)];
     int n = 0;
@@ -877,6 +1205,12 @@ final class Engine {
     if (name.equals("transfer")) return transfer(a.getString(0), a.getJSONArray(1), a.getString(2), a.getJSONObject(3), tell);
     if (name.equals("tidyList")) return previewTidy(a.getString(0), a.getString(1));
     if (name.equals("tidy")) return tidy(a.getString(0), tell);
+    if (name.equals("archive")) return archive(a.getString(0), a.optString(1));
+    if (name.equals("checkUnpack")) return checkUnpack(a.getString(0), a.getString(1));
+    if (name.equals("unpack")) return unpack(a.getString(0), a.optJSONArray(1), a.getString(2), a.getJSONObject(3), tell);
+    if (name.equals("peek")) return peek(a.getString(0), a.getString(1), a.getJSONObject(2), tell);
+    if (name.equals("pack")) return pack(a.getJSONArray(0), a.getString(1), a.getString(2), a.getJSONObject(3), tell);
+    if (name.equals("change")) return change(a.getString(0), a.optJSONArray(1), a.optJSONArray(2), a.optString(3), a.getJSONObject(4), tell);
     if (name.equals("bin")) return bin(a.getJSONArray(0), tell);
     if (name.equals("binList")) return binList();
     if (name.equals("restore")) return empty(a.getJSONArray(0), true, tell);
@@ -887,5 +1221,5 @@ final class Engine {
     return this;
   }
   /** Jobs that can take long run apart, so the person can keep browsing and press Stop. */
-  static boolean isJob(String name) { return Arrays.asList("transfer", "tidy", "bin", "restore", "erase", "undo").contains(name); }
+  static boolean isJob(String name) { return Arrays.asList("transfer", "tidy", "bin", "restore", "erase", "undo", "unpack", "peek", "pack", "change").contains(name); }
 }
