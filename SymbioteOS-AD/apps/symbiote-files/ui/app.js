@@ -7,7 +7,7 @@ const $ = (id) => document.getElementById(id);
 const VAULTS = { os: "Symbiote OS", colony: "Symbiote Colony", work: "Work/Personal" };
 const TEXT = /\.(txt|md|markdown|json|jsonl|csv|tsv|log|js|cjs|mjs|ts|tsx|jsx|py|sh|bash|yml|yaml|toml|ini|conf|cfg|css|html|xml|java|kt|c|h|cpp|hpp|rs|go|rb|php|sql|srt|vtt|desktop|service|spec|diff|patch)$/i;
 const STEP = 300; // rows drawn at a time
-const ui = { info: null, state: null, places: null, view: "folder", path: "", entries: [], shown: [], drawn: 0, chosen: new Set(), at: -1, anchor: -1, back: [], ahead: [], clip: null, writable: true, vault: "", up: "", hits: null };
+const ui = { info: null, state: null, places: null, view: "folder", path: "", entries: [], shown: [], drawn: 0, chosen: new Set(), at: -1, anchor: -1, back: [], ahead: [], clip: null, writable: true, vault: "", up: "", hits: null, archive: null };
 
 // ---------- small helpers ----------
 function h(tag, props = {}, ...children) {
@@ -30,6 +30,9 @@ const leaf = (p) => p.slice(p.lastIndexOf("/") + 1) || "/";
 const inside = (p, f) => p === f || p.startsWith(f.endsWith("/") ? f : `${f}/`);
 const ext = (name) => { const dot = name.lastIndexOf("."); return dot > 0 ? name.slice(dot + 1).toLowerCase() : ""; };
 const kind = (e) => (e.dir ? "folder" : Object.keys(ui.info.kinds).find((k) => ui.info.kinds[k].includes(ext(e.name))) || "file");
+const ARCHIVE = /\.(zip|cbz|jar|7z|cb7|tar|tgz|tbz2?|txz|tlz|tzst|gz|bz2|xz|lzma|zst|lz4|lz|rar|cbr|r\d\d|z\d\d|iso|cab|lha|lzh|cpio|xar|(zip|7z)\.\d{3})$/i;
+const isArchive = (e) => !e.dir && !e.broken && ARCHIVE.test(e.name);
+const folderOf = (p) => p.slice(0, p.lastIndexOf("/")) || "/";
 const narrow = () => matchMedia("(max-width:760px)").matches;
 const compare = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" }).compare;
 /** The way a person would write it: below a vault, home or a drive. */
@@ -108,6 +111,7 @@ async function go(view, path = "", { remember = true, quiet = false, focus = "" 
   const from = { view: ui.view, path: ui.path };
   let data = null;
   try {
+    if (view === "archive") { data = await openArchive(path, from.view === "archive"); if (!data) return false; }
     if (view === "folder") data = await call("list", path);
     if (view === "bin") data = { entries: await call("binList"), vault: "", up: "", writable: false, path: "" };
     if (view === "history") data = { entries: await call("history"), vault: "", up: "", writable: false, path: "" };
@@ -118,7 +122,7 @@ async function go(view, path = "", { remember = true, quiet = false, focus = "" 
   if (!same || ui.hits) { ui.hits = null; $("words").value = ""; call("stopSearch"); }
   const kept = same ? ui.chosen : new Set();
   const mark = same && ui.shown[ui.at]?.path;
-  Object.assign(ui, { view, ...data, notes: [] });
+  Object.assign(ui, { view, ...data, notes: data.archiveNotes || [] });
   ui.chosen = new Set(ui.entries.filter((e) => kept.has(e.path)).map((e) => e.path));
   draw({ keep: same });
   if (focus || mark) { ui.at = ui.shown.findIndex((e) => e.path === (focus || mark)); if (focus && ui.at >= 0) { choose([focus]); reveal(); } }
@@ -186,15 +190,21 @@ function drawTools() {
     const add = (name, path) => { if (narrow() && path !== ui.path) return; if (crumbs.childElementCount) crumbs.append(h("i", { "aria-hidden": "true" }, "/")); crumbs.append(button(name, () => (path === ui.path ? refresh() : go("folder", path)), "plain", { "aria-current": path === ui.path ? "location" : undefined })); };
     add(root.name, root.path);
     for (const part of ui.path.slice(root.path.length).split("/").filter(Boolean)) { at = at === "/" ? `/${part}` : `${at}/${part}`; add(part, at); }
+  } else if (ui.view === "archive") {
+    const { path, inner } = ui.archive;
+    if (inner) crumbs.append(button(leaf(path), () => go("archive", path), "plain"), h("i", { "aria-hidden": "true" }, "/"));
+    crumbs.append(button(leaf(inner || path), refresh, "plain", { "aria-current": "location" }));
   } else crumbs.append(button(ui.view === "bin" ? "Bin" : "History", refresh, "plain"));
   const folder = ui.view === "folder";
   $("tools").replaceChildren(...[
-    !(ui.info.phone && folder) && iconButton("back", "Back", goBack, { disabled: !ui.back.length }),
+    !(ui.info.phone && (folder || ui.view === "archive")) && iconButton("back", "Back", goBack, { disabled: !ui.back.length }),
     !narrow() && iconButton("next", "Forward", () => step(ui.ahead, ui.back), { disabled: !ui.ahead.length }),
     folder && iconButton("up", "Up one folder", () => go("folder", ui.up, { focus: ui.path }), { disabled: !ui.up }),
+    ui.view === "archive" && iconButton("up", ui.archive.inner ? "Up one folder" : "Back to the folder it is in", () => (ui.archive.inner ? go("archive", ui.archive.inner.includes("/") ? `${ui.archive.path}//${folderOf(ui.archive.inner)}` : ui.archive.path, { focus: ui.path }) : go("folder", folderOf(ui.archive.path), { focus: ui.archive.path }))),
     crumbs,
     folder && iconButton("add", "New", (e) => menu([{ label: "New folder", key: "Ctrl Shift N", do: () => make(true) }, { label: "New text file", do: () => make(false) }], ...below(e)), { disabled: !ui.writable }),
-    folder && iconButton("view", "Sort and view", viewMenu),
+    ui.view === "archive" && button("Extract all", () => extract(ui.archive.path), "main"),
+    (folder || ui.view === "archive") && iconButton("view", "Sort and view", viewMenu),
     folder && iconButton("more", "More", (e) => menu(folderMenu(), ...below(e))),
     ui.view === "bin" && ui.entries.length > 0 && button("Empty bin", () => erase(ui.entries)),
   ].filter(Boolean));
@@ -210,7 +220,7 @@ function folderMenu() {
   const starred = ui.state.stars.includes(ui.path);
   const mine = Object.keys(VAULTS).find((v) => ui.state.vaults[v] === ui.path);
   return [
-    ui.clip && ui.writable && { label: `Paste ${count(ui.clip.paths.length, "item")}`, key: "Ctrl V", do: paste },
+    ui.clip && ui.clip.action !== "unpack" && ui.writable && { label: `Paste ${count(ui.clip.paths.length, "item")}`, key: "Ctrl V", do: paste },
     { label: "Select all", key: "Ctrl A", do: () => choose(ui.shown.map((e) => e.path)) },
     ui.writable && { label: "Tidy this folder", do: tidy }, "-",
     { label: starred ? "Remove star" : "Add star", do: () => star(ui.path, !starred) },
@@ -233,9 +243,9 @@ function row(e, i) {
   const k = kind(e);
   const face = h("span", { className: `face ${e.dir ? "folder" : ""}` }, icon(e.vault && ui.view === "folder" ? "vault" : e.link ? "link" : k));
   if (!e.dir && !e.broken && (shell.canThumb || shell.canPicture).test(e.name) && ui.view === "folder") { face.dataset.path = e.path; watcher.observe(face); }
-  const small = ui.view === "bin" ? (e.from ? near(e.from.slice(0, e.from.lastIndexOf("/")) || "/") : "Old place not known") : ui.hits ? near(e.path.slice(0, e.path.lastIndexOf("/")) || "/") : e.broken ? "Link to something that is gone" : e.vault ? `${VAULTS[e.vault]} vault` : narrow() ? date(e.mtime) : "";
+  const small = ui.view === "bin" ? (e.from ? near(e.from.slice(0, e.from.lastIndexOf("/")) || "/") : "Old place not known") : ui.hits ? near(folderOf(e.path)) : e.broken ? "Link to something that is gone" : e.vault ? `${VAULTS[e.vault]} vault` : ui.view === "archive" && e.link ? "Link, left out when extracting" : narrow() && e.mtime ? date(e.mtime) : "";
   return h("div", { className: `item${i === ui.at ? " at" : ""}${e.name.startsWith(".") ? " dim" : ""}${ui.clip?.action === "move" && ui.clip.paths.includes(e.path) ? " cut" : ""}`, id: `i${i}`, role: "option", "aria-selected": String(ui.chosen.has(e.path)), "data-vault": e.vault || undefined, "data-i": i, title: e.name },
-    face, h("span", { className: "name" }, h("span", {}, e.name), small && h("small", {}, small)), h("time", {}, date(e.mtime)), h("span", { className: "size" }, e.dir ? "" : size(e.size)));
+    face, h("span", { className: "name" }, h("span", {}, e.name), small && h("small", {}, small)), h("time", {}, e.mtime ? date(e.mtime) : ""), h("span", { className: "size" }, e.dir || e.size < 0 ? "" : size(e.size)));
 }
 function drawMore() {
   const box = $("list").querySelector(".items");
@@ -256,8 +266,9 @@ function draw({ keep = false } = {}) {
   watcher.disconnect();
   document.body.dataset.vault = ui.vault;
   document.body.classList.toggle("at-places", ui.view === "places");
-  document.title = ui.view === "folder" ? `${leaf(ui.path)} - Symbiote Files` : "Symbiote Files";
+  document.title = ui.view === "folder" || ui.view === "archive" ? `${leaf(ui.path)} - Symbiote Files` : "Symbiote Files";
   $("find").hidden = ui.view !== "folder";
+  if (ui.view !== "archive") ui.archive = null;
   drawPlaces();
   drawBars();
   if (ui.view === "places") return;
@@ -275,7 +286,7 @@ function draw({ keep = false } = {}) {
   if (!ui.shown.length) {
     list.removeAttribute("role");
     const hidden = ui.entries.length && !ui.hits && ui.view === "folder";
-    list.replaceChildren(ui.view === "bin" ? empty("The bin is empty", "Files you bin wait here until you delete them for good.") : ui.hits ? empty("Nothing found", "Try fewer words, or search from a folder further up.") : empty(hidden ? "Only hidden files here" : "This folder is empty", hidden ? "Turn on Show hidden files under Sort and view to see them." : "", !hidden && ui.writable && button("New folder", () => make(true), "main")));
+    list.replaceChildren(ui.view === "archive" ? empty("This archive is empty", "") : ui.view === "bin" ? empty("The bin is empty", "Files you bin wait here until you delete them for good.") : ui.hits ? empty("Nothing found", "Try fewer words, or search from a folder further up.") : empty(hidden ? "Only hidden files here" : "This folder is empty", hidden ? "Turn on Show hidden files under Sort and view to see them." : "", !hidden && ui.writable && button("New folder", () => make(true), "main")));
   } else {
     list.setAttribute("role", "listbox");
     list.setAttribute("aria-multiselectable", "true");
@@ -287,9 +298,9 @@ function draw({ keep = false } = {}) {
 }
 const empty = (title, text, action) => h("div", { className: "empty" }, h("h2", {}, title), text && h("p", { className: "muted" }, text), action);
 
-const WORDS = { copy: "copied", move: "moved", bin: "binned", rename: "renamed", make: "made", tidy: "tidied", undo: "put back", restore: "restored", erase: "deleted for good" };
+const WORDS = { copy: "copied", move: "moved", bin: "binned", rename: "renamed", make: "made", tidy: "tidied", undo: "put back", restore: "restored", erase: "deleted for good", pack: "made", unpack: "extracted", change: "changed" };
 function pastJob(r) {
-  const title = r.action === "rename" || r.action === "make" ? `${leaf(r.first)} ${WORDS[r.action]}` : `${count(r.count, "item")} ${WORDS[r.action]}`;
+  const title = ["rename", "make", "pack", "change"].includes(r.action) || (r.action === "unpack" && r.count === 1) ? `${leaf(r.first)} ${WORDS[r.action]}` : `${count(r.count, "item")} ${WORDS[r.action]}`;
   return h("div", { className: "entry" }, h("div", { className: "grow" }, h("b", {}, title), h("p", { className: "muted" }, new Date(r.at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }), r.dest && ` · ${near(r.dest)}`, r.crossed && " · crossed the Membrane, approved", r.undone > 0 && ` · ${r.undone === r.count ? "undone" : `${r.undone} undone`}`)),
     button("Files", () => pastFiles(r), "plain"), r.open && button("Undo", () => undo(r.id), "", { "aria-label": `Undo: ${title}` }));
 }
@@ -358,14 +369,20 @@ function actions() {
   if (!list.length) return [];
   if (ui.view === "bin") return [{ label: "Put back", do: () => restore(list) }, { label: "Delete for good", do: () => erase(list), key: "Del" }];
   const files = list.every((e) => !e.dir);
+  if (ui.view === "archive") return [
+    { label: "Extract", do: () => extract(ui.archive.path, list.map((e) => e.inner)) },
+    one && !one.dir && !one.link && { label: "Open", do: () => openEntry(one) },
+    ui.archive.change && { label: "Remove", do: () => takeOut(list) }].filter(Boolean);
   return [
     one && { label: "Open", key: "Enter", do: () => openEntry(one) },
     one && canLook(one) && !ui.info.phone && { label: "Look", key: "Space", do: () => look(one) },
+    one && isArchive(one) && { label: "Extract", do: () => extract(one.path) },
     ui.info.phone && files && { label: "Share", do: () => attempt(() => call("share", list.map((e) => e.path))) },
     { label: "Copy", key: "Ctrl C", do: () => clip("copy") },
     { label: "Move", key: "Ctrl X", do: () => clip("move") },
     { label: "Bin", key: "Del", do: () => bin(list) },
     one && { label: "Rename", key: "F2", do: () => rename(one) },
+    { label: "Compress", do: () => compress(list) },
     one?.dir && { label: ui.state.stars.includes(one.path) ? "Remove star" : "Add star", do: () => star(one.path, !ui.state.stars.includes(one.path)) },
     ui.hits && one && { label: "Show in its folder", do: () => go("folder", one.path.slice(0, one.path.lastIndexOf("/")) || "/", { focus: one.path }) },
     !ui.info.phone && { label: list.length > 1 ? "Copy paths" : "Copy path", do: async () => { await attempt(() => call("copyPath", list.map((e) => e.path))); toast("Copied."); } },
@@ -380,13 +397,17 @@ function drawBars() {
     $("picked").replaceChildren(iconButton("close", "Choose nothing", () => choose([])), h("b", { className: "grow" }, narrow() ? String(list.length) : `${list.length} chosen`), ...all.slice(0, first).map((a) => button(a.label, a.do, "plain")), ...(all.length > first ? [iconButton("more", "More for these files", (e) => { const r = e.currentTarget.getBoundingClientRect(); menu(all.slice(first), r.left, r.top - 48 * (all.length - first) - 24); })] : []));
   }
   $("paste").hidden = !ui.clip;
-  if (ui.clip) $("paste").replaceChildren(h("span", { className: "grow" }, h("b", {}, count(ui.clip.paths.length, "item")), ` to ${ui.clip.action}. Open the folder where ${ui.clip.paths.length === 1 ? "it goes" : "they go"}.`), button("Cancel", () => { ui.clip = null; draw({ keep: true }); }, "plain"), button(ui.clip.action === "copy" ? "Copy here" : "Move here", paste, "main", { disabled: ui.view !== "folder" || !ui.writable }));
+  if (ui.clip?.action === "unpack") $("paste").replaceChildren(h("span", { className: "grow" }, "Open the folder where ", h("b", {}, ui.clip.names ? count(ui.clip.names.length, "item") : leaf(ui.clip.paths[0])), " should go."), button("Cancel", () => { ui.clip = null; draw({ keep: true }); }, "plain"), button("Extract here", () => { const { paths, names } = ui.clip; extractTo(paths[0], names, ui.path); }, "main", { disabled: ui.view !== "folder" || !ui.writable }));
+  else if (ui.clip && ui.view === "archive") $("paste").replaceChildren(h("span", { className: "grow" }, h("b", {}, count(ui.clip.paths.length, "item")), ` to ${ui.clip.action}.${!ui.archive.change ? " This archive can't be changed." : ui.clip.action === "move" ? " Only copies can be added to an archive." : ""}`), button("Cancel", () => { ui.clip = null; draw({ keep: true }); }, "plain"), button("Add here", putIn, "main", { disabled: !ui.archive.change || ui.clip.action !== "copy" }));
+  else if (ui.clip) $("paste").replaceChildren(h("span", { className: "grow" }, h("b", {}, count(ui.clip.paths.length, "item")), ` to ${ui.clip.action}. Open the folder where ${ui.clip.paths.length === 1 ? "it goes" : "they go"}.`), button("Cancel", () => { ui.clip = null; draw({ keep: true }); }, "plain"), button(ui.clip.action === "copy" ? "Copy here" : "Move here", paste, "main", { disabled: ui.view !== "folder" || !ui.writable }));
 }
 
 const canLook = (e) => !e.dir && !e.broken && !e.special && (shell.canPicture.test(e.name) || (TEXT.test(e.name) || !ext(e.name)));
 function openEntry(e) {
   if (ui.view === "bin") { toast("Put it back first to open it."); return; }
+  if (ui.view === "archive") { if (e.dir) go("archive", e.path); else if (e.link) toast("This is a link. Links in archives are left out."); else peek(e); return; }
   if (e.dir) { go("folder", e.path); return; }
+  if (isArchive(e)) { go("archive", e.path); return; }
   if (e.broken || e.special) { toast(e.broken ? "This link points to something that is gone." : "This is a device or socket, not a file."); return; }
   if (ui.info.phone && canLook(e)) look(e);
   else attempt(() => call("open", e.path));
@@ -399,7 +420,7 @@ async function look(e) {
     if (t) await sheet(e.name, [t.cut && h("p", { className: "muted" }, "This is the first part of a long file."), h("pre", { tabIndex: 0 }, t.text || "This file is empty.")].filter(Boolean), [other, ["Close", null]], { wide: true });
     return;
   }
-  const all = ui.shown.filter((x) => !x.dir && !x.broken && shell.canPicture.test(x.name));
+  const all = e.alone ? [e] : ui.shown.filter((x) => !x.dir && !x.broken && shell.canPicture.test(x.name));
   let i = all.indexOf(e);
   const img = h("img", { className: "look", alt: "" });
   const show = async (n) => {
@@ -428,19 +449,21 @@ async function job(label, work) {
   const text = h("span", {}, `${label}…`);
   $("job").replaceChildren(h("div", { className: "grow" }, text, bar), button("Stop", () => { text.textContent = "Stopping…"; call("stop"); }));
   const timer = setTimeout(() => { $("job").hidden = false; }, 250); // quick jobs do not flash a bar
-  ui.progress = (p) => { bar.value = p.all ? Math.min(1, p.bytes / p.all) : p.total ? p.done / p.total : 0; text.textContent = `${label} ${p.name}${p.all ? ` · ${size(p.bytes)} of ${size(p.all)}` : p.total > 1 ? ` · ${p.done} of ${p.total}` : ""}`; };
+  ui.progress = (p) => { if (p.all || p.total) bar.value = p.all ? Math.min(1, p.bytes / p.all) : p.done / p.total; else bar.removeAttribute("value"); text.textContent = `${label} ${p.name}${p.all ? ` · ${size(p.bytes)} of ${size(p.all)}` : p.total > 1 ? ` · ${p.done} of ${p.total}` : ""}`; };
   let r = null;
   try { r = await work(); } catch (e) { toast(e.message); }
   clearTimeout(timer);
   ui.progress = null;
   $("job").hidden = true;
   working = false;
+  if (r && !r.ask && ["Changing", "Putting back"].includes(label)) ui.stale = true;
   await refresh();
-  if (r) report(r);
+  if (r && !r.ask && !r.path) report(r);
   return r;
 }
 function report(r) {
-  const said = `${count(r.done, "item")} ${WORDS[r.action]}${r.stopped ? ", then stopped" : ""}${r.skipped ? `, ${r.skipped} skipped` : ""}.`;
+  const made = r.made?.[0] && leaf(r.made[0]);
+  const said = r.stopped && r.made ? "Stopped. Nothing was left behind." : r.action === "pack" ? `${made} made, ${size(r.bytes)}.` : r.action === "unpack" ? `${count(r.files, "file")} extracted${made ? ` to ${near(r.made.length === 1 ? r.made[0] : folderOf(r.made[0]))}` : ""}.` : r.action === "change" ? (r.stopped ? "Stopped. The archive is as it was." : "Archive changed. The old one is in the bin.") : `${count(r.done, "item")} ${WORDS[r.action]}${r.stopped ? ", then stopped" : ""}${r.skipped ? `, ${r.skipped} skipped` : ""}.`;
   const back = r.id ? ["Undo", () => undo(r.id)] : null;
   const wrong = [...r.failed, ...r.notes];
   if (!wrong.length) { toast(said, back); return; }
@@ -453,7 +476,7 @@ function clip(action) {
   draw({ keep: true });
 }
 async function paste() {
-  if (!ui.clip || ui.view !== "folder" || !ui.writable) return;
+  if (!ui.clip || ui.clip.action === "unpack" || ui.view !== "folder" || !ui.writable) return;
   const { action, paths } = ui.clip;
   const dest = ui.path;
   const plan = await attempt(() => call("check", action, paths, dest));
@@ -475,6 +498,122 @@ async function paste() {
   if (r && action === "copy" && !r.stopped) ui.clip = null;
   drawBars();
 }
+
+// ---------- archives ----------
+/** Passwords are kept only while the app is open, and only here. */
+const passwords = new Map();
+/** Runs work(password) and asks for the password as often as needed. Null when the person gives up. */
+async function unlocked(path, work, more = {}) {
+  for (;;) {
+    const r = await work({ password: passwords.get(path) || "", ...more });
+    if (!r?.ask) return r;
+    if (r.ask === "big") {
+      if (!(await sheet("This archive grows very large", h("p", {}, "It becomes more than 200 times its size. Archives like that are sometimes made to fill up a phone. It stops by itself before the drive is full."), [["Cancel", null], ["Extract anyway", true, "main"]]))) return null;
+      more = { ...more, big: true };
+      continue;
+    }
+    const input = h("input", { type: "password", "aria-label": "Password", autocomplete: "off" });
+    input.setAttribute("autofocus", "");
+    const wait = sheet(`Password for ${leaf(path)}`, [r.ask === "wrong" && passwords.has(path) && h("p", { role: "alert" }, "That password is wrong, or the archive is damaged."), input, showIt(input)].filter(Boolean), [["Cancel", null], ["Open", () => input.value || undefined, "main"]]);
+    input.onkeydown = (e) => { if (e.key === "Enter" && input.value) { e.preventDefault(); closeSheet(input.value); } };
+    const typed = await wait;
+    if (!typed) { passwords.delete(path); return null; }
+    passwords.set(path, typed);
+  }
+}
+const showIt = (input) => h("label", { className: "pick" }, h("input", { type: "checkbox", onchange: (e) => { input.type = e.target.checked ? "text" : "password"; } }), "Show the password");
+
+/** One folder of an archive, as if it were a folder on the phone. Paths are written archive//folder/file. */
+async function openArchive(at, inside) {
+  const cut = at.indexOf("//");
+  const [path, inner] = cut < 0 ? [at, ""] : [at.slice(0, cut), at.slice(cut + 2)];
+  let a = inside && !ui.stale && ui.archive?.path === path ? ui.archive : null;
+  if (!a) {
+    const slow = setTimeout(() => toast("Looking into the archive…"), 600);
+    try { a = await unlocked(path, (o) => call("archive", path, o.password)); } finally { clearTimeout(slow); if ($("toast").textContent.startsWith("Looking into")) $("toast").replaceChildren(); }
+    if (!a) return null;
+    ui.stale = false;
+    const known = passwords.get(path);
+    if (known) passwords.set(a.path, known);
+  }
+  const start = inner ? `${inner}/` : "";
+  const found = new Map();
+  for (const e of a.entries) {
+    if (!e.name.startsWith(start) || e.name === inner) continue;
+    const rest = e.name.slice(start.length);
+    const slash = rest.indexOf("/");
+    const name = slash < 0 ? rest : rest.slice(0, slash);
+    const key = `${start}${name}`;
+    if (slash < 0 && !(e.dir && found.has(name))) found.set(name, { ...e, name, inner: key, path: `${a.path}//${key}` });
+    else if (!found.get(name)?.dir) found.set(name, { name, dir: true, size: 0, mtime: 0, inner: key, path: `${a.path}//${key}` });
+  }
+  const notes = inner ? [] : [a.locked && "This archive has a password.", a.unsafe > 0 && `${count(a.unsafe, "name")} in this archive point${a.unsafe === 1 ? "s" : ""} outside its folder. ${a.unsafe === 1 ? "It is" : "They are"} left out.`, a.more && "This archive is too long to show whole. Extract all still takes everything."].filter(Boolean);
+  return { entries: [...found.values()], vault: a.vault, up: "", writable: false, path: inner ? `${a.path}//${inner}` : a.path, archive: { ...a, inner }, archiveNotes: notes };
+}
+async function peek(e) {
+  const { path } = ui.archive;
+  const r = await unlocked(path, (o) => job("Opening", () => call("peek", path, e.inner, o)));
+  if (!r) return;
+  const file = { name: e.name, path: r.path, alone: true };
+  if (canLook(file)) look(file); else attempt(() => call("open", r.path));
+}
+/** Asks where to, then extracts everything or the chosen names. */
+async function extract(path, names = null) {
+  const here = folderOf(path);
+  const to = await sheet(names ? `Extract ${count(names.length, "item")}` : `Extract ${leaf(path)}`, h("p", {}, `Here puts ${names ? "them" : "the files"} in ${near(here)}, next to the archive.`), [["Cancel", null], ["Another folder", "other"], ["Here", "here", "main"]]);
+  if (to === "here") extractTo(path, names, here);
+  if (to === "other") { ui.clip = { action: "unpack", paths: [path], names }; ui.chosen.clear(); if (narrow()) go("places"); else go("folder", here); }
+}
+const wall = (from, to, text) => h("div", { className: "wall" }, h("b", {}, `${from} to ${VAULTS[to]}`), h("p", {}, `${text} This approval is for this time only.`));
+async function extractTo(path, names, dest) {
+  const plan = await attempt(() => call("checkUnpack", path, dest));
+  if (!plan) return;
+  if (plan.crossing && !(await sheet("Cross the Membrane?", wall(VAULTS[plan.from], plan.to, `What is in ${leaf(path)} would leave one vault and enter another.`), [["Cancel", null], ["Approve crossing and extract", true, "gold"]]))) return;
+  const r = await unlocked(plan.path, (o) => job("Extracting", () => call("unpack", path, names, dest, o)), { allowCrossing: plan.crossing });
+  if (!r) return;
+  if (ui.clip?.action === "unpack") ui.clip = null;
+  if (r.made.length && !r.stopped) go("folder", dest, { quiet: true, focus: r.made[0] }); else drawBars();
+}
+async function compress(list) {
+  const dest = ui.hits ? folderOf(list[0].path) : ui.path;
+  const only = list[0].name;
+  const start = list.length > 1 ? leaf(dest) : list[0].dir || !ext(only) ? only : only.slice(0, -ext(only).length - 1);
+  const o = { format: "zip", level: "normal" };
+  const name = h("input", { value: ui.places.drives.some((d) => d.path === dest) && list.length > 1 ? "Archive" : start, "aria-label": "Name", autocomplete: "off", spellcheck: false, maxLength: 200 });
+  const word = h("input", { type: "password", "aria-label": "Password, if you want one", placeholder: "Password, if you want one", autocomplete: "new-password" });
+  const hint = h("p", { className: "muted" });
+  const secret = h("div", { className: "secret" }, word, showIt(word), hint);
+  const tell = () => { secret.hidden = !["zip", "7z"].includes(o.format); hint.textContent = `Without the password nobody can get the files back, also not you. ${o.format === "zip" ? "File names stay readable, and Windows needs 7-Zip or a similar app to open it." : "File names stay readable."}`; hint.hidden = !word.value; };
+  word.oninput = tell;
+  const pick = (key, value, label) => h("label", { className: "pick" }, h("input", { type: "radio", name: key, value, checked: o[key] === value, onchange: () => { o[key] = value; tell(); } }), label);
+  tell();
+  const wrong = h("p", { role: "alert", className: "muted" });
+  const yes = await sheet(`Compress ${count(list.length, "item")}`, [name, wrong,
+    h("fieldset", {}, h("legend", {}, "Kind"), pick("format", "zip", "ZIP, opens everywhere"), pick("format", "7z", "7Z, usually smaller"), pick("format", "tar.gz", "TAR.GZ, for Linux"), pick("format", "tar.xz", "TAR.XZ, for Linux, smaller")),
+    h("fieldset", { className: "row" }, h("legend", {}, "Size or speed"), pick("level", "fast", "Fast"), pick("level", "normal", "Normal"), pick("level", "best", "Small")), secret],
+  [["Cancel", null], ["Compress", () => { const n = name.value.trim(); if (n && !n.includes("/") && n !== "." && n !== "..") return n; wrong.textContent = n.includes("/") ? "A name cannot contain /." : "Type a name."; name.focus(); return undefined; }, "main"]]);
+  if (!yes) return;
+  const paths = list.map((e) => e.path);
+  const plan = await attempt(() => call("check", "copy", paths, dest));
+  if (!plan) return;
+  if (plan.crossings.length && !(await crossing(plan, "Approve crossing and compress"))) return;
+  const r = await job("Compressing", () => call("pack", paths, dest, yes, { ...o, password: secret.hidden ? "" : word.value, allowCrossing: plan.crossings.length > 0 }));
+  if (r?.made.length && !ui.hits) go("folder", dest, { quiet: true, focus: r.made[0] });
+}
+const crossing = (plan, yes) => sheet("Cross the Membrane?", wall([...new Set(plan.crossings.flatMap((c) => c.from))].map((v) => VAULTS[v]).join(" and "), plan.to, `${count(plan.crossings.length, "item")} would leave one vault and enter another.`), [["Cancel", null], [yes, true, "gold"]]);
+const changed = (work, more) => { const { path } = ui.archive; return unlocked(path, (o) => job("Changing", () => work(path, o)), more); };
+async function takeOut(list) {
+  if (await sheet(`Remove ${count(list.length, "item")} from the archive?`, h("p", {}, "The archive as it is now goes to the bin, so you can undo this."), [["Cancel", null], ["Remove", true, "main"]])) changed((path, o) => call("change", path, list.map((e) => e.inner), null, "", o));
+}
+async function putIn() {
+  const { paths } = ui.clip;
+  const plan = await attempt(() => call("check", "copy", paths, folderOf(ui.archive.path)));
+  if (!plan) return;
+  if (plan.crossings.length && !(await crossing(plan, "Approve crossing and add"))) return;
+  const { inner } = ui.archive;
+  if (await changed((path, o) => call("change", path, null, paths, inner, o), { allowCrossing: plan.crossings.length > 0 })) { ui.clip = null; drawBars(); }
+}
+
 const bin = (list) => job("Binning", () => call("bin", list.map((e) => e.path)));
 const undo = (id, only) => job("Putting back", () => call("undo", id, only || null));
 const restore = (list) => job("Putting back", () => call("restore", list.map((e) => e.id)));
@@ -561,7 +700,7 @@ document.addEventListener("keydown", (e) => {
   if (ui.view === "folder" && ctrl && key === "c" && ui.chosen.size) return hit(() => clip("copy"));
   if (ui.view === "folder" && ctrl && key === "x" && ui.chosen.size) return hit(() => clip("move"));
   if (ctrl && key === "v") return hit(paste);
-  if (key === "Delete" && ui.chosen.size) return hit(() => (ui.view === "bin" ? erase(chosen()) : bin(chosen())));
+  if (key === "Delete" && ui.chosen.size) return hit(() => { if (ui.view === "bin") erase(chosen()); else if (ui.view === "folder") bin(chosen()); else if (ui.archive?.change) takeOut(chosen()); });
   if (key === "F2" && one && ui.view === "folder") return hit(() => rename(one));
   if (key === "Backspace") return hit(() => ui.up && go("folder", ui.up, { focus: ui.path }));
   if (key === "Escape") return hit(() => { if (ui.chosen.size) choose([]); else if (ui.clip) { ui.clip = null; draw({ keep: true }); } });

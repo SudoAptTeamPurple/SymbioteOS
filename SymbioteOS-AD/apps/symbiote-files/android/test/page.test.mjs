@@ -22,8 +22,8 @@ test("the phone app by touch", { skip: !chromium || !fs.existsSync(ui) ? "needs 
   const put = (p, data = p) => { fs.mkdirSync(dirname(join(phone, p)), { recursive: true }); fs.writeFileSync(join(phone, p), data); };
   for (const f of ["Download/ticket.pdf", "Download/podcast.mp3", "Download/recipe.txt", "Work/timesheet.csv", "Colony/phone-setup.md"]) put(f);
   for (const f of ["Download/trail.png", "Pictures/lake.png", "Pictures/hill.png"]) put(f, process.env.PHOTO ? fs.readFileSync(process.env.PHOTO) : PNG);
-  const jar = join(here, "libs/json-20240303.jar");
-  execFileSync("javac", ["-nowarn", "-d", join(box, "classes"), "-cp", jar, join(here, "src/os/symbiote/files/Engine.java"), join(here, "test/Harness.java")], { stdio: "pipe" });
+  const jar = fs.readdirSync(join(here, "libs")).filter((f) => /^(json|zip4j|xz|commons|libarchive).*\.jar$/.test(f)).map((f) => join(here, "libs", f)).join(":");
+  execFileSync("javac", ["-nowarn", "-d", join(box, "classes"), "-cp", jar, join(here, "src/os/symbiote/files/Engine.java"), join(here, "src/os/symbiote/files/Archives.java"), join(here, "test/Harness.java")], { stdio: "pipe" });
   const java = spawn("java", ["-cp", `${join(box, "classes")}:${jar}`, "os.symbiote.files.Harness", ui, phone, join(box, "card"), join(box, "app")], { stdio: ["ignore", "pipe", "ignore"] });
   const url = await new Promise((ok) => { java.stdout.once("data", (d) => ok(String(d).trim())); });
   const browser = await chromium.launch();
@@ -85,9 +85,82 @@ test("the phone app by touch", { skip: !chromium || !fs.existsSync(ui) ? "needs 
   await page.locator("#toast").getByRole("button", { name: "Undo" }).tap();
   await item("timesheet.csv").waitFor({ state: "detached" });
 
+  // Compress with a password, look inside, extract, change and undo.
+  await press("Places");
+  await place("Downloads").tap();
+  await item("trail.png").locator(".face").tap();
+  await item("recipe.txt").tap();
+  await press("More for these files");
+  await page.getByRole("menuitem", { name: "Compress" }).tap();
+  await page.getByLabel("Name", { exact: true }).fill("Trip");
+  await page.getByPlaceholder("Password, if you want one").fill("pw");
+  await shot("5-compress");
+  await press("Compress");
+  await page.getByText(/^Trip\.zip made/).waitFor();
+  assert.equal(await page.locator("#picked b").textContent(), "1"); // the new archive is chosen
+  await back();
+  await item("Trip.zip").tap();
+  await item("recipe.txt").waitFor();
+  await page.getByText("This archive has a password.").waitFor();
+  await item("recipe.txt").tap();
+  await page.getByRole("heading", { name: "Password for Trip.zip" }).waitFor();
+  await page.getByLabel("Password", { exact: true }).fill("no");
+  await press("Open");
+  await page.getByText("That password is wrong").waitFor();
+  await shot("6-password");
+  await page.getByLabel("Password", { exact: true }).fill("pw");
+  await press("Open");
+  await page.locator("#sheet pre").getByText("Download/recipe.txt").waitFor();
+  await back();
+  await shot("7-archive");
+  await item("recipe.txt").locator(".face").tap();
+  await press("Remove");
+  await page.locator("#sheet").getByRole("button", { name: "Remove", exact: true }).tap();
+  await item("recipe.txt").waitFor({ state: "detached" });
+  await page.locator("#toast").getByRole("button", { name: "Undo" }).tap();
+  await item("recipe.txt").waitFor();
+  await press("Extract all");
+  await press("Here");
+  await item("Trip").waitFor();
+  assert.equal(fs.readFileSync(join(phone, "Download/Trip/recipe.txt"), "utf8"), "Download/recipe.txt");
+  await shot("8-extracted");
+  await back();
+
+  // Into another vault it asks, and does nothing without a yes.
+  await press("Places");
+  await place(/^Work/).tap();
+  await item("timesheet.csv").locator(".face").tap();
+  await press("More for these files");
+  await page.getByRole("menuitem", { name: "Compress" }).tap();
+  await press("Compress");
+  await item("timesheet.zip").waitFor();
+  await press("Extract");
+  await press("Another folder");
+  await place(/^Symbiote Colony/).tap();
+  await press("Extract here");
+  await page.getByRole("heading", { name: "Cross the Membrane?" }).waitFor();
+  await shot("9-membrane-extract");
+  await page.locator("#sheet").getByRole("button", { name: "Cancel" }).tap();
+  assert.equal(fs.existsSync(join(phone, "Colony/timesheet.csv")), false);
+  await press("Extract here");
+  await press("Approve crossing and extract");
+  await item("timesheet.csv").waitFor();
+  await page.locator("#toast").getByRole("button", { name: "Undo" }).tap();
+  await item("timesheet.csv").waitFor({ state: "detached" });
+  await page.locator("#paste").waitFor({ state: "hidden" });
+
+  // Copies go into a zip.
+  await item("phone-setup.md").locator(".face").tap();
+  await press("Copy");
+  await press("Places");
+  await place("Downloads").tap();
+  await item("Trip.zip").tap();
+  await press("Add here");
+  await item("phone-setup.md").waitFor();
+
   await press("Places");
   await place("Bin").tap();
-  await item("timesheet.csv").waitFor();
+  await item("timesheet.csv").first().waitFor();
   await page.getByText("Files are deleted for good after 30 days.").waitFor();
   for (let i = 0; i < 12 && !(await page.evaluate(() => document.body.classList.contains("at-places"))); i++) { await back(); await page.waitForTimeout(60); }
   await place("Downloads").waitFor(); // back always ends on the first screen
