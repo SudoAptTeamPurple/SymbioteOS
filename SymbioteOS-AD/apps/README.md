@@ -38,6 +38,7 @@ The script checks every download against `SHA256SUMS` before it runs anything.
 | Symbiote Theme | `symbiote-theme/` | Look for the whole GNOME desktop (RHEL 10, GNOME 49) | `bash build.sh` | `sudo dnf install` the RPM, then `symbiote-theme apply` |
 | Symbiote Sorter | `symbiote-sorter/` | Desktop app (Electron) + Android app (native) | `cd desktop && npm ci && npm run rpm`; then `cd android && SYMBIOTE_KS_PASS=… KS=… bash build.sh` | `sudo dnf install` the RPM; sideload the APK |
 | Symbiote Files | `symbiote-files/` | Desktop app (Electron) + Android app (native) | `cd desktop && npm ci && npm run rpm`; then `cd android && SYMBIOTE_KS_PASS=… KS=… bash build.sh` | `sudo dnf install` the RPM; sideload the APK |
+| Symbiote Office | `symbiote-office/` | Desktop app (Electron) + Android app | `npm ci && npm run rpm`; then `SYMBIOTE_KS_PASS=… KS=… npm run apk` | `sudo dnf install` the RPM; sideload the APK |
 | Remora Launcher | `symbiote-launcher/` | Android home screen app (native) | `SYMBIOTE_KS_PASS=… bash build.sh` | Sideload the APK, then pick Remora as the home app |
 | Toxin Notes | `toxin-notes/` | Claude app + Android APKs | APKs: `cd android && TOXIN_KS_PASS=… bash build-all.sh <code> <name>`; icon pack: `iconpack/build.sh` | Sideload the APKs on the phone |
 | Symbiote Browser | `symbiote-browser/` | Firefox ESR profile + launcher | `python3 notes-tab/build.py` for the Notes tab | `bash install.sh --full` |
@@ -70,3 +71,4 @@ That writes one `.tar.gz` per app, `symbiote-hyprland.tar.gz`, `symbioteos-wallp
 - 2026-12-24: Symbiote Files 1.0.0 added (`symbiote-files/`): a file manager for RHEL and Android that asks before anything crosses between vaults. Not yet run on a phone or on the computer.
 - 2026-12-24: Symbiote Tube 1.0.0 added (`symbiote-tube/`): YouTube on the desktop without a Google account. Not yet run on the computer.
 - 2026-12-24: Symbiote Files 2.0.0: the desktop app is now built from the source of GNOME Files, with the vaults added, and the phone app makes and opens archives. Not yet run on a phone or on the computer.
+- 2026-12-24: Symbiote Office 1.0.0 added (`symbiote-office/`): one suite for .docx, Markdown, text, HTML, .xlsx, .csv and PDF on RHEL and Android. Meant to replace `docs-sheets/`. Not yet run on a phone or on the computer.
