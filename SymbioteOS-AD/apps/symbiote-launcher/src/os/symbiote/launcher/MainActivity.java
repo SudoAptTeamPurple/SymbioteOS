@@ -32,6 +32,7 @@ import android.provider.MediaStore;
 import android.provider.Settings;
 import android.provider.Telephony;
 import android.text.Editable;
+import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.text.format.DateFormat;
 import android.util.TypedValue;
@@ -106,14 +107,20 @@ public class MainActivity extends Activity {
     static final Typeface MONO = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD);
     static final Typeface LIGHT = Typeface.create("sans-serif-light", Typeface.NORMAL);
 
+    /** Every Symbiote phone app's package starts with this, so an app added to the suite later needs no change here. */
+    static final String SYMBIOTE = "os.symbiote.";
+    /** Symbiote apps that belong to Work/Personal; the others start out in Symbiote Colony. */
+    static final String[] WORK_APPS = {"os.symbiote.toxin"};
+
     /** Apps that belong to the phone side of SymbioteOS, listed under "Remora" in the app list and on the dashboard. */
-    static final String[] REMORA_PACKAGES = {"me.toxin.", "md.obsidian", "com.tailscale.ipn",
+    static final String[] REMORA_PACKAGES = {SYMBIOTE, "me.toxin.", "md.obsidian", "com.tailscale.ipn",
             "me.proton.android.mail", "ch.protonmail.android",
             "me.proton.android.drive", "me.proton.android.calendar", "com.protonvpn.android",
             "com.github.catfriend1.syncthingandroid", "com.nutomic.syncthingandroid"};
 
     static class Entry {
-        String key, label, pkg;
+        /** shortLabel is for the tight spots (vault grid, dashboard row), where "Symbiote " would crowd out the name. */
+        String key, label, shortLabel, pkg;
         ComponentName component;
         Drawable icon;
         boolean remora;
@@ -158,7 +165,7 @@ public class MainActivity extends Activity {
     boolean charging;
 
     final BroadcastReceiver packagesChanged = new BroadcastReceiver() {
-        @Override public void onReceive(Context c, Intent i) { loadApps(); refreshAll(); }
+        @Override public void onReceive(Context c, Intent i) { loadApps(); placeNewApps(); refreshAll(); }
     };
     final BroadcastReceiver batteryChanged = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) { showBattery(i); }
@@ -178,6 +185,7 @@ public class MainActivity extends Activity {
         buildUi();
         loadApps();
         firstRun();
+        placeNewApps();
         refreshAll();
 
         IntentFilter pf = new IntentFilter();
@@ -516,8 +524,8 @@ public class MainActivity extends Activity {
         LinearLayout chips = new LinearLayout(this);
         chips.setPadding(0, px(6), 0, 0);
         chip(chips, "Note", new Runnable() { public void run() { nucleusTab("capture"); } });
-        chip(chips, "Photo", new Runnable() { public void run() { startSafely(new Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } });
-        chip(chips, "Voice", new Runnable() { public void run() { startSafely(new Intent(MediaStore.Audio.Media.RECORD_SOUND_ACTION).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } });
+        chip(chips, "Photo", new Runnable() { public void run() { openWith("os.symbiote.camera", MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA); } });
+        chip(chips, "Voice", new Runnable() { public void run() { openWith("os.symbiote.recorder", MediaStore.Audio.Media.RECORD_SOUND_ACTION); } });
         chip(chips, "Alarm", new Runnable() { public void run() { openClockApp(); } });
         chip(chips, "Search", new Runnable() { public void run() { openApps(true); } });
         HorizontalScrollView chs = new HorizontalScrollView(this);
@@ -858,6 +866,11 @@ public class MainActivity extends Activity {
         Intent i = new Intent(Intent.ACTION_MAIN);
         i.addCategory(Intent.CATEGORY_LAUNCHER);
         List<ResolveInfo> list = pm.queryIntentActivities(i, 0);
+        HashMap<String, Integer> icons = new HashMap<String, Integer>();
+        for (ResolveInfo r : list) {
+            Integer n = icons.get(r.activityInfo.packageName);
+            icons.put(r.activityInfo.packageName, n == null ? 1 : n + 1);
+        }
         for (ResolveInfo r : list) {
             if (getPackageName().equals(r.activityInfo.packageName)) continue;
             Entry e = new Entry();
@@ -865,7 +878,13 @@ public class MainActivity extends Activity {
             e.component = new ComponentName(e.pkg, r.activityInfo.name);
             e.key = e.component.flattenToShortString();
             CharSequence l = r.loadLabel(pm);
+            // Some Symbiote apps name their main screen "Camera" and others "Symbiote Clock"; the app's own name is alike for all.
+            if (e.pkg.startsWith(SYMBIOTE) && icons.get(e.pkg) == 1) {
+                CharSequence al = r.activityInfo.applicationInfo == null ? null : r.activityInfo.applicationInfo.loadLabel(pm);
+                if (al != null && al.length() > 0) l = al;
+            }
             e.label = l == null ? e.pkg : l.toString();
+            e.shortLabel = shortLabel(e.pkg, e.label);
             try { e.icon = r.loadIcon(pm); } catch (Exception ex) { e.icon = null; }
             e.remora = isRemoraPackage(e.pkg);
             apps.add(e);
@@ -879,6 +898,12 @@ public class MainActivity extends Activity {
     static boolean isRemoraPackage(String pkg) {
         for (String p : REMORA_PACKAGES) if (pkg.equals(p) || (p.endsWith(".") && pkg.startsWith(p))) return true;
         return false;
+    }
+
+    /** "Symbiote Clock" is "Clock" where space is tight; other apps keep their name. */
+    static String shortLabel(String pkg, String label) {
+        String p = "Symbiote ";
+        return pkg.startsWith(SYMBIOTE) && label.startsWith(p) && label.length() > p.length() ? label.substring(p.length()) : label;
     }
 
     void open(Entry e) {
@@ -905,7 +930,27 @@ public class MainActivity extends Activity {
     }
 
     void openClockApp() {
-        startSafely(new Intent(android.provider.AlarmClock.ACTION_SHOW_ALARMS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        openWith("os.symbiote.clock", android.provider.AlarmClock.ACTION_SHOW_ALARMS);
+    }
+
+    /** Does an everyday action with the suite's own app when it is installed, so Android doesn't ask which app each
+     *  time. If you set another app as the default for that action, yours is used; without the suite app, Android decides. */
+    void openWith(String pkg, String action) {
+        PackageManager pm = getPackageManager();
+        Intent i = new Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        boolean ours = pm.resolveActivity(new Intent(i).setPackage(pkg), PackageManager.MATCH_DEFAULT_ONLY) != null;
+        if (!ours) {
+            // Not installed, or installed without this action (Symbiote Recorder): then just open the app.
+            if (!launchPackage(pkg)) startSafely(i);
+            return;
+        }
+        ResolveInfo chosen = pm.resolveActivity(i, PackageManager.MATCH_DEFAULT_ONLY);
+        boolean otherDefault = false;
+        // When nothing is set as the default, Android answers with its own chooser, which is not one of the apps below.
+        if (chosen != null && chosen.activityInfo != null && !pkg.equals(chosen.activityInfo.packageName))
+            for (ResolveInfo r : pm.queryIntentActivities(i, PackageManager.MATCH_DEFAULT_ONLY))
+                if (r.activityInfo != null && r.activityInfo.packageName.equals(chosen.activityInfo.packageName)) otherDefault = true;
+        startSafely(otherDefault ? i : i.setPackage(pkg));
     }
 
     void openTailnet() {
@@ -939,11 +984,35 @@ public class MainActivity extends Activity {
 
     String vaultKey(int n) { return "desktop_" + n; }
 
-    /** First run: Remora apps in the Symbiote Colony vault, everyday apps in the dock. */
+    static int homeVault(String pkg) {
+        for (String w : WORK_APPS) if (w.equals(pkg)) return 2;
+        return 1;
+    }
+
+    /** Pins each Symbiote app to its vault the first time it shows up, whether it was there before this update or gets
+     *  installed later. Each app is placed only once, so one you unpin or move stays where you put it. */
+    void placeNewApps() {
+        List<String> placed = readList("placed");
+        boolean changed = false;
+        for (Entry e : apps) {
+            if (!e.pkg.startsWith(SYMBIOTE) || placed.contains(e.pkg)) continue;
+            placed.add(e.pkg);
+            changed = true;
+            boolean pinned = readList("dock").contains(e.key);
+            for (int w = 1; w <= VAULTS; w++) pinned |= readList(vaultKey(w)).contains(e.key);
+            if (pinned) continue;
+            List<String> l = readList(vaultKey(homeVault(e.pkg)));
+            l.add(e.key);
+            writeList(vaultKey(homeVault(e.pkg)), l);
+        }
+        if (changed) writeList("placed", placed);
+    }
+
+    /** First run: other Remora apps in the Symbiote Colony vault, everyday apps in the dock. placeNewApps() then adds the Symbiote apps. */
     void firstRun() {
         if (prefs.getBoolean("set_up", false)) return;
         List<String> v1 = new ArrayList<String>();
-        for (Entry e : apps) if (e.remora && !v1.contains(e.key)) v1.add(e.key);
+        for (Entry e : apps) if (e.remora && !e.pkg.startsWith(SYMBIOTE) && !v1.contains(e.key)) v1.add(e.key);
         writeList(vaultKey(1), v1);
         List<String> dockList = new ArrayList<String>();
         addDefault(dockList, new Intent(Intent.ACTION_DIAL));
@@ -1091,15 +1160,17 @@ public class MainActivity extends Activity {
             LinearLayout cell = vbox();
             cell.setGravity(Gravity.CENTER_HORIZONTAL);
             cell.addView(plate(e.icon, 48, alpha(COLONY, 0x99)), new LinearLayout.LayoutParams(px(48), px(48)));
-            TextView tl = text(e.label, 11, INK, false);
+            TextView tl = text(e.shortLabel, 11, INK, false);
             tl.setSingleLine(true);
-            tl.setMaxWidth(px(64));
+            tl.setEllipsize(TextUtils.TruncateAt.END);
+            tl.setMaxWidth(px(80));
+            tl.setGravity(Gravity.CENTER);
             tl.setPadding(0, px(4), 0, 0);
             cell.addView(tl);
             cell.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) { open(e); }
             });
-            remoraRow.addView(cell, new LinearLayout.LayoutParams(px(68), -2));
+            remoraRow.addView(cell, new LinearLayout.LayoutParams(px(84), -2));
             n++;
         }
         if (n == 0) remoraRow.addView(text("No Remora apps installed yet.", 13, MUTED, false));
@@ -1297,6 +1368,7 @@ public class MainActivity extends Activity {
                 tv = text("", 12, INK, false);
                 tv.setGravity(Gravity.CENTER);
                 tv.setSingleLine(true);
+                tv.setEllipsize(TextUtils.TruncateAt.END);
                 tv.setShadowLayer(px(3), 0, px(1), Color.BLACK);
                 tv.setPadding(0, px(6), 0, 0);
                 cell.addView(tv, new LinearLayout.LayoutParams(-1, -2));
@@ -1308,7 +1380,7 @@ public class MainActivity extends Activity {
             Entry e = gridItems.get(i);
             iv.setImageDrawable(e.icon);
             iv.setBackground(round(RAISED, 56 * 0.3f, alpha(vaultColor(vault), 0x88)));
-            tv.setText(e.label);
+            tv.setText(e.shortLabel);
             return cell;
         }
     }

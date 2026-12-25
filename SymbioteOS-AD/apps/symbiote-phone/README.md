@@ -6,9 +6,9 @@ tags: [apps, android, symbiote, remora]
 
 # Symbiote phone apps 0.2.1
 
-Called Symbiote Clock, Calculator, Recorder, Camera and Keyboard until 2026-12-24. The folder, the app id and the settings keep the old name, so an installed app updates in place.
+Cicada, Helix, Cochlea, Retina and Palps were called Symbiote Clock, Calculator, Recorder, Camera and Keyboard until 2026-12-24. Phone, Contacts and Messages keep their first names and are version 0.2. The folder, the app id and the settings keep the old name, so an installed app updates in place.
 
-The five simple phone apps from the Toxin suite, moved into the Symbiote suite: new names, `os.symbiote.*` packages, the brand kit colors and one shared phone signing key. Plain Java, dark only, no internet access, minSdk 23 (Android 6), targetSdk 29. License: GPL-3.0-or-later (`LICENSE`).
+The phone apps from the Toxin suite, moved into the Symbiote suite: new names, `os.symbiote.*` packages, the brand kit colors and one shared phone signing key. Plain Java, dark only, no internet access, minSdk 23 (Android 6), targetSdk 29. License: GPL-3.0-or-later (`LICENSE`).
 
 | App | Package | What it does |
 |---|---|---|
@@ -17,8 +17,11 @@ The five simple phone apps from the Toxin suite, moved into the Symbiote suite: 
 | Symbiote Cochlea | os.symbiote.recorder | Voice memos (.m4a), pause/resume, saves to Recordings/Symbiote |
 | Symbiote Retina | os.symbiote.camera | Photos, front/back, flash, saves to DCIM/Symbiote |
 | Symbiote Palps | os.symbiote.keyboard | Private QWERTY keyboard with word suggestions, password manager autofill and offline voice typing; keeps nothing you type or say |
+| Symbiote Phone | os.symbiote.phone | Keypad, recents, contacts to call, call screen (once chosen as the phone app) |
+| Symbiote Contacts | os.symbiote.contacts | The phone's own contacts: view, add, edit, star, share, delete |
+| Symbiote Messages | os.symbiote.messages | Texts (SMS) once chosen as the SMS app; picture and group messages not yet |
 
-All five are signed with the one shared Symbiote phone key (certificate SHA-256 `dd0fcdca…a528`, the same key as the Remora launcher). The key and the APKs are not in Git: build the APKs with the steps below, or take them from a release.
+All are signed with the one shared Symbiote phone key (certificate SHA-256 `dd0fcdca…a528`, the same key as the Remora launcher). The key and the APKs are not in Git: build the APKs with the steps below, or take them from a release.
 
 ## Symbiote Palps 0.3.1
 
@@ -71,25 +74,62 @@ Calculator
 Recorder
 - A stray Stop with nothing recording showed "Saved null".
 
+Phone
+- Dual-SIM phones set to "ask every time" hung on the call; the call screen now offers each SIM or Cancel call.
+- The screen stayed on at your ear, so a cheek could press End call or Mute; it now turns off near your ear (new WAKE_LOCK permission).
+- A second call showed the held call instead of the one being dialed; a conference showed one person's name and Hold or End hit only them.
+- Mute and Speaker could show the wrong state, and tapping them closed the in-call keypad and cleared the digits.
+- Opening Phone during a call always jumped back to the call screen; now only while ringing, otherwise a "Back to call" bar shows.
+- Phone-number links from a browser opened without the number.
+- A dropped call service left an old notification and stale calls; the incoming pop-up reappeared on every small update.
+- Android 14 with full-screen alerts off showed no call screen on a locked phone.
+- Hold showed on calls that can't be held; "Don't ask again" made Call and Allow do nothing silently.
+- On/off buttons now change their words, Text buttons are full size and say who they text, and a small handler leak is gone.
+
+Contacts
+- Editing rewrote the whole contact and lost middle names, job titles, number and email types; it now changes only what you edited.
+- Joined contacts: edits went to an arbitrary account and removed numbers could come back; changes now go to the rows they came from.
+- Details held only by apps that block edits (like chat apps) are left alone with a note; new details go to a phone copy joined to the person.
+- A contact shown by its number had the number saved as its name.
+- Older "open contact" links from other apps showed the wrong person; "Add to contacts" from other apps dropped fields, never reported back and could crash.
+- The app stayed on the permission screen after allowing contacts in Settings; a font or language change could add a duplicate.
+- A rare name crashed the badge color; Delete and Share failed for contacts without a lookup key; a fast double Save made two contacts.
+- Call, text and email links mangled + and #; the favorite star now reads as words to screen readers and small chips are 48dp.
+
+Messages
+- A half-typed message was wiped when a text arrived or the app came back to the front, and the open conversation was lost if Android closed the app.
+- Refusing contacts locked the app on the Allow page (contacts is now optional); after "Don't ask again" on SMS, Allow did nothing.
+- Android 13+: new-text notifications could stay off; the app now asks at launch.
+- Notification replies could fail on Android 12+; dual-SIM replies went out on the default SIM instead of the one the text came in on.
+- A send error left "sending" forever; a long text was marked sent though a part failed; failed quick replies vanished (now a gold "Text not sent" notice).
+- Missing SMS permission crashed notification and decline-a-call replies; a text with no sender address crashed the app.
+- The picture-message notice overwrote conversation 99's notification; date headers split at UTC midnight, not local midnight.
+- Drafts saved by other apps showed as sent; TalkBack now hears unread state, snippet, time and who said each message.
+
 ## Known limits (not fixed)
 
 - Clock isn't "direct boot" aware: after an overnight restart, alarms come back only once the phone is first unlocked. Fixing it needs a newer Android SDK than Ubuntu ships.
 - Recorder: if Android kills the app mid-recording (low memory, battery dies), that recording isn't playable.
 - Remora groups only the packages in its own list under "Remora"; `os.symbiote.` isn't on it yet, so these apps show in the general app list. That's a one-line change in the Remora launcher.
-- The keyboard has run on an Android 11 emulator, not on a real phone. The other four have run on neither. Built and checked with aapt/apksigner, the Clock time-math checks and 31 calculator checks.
+- The keyboard has run on an Android 11 emulator, not on a real phone. The others have run on neither. Built and checked with aapt/apksigner, the Clock time-math checks and 31 calculator checks.
+- Phone: turning Speaker off goes to the earpiece, not back to Bluetooth; no swap, merge or add-call controls yet; blocked calls show as Incoming.
+- Contacts: "Add to existing contact" from other apps makes a new contact (no picker yet); only the first email can be edited.
+- Messages: picture and group messages (MMS) still can't be opened; message text shows in full on the lock screen (set in symbiote-base); a new text sounds a notification briefly even with its conversation open.
+- Phone, Contacts and Messages read their lists on the main thread, so very long histories may be slow to open.
 
 ## Install
 
-1. Uninstall any Toxin 0.1 apps first (Toxin Clock, Calculator, Recorder, Camera, Keyboard). The package names changed, so the new apps install beside them, not over them. Alarms need setting again.
-2. Sideload the five APKs.
+1. Uninstall any Toxin 0.1 apps first (Toxin Clock, Calculator, Recorder, Camera, Keyboard, Phone, Contacts, Messages). The package names changed, so the new apps install beside them, not over them. Alarms need setting again.
+2. Sideload the APKs.
 3. Clock: allow notifications; on Android 14+ check that full-screen notifications are allowed (the Alarms tab shows a gold card if not).
 4. Keyboard: open Symbiote Palps and follow its two steps.
+5. Phone and Messages: choose them in Settings > Apps > Default apps (Phone app, SMS app). Contacts live in Android's own store, so nothing is lost when you swap apps.
 
 ## Build
 
 ```sh
 sudo apt install aapt apksigner zipalign dalvik-exchange android-sdk-platform-23
-SYMBIOTE_KS=/path/to/symbiote-phone.keystore SYMBIOTE_KS_PASS=<password> bash build.sh clock   # or calculator, recorder, camera
+SYMBIOTE_KS=/path/to/symbiote-phone.keystore SYMBIOTE_KS_PASS=<password> bash build.sh clock   # or calculator, recorder, camera, phone, contacts, messages
 ```
 
 The keyboard has its own script, because autofill needs a newer Android SDK and voice typing needs the Vosk engine and model (downloaded once and checked):
@@ -118,8 +158,6 @@ symbiote-phone/
   build.sh          builds one app folder with symbiote-base and signs it with the shared key
   LICENSE           GPL-3.0
   symbiote-base/    colors, theme, views, icons and Android-version helpers shared by every app
-  clock/ calculator/ recorder/ camera/ keyboard/
+  clock/ calculator/ recorder/ camera/ keyboard/ phone/ contacts/ messages/
   tests/            LogicTest (clock time math), CalcTest (calculator), KeyboardTest (suggestions, dictated text)
 ```
-
-Phone, Contacts and Messages come next in their own folders, then Remora (Toxin).

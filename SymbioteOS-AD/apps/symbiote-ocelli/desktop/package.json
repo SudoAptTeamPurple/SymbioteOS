@@ -1,0 +1,21 @@
+{
+  "name": "symbiote-ocelli",
+  "productName": "symbiote-ocelli",
+  "version": "4.0.1",
+  "private": true,
+  "description": "Your photos, from your own Immich server",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "main": "src/main.js",
+  "scripts": {
+    "pages": "bash build/pages.sh",
+    "start": "electron .",
+    "test": "node --test test/address.test.js && node --test test/window.test.js",
+    "package": "bash build/package.sh",
+    "rpm": "npm run package && bash build/rpm.sh"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron": "45.8.1"
+  }
+}

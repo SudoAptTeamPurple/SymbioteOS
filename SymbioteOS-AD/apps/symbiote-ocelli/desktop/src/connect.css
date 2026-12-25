@@ -1,0 +1,17 @@
+@font-face { font-family: Inter; src: url("../pages/fonts/Inter.ttf"); font-weight: 100 900; }
+@font-face { font-family: Syne; src: url("../pages/fonts/Syne.ttf"); font-weight: 400 800; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #070709; color: #F3EFF8; font: 400 16px/1.5 Inter, sans-serif; }
+main { width: min(480px, calc(100vw - 48px)); padding: 40px; background: #101014; border: 1px solid #2A2A33; border-radius: 16px; }
+#logo { height: 48px; max-width: 100%; margin-bottom: 24px; }
+h1 { font: 800 24px/1.25 Syne, sans-serif; margin: 0 0 8px; }
+p { margin: 0 0 24px; color: #A9A3B5; }
+label { display: block; margin-bottom: 8px; font-weight: 600; }
+input { width: 100%; padding: 12px 16px; font: inherit; color: inherit; background: #070709; border: 1px solid #2A2A33; border-radius: 8px; }
+#message { min-height: 24px; margin: 8px 0 16px; color: #F2A6A6; }
+button { width: 100%; padding: 12px; font: inherit; font-weight: 600; color: #1A0909; background: #E86A6A; border: 0; border-radius: 8px; cursor: pointer; }
+button:hover { background: #F2A6A6; }
+button:disabled { opacity: .6; cursor: default; }
+:focus-visible { outline: 2px solid #F2A6A6; outline-offset: 2px; }
+.small { margin: 24px 0 0; font-size: 14px; }
+.small b { color: #F3EFF8; }

@@ -34,10 +34,12 @@ The script checks every download against `SHA256SUMS` before it runs anything.
 | Symbiote Drive | `proton-drive/` | HTML tab | `python3 src/build.py` → `drive.html` | Drive tab in Hypha; needs the `proton-drive` CLI |
 | Docs & Sheets | `docs-sheets/` | HTML tab | `python3 src/build.py` → `docs.html` | Docs tab in Hypha |
 | Symbiote Reader | `ebook-reader/` | HTML tab | `python3 src/build.py` → `src/out/` | Reader tab in Hypha; Piper voices download on first use |
-| Symbiote Tube | `symbiote-tube/` | YouTube without an account, desktop app (Electron) | `npm ci && npm run rpm` | `sudo dnf install` the RPM |
+| Symbiote Stylet | `symbiote-stylet/` | YouTube without an account, desktop app (Electron) | `npm ci && npm run rpm` | `sudo dnf install` the RPM |
 | Symbiote Synapse for Android | `symbiote-mail/` | Android app (native), one app with two tabs | `npm ci && SYMBIOTE_KS_PASS=… KS=… ./build.sh` | Sideload the APK; Proton mail needs Bridge on the computer and Tailscale (see its README) |
 | Symbiote Rhizome | `symbiote-files/` | Desktop app (GNOME Files with our changes, GPL-3.0) + Android app (native) | `cd desktop && bash build.sh` on RHEL 10; then `cd android && SYMBIOTE_KS_PASS=… KS=… bash build.sh` | `sudo dnf install` the RPM; sideload the APK |
 | Symbiote Lamprey | `symbiote-stream/` | Android app (NewPipe's source with our changes), GPL-3.0-or-later, and a Python receiver for Jellyfin | `bash get-source.sh`, then `cd build-tree && KS=… SYMBIOTE_KS_PASS=… sh gradlew :app:assembleRelease -x lintVitalRelease` | Sideload the APK; `python3 receiver/symbiote-lamprey-receiver.py install` on the computer |
+| Symbiote Siphon | `symbiote-siphon/` | Jellyfin app for desktop and Android (Fladder's source with our changes), GPL-3.0 | `bash get-source.sh`; RPM: `bash desktop/build.sh` on RHEL 10; APK: `KS=… SYMBIOTE_KS_PASS=… bash build-android.sh` | `sudo dnf install` the RPM; sideload the APK |
+| Symbiote Ocelli | `symbiote-ocelli/` | Photos for your own Immich server: desktop app (Electron) + Android app with backup, both Immich's own with our changes, AGPL-3.0 | `bash get-source.sh`, then `cd desktop && npm ci && npm run pages && npm run rpm`; then `KS=… SYMBIOTE_KS_PASS=… bash android/build.sh` | `sudo dnf install` the RPM; sideload the APK |
 | Symbiote Cuttlefish | `symbiote-theme/` | Look for the whole GNOME desktop (RHEL 10, GNOME 49) | `bash build.sh` | `sudo dnf install` the RPM, then `symbiote-cuttlefish apply` |
 | Symbiote Cuttlefish Orange | `symbiote-theme-orange/` | The same look in the Work/Personal orange, for a second account | `bash build.sh <purple .rpm>` | `sudo dnf install` the RPM, then `symbiote-cuttlefish-orange apply` in that account |
 | Symbiote Leafcutter | `symbiote-sorter/` | Desktop app (Electron) + Android app (native) | `cd desktop && npm ci && npm run rpm`; then `cd android && SYMBIOTE_KS_PASS=… KS=… bash build.sh` | `sudo dnf install` the RPM; sideload the APK |
@@ -72,6 +74,9 @@ The apps got names from biology on 2026-12-24. Folders, app ids, commands and se
 | Camera | Symbiote Retina | Where the eye forms its picture |
 | Theme | Symbiote Cuttlefish | Changes its skin to match |
 | Browser | Symbiote Orbweaver | A spider that builds round webs |
+| Tube | Symbiote Stylet | The thin feeding tube of some insects and parasites |
+
+Symbiote Stylet also has a new folder, package and command. Its RPM replaces `symbiote-tube`, and the app moves the old data over.
 
 ### Tests
 
@@ -97,12 +102,15 @@ That writes one `.tar.gz` per app, `symbiote-hyprland.tar.gz`, `symbioteos-wallp
 - 2026-12-24: `desktop/` added: one RPM with Code, Notes, Mail and Calendar for the app menu. Code and Notes gained RHEL AI and GitHub, Code opens Notes beside the editor, the calendar holds one SymbioteOS calendar with .ics import, and all four follow the brand kit.
 - 2026-12-24: `symbiote-mycelium/` added: Symbiote Mycelium, a standalone notes app (first called Symbiote Notes) for RHEL and Android with a daily brief, calendar, scheduler, to-do and reminders.
 - 2026-12-24: Symbiote Files 1.0.0 added (`symbiote-files/`): a file manager for RHEL and Android that asks before anything crosses between vaults. Not yet run on a phone or on the computer.
-- 2026-12-24: Symbiote Tube 1.0.0 added (`symbiote-tube/`): YouTube on the desktop without a Google account. Not yet run on the computer.
+- 2026-12-24: Symbiote Tube 1.0.0 added: YouTube on the desktop without a Google account. Not yet run on the computer.
 - 2026-12-24: Symbiote Mail and Calendar for Android 1.0.0 added (`symbiote-mail/`): one phone app for mail (Proton through Bridge over Tailscale, or any IMAP account) and a calendar with reminders and .ics files. Not yet run on a real phone or with a real account.
 - 2026-12-24: Symbiote Files 2.0.0: the desktop app is now built from the source of GNOME Files, with the vaults added, and the phone app makes and opens archives. Not yet run on a phone or on the computer.
 - 2026-12-24: Symbiote Office 1.0.0 added (`symbiote-office/`): one suite for .docx, Markdown, text, HTML, .xlsx, .csv and PDF on RHEL and Android. Meant to replace `docs-sheets/`. Not yet run on a phone or on the computer.
 - 2026-12-24: Symbiote Stream 2.0.0 added (`symbiote-stream/`): NewPipe's own app with our name and look, for YouTube, PeerTube, SoundCloud, Bandcamp and media.ccc.de without an account. It can send downloads to Jellyfin over Tailscale. Not yet run on a phone.
 - 2026-12-24: fourteen apps renamed after biology (see **Names**). New versions with only the names changed: Rhizome 2.0.1, Leafcutter 1.0.1, Folium 1.0.1, Lamprey 2.0.1, Synapse for Android 1.0.1, Cuttlefish 1.0.1, the desktop package 1.0.1, Palps 0.3.1, Cicada, Helix, Cochlea and Retina 0.2.1.
+- 2026-12-24: Symbiote Tube renamed to Symbiote Stylet, 1.1.0 (`symbiote-stylet/`).
 - 2026-12-24: Symbiote Orbweaver for Android 1.0.1 added (`symbiote-browser-android/`): the two phone vaults with separate sign-ins, and private tabs, on Firefox's engine. It needs a new build for each Firefox release. Not yet run on a phone.
 - 2026-12-24: Symbiote Browser is now called **Symbiote Orbweaver**, on the desktop (1.2.1) and on Android. The folders, the `symbiote-browser` command, the Android app id and the browsing profile keep their names, so an update keeps bookmarks, sign-ins and settings.
 - 2026-12-24: Symbiote Cuttlefish Orange 1.0.0 added (`symbiote-theme-orange/`): the GNOME look in orange, so two accounts on one computer can each have their own color. Not yet run on the computer.
+- 2026-12-25: Symbiote Siphon 1.0.0 added (`symbiote-siphon/`): a Jellyfin app for RHEL and Android in the Colony look, built from Fladder's source. Named after the siphonophore, a colony of small animals that lives as one. Not yet run on a phone or on the computer.
+- 2026-12-25: Symbiote Ocelli 4.0.1 added (`symbiote-ocelli/`): Immich's own phone and web apps with our name and look, for RHEL and Android, with one fix in the phone backup. Not yet run on a real phone or on the computer.
