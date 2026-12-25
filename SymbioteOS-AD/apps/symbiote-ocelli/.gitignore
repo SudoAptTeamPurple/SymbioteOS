@@ -1,0 +1,6 @@
+node_modules/
+build-tree/
+pages/
+release/
+desktop/LICENSE
+android/out/
