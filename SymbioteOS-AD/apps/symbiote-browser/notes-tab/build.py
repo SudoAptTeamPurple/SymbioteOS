@@ -1,4 +1,4 @@
-# Builds out/browser.html: the Browser tab for Symbiote Notes' Apps panel.
+# Builds out/browser.html: the Browser tab for Symbiote Hypha's Apps panel.
 # The Symbiote Browser package (../, without tests and this folder) is embedded as base64 so the tab can install it.
 import base64, io, os, tarfile
 D = os.path.dirname(os.path.abspath(__file__)); P = os.path.dirname(D)

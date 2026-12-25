@@ -12,12 +12,12 @@ WALL="file://$SHARE/backgrounds/symbiote/symbiote-tendrils.png"
 
 usage() {
   cat <<TXT
-symbiote-theme apply [--flatpak]   Turn the SymbioteOS look on. Your current look is saved first.
-                                   --flatpak: Flatpak apps get it too (they may read ~/.config/gtk-4.0).
-symbiote-theme undo                Put back the look you had before.
-symbiote-theme status              Show what is on.
+symbiote-cuttlefish apply [--flatpak]   Turn the SymbioteOS look on. Your current look is saved first.
+                                        --flatpak: Flatpak apps get it too (they may read ~/.config/gtk-4.0).
+symbiote-cuttlefish undo                Put back the look you had before.
+symbiote-cuttlefish status              Show what is on.
 
-If the desktop is unusable: press Ctrl+Alt+F3, sign in, run "symbiote-theme undo", then "sudo reboot".
+If the desktop is unusable: press Ctrl+Alt+F3, sign in, run "symbiote-cuttlefish undo", then "sudo reboot".
 TXT
 }
 
@@ -85,7 +85,7 @@ apply() {
     dconf write /org/gnome/Ptyxis/profile-uuids "['$id']"
   fi
   for f in themes/Symbiote/gnome-shell/gnome-shell.css symbiote-theme/gtk-4.0.css icons/Symbiote/index.theme; do
-    [ -f "$SHARE/$f" ] || { echo "Missing: $SHARE/$f. Install the symbiote-theme package again." >&2; exit 1; }
+    [ -f "$SHARE/$f" ] || { echo "Missing: $SHARE/$f. Install the symbiote-cuttlefish package again." >&2; exit 1; }
   done
   for u in "$UT" "$DOCK"; do
     [ -d "$SHARE/gnome-shell/extensions/$u" ] || [ -d "$DATA/gnome-shell/extensions/$u" ] || { echo "The extension $u is not installed." >&2; exit 1; }
@@ -123,7 +123,7 @@ apply() {
     touch "$STATE/flatpak"
   fi
   echo "The SymbioteOS look is on. Log out and in once, so that GNOME finds the extensions and every app starts with it."
-  echo "To go back: symbiote-theme undo"
+  echo "To go back: symbiote-cuttlefish undo"
 }
 
 undo() {

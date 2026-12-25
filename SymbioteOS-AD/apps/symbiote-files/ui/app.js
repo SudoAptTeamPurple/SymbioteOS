@@ -174,7 +174,7 @@ function drawPlaces() {
     stars.length ? h("section", { "aria-label": "Starred" }, h("div", { className: "label" }, "Starred"), stars.map((s) => place("star", leaf(s), s))) : "",
     h("section", { "aria-label": "Folders" }, h("div", { className: "label" }, "Folders"), ui.places.folders.filter((f) => !ui.info.phone || f.key !== "home").map((f) => place(f.key, f.name, f.path))),
     h("section", { "aria-label": "Drives" }, h("div", { className: "label" }, "Drives"), ui.places.drives.map((d) => place("drive", d.name, d.path, { note: free(d) }))),
-    h("section", { "aria-label": "This app" }, place("bin", "Bin", "", { view: "bin" }), place("history", "History", "", { view: "history" }), ui.info.sorter && place("installers", "Open Symbiote Sorter", "", { view: "", on: () => attempt(() => call("sorter")) })));
+    h("section", { "aria-label": "This app" }, place("bin", "Bin", "", { view: "bin" }), place("history", "History", "", { view: "history" }), ui.info.sorter && place("installers", "Open Symbiote Leafcutter", "", { view: "", on: () => attempt(() => call("sorter")) })));
 }
 /** Where a vault is, written from home, since its own name is already on the button. */
 function near2(path) {
@@ -266,7 +266,7 @@ function draw({ keep = false } = {}) {
   watcher.disconnect();
   document.body.dataset.vault = ui.vault;
   document.body.classList.toggle("at-places", ui.view === "places");
-  document.title = ui.view === "folder" || ui.view === "archive" ? `${leaf(ui.path)} - Symbiote Files` : "Symbiote Files";
+  document.title = ui.view === "folder" || ui.view === "archive" ? `${leaf(ui.path)} - Symbiote Rhizome` : "Symbiote Rhizome";
   $("find").hidden = ui.view !== "folder";
   if (ui.view !== "archive") ui.archive = null;
   drawPlaces();
@@ -654,7 +654,7 @@ async function details(paths) {
   const facts = [d.path && ["Place", h("span", { className: "path" }, d.path)], ["Size", `${size(d.bytes)}${d.dir || paths.length > 1 ? ` in ${count(d.files, "file")} and ${count(d.folders, "folder")}` : ` (${d.bytes.toLocaleString()} bytes)`}${d.cut ? ", still counting when it stopped" : ""}`], d.closed && ["Not counted", `${count(d.closed, "item")} could not be opened`], d.mtime && ["Changed", new Date(d.mtime).toLocaleString()], d.path && ["Vault", d.vault ? VAULTS[d.vault] : "None"], d.mode && ["Permissions", d.mode], d.target && ["Links to", h("span", { className: "path" }, d.target)]].filter(Boolean);
   sheet(d.name || count(paths.length, "item"), h("dl", {}, facts.flatMap(([a, b]) => [h("dt", {}, a), h("dd", {}, b)])), [["Close", null, "main"]]);
 }
-/** One-time sorting of the open folder. Rules and schedules are what Symbiote Sorter is for. */
+/** One-time sorting of the open folder. Rules and schedules are what Symbiote Leafcutter is for. */
 async function tidy() {
   let by = "kind";
   const box = h("div", {});
@@ -674,7 +674,7 @@ async function tidy() {
       p.stay.length > 0 && h("li", {}, h("div", { className: "grow" }, h("b", {}, "Left where they are"), p.stay.slice(0, 6).map((s) => h("div", { className: "muted" }, `${s.name}: ${s.note.toLowerCase()}`)), p.stay.length > 6 && h("div", { className: "muted" }, `and ${p.stay.length - 6} more`)))));
   };
   const pick = (value, label) => h("label", { className: "pick" }, h("input", { type: "radio", name: "by", value, checked: value === by, onchange: () => { by = value; fill(); } }), label);
-  const wait = sheet("Tidy this folder", [h("fieldset", {}, h("legend", {}, "Move the files here into folders by"), pick("kind", "Kind, such as Pictures and Documents"), pick("month", "Month, such as 2026-12")), box, ui.info.sorter && h("p", { className: "muted" }, "For rules that run by themselves, use Symbiote Sorter.")].filter(Boolean), [["Cancel", null], ["Looking…", () => plan?.id, "main"]]);
+  const wait = sheet("Tidy this folder", [h("fieldset", {}, h("legend", {}, "Move the files here into folders by"), pick("kind", "Kind, such as Pictures and Documents"), pick("month", "Month, such as 2026-12")), box, ui.info.sorter && h("p", { className: "muted" }, "For rules that run by themselves, use Symbiote Leafcutter.")].filter(Boolean), [["Cancel", null], ["Looking…", () => plan?.id, "main"]]);
   fill();
   const id = await wait;
   if (id) job("Tidying", () => call("tidy", id));
@@ -748,7 +748,7 @@ function askAccess() {
   document.body.classList.remove("at-places");
   $("find").hidden = true;
   $("tools").replaceChildren();
-  $("list").replaceChildren(empty("Let Symbiote Files see your files", "Android asks for this once. Turn on “All files access” on the next screen, then come back. The app has no internet permission, so files cannot leave the phone through it.", button("Open the setting", () => attempt(() => call("askAccess")), "main")));
+  $("list").replaceChildren(empty("Let Symbiote Rhizome see your files", "Android asks for this once. Turn on “All files access” on the next screen, then come back. The app has no internet permission, so files cannot leave the phone through it.", button("Open the setting", () => attempt(() => call("askAccess")), "main")));
 }
 async function start() {
   ui.info = await call("info");

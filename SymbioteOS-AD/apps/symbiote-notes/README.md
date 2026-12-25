@@ -1,4 +1,6 @@
-# Symbiote Notes
+# Symbiote Hypha
+
+Called Symbiote Notes until 2026-12-24. The folder, the app id and the settings keep the old name, so an installed app updates in place.
 
 An original, Obsidian-style notes app for the desktop: a folder of plain Markdown files on your computer, with links between notes.
 
@@ -30,7 +32,7 @@ An original, Obsidian-style notes app for the desktop: a folder of plain Markdow
 On RHEL, use the package in `../desktop`. As a Claude app instead:
 
 1. In the Claude desktop app, open the artifact link, then Install as app.
-2. Open Symbiote Notes from your apps, press Open next to a vault (change its path first if you like) and allow file access when asked. After that it reopens the last vault you used.
+2. Open Symbiote Hypha from your apps, press Open next to a vault (change its path first if you like) and allow file access when asked. After that it reopens the last vault you used.
 
 In a browser it runs on a sample copy of the SymbioteOS vault kept only in that browser.
 

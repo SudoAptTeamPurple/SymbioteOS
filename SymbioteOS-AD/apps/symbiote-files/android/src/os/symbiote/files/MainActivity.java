@@ -86,7 +86,7 @@ public class MainActivity extends Activity {
     if (name.equals("info")) return info();
     if (name.equals("askAccess")) { startActivity(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:" + getPackageName()))); return true; }
     if (name.equals("exit")) { runOnUiThread(new Runnable() { @Override public void run() { moveTaskToBack(true); } }); return true; }
-    if (!Environment.isExternalStorageManager()) throw new IOException("Turn on “All files access” for Symbiote Files first.");
+    if (!Environment.isExternalStorageManager()) throw new IOException("Turn on “All files access” for Symbiote Rhizome first.");
     Engine engine = Phone.engine(this);
     if (name.equals("stop")) { engine.stop(); return true; }
     if (name.equals("places")) return Phone.places(this);
@@ -95,7 +95,7 @@ public class MainActivity extends Activity {
     if (name.equals("share")) { share(engine, a.getJSONArray(0)); return true; }
     if (name.equals("sorter")) {
       Intent sorter = getPackageManager().getLaunchIntentForPackage(SORTER);
-      if (sorter == null) throw new IOException("Symbiote Sorter is not installed.");
+      if (sorter == null) throw new IOException("Symbiote Leafcutter is not installed.");
       startActivity(sorter);
       return true;
     }
@@ -116,7 +116,7 @@ public class MainActivity extends Activity {
   }
 
   private JSONObject info() throws JSONException, IOException {
-    return new JSONObject().put("phone", true).put("version", "2.0.0").put("access", Environment.isExternalStorageManager()).put("openVaults", new JSONArray(Arrays.asList("colony", "work")))
+    return new JSONObject().put("phone", true).put("version", "2.0.1").put("access", Environment.isExternalStorageManager()).put("openVaults", new JSONArray(Arrays.asList("colony", "work")))
         .put("kinds", Phone.engine(this).kindLists()).put("sorter", getPackageManager().getLaunchIntentForPackage(SORTER) != null).put("start", "").put("binDays", 30);
   }
 
@@ -140,7 +140,7 @@ public class MainActivity extends Activity {
   // ---------- other apps ----------
   private void open(Engine engine, String path) throws IOException {
     if (!new File(path).isFile()) throw new IOException("That is not a file.");
-    if (Engine.extension(Engine.leaf(path)).equals("apk")) throw new IOException("Install apps from Android's own Files app. Symbiote Files does not ask for that permission.");
+    if (Engine.extension(Engine.leaf(path)).equals("apk")) throw new IOException("Install apps from Android's own Files app. Symbiote Rhizome does not ask for that permission.");
     Intent view = new Intent(Intent.ACTION_VIEW).setDataAndType(Share.link(path), Share.type(path)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | (engine.isPeek(path) ? 0 : Intent.FLAG_GRANT_WRITE_URI_PERMISSION)); // changes to a file from an archive would be lost
     try { startActivity(view); } catch (ActivityNotFoundException e) { throw new IOException("No app on this phone opens this kind of file."); }
   }

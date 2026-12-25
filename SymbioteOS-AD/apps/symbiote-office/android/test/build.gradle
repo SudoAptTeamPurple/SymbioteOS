@@ -1,0 +1,22 @@
+// Checks the phone's file handling on this computer, with Robolectric in place of a phone:
+// (cd android/test && gradle test)
+plugins { id 'java' }
+repositories { mavenCentral(); google() }
+java { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+sourceSets {
+  main { java.srcDirs = ['../src'] }
+  test { java.srcDirs = ['src'] }
+}
+dependencies {
+  compileOnly 'org.robolectric:android-all:14-robolectric-10818077'
+  testImplementation 'org.robolectric:android-all:14-robolectric-10818077'
+  testImplementation 'org.robolectric:robolectric:4.14.1'
+  testImplementation 'junit:junit:4.13.2'
+}
+layout.buildDirectory = file('../../out/android-test')
+test {
+  // Robolectric reaches into Java's own classes.
+  jvmArgs '--add-opens=java.base/java.io=ALL-UNNAMED', '--add-opens=java.base/java.lang=ALL-UNNAMED', '--add-opens=java.base/java.nio=ALL-UNNAMED'
+  maxHeapSize = '2g'
+  testLogging { events 'passed', 'failed'; exceptionFormat 'full' }
+}

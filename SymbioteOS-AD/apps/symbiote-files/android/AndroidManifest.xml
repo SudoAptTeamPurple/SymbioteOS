@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="os.symbiote.files" android:versionCode="2" android:versionName="2.0.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="os.symbiote.files" android:versionCode="3" android:versionName="2.0.1">
     <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="34" />
     <!-- A file manager needs this. There is no INTERNET permission: the app itself cannot send files anywhere. -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <queries><package android:name="os.symbiote.sorter" /></queries>
-    <application android:label="Symbiote Files" android:icon="@mipmap/ic_launcher" android:theme="@style/App" android:allowBackup="false" android:largeHeap="true" android:extractNativeLibs="true">
+    <application android:label="Symbiote Rhizome" android:icon="@mipmap/ic_launcher" android:theme="@style/App" android:allowBackup="false" android:largeHeap="true" android:extractNativeLibs="true">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|fontScale">
             <intent-filter>

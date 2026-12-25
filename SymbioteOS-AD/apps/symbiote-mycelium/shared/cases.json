@@ -1,0 +1,25 @@
+{
+  "about": "Reminder cases both apps must pass: desktop and window in test/text.test.js, phone in android/test/RemindTest.java",
+  "read": [
+    { "text": "---\nremind: 2026-12-25T09:00\n---\nHi\n", "at": "2026-12-25T09:00", "repeat": "" },
+    { "text": "---\ntitle: x\nremind: \"2026-12-25 09:30:00\"\nrepeat: Weekly\n---\n", "at": "2026-12-25T09:30", "repeat": "Weekly" },
+    { "text": "---\nremind: 2026-12-25\nrepeat: sometimes\n---\n", "at": "2026-12-25T09:00", "repeat": "" },
+    { "text": "---\r\nremind: 2026-12-25T07:05\r\n---\r\nWindows lines\r\n", "at": "2026-12-25T07:05", "repeat": "" },
+    { "text": "---\nremind: 2026-02-30T09:00\n---\n", "at": "", "repeat": "" },
+    { "text": "remind: 2026-12-25T09:00\n", "at": "", "repeat": "" },
+    { "text": "Text\n---\nremind: 2026-12-25T09:00\n---\n", "at": "", "repeat": "" },
+    { "text": "---\nremind: 2026-12-25T09:00\nnever closed\n", "at": "", "repeat": "" }
+  ],
+  "done": [
+    { "why": "one time", "now": "2026-12-25T10:00", "text": "---\ntags: [a]\nremind: 2026-12-25T09:00\n---\nBody\n", "want": "---\ntags: [a]\n---\nBody\n" },
+    { "why": "only property", "now": "2026-12-25T10:00", "text": "---\nremind: 2026-12-25T09:00\n---\nBody\n", "want": "Body\n" },
+    { "why": "daily, missed days are skipped", "now": "2026-12-28T10:00", "text": "---\nremind: 2026-12-25T09:00\nrepeat: daily\n---\n", "want": "---\nremind: 2026-12-29T09:00\nrepeat: daily\n---\n" },
+    { "why": "done early", "now": "2026-12-20T10:00", "text": "---\nremind: 2026-12-25T09:00\nrepeat: weekly\n---\n", "want": "---\nremind: 2027-01-01T09:00\nrepeat: weekly\n---\n" },
+    { "why": "weekdays skip the weekend", "now": "2026-12-25T10:00", "text": "---\nremind: 2026-12-25T09:00\nrepeat: weekdays\n---\n", "want": "---\nremind: 2026-12-28T09:00\nrepeat: weekdays\n---\n" },
+    { "why": "the 31st in a short month", "now": "2027-01-31T10:00", "text": "---\nremind: 2027-01-31T09:00\nrepeat: monthly\n---\n", "want": "---\nremind: 2027-02-28T09:00\nrepeat: monthly on 31\n---\n" },
+    { "why": "and back to the 31st", "now": "2027-02-28T10:00", "text": "---\nremind: 2027-02-28T09:00\nrepeat: monthly on 31\n---\n", "want": "---\nremind: 2027-03-31T09:00\nrepeat: monthly on 31\n---\n" },
+    { "why": "every 3 days", "now": "2026-12-25T10:00", "text": "---\nremind: 2026-12-25T09:00\nrepeat: every 3 days\nx: 1\n---\nA\n", "want": "---\nremind: 2026-12-28T09:00\nrepeat: every 3 days\nx: 1\n---\nA\n" },
+    { "why": "leap day", "now": "2028-02-29T10:00", "text": "---\nremind: 2028-02-29T09:00\nrepeat: yearly\n---\n", "want": "---\nremind: 2029-02-28T09:00\nrepeat: yearly\n---\n" },
+    { "why": "nothing to do", "now": "2026-12-25T10:00", "text": "No reminder\n", "want": "No reminder\n" }
+  ]
+}

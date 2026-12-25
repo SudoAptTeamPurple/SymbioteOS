@@ -71,7 +71,7 @@ function registerCalls() {
   });
   handle("spawn", (id, command, args, cwd) => programs.spawn(id, command, args, checkProgram(current.policy, command, args, cwd, context)));
   handle("terminal", (id, cwd, size) => {
-    if (current.policy !== "code") throw new Error("Only Symbiote Code has a terminal.");
+    if (current.policy !== "code") throw new Error("Only Symbiote Genome has a terminal.");
     programs.terminal(id, typeof cwd === "string" && existsSync(cwd) ? cwd : context.home, size || {});
   });
   handle("input", (id, data) => programs.input(id, data));

@@ -31,7 +31,7 @@ function vDrive(b) {
   b.append(el('div', { class: 'pad' },
     el('p', { text: 'Your files stay in Proton Drive, end-to-end encrypted. On Toxin, use the Proton Drive app or the web. Nothing about your Drive is stored in Toxin Notes.' }),
     el('div', { class: 'btns' }, el('a', { class: 'btn', href: 'https://drive.proton.me/', target: '_blank', rel: 'noopener', text: 'Open Proton Drive' })),
-    el('p', { class: 'hint', text: 'On the desktop, the full Drive app (browse, upload, download, trash) is in Symbiote Notes, under Apps → Drive.' }),
+    el('p', { class: 'hint', text: 'On the desktop, the full Drive app (browse, upload, download, trash) is in Symbiote Hypha, under Apps → Drive.' }),
     el('div', { class: 'sec', style: 'padding-left:0', text: 'Keep a link' }),
     el('p', { class: 'hint', text: 'To keep a Drive file at hand, share it from Proton Drive, copy the link, and paste it into a note. Links that start with https:// open from the note.' })));
 }

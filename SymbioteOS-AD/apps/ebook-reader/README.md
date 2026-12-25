@@ -1,6 +1,6 @@
 # Symbiote Reader
 
-Built 16 Dec 2026. A small ebook reader that does three things: imports a book, shows it as a clean reading page, and reads it aloud with the current sentence and word lit up. It lives in **Symbiote Notes → Apps → Reader** (Notes version 1797394531-0b15), because standalone installs cancel on the desktop. The look and the idea of a read-along player were inspired by ElevenReader; nothing is copied from it and nothing goes to a cloud voice.
+Built 16 Dec 2026. A small ebook reader that does three things: imports a book, shows it as a clean reading page, and reads it aloud with the current sentence and word lit up. It lives in **Symbiote Hypha → Apps → Reader** (Notes version 1797394531-0b15), because standalone installs cancel on the desktop. The look and the idea of a read-along player were inspired by ElevenReader; nothing is copied from it and nothing goes to a cloud voice.
 
 ## Use it
 1. Notes → Apps → **Reader**. A short "Welcome to Reader" book is there to try.
