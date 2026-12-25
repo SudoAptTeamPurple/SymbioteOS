@@ -1,11 +1,11 @@
-// Symbiote Browser hook: runs inside the engine for the Symbiote profile only.
+// Symbiote Orbweaver hook: runs inside the engine for the Symbiote profile only.
 // Gives the browser its own name (window title, menus, About page), its own
 // new tab page and a VPN status button. Every step is wrapped so a failure in
 // one never breaks the browser; results go to ~/.local/share/symbiote-browser/hook.log
 (function () {
   "use strict";
   const { classes: Cc, interfaces: Ci } = Components;
-  const NAME = "Symbiote Browser";
+  const NAME = "Symbiote Orbweaver";
   const profD = Services.dirsvc.get("ProfD", Ci.nsIFile);
   const dataDir = profD.parent.path;
   const fileUrl = (rel) => "file://" + dataDir + "/" + rel;

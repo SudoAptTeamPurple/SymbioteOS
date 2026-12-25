@@ -1,4 +1,4 @@
-/* Symbiote Browser start page. SymbioteOS brand kit: Void base, Symbiote purple, no gold (gold only means a wall). */
+/* Symbiote Orbweaver start page. SymbioteOS brand kit: Void base, Symbiote purple, no gold (gold only means a wall). */
 @import url("fonts.css");
 :root{color-scheme:dark;--bg:#070709;--soft:#101014;--raise:#1A1A21;--line:#2A2A33;--ink:#F3EFF8;--mut:#A9A3B5;--acc:#9D5CFF;--accink:#CDAEFF;--deep:#3F1E73;--tint:#130A22;--ok:#B4F5B8;--warn:#FFE08A;--title:"Syne","Inter",system-ui,sans-serif;--body:"Inter",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}

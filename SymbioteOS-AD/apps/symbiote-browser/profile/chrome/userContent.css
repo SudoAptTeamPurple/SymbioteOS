@@ -1,4 +1,4 @@
-/* Symbiote Browser: built-in pages (new tab, about:blank). */
+/* Symbiote Orbweaver: built-in pages (new tab, about:blank). */
 @-moz-document url("about:newtab"), url("about:home"), url("about:blank"), url("about:privatebrowsing") {
   html, body { background: #070709 !important; color: #F3EFF8 !important; }
 }
