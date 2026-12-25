@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Symbiote Phone. Places and shows calls once you choose it as the phone app; no internet access. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="os.symbiote.phone" android:versionCode="2" android:versionName="0.2">
+  <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="29"/>
+  <!-- Place calls. -->
+  <uses-permission android:name="android.permission.CALL_PHONE"/>
+  <!-- Recent calls list. -->
+  <uses-permission android:name="android.permission.READ_CALL_LOG"/>
+  <!-- Show names instead of numbers. -->
+  <uses-permission android:name="android.permission.READ_CONTACTS"/>
+  <!-- Show an incoming call over the lock screen. -->
+  <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
+  <!-- Turn the screen off while the phone is at your ear during a call. -->
+  <uses-permission android:name="android.permission.WAKE_LOCK"/>
+
+  <application android:label="Symbiote Phone" android:icon="@mipmap/ic_launcher"
+      android:allowBackup="false" android:theme="@style/Symbiote" android:supportsRtl="true">
+    <activity android:name=".MainActivity" android:label="Phone" android:exported="true"
+        android:launchMode="singleTask" android:windowSoftInputMode="adjustResize"
+        android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|keyboard|uiMode">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+      <!-- These two make Symbiote Phone eligible to be the default phone app. -->
+      <intent-filter>
+        <action android:name="android.intent.action.DIAL"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.DIAL"/>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <data android:scheme="tel"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:mimeType="vnd.android.cursor.dir/calls"/>
+      </intent-filter>
+    </activity>
+
+    <activity android:name=".CallActivity" android:exported="false" android:label="Call"
+        android:launchMode="singleInstance" android:taskAffinity="os.symbiote.phone.call"
+        android:excludeFromRecents="true" android:screenOrientation="portrait"
+        android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|keyboard|uiMode"/>
+
+    <!-- Only Android can bind this (BIND_INCALL_SERVICE): it hands over calls while Symbiote Phone is the phone app.
+         Android keeps playing the ringtone itself. -->
+    <service android:name=".CallService" android:exported="true"
+        android:permission="android.permission.BIND_INCALL_SERVICE">
+      <meta-data android:name="android.telecom.IN_CALL_SERVICE_UI" android:value="true"/>
+      <intent-filter>
+        <action android:name="android.telecom.InCallService"/>
+      </intent-filter>
+    </service>
+
+    <receiver android:name=".ActionReceiver" android:exported="false"/>
+  </application>
+</manifest>
