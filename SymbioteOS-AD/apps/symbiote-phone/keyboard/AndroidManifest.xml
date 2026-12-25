@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Symbiote Keyboard. Its only permission is the microphone, for voice typing. It has no internet access: what you type and say stays on the phone. -->
+<!-- Symbiote Palps. Its only permission is the microphone, for voice typing. It has no internet access: what you type and say stays on the phone. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="os.symbiote.keyboard" android:versionCode="3" android:versionName="0.3">
+    package="os.symbiote.keyboard" android:versionCode="4" android:versionName="0.3.1">
   <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="29"/>
   <uses-permission android:name="android.permission.RECORD_AUDIO"/>
   <uses-feature android:name="android.hardware.microphone" android:required="false"/>
-  <application android:label="Symbiote Keyboard" android:icon="@mipmap/ic_launcher"
+  <application android:label="Symbiote Palps" android:icon="@mipmap/ic_launcher"
       android:allowBackup="false" android:extractNativeLibs="true" android:theme="@style/Symbiote" android:supportsRtl="true">
-    <activity android:name=".SetupActivity" android:label="Symbiote Keyboard" android:exported="true" android:launchMode="singleTop">
+    <activity android:name=".SetupActivity" android:label="Symbiote Palps" android:exported="true" android:launchMode="singleTop">
       <intent-filter>
         <action android:name="android.intent.action.MAIN"/>
         <category android:name="android.intent.category.LAUNCHER"/>
       </intent-filter>
     </activity>
     <!-- Only Android can bind a keyboard (BIND_INPUT_METHOD). -->
-    <service android:name=".SymbioteIME" android:label="Symbiote Keyboard" android:exported="true"
+    <service android:name=".SymbioteIME" android:label="Symbiote Palps" android:exported="true"
         android:permission="android.permission.BIND_INPUT_METHOD">
       <intent-filter>
         <action android:name="android.view.InputMethod"/>

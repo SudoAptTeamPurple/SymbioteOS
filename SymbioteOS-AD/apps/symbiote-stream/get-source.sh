@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fetches NewPipe and the libraries it takes from jitpack.io, each at a fixed commit, into build-tree/,
-# then turns it into Symbiote Stream with overlay/ and brand.py.
+# then turns it into Symbiote Lamprey with overlay/ and brand.py.
 # To follow a NewPipe release: change NEWPIPE (and EXTRACTOR), raise CODE and VERSION in brand.py, run this again.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"

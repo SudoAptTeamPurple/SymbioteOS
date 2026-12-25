@@ -1,4 +1,4 @@
-// Checks Symbiote Clock's time math on a computer (no phone needed).
+// Checks Symbiote Cicada's time math on a computer (no phone needed).
 // Run: see README ("Tests").
 import java.util.*;
 import os.symbiote.clock.Alarm;

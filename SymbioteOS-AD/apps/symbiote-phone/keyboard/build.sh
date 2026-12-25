@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds Symbiote Keyboard. It has its own script because password manager suggestions need a newer Android SDK
+# Builds Symbiote Palps. It has its own script because password manager suggestions need a newer Android SDK
 # than Ubuntu ships, and voice typing needs the Vosk engine and its English model.
 # Needs: ANDROID_HOME with platforms;android-35 and build-tools;35.0.0, plus java 11 or later, curl and unzip.
 #   SYMBIOTE_KS=/path/to/keystore SYMBIOTE_KS_PASS=... bash keyboard/build.sh
@@ -37,7 +37,7 @@ for abi in arm64-v8a armeabi-v7a ${EXTRA_ABI:-}; do
   cp "$OUT/vosk/jni/$abi/libvosk.so" "$OUT/jna/jni/$abi/libjnidispatch.so" "$OUT/pack/lib/$abi/"
 done
 cp "$here/assets/words.txt" "$OUT/assets/"
-cp "$here/Symbiote Keyboard credits.md" "$OUT/assets/credits.md"
+cp "$here/Symbiote Palps credits.md" "$OUT/assets/credits.md"
 if [ -z "${NO_VOICE:-}" ]; then
   fetch $MODEL.zip 30f26242c4eb449f948e42cb302dd7a686cb29a3423a8367f99ff41780942498 https://alphacephei.com/vosk/models/$MODEL.zip
   mkdir -p "$OUT/assets/voice" && unzip -q "$CACHE/$MODEL.zip" -d "$OUT/assets/voice"

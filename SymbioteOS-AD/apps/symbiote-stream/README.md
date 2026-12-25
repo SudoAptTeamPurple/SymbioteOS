@@ -4,7 +4,9 @@ created: 2026-12-24
 tags: [apps, android, streaming]
 ---
 
-# Symbiote Stream (Android)
+# Symbiote Lamprey (Android)
+
+Called Symbiote Stream until 2026-12-24. The folder, the app id and the settings keep the old name, so an installed app updates in place.
 
 [NewPipe](https://github.com/TeamNewPipe/NewPipe) 0.29.3 with our name and look: YouTube, PeerTube, SoundCloud, Bandcamp and media.ccc.de on the phone, with no account and no Google Play services. Version 2.0.0, 2026-12-24, for Android 8 or later (package `os.symbiote.stream`).
 
@@ -23,7 +25,7 @@ Jellyfin has no upload of its own: it reads folders. So a small receiver runs be
 **On the computer that runs Jellyfin**, once, as your normal user:
 
 ```sh
-python3 receiver/symbiote-stream-receiver.py install
+python3 receiver/symbiote-lamprey-receiver.py install
 ```
 
 It finds the media folder of our Jellyfin setups by itself (otherwise add `--media FOLDER`), starts with the computer, and prints the address for the phone and the one firewall command to run. `status` and `remove` do what they say. It needs nothing but the Python that RHEL has.
@@ -79,7 +81,7 @@ cd build-tree
 KS=/path/to/your.keystore SYMBIOTE_KS_PASS=… sh gradlew :app:assembleRelease -x lintVitalRelease
 ```
 
-The APK lands in `build-tree/app/build/outputs/apk/release/`. Updates only install over an app signed with the **same key**, which is the key Symbiote Sorter and Symbiote Files use. The key and its password are never committed. `node icons.js` redraws the icons from `mark.svg`.
+The APK lands in `build-tree/app/build/outputs/apk/release/`. Updates only install over an app signed with the **same key**, which is the key Symbiote Leafcutter and Symbiote Rhizome use. The key and its password are never committed. `node icons.js` redraws the icons from `mark.svg`.
 
 ## Tests
 
@@ -97,6 +99,6 @@ Not checked: a real phone, a real YouTube video playing or downloading (YouTube'
 
 ## License and credit
 
-Symbiote Stream is NewPipe, by [Team NewPipe](https://newpipe.net) and its contributors, changed on 2026-12-24 as listed above. It is free software under the **GPL-3.0-or-later** (see `LICENSE`). Anyone who gets the APK may have this source too. "NewPipe" is a trademark of NewPipe e.V., so this app carries its own name and icon. It is not made, endorsed or supported by Team NewPipe or any of the sites, and it may not go into the Google Play Store.
+Symbiote Lamprey is NewPipe, by [Team NewPipe](https://newpipe.net) and its contributors, changed on 2026-12-24 as listed above. It is free software under the **GPL-3.0-or-later** (see `LICENSE`). Anyone who gets the APK may have this source too. "NewPipe" is a trademark of NewPipe e.V., so this app carries its own name and icon. It is not made, endorsed or supported by Team NewPipe or any of the sites, and it may not go into the Google Play Store.
 
 The fonts are under the SIL Open Font License. The other libraries and their licenses are listed in the app under **About**.

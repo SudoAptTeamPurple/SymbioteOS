@@ -1,4 +1,4 @@
-# Draws the Symbiote Keyboard icon in brand kit colors. Run: python3 make_icon.py
+# Draws the Symbiote Palps icon in brand kit colors. Run: python3 make_icon.py
 import os
 from PIL import Image, ImageDraw
 VOID=(7,7,9); RAISED=(26,26,33); GREEN=(226,74,74); GB=(26,9,9); GOLD=(242,194,48); PINK=(240,138,36)

@@ -1,5 +1,5 @@
 /*
- * Symbiote Keyboard: shows logins from the phone's password manager in the strip (Android 11 and later).
+ * Symbiote Palps: shows logins from the phone's password manager in the strip (Android 11 and later).
  * Android and the password manager draw them and fill them in; the keyboard never sees what they contain.
  * SPDX-License-Identifier: GPL-3.0-or-later
  */

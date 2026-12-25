@@ -24,9 +24,9 @@ case "${1:-}" in
     elif have firefox-esr; then exec firefox-esr
     else exec xdg-open about:blank; fi ;;
   notes)
-    # Symbiote Notes is installed from the Claude desktop app as "Symbiote Notes"
-    by_name "Symbiote Notes" && exit 0
-    notify-send -a symbioteOS "Symbiote Notes isn't installed" "Open it in the Claude desktop app and choose Install as app." ;;
+    # The standalone notes app first, then Symbiote Hypha. A copy installed before 2026-12-24 still has the old name.
+    for n in "Symbiote Mycelium" "Symbiote Hypha" "Symbiote Notes"; do by_name "$n" && exit 0; done
+    notify-send -a symbioteOS "Symbiote Hypha isn't installed" "Open it in the Claude desktop app and choose Install as app." ;;
   files)
     for fm in nautilus thunar nemo pcmanfm-qt pcmanfm dolphin; do have $fm && exec $fm; done
     exec kitty -e sh -c 'command -v yazi >/dev/null && yazi || ${SHELL:-bash}' ;;

@@ -1,5 +1,5 @@
 /*
- * Symbiote Calculator: everyday and scientific calculator for Remora.
+ * Symbiote Helix: everyday and scientific calculator for Remora.
  * Copyright (C) 2026 the SymbioteOS authors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */

@@ -21,7 +21,7 @@ for (const d of ["cmaps", "standard_fonts", "wasm", "iccs"]) await cp(join(pdf, 
 // The licence of everything that ships.
 const used = new Set(["pdfjs-dist", "@fontsource-variable/syne", "@fontsource-variable/inter", "@fontsource-variable/jetbrains-mono"]);
 for (const f of Object.keys(made.metafile.inputs)) { const m = /node_modules\/((?:@[^/]+\/)?[^/]+)/.exec(f); if (m) used.add(m[1]); }
-let text = "Symbiote Office uses these libraries and fonts.\n";
+let text = "Symbiote Folium uses these libraries and fonts.\n";
 for (const name of [...used].sort()) {
   const about = JSON.parse(await readFile(mods(name, "package.json"), "utf8"));
   let licence = "";

@@ -162,7 +162,7 @@ object Jellyfin {
         val host = address.substringBeforeLast(':').trim('[', ']')
         val store = store(context)
         val device = store.getString("device", null) ?: UUID.randomUUID().toString().also { store.edit { putString("device", it) } }
-        val login = "MediaBrowser Client=\"Symbiote Stream\", Device=\"Android\", DeviceId=\"$device\", " +
+        val login = "MediaBrowser Client=\"Symbiote Lamprey\", Device=\"Android\", DeviceId=\"$device\", " +
             "Version=\"${BuildConfig.VERSION_NAME}\"" + if (token == null) "" else ", Token=\"$token\""
         val client = OkHttpClient.Builder()
             .proxy(Proxy.NO_PROXY)

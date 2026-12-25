@@ -40,7 +40,7 @@ public class SortJob extends JobService {
     NotificationManager manager = getSystemService(NotificationManager.class);
     manager.createNotificationChannel(new NotificationChannel("runs", "Scheduled sorting", NotificationManager.IMPORTANCE_LOW));
     PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
-    manager.notify(1, new Notification.Builder(this, "runs").setSmallIcon(R.drawable.ic_note).setColor(0xFFF08A24).setContentTitle("Symbiote Sorter").setContentText(text)
+    manager.notify(1, new Notification.Builder(this, "runs").setSmallIcon(R.drawable.ic_note).setColor(0xFFF08A24).setContentTitle("Symbiote Leafcutter").setContentText(text)
         .setStyle(new Notification.BigTextStyle().bigText(text)).setContentIntent(open).setAutoCancel(true).build());
   }
 }

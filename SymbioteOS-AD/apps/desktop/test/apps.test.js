@@ -49,7 +49,7 @@ test("each app runs only its own programs", () => {
   no("notes", "git", "add", "--"); no("notes", "git", "-c", "alias.x=!sh", "x"); no("notes", "bash", "-c", "id"); no("notes", "env", "sh");
   no("notes", "goose", "session"); no("notes", "python3", "-I", "/opt/h.py");
   ok("mail", "python3", "-I", "/opt/h.py"); no("mail", "python3", "-c", "1"); no("mail", "git", "push");
-  ok("mail", "secret-tool", "store", "--label=Proton Mail Bridge (Symbiote Mail)", "service", "symbiote-mail", "account", "a@b.example");
+  ok("mail", "secret-tool", "store", "--label=Proton Mail Bridge (Symbiote Synapse)", "service", "symbiote-mail", "account", "a@b.example");
   no("mail", "secret-tool", "lookup", "service", "symbiote-mail"); ok("code", "bash", "-lic", "id");
 });
 

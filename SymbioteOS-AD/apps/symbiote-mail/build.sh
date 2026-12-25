@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds out/symbiote-mail.apk with the Debian/Ubuntu Android tools, like the other Symbiote phone apps.
+# Builds out/symbiote-synapse.apk with the Debian/Ubuntu Android tools, like the other Symbiote phone apps.
 # Needs: sudo apt install aapt apksigner zipalign dalvik-exchange android-sdk-platform-23, Java 17 or newer, and npm ci in this folder.
 set -euo pipefail
 : "${SYMBIOTE_KS_PASS:?Set SYMBIOTE_KS_PASS to the password of your signing key (a new key is made if there is none)}"
@@ -23,7 +23,7 @@ javac -nowarn -Xlint:-options --release 8 -cp "libs/$API:out/classes" -d out/cla
 dalvik-exchange --dex --min-sdk-version=26 --output=out/classes.dex out/classes
 (cd out && aapt add unsigned.apk classes.dex >/dev/null)
 zipalign -f -p 4 out/unsigned.apk out/aligned.apk
-[ -f "$KS" ] || keytool -genkeypair -keystore "$KS" -storepass:env SYMBIOTE_KS_PASS -alias symbiote -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=Symbiote Mail"
-apksigner sign --ks "$KS" --ks-pass env:SYMBIOTE_KS_PASS --ks-key-alias symbiote --out out/symbiote-mail.apk out/aligned.apk
-apksigner verify --print-certs out/symbiote-mail.apk | head -2
-ls -l out/symbiote-mail.apk
+[ -f "$KS" ] || keytool -genkeypair -keystore "$KS" -storepass:env SYMBIOTE_KS_PASS -alias symbiote -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=Symbiote Synapse"
+apksigner sign --ks "$KS" --ks-pass env:SYMBIOTE_KS_PASS --ks-key-alias symbiote --out out/symbiote-synapse.apk out/aligned.apk
+apksigner verify --print-certs out/symbiote-synapse.apk | head -2
+ls -l out/symbiote-synapse.apk

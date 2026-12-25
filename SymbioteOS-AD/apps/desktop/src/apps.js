@@ -1,10 +1,10 @@
 // The apps in this package. Each one has its own profile folder, so their data stays apart.
 // Mail and Calendar are two entries for one app: the calendar can fill an email.
 export const APPS = {
-  code: { id: "symbiote-code", title: "Symbiote Code", web: "code", policy: "code" },
-  notes: { id: "symbiote-notes", title: "Symbiote Notes", web: "notes", policy: "notes" },
-  mail: { id: "symbiote-mail", title: "Symbiote Mail", web: "mail", policy: "mail", view: "mail" },
-  calendar: { id: "symbiote-mail", title: "Symbiote Calendar", web: "mail", policy: "mail", view: "calendar" },
+  code: { id: "symbiote-code", title: "Symbiote Genome", web: "code", policy: "code" },
+  notes: { id: "symbiote-notes", title: "Symbiote Hypha", web: "notes", policy: "notes" },
+  mail: { id: "symbiote-mail", title: "Symbiote Synapse", web: "mail", policy: "mail", view: "mail" },
+  calendar: { id: "symbiote-mail", title: "Symbiote Circadian", web: "mail", policy: "mail", view: "calendar" },
 };
 
 /** Read --app=<name> and the optional path after it from a command line. */

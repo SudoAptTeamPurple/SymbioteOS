@@ -4,7 +4,7 @@ created: 2026-12-24
 tags: [apps, android, licenses]
 ---
 
-# Other people's work in Symbiote Keyboard
+# Other people's work in Symbiote Palps
 
 | Part | Made by | License |
 |---|---|---|

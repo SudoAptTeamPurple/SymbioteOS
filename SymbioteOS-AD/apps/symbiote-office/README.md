@@ -4,9 +4,11 @@ created: 2026-12-24
 tags: [apps, android, desktop, office]
 ---
 
-# Symbiote Office (desktop and Android)
+# Symbiote Folium (desktop and Android)
 
-One office suite for every kind of document, sorted by vault. Version 1.0.0, 2026-12-24. The desktop app is an RPM for RHEL 10; the phone app is an APK for Android 11 or later (package `os.symbiote.office`). Both run the same interface and the same file code.
+Called Symbiote Office until 2026-12-24. The folder, the app id and the settings keep the old name, so an installed app updates in place.
+
+One office suite for every kind of document, sorted by vault. Version 1.0.1, 2026-12-24. The desktop app is an RPM for RHEL 10; the phone app is an APK for Android 11 or later (package `os.symbiote.office`). Both run the same interface and the same file code.
 
 Not yet run on a real phone or on the computer itself. See **Tests**.
 
@@ -42,7 +44,7 @@ The library lists each vault's folder, recent files and favorites, with search, 
 
 ## Install
 
-Computer: `sudo dnf install ./symbiote-office-1.0.0-1.x86_64.rpm`, then open **Symbiote Office** from the app menu.
+Computer: `sudo dnf install ./symbiote-folium-1.0.1-1.x86_64.rpm`, then open **Symbiote Folium** from the app menu.
 
 Phone: open the APK, allow the install, then choose a folder for each vault.
 
@@ -53,10 +55,10 @@ Settings, favorites and unsaved work are in `~/.local/share/symbiote-office` on 
 ```sh
 npm ci
 npm run rpm                                            # release/*.rpm; needs rpm-build
-SYMBIOTE_KS_PASS=… KS=/path/to/your.keystore npm run apk   # out/symbiote-office.apk
+SYMBIOTE_KS_PASS=… KS=/path/to/your.keystore npm run apk   # out/symbiote-folium.apk
 ```
 
-The Android build needs the Debian/Ubuntu tools named at the top of `android/build.sh`. Updates only install over an app signed with the **same key**, which is the key Symbiote Sorter and Symbiote Files use. The key and its password are never committed.
+The Android build needs the Debian/Ubuntu tools named at the top of `android/build.sh`. Updates only install over an app signed with the **same key**, which is the key Symbiote Leafcutter and Symbiote Rhizome use. The key and its password are never committed.
 
 | Folder | Holds |
 |---|---|

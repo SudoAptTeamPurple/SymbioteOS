@@ -1,4 +1,4 @@
-# Draws the Symbiote Recorder icon in brand kit colors. Run: python3 make_icon.py
+# Draws the Symbiote Cochlea icon in brand kit colors. Run: python3 make_icon.py
 import os
 from PIL import Image, ImageDraw
 VOID=(7,7,9); PINK=(240,138,36); PB=(26,16,6); GOLD=(242,194,48)

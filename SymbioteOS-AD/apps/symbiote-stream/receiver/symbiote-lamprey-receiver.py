@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Takes in downloads from Symbiote Stream on the phone and saves them in Jellyfin's media folder.
+"""Takes in downloads from Symbiote Lamprey on the phone and saves them in Jellyfin's media folder.
 
 Jellyfin only reads folders and has no upload of its own, so this small service runs beside it.
 Run it as your normal user, on the computer that runs Jellyfin:
 
-  python3 symbiote-stream-receiver.py install    set it up and start it (safe to run again: it updates)
+  python3 symbiote-lamprey-receiver.py install    set it up and start it (safe to run again: it updates)
          --media FOLDER                          Jellyfin's media folder, if it isn't found by itself
          --any-user                              let every Jellyfin user send, not only administrators
-  python3 symbiote-stream-receiver.py status     show whether it is running
-  python3 symbiote-stream-receiver.py remove     take it away; your media stays
+  python3 symbiote-lamprey-receiver.py status     show whether it is running
+  python3 symbiote-lamprey-receiver.py remove     take it away; your media stays
 
 It listens on this computer and its Tailscale address only, never on every address. Each request must
 carry a valid Jellyfin sign-in, which it checks with Jellyfin and does not keep. It can only add
@@ -53,7 +53,7 @@ def safe_name(name):
 
 def ask_jellyfin(jellyfin, token, path, body=None):
     request = urllib.request.Request(jellyfin + path, data=None if body is None else json.dumps(body).encode(), headers={
-        "Authorization": f'MediaBrowser Client="Symbiote Stream receiver", Token="{token}"', "Content-Type": "application/json"})
+        "Authorization": f'MediaBrowser Client="Symbiote Lamprey receiver", Token="{token}"', "Content-Type": "application/json"})
     # No proxy: this goes to Jellyfin on the same computer.
     with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request, timeout=15) as answer:
         return answer.read()
@@ -261,7 +261,7 @@ def install(options):
     if options.any_user:
         command += " --any-user"
     with open(UNIT_FILE, "w", encoding="utf-8") as unit:
-        unit.write(f"[Unit]\nDescription=Symbiote Stream receiver for Jellyfin\n\n[Service]\nExecStart={command}\n"
+        unit.write(f"[Unit]\nDescription=Symbiote Lamprey receiver for Jellyfin\n\n[Service]\nExecStart={command}\n"
                    "Restart=always\nRestartSec=15\nNoNewPrivileges=yes\n\n[Install]\nWantedBy=default.target\n")
     for step in (["daemon-reload"], ["enable", UNIT], ["restart", UNIT]):
         done = run("systemctl", "--user", *step)

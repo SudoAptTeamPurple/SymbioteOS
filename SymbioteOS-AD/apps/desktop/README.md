@@ -6,12 +6,12 @@ tags: [apps, build, rhel]
 
 # Symbiote desktop apps
 
-One package that puts **Symbiote Code**, **Symbiote Notes**, **Symbiote Mail** and **Symbiote Calendar** in the app menu. It runs the same web files as the Claude copies (`../symbiote-code`, `../symbiote-notes`, `../content-calendar-mail`) in Electron, without needing the Claude app.
+One package that puts **Symbiote Genome**, **Symbiote Hypha**, **Symbiote Synapse** and **Symbiote Circadian** in the app menu. It runs the same web files as the Claude copies (`../symbiote-code`, `../symbiote-notes`, `../content-calendar-mail`) in Electron, without needing the Claude app.
 
 ## Install on RHEL 10
 
 ```sh
-sudo dnf install ./symbiote-apps-1.0.0-1.x86_64.rpm
+sudo dnf install ./symbiote-apps-1.0.1-1.x86_64.rpm
 ```
 
 Optional parts, each used only when it is there:

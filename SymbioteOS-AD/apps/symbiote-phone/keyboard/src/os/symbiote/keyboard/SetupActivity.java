@@ -1,5 +1,5 @@
 /*
- * Symbiote Keyboard: the steps to turn it on, voice typing, autofill, and a box to try it.
+ * Symbiote Palps: the steps to turn it on, voice typing, autofill, and a box to try it.
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 package os.symbiote.keyboard;
@@ -55,13 +55,13 @@ public class SetupActivity extends Activity {
         super.onResume();
         LinearLayout col = SymbioteViews.column(this);
         col.setBackgroundColor(Symbiote.VOID);
-        col.addView(SymbioteViews.header(this, "Symbiote Keyboard", "Private by design: it keeps nothing you type or say, and can't go online."));
+        col.addView(SymbioteViews.header(this, "Symbiote Palps", "Private by design: it keeps nothing you type or say, and can't go online."));
         boolean enabled = enabled(), current = current();
-        col.addView(step("1. Turn it on", enabled ? "Done" : "Switch on Symbiote Keyboard in the keyboard list. Android shows a warning that "
-                + "a keyboard can see what you type; Symbiote Keyboard keeps none of it.", enabled, new View.OnClickListener() {
+        col.addView(step("1. Turn it on", enabled ? "Done" : "Switch on Symbiote Palps in the keyboard list. Android shows a warning that "
+                + "a keyboard can see what you type; Symbiote Palps keeps none of it.", enabled, new View.OnClickListener() {
             @Override public void onClick(View v) { startActivity(new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)); }
         }));
-        col.addView(step("2. Choose it", current ? "Done" : "Pick Symbiote Keyboard as the one you type with.", current, new View.OnClickListener() {
+        col.addView(step("2. Choose it", current ? "Done" : "Pick Symbiote Palps as the one you type with.", current, new View.OnClickListener() {
             @Override public void onClick(View v) { ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).showInputMethodPicker(); }
         }));
         boolean mic = micAllowed();

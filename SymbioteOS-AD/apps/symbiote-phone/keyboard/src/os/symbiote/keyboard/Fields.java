@@ -1,5 +1,5 @@
 /*
- * Symbiote Keyboard: which text boxes get word suggestions and voice typing.
+ * Symbiote Palps: which text boxes get word suggestions and voice typing.
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 package os.symbiote.keyboard;

@@ -1,5 +1,5 @@
 /*
- * Symbiote Calculator
+ * Symbiote Helix
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 package os.symbiote.calculator;

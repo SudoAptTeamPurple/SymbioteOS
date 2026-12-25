@@ -161,7 +161,7 @@ public class MainActivity extends Activity {
       case "clip": getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("", a.getString(0))); return true;
       case "paste": { ClipData c = getSystemService(ClipboardManager.class).getPrimaryClip(); return c == null || c.getItemCount() == 0 ? "" : String.valueOf(c.getItemAt(0).coerceToText(this)); }
       case "pdf": case "print":
-        runOnUiThread(new Runnable() { @Override public void run() { print(a.optString(0, "Symbiote Office"), a.optJSONObject(1)); } });
+        runOnUiThread(new Runnable() { @Override public void run() { print(a.optString(0, "Symbiote Folium"), a.optJSONObject(1)); } });
         return null;
       default: throw new IOException("Unknown call.");
     }

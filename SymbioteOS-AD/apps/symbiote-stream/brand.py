@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Turns a fresh NewPipe source tree into Symbiote Stream: name, colors, fonts, links, build files.
+"""Turns a fresh NewPipe source tree into Symbiote Lamprey: name, colors, fonts, links, build files.
 
 Run by get-source.sh. Every edit checks that its text is there, so a NewPipe update that moves
 something stops here instead of building half a rebrand."""
 import colorsys, glob, re, sys
 
-NAME, APP_ID, CODE, VERSION = "Symbiote Stream", "os.symbiote.stream", 200, "2.0.0"
+NAME, APP_ID, CODE, VERSION = "Symbiote Lamprey", "os.symbiote.stream", 201, "2.0.1"
 HOME = "https://github.com/SudoAptTeamPurple/SymbioteOS/tree/main/SymbioteOS-AD/apps/symbiote-stream"
 T = sys.argv[1].rstrip("/")
 RES, JAVA = f"{T}/app/src/main/res", f"{T}/app/src/main/java/org/schabi/newpipe"
@@ -112,7 +112,7 @@ edit(f"{SHARED}/kotlin/net/newpipe/app/Constants.kt",
 edit(f"{JAVA}/settings/tabs/Tab.java", ('return "NewPipe"', f'return "{NAME}"'))
 edit(f"{JAVA}/fragments/BlankFragment.java", ('setTitle("NewPipe")', f'setTitle("{NAME}")'))
 edit(f"{JAVA}/settings/NewPipeSettings.java", ('new File(dir, "NewPipe")', f'new File(dir, "{NAME}")'))
-edit(f"{JAVA}/settings/BackupRestoreSettingsFragment.java", ('"NewPipeData-"', '"SymbioteStreamData-"'))
+edit(f"{JAVA}/settings/BackupRestoreSettingsFragment.java", ('"NewPipeData-"', '"SymbioteLampreyData-"'))
 
 # --- Behaviour: reports never go to NewPipe's team, no backup to a cloud account, no campaign dialog
 resub(f"{JAVA}/error/ErrorActivity.kt",

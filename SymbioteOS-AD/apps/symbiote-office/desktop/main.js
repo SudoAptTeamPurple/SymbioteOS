@@ -82,7 +82,7 @@ function calls() {
 
 function createWindow(launch) {
   const win = new BrowserWindow({
-    width: 1200, height: 860, minWidth: 380, minHeight: 480, title: "Symbiote Office", backgroundColor: "#070709", autoHideMenuBar: true, show: false,
+    width: 1200, height: 860, minWidth: 380, minHeight: 480, title: "Symbiote Folium", backgroundColor: "#070709", autoHideMenuBar: true, show: false,
     webPreferences: { preload: join(dirname(web), "preload.cjs"), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false },
   });
   const w = { win, launch, dirty: false, path: null, vault: null, drafts: new Set(), leaving: false, asked: false }, { id } = win.webContents;
@@ -101,7 +101,7 @@ function createWindow(launch) {
     if (!w.dirty || w.leaving) return;
     event.preventDefault();
     if (w.asked) { // it was asked before and nothing came back
-      if (dialog.showMessageBoxSync(win, { type: "warning", message: "Close without saving?", detail: "The last changes are kept and offered the next time you start Symbiote Office.", buttons: ["Go back", "Close"], defaultId: 0, cancelId: 0 }) === 1) { w.leaving = true; setImmediate(() => win.destroy()); } else w.asked = false;
+      if (dialog.showMessageBoxSync(win, { type: "warning", message: "Close without saving?", detail: "The last changes are kept and offered the next time you start Symbiote Folium.", buttons: ["Go back", "Close"], defaultId: 0, cancelId: 0 }) === 1) { w.leaving = true; setImmediate(() => win.destroy()); } else w.asked = false;
       return;
     }
     w.asked = true;
@@ -109,7 +109,7 @@ function createWindow(launch) {
     win.webContents.send("office:event", { kind: "close" });
   });
   win.on("closed", () => windows.delete(id));
-  win.webContents.on("render-process-gone", (_, { reason }) => { if (reason !== "clean-exit" && !win.isDestroyed()) { w.leaving = true; dialog.showMessageBox({ message: "Symbiote Office had to close this window.", detail: "The last changes are kept and offered the next time you start it." }); win.destroy(); } });
+  win.webContents.on("render-process-gone", (_, { reason }) => { if (reason !== "clean-exit" && !win.isDestroyed()) { w.leaving = true; dialog.showMessageBox({ message: "Symbiote Folium had to close this window.", detail: "The last changes are kept and offered the next time you start it." }); win.destroy(); } });
   win.loadURL("office://app/index.html");
 }
 /** What the command line asks for: a file, a new file, or the library. */

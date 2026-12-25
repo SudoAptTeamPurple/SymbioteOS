@@ -42,7 +42,7 @@ class Receiver(unittest.TestCase):
         threading.Thread(target=cls.jellyfin.serve_forever, daemon=True).start()
         cls.port = free_port()
         cls.program = subprocess.Popen(
-            [sys.executable, HERE / "symbiote-stream-receiver.py", "serve", "--media", cls.media, "--port", str(cls.port),
+            [sys.executable, HERE / "symbiote-lamprey-receiver.py", "serve", "--media", cls.media, "--port", str(cls.port),
              "--jellyfin", f"http://127.0.0.1:{cls.jellyfin.server_address[1]}"], stdout=subprocess.PIPE, text=True)
         cls.program.stdout.readline()
 
@@ -122,7 +122,7 @@ class Receiver(unittest.TestCase):
 
     def test_only_private_addresses(self):
         for address in ("0.0.0.0", "192.168.1.5", "8.8.8.8"):
-            done = subprocess.run([sys.executable, HERE / "symbiote-stream-receiver.py", "serve", "--media", self.media,
+            done = subprocess.run([sys.executable, HERE / "symbiote-lamprey-receiver.py", "serve", "--media", self.media,
                                    "--address", address], capture_output=True, text=True, timeout=20, check=False)
             self.assertEqual(done.returncode, 1, address)
 

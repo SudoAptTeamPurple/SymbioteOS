@@ -4,9 +4,11 @@ created: 2026-12-24
 tags: [apps, android, desktop, files]
 ---
 
-# Symbiote Sorter (desktop and Android)
+# Symbiote Leafcutter (desktop and Android)
 
-Sorts files by rules you write, one vault at a time. Version 1.0.0, 2026-12-24. The desktop app is an RPM for RHEL 10; the phone app is an APK for Android 11 or later (package `os.symbiote.sorter`). Both share one interface and pass the same list of sorting cases.
+Called Symbiote Sorter until 2026-12-24. The folder, the app id and the settings keep the old name, so an installed app updates in place.
+
+Sorts files by rules you write, one vault at a time. Version 1.0.1, 2026-12-24. The desktop app is an RPM for RHEL 10; the phone app is an APK for Android 11 or later (package `os.symbiote.sorter`). Both share one interface and pass the same list of sorting cases.
 
 Not yet run on a real phone or on the computer itself. See **Tests**.
 
@@ -32,7 +34,7 @@ System folders, links, unfinished downloads and any folder under Git. Hidden fil
 
 ## Install
 
-Computer: `sudo dnf install ./symbiote-sorter-1.0.0-1.x86_64.rpm`, then open **Symbiote Sorter** from the app menu. Scheduled rules use a systemd user timer that is on only while a rule has a schedule, and only while you are signed in.
+Computer: `sudo dnf install ./symbiote-leafcutter-1.0.1-1.x86_64.rpm`, then open **Symbiote Leafcutter** from the app menu. Scheduled rules use a systemd user timer that is on only while a rule has a schedule, and only while you are signed in.
 
 Phone: open the APK, allow the install, then turn on **All files access** when the app asks. Android picks the exact time of scheduled runs, usually within half an hour.
 

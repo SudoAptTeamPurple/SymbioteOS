@@ -1,4 +1,4 @@
-/* symbiote-theme: written by "symbiote-theme apply". "symbiote-theme undo" puts your own file back.
+/* symbiote-theme: written by "symbiote-cuttlefish apply". "symbiote-cuttlefish undo" puts your own file back.
    Your own rules can go below the last line. */
 :root {
   --window-bg-color: #0f0b18; --window-fg-color: #f3eff8;
@@ -21,6 +21,6 @@ headerbar { box-shadow: inset 0 1px rgb(205 174 255 / 10%); }
 list.boxed-list, .card { box-shadow: 0 0 0 1px rgb(205 174 255 / 9%), 0 2px 8px rgb(0 0 0 / 35%); }
 button.suggested-action:not(:disabled) { background-image: linear-gradient(rgb(255 255 255 / 9%), rgb(0 0 0 / 14%)); }
 popover > contents { border: 1px solid rgb(205 174 255 / 16%); }
-/* Symbiote Files: its header must still show when you are inside the Symbiote OS vault. */
+/* Symbiote Rhizome: its header must still show when you are inside the Symbiote OS vault. */
 window.vault-os { --headerbar-bg-color: #3f1e73; --headerbar-backdrop-color: #2d1553; --view-bg-color: #130a22; }
 /* end of symbiote-theme */

@@ -527,9 +527,9 @@ const Preview = {
   S.preview = true; S.home = '/home/you'; S.cli = 'proton-drive (preview)';
   await showList();
   const pre = 'Preview with sample files; nothing here is real. ';
-  if (EMB) return banner(pre + 'Open Symbiote Notes as the installed app to use your Proton Drive.');
+  if (EMB) return banner(pre + 'Open Symbiote Hypha as the installed app to use your Proton Drive.');
   const ist = await dk?.install?.state().catch(() => 'unavailable');
   if (ist === 'available') banner(pre + 'Install it to use your Proton Drive.', 'Install as app', async () => { let r; try { r = await dk.install.request(); } catch (e) { r = 'failed'; } banner(pre + (r === 'installed' ? 'Installing. Look for it in your apps.' : 'Install answered: ' + esc(r) + '.')); });
   else if (ist === 'installed' && dk.install.open) banner(pre + 'It\'s installed on this computer.', 'Open app', () => dk.install.open().catch(() => { }));
-  else banner(pre + 'It works in the installed desktop app (or inside Symbiote Notes\' Apps panel).');
+  else banner(pre + 'It works in the installed desktop app (or inside Symbiote Hypha\'s Apps panel).');
 })();

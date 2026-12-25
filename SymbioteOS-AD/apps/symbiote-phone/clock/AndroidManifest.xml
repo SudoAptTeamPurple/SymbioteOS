@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Symbiote Clock. Offline: there is no INTERNET permission, so the app can never go online. -->
+<!-- Symbiote Cicada. Offline: there is no INTERNET permission, so the app can never go online. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="os.symbiote.clock" android:versionCode="2" android:versionName="0.2">
+    package="os.symbiote.clock" android:versionCode="3" android:versionName="0.2.1">
   <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="29"/>
   <!-- Vibrate when an alarm or timer rings. -->
   <uses-permission android:name="android.permission.VIBRATE"/>
   <!-- Keeps the phone awake for the moment between an alarm firing and the ringing starting. -->
   <uses-permission android:name="android.permission.WAKE_LOCK"/>
-  <!-- Android forgets scheduled alarms on restart; this lets Symbiote Clock set them again. -->
+  <!-- Android forgets scheduled alarms on restart; this lets Symbiote Cicada set them again. -->
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
   <!-- Keep ringing as a foreground service while the screen is off. -->
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
   <!-- Show the ringing page over the lock screen. -->
   <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
 
-  <application android:label="Symbiote Clock" android:icon="@mipmap/ic_launcher"
+  <application android:label="Symbiote Cicada" android:icon="@mipmap/ic_launcher"
       android:allowBackup="false" android:theme="@style/Symbiote" android:supportsRtl="true">
 
-    <activity android:name=".MainActivity" android:label="Symbiote Clock"
+    <activity android:name=".MainActivity" android:label="Symbiote Cicada"
         android:launchMode="singleTask" android:exported="true"
         android:windowSoftInputMode="adjustResize"
         android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|keyboard|uiMode">
@@ -25,7 +25,7 @@
         <action android:name="android.intent.action.MAIN"/>
         <category android:name="android.intent.category.LAUNCHER"/>
       </intent-filter>
-      <!-- So the Remora clock and "show my alarms" open Symbiote Clock. -->
+      <!-- So the Remora clock and "show my alarms" open Symbiote Cicada. -->
       <intent-filter>
         <action android:name="android.intent.action.SHOW_ALARMS"/>
         <action android:name="android.intent.action.SHOW_TIMERS"/>

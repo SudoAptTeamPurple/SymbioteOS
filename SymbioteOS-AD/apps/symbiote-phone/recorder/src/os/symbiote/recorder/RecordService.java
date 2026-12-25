@@ -1,5 +1,5 @@
 /*
- * Symbiote Recorder: keeps recording with the screen off (foreground service with a notification).
+ * Symbiote Cochlea: keeps recording with the screen off (foreground service with a notification).
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 package os.symbiote.recorder;
@@ -149,7 +149,7 @@ public class RecordService extends Service {
         PendingIntent stop = PendingIntent.getService(this, 1, new Intent(this, RecordService.class).setAction(STOP),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         return Compat.builder(this, CH).setSmallIcon(R.drawable.ic_stat_mic).setColor(Symbiote.WORK)
-                .setContentTitle("Symbiote Recorder").setContentText(text).setOngoing(true)
+                .setContentTitle("Symbiote Cochlea").setContentText(text).setOngoing(true)
                 .setUsesChronometer(!paused).setWhen(System.currentTimeMillis() - elapsed())
                 .setContentIntent(open).addAction(0, "Stop and save", stop).build();
     }

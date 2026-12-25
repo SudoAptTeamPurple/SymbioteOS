@@ -401,7 +401,7 @@ window.mailEvent = (e) => {
     if (e.problem) toast(e.problem);
     if (S.draft && e.files.length) { S.draft.files.push(...e.files); S.draft.typed = true; drawFiles(); }
   }
-  if (e.kind === "notify" && !e.ok) toast("Android won't show the notices until you allow them for Mail & Calendar in its settings.");
+  if (e.kind === "notify" && !e.ok) toast("Android won't show the notices until you allow them for Symbiote Synapse in its settings.");
 };
 
 $("tabs").append(button([icon("mail"), "Mail"], () => { if (S.screen !== "list") list(!S.items.length); }, { "data-tab": "mail" }), button([icon("calendar"), "Calendar"], () => Cal.show(), { "data-tab": "calendar" }));
@@ -414,4 +414,4 @@ phone("info").then((i) => {
   if (!S.account && !i.start) phone("diary").then((d) => { if (d.length && S.screen === "welcome") Cal.show(); }, () => {});
   if (i.start) arrived(i.start);
   else if (S.draft) toast("You have an unsent message.", ["Open", () => write(S.draft)]);
-}, (e) => go("broken", [title("Mail & Calendar")], el("div", { class: "empty" }, el("h2", {}, "The app could not start"), el("p", {}, words(e)))));
+}, (e) => go("broken", [title("Symbiote Synapse")], el("div", { class: "empty" }, el("h2", {}, "The app could not start"), el("p", {}, words(e)))));

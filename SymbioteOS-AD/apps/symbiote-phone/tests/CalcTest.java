@@ -1,4 +1,4 @@
-// Checks Symbiote Calculator's math on a computer. Run like LogicTest (see README).
+// Checks Symbiote Helix's math on a computer. Run like LogicTest (see README).
 import os.symbiote.calculator.Calc;
 
 public class CalcTest {

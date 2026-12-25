@@ -106,7 +106,7 @@ public class MainActivity extends Activity {
       startActivityForResult(files, out ? EXPORT : IMPORT);
       return LATER;
     }
-    if (!Environment.isExternalStorageManager()) throw new IOException("Turn on “All files access” for Symbiote Sorter first.");
+    if (!Environment.isExternalStorageManager()) throw new IOException("Turn on “All files access” for Symbiote Leafcutter first.");
     if (name.equals("folders")) return folders(a.optString(0));
     if (name.equals("makeFolder")) return makeFolder(a.getString(0), a.getString(1));
     if (name.equals("preview")) return preview(store.plan(a.getJSONObject(0), System.currentTimeMillis(), false));

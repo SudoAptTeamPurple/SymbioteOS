@@ -5,9 +5,11 @@ updated: 2026-12-24
 tags: [apps, android, desktop, files]
 ---
 
-# Symbiote Files (desktop and Android)
+# Symbiote Rhizome (desktop and Android)
 
-A file manager that knows the three vaults. Version 2.0.0, 2026-12-24.
+Called Symbiote Files until 2026-12-24. The folder, the app id and the settings keep the old name, so an installed app updates in place.
+
+A file manager that knows the three vaults. Version 2.0.1, 2026-12-24.
 
 - **Desktop**: GNOME Files (Nautilus 47.6, with Red Hat's patches for RHEL 10), plus the vaults and the Symbiote look. An RPM for RHEL 10.
 - **Phone**: our own app, now with archives. An APK for Android 11 or later (package `os.symbiote.files`).
@@ -16,7 +18,7 @@ Not yet run on a real phone or on the computer itself. See **Tests**.
 
 ## The three vaults
 
-- Choose a folder for each vault: Symbiote OS, Symbiote Colony and Work/Personal. On the computer they are at the top of the sidebar: click one to choose its folder, right-click to change or forget it. The first start takes over the folders of version 1 or of Symbiote Sorter.
+- Choose a folder for each vault: Symbiote OS, Symbiote Colony and Work/Personal. On the computer they are at the top of the sidebar: click one to choose its folder, right-click to change or forget it. The first start takes over the folders of version 1 or of Symbiote Leafcutter.
 - Bringing something from one vault into another crosses the **Membrane**: copy, move, drag, extract and compress. It needs your approval every time.
 - A vault folder can't be moved, renamed or binned by accident. A search stays in the vault where it started.
 - Remora, the phone, carries Symbiote Colony and Work/Personal only. The Symbiote OS vault stays on the computer.
@@ -25,7 +27,7 @@ Not yet run on a real phone or on the computer itself. See **Tests**.
 
 Everything GNOME Files does: grid and list, tabs, drag and drop, archives, drives and eject, network shares, Trash, starred files. It installs beside GNOME Files in `/opt/symbiote-files` and doesn't replace it.
 
-Changed from version 1: **Tidy** is gone (Symbiote Sorter does that), and the **History** of 200 jobs is now GNOME's undo and redo of the last action.
+Changed from version 1: **Tidy** is gone (Symbiote Leafcutter does that), and the **History** of 200 jobs is now GNOME's undo and redo of the last action.
 
 It is a copy of the source, so fixes that GNOME or Red Hat make to their Files do **not** arrive here by themselves. To take a newer one, change the two commits at the top of `desktop/build.sh` and make `symbiote.patch` fit.
 
@@ -33,7 +35,7 @@ It is a copy of the source, so fixes that GNOME or Red Hat make to their Files d
 |---|---|
 | `rename.sh` | Gives the copy its own name, app id and settings, and takes out GNOME's app artwork |
 | `symbiote.patch` | Our changes: the vaults, the Membrane check, the colors |
-| `symbiote-files.spec`, `build.sh` | The RPM and its source package |
+| `symbiote-rhizome.spec`, `build.sh` | The RPM and its source package |
 
 ## Phone
 
@@ -60,7 +62,7 @@ The phone app has no internet permission. Install APKs from Android's own Files 
 
 ## Install
 
-Computer: `sudo dnf install ./symbiote-files-2.0.0-1.x86_64.rpm`, also over version 1. Then open **Symbiote Files** from the app menu.
+Computer: `sudo dnf install ./symbiote-rhizome-2.0.1-1.x86_64.rpm`, also over version 1. Then open **Symbiote Rhizome** from the app menu.
 
 Phone: open the APK, allow the install, then turn on **All files access** when the app asks. It updates version 1.
 
@@ -71,7 +73,7 @@ cd desktop && bash build.sh      # release/*.rpm, on RHEL 10 or a rebuild; what 
 cd ../android && SYMBIOTE_KS_PASS=… KS=/path/to/your.keystore bash build.sh   # out/*.apk, on Debian or Ubuntu
 ```
 
-Updates only install over an app signed with the **same key**, which is the key Symbiote Sorter uses. The key and its password are never committed. `node icons.js` redraws the phone's icons from `ui/icons/mark.svg`.
+Updates only install over an app signed with the **same key**, which is the key Symbiote Leafcutter uses. The key and its password are never committed. `node icons.js` redraws the phone's icons from `ui/icons/mark.svg`.
 
 ## Tests
 

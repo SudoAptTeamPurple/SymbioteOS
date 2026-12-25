@@ -1,5 +1,5 @@
 /*
- * Symbiote Keyboard: a plain, private keyboard. It keeps nothing you type or say: no history, no learning,
+ * Symbiote Palps: a plain, private keyboard. It keeps nothing you type or say: no history, no learning,
  * no internet access. Suggestions come from a fixed word list and speech is recognized on the phone.
  * Copyright (C) 2026 the SymbioteOS authors
  * SPDX-License-Identifier: GPL-3.0-or-later

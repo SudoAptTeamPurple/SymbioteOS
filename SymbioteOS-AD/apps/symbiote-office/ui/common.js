@@ -19,7 +19,7 @@ const split = (name) => { const m = /^(.*?)(\.[^.]+)?$/.exec(name); return { ste
  */
 export function start(kinds) {
   let app = null; // the editor of the open file
-  const TITLE = "Symbiote Office";
+  const TITLE = "Symbiote Folium";
   const kindOf = (name) => kinds.find((k) => k.exts.includes(split(name).ext));
   const root = document.getElementById("app");
   let info = null;

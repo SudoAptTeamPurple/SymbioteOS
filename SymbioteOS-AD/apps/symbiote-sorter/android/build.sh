@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds out/symbiote-sorter.apk with the Debian/Ubuntu Android tools, like the Remora launcher.
+# Builds out/symbiote-leafcutter.apk with the Debian/Ubuntu Android tools, like the Remora launcher.
 # Needs: sudo apt install aapt apksigner zipalign dalvik-exchange android-sdk-platform-23
 # and the fonts: (cd ../desktop && npm ci && npm run stage)
 set -euo pipefail
@@ -22,7 +22,7 @@ javac -nowarn -Xlint:-options --release 8 -cp "$API" -d out/classes $(find src o
 dalvik-exchange --dex --min-sdk-version=26 --output=out/classes.dex out/classes
 (cd out && aapt add unsigned.apk classes.dex >/dev/null)
 zipalign -f -p 4 out/unsigned.apk out/aligned.apk
-[ -f "$KS" ] || keytool -genkeypair -keystore "$KS" -storepass:env SYMBIOTE_KS_PASS -alias symbiote -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=Symbiote Sorter"
-apksigner sign --ks "$KS" --ks-pass env:SYMBIOTE_KS_PASS --ks-key-alias symbiote --out out/symbiote-sorter.apk out/aligned.apk
-apksigner verify --print-certs out/symbiote-sorter.apk | head -2
-ls -l out/symbiote-sorter.apk
+[ -f "$KS" ] || keytool -genkeypair -keystore "$KS" -storepass:env SYMBIOTE_KS_PASS -alias symbiote -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=Symbiote Leafcutter"
+apksigner sign --ks "$KS" --ks-pass env:SYMBIOTE_KS_PASS --ks-key-alias symbiote --out out/symbiote-leafcutter.apk out/aligned.apk
+apksigner verify --print-certs out/symbiote-leafcutter.apk | head -2
+ls -l out/symbiote-leafcutter.apk

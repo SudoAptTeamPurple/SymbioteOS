@@ -1,4 +1,4 @@
-# Builds out/index.html (+ pdf.js files) for Symbiote Notes' apps/reader/ folder.
+# Builds out/index.html (+ pdf.js files) for Symbiote Hypha's apps/reader/ folder.
 import os, shutil
 D = os.path.dirname(os.path.abspath(__file__))
 r = lambda f: open(os.path.join(D, f)).read()

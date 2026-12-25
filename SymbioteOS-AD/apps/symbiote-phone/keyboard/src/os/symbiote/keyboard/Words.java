@@ -1,5 +1,5 @@
 /*
- * Symbiote Keyboard: the word list and the suggestions made from it. It only reads the list that ships
+ * Symbiote Palps: the word list and the suggestions made from it. It only reads the list that ships
  * with the app: nothing typed is added to it or saved.
  * SPDX-License-Identifier: GPL-3.0-or-later
  */

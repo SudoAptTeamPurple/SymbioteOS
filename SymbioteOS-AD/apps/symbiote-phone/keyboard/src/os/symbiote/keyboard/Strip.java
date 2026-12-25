@@ -1,5 +1,5 @@
 /*
- * Symbiote Keyboard: the strip above the keys. It shows, in this order: what is being heard, logins from a
+ * Symbiote Palps: the strip above the keys. It shows, in this order: what is being heard, logins from a
  * password manager, or word suggestions. The microphone key sits at its right end.
  * SPDX-License-Identifier: GPL-3.0-or-later
  */

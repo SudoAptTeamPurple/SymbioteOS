@@ -202,7 +202,7 @@ final class Store {
     JSONObject data;
     try { data = new JSONObject(content); } catch (JSONException e) { data = new JSONObject(); }
     JSONArray given = data.optJSONArray("rules");
-    if (!data.optString("app").equals("symbiote-sorter") || given == null) throw new IOException("This is not a Symbiote Sorter rules file.");
+    if (!data.optString("app").equals("symbiote-sorter") || given == null) throw new IOException("This is not a Symbiote Leafcutter rules file.");
     JSONObject s = state();
     int added = 0;
     for (int i = 0; i < given.length() && i < 200; i++) {

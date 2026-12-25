@@ -1,5 +1,5 @@
 /*
- * Symbiote Keyboard: voice typing. The open-source Vosk engine turns speech into words on the phone itself.
+ * Symbiote Palps: voice typing. The open-source Vosk engine turns speech into words on the phone itself.
  * Sound goes from the microphone to the engine in memory; it is never saved, and the app can't go online.
  * SPDX-License-Identifier: GPL-3.0-or-later
  */

@@ -101,7 +101,7 @@ test("mail and calendar by touch", async (t) => {
     const letter = page.frameLocator("iframe");
     await letter.getByText("Mussels, kelp and warm bread").waitFor();
     await page.waitForTimeout(400);
-    assert.equal(await page.title(), "Mail & Calendar");
+    assert.equal(await page.title(), "Symbiote Synapse");
     assert.deepEqual(outside, []);
     assert.doesNotMatch(await page.locator("iframe").getAttribute("srcdoc"), /<script|javascript:|\son\w+\s*=|track\.example/i);
     assert.equal(await letter.locator("form, input, script, iframe, svg, meta[http-equiv=refresh]").count(), 0);
@@ -118,7 +118,7 @@ test("mail and calendar by touch", async (t) => {
     await letter.getByText("odd").dispatchEvent("click"); // Playwright misses small targets in a zoomed frame
     await says("That link does not lead anywhere.");
     await page.waitForTimeout(200);
-    assert.equal(await page.title(), "Mail & Calendar");
+    assert.equal(await page.title(), "Symbiote Synapse");
     assert.ok(!calls.some((c) => c[0] === "link"));
     await back();
     await page.getByRole("button", { name: /Fresh this week/ }).waitFor();

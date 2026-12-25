@@ -1,5 +1,5 @@
 /*
- * Symbiote Camera: photos with the back or front camera, saved to DCIM/Symbiote.
+ * Symbiote Retina: photos with the back or front camera, saved to DCIM/Symbiote.
  * Copyright (C) 2026 the SymbioteOS authors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -195,7 +195,7 @@ public class MainActivity extends Activity {
 
     @Override public void onRequestPermissionsResult(int c, String[] p, int[] r) {
         if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-            Toast.makeText(this, "Symbiote Camera needs the camera to take photos", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Symbiote Retina needs the camera to take photos", Toast.LENGTH_LONG).show();
         }
     }
 

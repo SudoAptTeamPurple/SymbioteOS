@@ -1,5 +1,5 @@
 /*
- * Symbiote Clock
+ * Symbiote Cicada
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 package os.symbiote.clock;
@@ -11,7 +11,7 @@ import java.util.List;
 import org.json.JSONArray;
 import org.json.JSONException;
 
-/** Everything Symbiote Clock keeps, in one private preferences file on the phone. Nothing leaves the phone. */
+/** Everything Symbiote Cicada keeps, in one private preferences file on the phone. Nothing leaves the phone. */
 public final class Store {
     private final SharedPreferences p;
 

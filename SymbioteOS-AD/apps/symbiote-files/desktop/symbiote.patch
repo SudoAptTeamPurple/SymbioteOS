@@ -4,7 +4,7 @@ index 0000000..4524053
 --- /dev/null
 +++ b/data/icons/hicolor/scalable/apps/os.symbiote.Files.svg
 @@ -0,0 +1,5 @@
-+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><title>Symbiote Files</title><defs><linearGradient id="gold" x2="1" y2="1"><stop stop-color="#FFE08A"/><stop offset=".55" stop-color="#F2C230"/><stop offset="1" stop-color="#6B4F00"/></linearGradient><radialGradient id="os"><stop stop-color="#CDAEFF"/><stop offset=".45" stop-color="#9D5CFF"/><stop offset="1" stop-color="#3F1E73"/></radialGradient><radialGradient id="work"><stop stop-color="#F7C98A"/><stop offset=".45" stop-color="#F08A24"/><stop offset="1" stop-color="#6A3A0A"/></radialGradient><radialGradient id="colony"><stop stop-color="#F2A6A6"/><stop offset=".45" stop-color="#E24A4A"/><stop offset="1" stop-color="#6E1A1A"/></radialGradient></defs>
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><title>Symbiote Rhizome</title><defs><linearGradient id="gold" x2="1" y2="1"><stop stop-color="#FFE08A"/><stop offset=".55" stop-color="#F2C230"/><stop offset="1" stop-color="#6B4F00"/></linearGradient><radialGradient id="os"><stop stop-color="#CDAEFF"/><stop offset=".45" stop-color="#9D5CFF"/><stop offset="1" stop-color="#3F1E73"/></radialGradient><radialGradient id="work"><stop stop-color="#F7C98A"/><stop offset=".45" stop-color="#F08A24"/><stop offset="1" stop-color="#6A3A0A"/></radialGradient><radialGradient id="colony"><stop stop-color="#F2A6A6"/><stop offset=".45" stop-color="#E24A4A"/><stop offset="1" stop-color="#6E1A1A"/></radialGradient></defs>
 +<rect width="512" height="512" rx="112" fill="#070709"/>
 +<path d="M76 150a30 30 0 0 1 30-30h92l38 42h170a30 30 0 0 1 30 30v196a30 30 0 0 1-30 30H106a30 30 0 0 1-30-30z" fill="#1A1A21" stroke="#A9A3B5" stroke-width="14" stroke-linejoin="round"/>
 +<g transform="translate(118 149) scale(.54)"><g stroke="url(#gold)" stroke-width="15" stroke-linejoin="round"><path d="M256 66 C194 66 158 120 172 180 C183 229 222 252 256 265 C290 252 329 229 340 180 C354 120 318 66 256 66Z" fill="url(#os)"/><path d="M88 246 C39 280 55 357 108 384 C153 407 199 383 222 348 C236 326 244 290 256 265 C211 232 137 212 88 246Z" fill="url(#work)"/><path d="M424 246 C473 280 457 357 404 384 C359 407 313 383 290 348 C276 326 268 290 256 265 C301 232 375 212 424 246Z" fill="url(#colony)"/></g><circle cx="256" cy="272" r="38" fill="#1A1404" stroke="url(#gold)" stroke-width="15"/></g>
@@ -36,7 +36,7 @@ index 9cee145..8891b68 100644
  [Desktop Entry]
 -Name=Files
 -Comment=Access and organize files
-+Name=Symbiote Files
++Name=Symbiote Rhizome
 +Comment=Browse and manage files, with a wall between the three vaults
  # Translators: Search terms to find this application. Do NOT translate or localize the semicolons! The list MUST also end with a semicolon!
 -Keywords=folder;manager;explore;disk;filesystem;nautilus;
@@ -71,7 +71,7 @@ index 0000000..b344aed
 +  <id>@appid@</id>
 +  <metadata_license>CC0-1.0</metadata_license>
 +  <project_license>GPL-3.0-or-later</project_license>
-+  <name>Symbiote Files</name>
++  <name>Symbiote Rhizome</name>
 +  <summary>Browse and manage files, with a wall between the three vaults</summary>
 +  <description>
 +    <p>A file manager based on GNOME Files. The three vaults have their own place and color, and taking files from one vault to another needs approval every time.</p>
@@ -738,7 +738,7 @@ index e8b4592..41b1a5a 100644
  
      adw_show_about_dialog (window ? GTK_WIDGET (window) : NULL,
 -                           "application-name", _("Files"),
-+                           "application-name", "Symbiote Files",
++                           "application-name", "Symbiote Rhizome",
                             "application-icon", APPLICATION_ID,
 -                           "developer-name", _("The GNOME Project"),
 -                           "version", VERSION,
@@ -782,7 +782,7 @@ index 6a1c309..632c771 100644
    padding-bottom: 0px;
  }
 +
-+/* Symbiote Files: the brand colors, the vaults and the Membrane */
++/* Symbiote Rhizome: the brand colors, the vaults and the Membrane */
 +
 +:root {
 +  --window-bg-color: #0c0c11;
@@ -862,7 +862,7 @@ index 7df0fa8..544d349 100644
        </item>
        <item>
 -        <attribute name="label" translatable="yes">_About Files</attribute>
-+        <attribute name="label" translatable="yes">_About Symbiote Files</attribute>
++        <attribute name="label" translatable="yes">_About Symbiote Rhizome</attribute>
          <attribute name="action">app.about</attribute>
        </item>
      </section>
@@ -1008,7 +1008,7 @@ index 0000000..1c5535a
 +    return strncmp (path, folder, length) == 0 && (path[length] == '\0' || path[length] == '/');
 +}
 +
-+/* The vault folders chosen in Symbiote Files 1 or in Symbiote Sorter. */
++/* The vault folders chosen in Symbiote Rhizome 1 or in Symbiote Leafcutter. */
 +static void
 +load_from_json (const char *path)
 +{

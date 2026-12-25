@@ -1,4 +1,4 @@
-// Checks Symbiote Keyboard's suggestions and dictated text on a computer (no phone needed).
+// Checks Symbiote Palps's suggestions and dictated text on a computer (no phone needed).
 package os.symbiote.keyboard;
 
 import java.io.FileInputStream;

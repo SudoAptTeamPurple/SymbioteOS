@@ -1,5 +1,5 @@
 /*
- * Symbiote Keyboard: turns the plain lower-case words from the speech engine into text, with spoken
+ * Symbiote Palps: turns the plain lower-case words from the speech engine into text, with spoken
  * punctuation ("comma", "question mark", "new line") and capitals.
  * SPDX-License-Identifier: GPL-3.0-or-later
  */

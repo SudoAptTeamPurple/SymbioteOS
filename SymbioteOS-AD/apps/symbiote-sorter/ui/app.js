@@ -119,7 +119,7 @@ function frame() {
 async function render() {
   frame();
   const main = $("main");
-  if (!ui.info.openVaults.includes(ui.vault)) return main.replaceChildren(h("h2", {}, "Symbiote OS stays on the computer"), h("p", { className: "muted" }, "Remora carries Symbiote Colony and Work/Personal. Sort Symbiote OS files in Symbiote Sorter on the computer."));
+  if (!ui.info.openVaults.includes(ui.vault)) return main.replaceChildren(h("h2", {}, "Symbiote OS stays on the computer"), h("p", { className: "muted" }, "Remora carries Symbiote Colony and Work/Personal. Sort Symbiote OS files in Symbiote Leafcutter on the computer."));
   if (ui.view === "history") return renderHistory(main);
   await refresh();
   renderRules(main);

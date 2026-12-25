@@ -1,5 +1,5 @@
 /*
- * Symbiote Clock: clock, world clocks, alarms, timer and stopwatch for Remora.
+ * Symbiote Cicada: clock, world clocks, alarms, timer and stopwatch for Remora.
  * Copyright (C) 2026 the SymbioteOS authors
  * SPDX-License-Identifier: GPL-3.0-or-later
  *
@@ -512,7 +512,7 @@ public class MainActivity extends Activity {
         if (notes && full) return null;
         LinearLayout c = SymbioteViews.card(this);
         c.setBackground(Symbiote.round(this, Symbiote.GOLD_BLACK, 20, Symbiote.GOLD));
-        String msg = !notes ? "Notifications are off for Symbiote Clock, so alarms can't show when they ring."
+        String msg = !notes ? "Notifications are off for Symbiote Cicada, so alarms can't show when they ring."
                 : "Full-screen alarms are off, so a ringing alarm shows only as a notification on the lock screen.";
         c.addView(SymbioteViews.text(this, msg, 15, Symbiote.GOLD_SOFT, Symbiote.BODY));
         TextView b = SymbioteViews.button(this, "Open settings", true, Symbiote.GOLD);
@@ -1078,7 +1078,7 @@ public class MainActivity extends Activity {
 
         String version = "";
         try { version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Throwable ignored) {}
-        TextView about = SymbioteViews.text(this, "Symbiote Clock " + version + ". Works offline: no internet access, nothing leaves the phone. "
+        TextView about = SymbioteViews.text(this, "Symbiote Cicada " + version + ". Works offline: no internet access, nothing leaves the phone. "
                 + "Free software under the GNU GPL version 3 or later.", 13, Symbiote.MUTED, Symbiote.BODY);
         about.setPadding(Symbiote.dp(this, 4), Symbiote.dp(this, 22), 0, 0);
         sh.body.addView(about);

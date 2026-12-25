@@ -1,4 +1,4 @@
-# Draws the Symbiote Clock icon (brand kit colors) at several sizes. Run: python3 make_icon.py
+# Draws the Symbiote Cicada icon (brand kit colors) at several sizes. Run: python3 make_icon.py
 import math, os
 from PIL import Image, ImageDraw
 VOID=(7,7,9); RAISED=(26,26,33); GREEN=(226,74,74); GREEN_BLACK=(26,9,9); GOLD=(242,194,48); PINK=(240,138,36)

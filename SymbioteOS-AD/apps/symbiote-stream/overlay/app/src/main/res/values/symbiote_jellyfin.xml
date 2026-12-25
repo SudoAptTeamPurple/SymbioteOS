@@ -24,7 +24,7 @@
     <string name="jellyfin_not_tailnet">This is not a Tailscale address. Use the address or name that Tailscale shows for your computer, and check that Tailscale is on.</string>
     <string name="jellyfin_no_answer">Jellyfin does not answer. Check that Tailscale is on and the computer is running.</string>
     <string name="jellyfin_wrong_password">Jellyfin did not accept this user name and password.</string>
-    <string name="jellyfin_no_receiver">Jellyfin works, but the Symbiote Stream receiver does not answer. Install it on the computer that runs Jellyfin, or let port 8097 through its firewall for Tailscale.</string>
+    <string name="jellyfin_no_receiver">Jellyfin works, but the Symbiote Lamprey receiver does not answer. Install it on the computer that runs Jellyfin, or let port 8097 through its firewall for Tailscale.</string>
     <string name="jellyfin_expired">Sign in to Jellyfin again.</string>
     <string name="jellyfin_not_admin">Only a Jellyfin administrator may send files.</string>
     <string name="jellyfin_no_folder">That folder is not in Jellyfin\'s media folder any more.</string>

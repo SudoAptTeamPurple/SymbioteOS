@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds out/symbiote-office.apk with the Debian/Ubuntu Android tools, like the Sorter.
+# Builds out/symbiote-folium.apk with the Debian/Ubuntu Android tools, like the Sorter.
 # Needs: sudo apt install aapt apksigner zipalign dalvik-exchange android-sdk-platform-23
 # Run it with: SYMBIOTE_KS_PASS=... KS=/path/to/symbiote-office.keystore npm run apk
 set -euo pipefail
@@ -24,7 +24,7 @@ javac -nowarn -Xlint:-options --release 8 -cp "$API" -d "$out/classes" $(find sr
 dalvik-exchange --dex --min-sdk-version=26 --output="$out/classes.dex" "$out/classes"
 (cd "$out" && aapt add unsigned.apk classes.dex >/dev/null)
 zipalign -f -p 4 "$out/unsigned.apk" "$out/aligned.apk"
-[ -f "$KS" ] || keytool -genkeypair -keystore "$KS" -storepass:env SYMBIOTE_KS_PASS -alias symbiote -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=Symbiote Office"
-apksigner sign --ks "$KS" --ks-pass env:SYMBIOTE_KS_PASS --ks-key-alias symbiote --out ../out/symbiote-office.apk "$out/aligned.apk"
-apksigner verify --print-certs ../out/symbiote-office.apk | head -2
-ls -l ../out/symbiote-office.apk
+[ -f "$KS" ] || keytool -genkeypair -keystore "$KS" -storepass:env SYMBIOTE_KS_PASS -alias symbiote -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=Symbiote Folium"
+apksigner sign --ks "$KS" --ks-pass env:SYMBIOTE_KS_PASS --ks-key-alias symbiote --out ../out/symbiote-folium.apk "$out/aligned.apk"
+apksigner verify --print-certs ../out/symbiote-folium.apk | head -2
+ls -l ../out/symbiote-folium.apk

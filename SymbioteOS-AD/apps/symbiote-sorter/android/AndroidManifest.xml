@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="os.symbiote.sorter" android:versionCode="1" android:versionName="1.0.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="os.symbiote.sorter" android:versionCode="2" android:versionName="1.0.1">
     <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="34" />
     <!-- Sorting folders needs this. There is no INTERNET permission: files cannot leave the phone. -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <application android:label="Symbiote Sorter" android:icon="@mipmap/ic_launcher" android:theme="@style/App" android:allowBackup="false">
+    <application android:label="Symbiote Leafcutter" android:icon="@mipmap/ic_launcher" android:theme="@style/App" android:allowBackup="false">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|fontScale">
             <intent-filter>

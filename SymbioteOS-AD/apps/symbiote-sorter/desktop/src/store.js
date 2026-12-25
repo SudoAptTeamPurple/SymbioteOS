@@ -152,8 +152,8 @@ export function createStore(folder, kinds) {
     /** Rules from a file arrive with their schedule off, so nothing starts by itself. */
     importRules(content) {
       let data;
-      try { data = JSON.parse(content); } catch { throw new Error("This is not a Symbiote Sorter rules file."); }
-      if (data?.app !== "symbiote-sorter" || !Array.isArray(data.rules)) throw new Error("This is not a Symbiote Sorter rules file.");
+      try { data = JSON.parse(content); } catch { throw new Error("This is not a Symbiote Leafcutter rules file."); }
+      if (data?.app !== "symbiote-sorter" || !Array.isArray(data.rules)) throw new Error("This is not a Symbiote Leafcutter rules file.");
       const s = state();
       const added = data.rules.slice(0, 200).map((r) => { const rule = cleanRule({ ...r, id: "" }); rule.schedule.every = "off"; return rule; }).filter((r) => r.name);
       s.rules.push(...added);

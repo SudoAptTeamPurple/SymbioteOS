@@ -4,21 +4,23 @@ created: 2026-12-24
 tags: [apps, android, symbiote, remora]
 ---
 
-# Symbiote phone apps 0.2
+# Symbiote phone apps 0.2.1
+
+Called Symbiote Clock, Calculator, Recorder, Camera and Keyboard until 2026-12-24. The folder, the app id and the settings keep the old name, so an installed app updates in place.
 
 The five simple phone apps from the Toxin suite, moved into the Symbiote suite: new names, `os.symbiote.*` packages, the brand kit colors and one shared phone signing key. Plain Java, dark only, no internet access, minSdk 23 (Android 6), targetSdk 29. License: GPL-3.0-or-later (`LICENSE`).
 
 | App | Package | What it does |
 |---|---|---|
-| Symbiote Clock | os.symbiote.clock | Clock, world clocks, alarms (tagged Colony or Work/Personal), timer, stopwatch |
-| Symbiote Calculator | os.symbiote.calculator | Exact decimals, brackets, %, scientific row, history |
-| Symbiote Recorder | os.symbiote.recorder | Voice memos (.m4a), pause/resume, saves to Recordings/Symbiote |
-| Symbiote Camera | os.symbiote.camera | Photos, front/back, flash, saves to DCIM/Symbiote |
-| Symbiote Keyboard | os.symbiote.keyboard | Private QWERTY keyboard with word suggestions, password manager autofill and offline voice typing; keeps nothing you type or say |
+| Symbiote Cicada | os.symbiote.clock | Clock, world clocks, alarms (tagged Colony or Work/Personal), timer, stopwatch |
+| Symbiote Helix | os.symbiote.calculator | Exact decimals, brackets, %, scientific row, history |
+| Symbiote Cochlea | os.symbiote.recorder | Voice memos (.m4a), pause/resume, saves to Recordings/Symbiote |
+| Symbiote Retina | os.symbiote.camera | Photos, front/back, flash, saves to DCIM/Symbiote |
+| Symbiote Palps | os.symbiote.keyboard | Private QWERTY keyboard with word suggestions, password manager autofill and offline voice typing; keeps nothing you type or say |
 
 All five are signed with the one shared Symbiote phone key (certificate SHA-256 `dd0fcdca…a528`, the same key as the Remora launcher). The key and the APKs are not in Git: build the APKs with the steps below, or take them from a release.
 
-## Symbiote Keyboard 0.3
+## Symbiote Palps 0.3.1
 
 - **Word suggestions.** Up to three words above the keys: the rest of the word, or the likely word after a typo ("teh", "dont", "i"). Tap to use one; nothing is changed by itself. They come from a fixed list of 60,000 English words in the app. It doesn't learn, so your own names and words are not suggested, and it doesn't guess the next word.
 - **Autofill** (Android 11 or later). Logins from the phone's password manager show up above the keys. Android draws and fills them, so the keyboard never sees the password. The manager must support keyboard ("inline") suggestions and be chosen as Android's autofill service.
@@ -27,7 +29,7 @@ All five are signed with the one shared Symbiote phone key (certificate SHA-256 
 - **Permission:** the microphone, asked for the first time the key is tapped. Everything else works without it.
 - **Passwords:** password boxes get no word suggestions and no microphone key. Boxes for addresses, or whose app asks for none, get no word suggestions.
 - **Space:** the first use of voice typing unpacks the model, about 70 MB, into the app's own storage.
-- Credits and licenses: [[Symbiote Keyboard credits]].
+- Credits and licenses: [[Symbiote Palps credits]].
 
 ## What changed from Toxin 0.1
 
@@ -36,7 +38,7 @@ All five are signed with the one shared Symbiote phone key (certificate SHA-256 
 - **Vault names:** Clock alarms are tagged "Colony" or "Work/Personal", never "Mobile".
 - **Folders:** photos go to DCIM/Symbiote, recordings to Recordings/Symbiote (Android 12+) or Music/Symbiote Recordings.
 - **Icons** redrawn in the new colors (`make_icon.py` in each app).
-- **Version** 0.2 (code 2).
+- **Version** 0.2.1 (code 3); Palps 0.3.1 (code 4).
 
 ## Bugs fixed in 0.2
 
@@ -81,7 +83,7 @@ Recorder
 1. Uninstall any Toxin 0.1 apps first (Toxin Clock, Calculator, Recorder, Camera, Keyboard). The package names changed, so the new apps install beside them, not over them. Alarms need setting again.
 2. Sideload the five APKs.
 3. Clock: allow notifications; on Android 14+ check that full-screen notifications are allowed (the Alarms tab shows a gold card if not).
-4. Keyboard: open Symbiote Keyboard and follow its two steps.
+4. Keyboard: open Symbiote Palps and follow its two steps.
 
 ## Build
 

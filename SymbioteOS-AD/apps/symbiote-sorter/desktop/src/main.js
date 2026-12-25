@@ -107,7 +107,7 @@ function registerCalls() {
 
 function createWindow() {
   window = new BrowserWindow({
-    width: 1040, height: 820, minWidth: 380, minHeight: 480, title: "Symbiote Sorter", backgroundColor: "#070709", autoHideMenuBar: true, show: false,
+    width: 1040, height: 820, minWidth: 380, minHeight: 480, title: "Symbiote Leafcutter", backgroundColor: "#070709", autoHideMenuBar: true, show: false,
     webPreferences: { preload: join(root, "src", "preload.cjs"), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false },
   });
   window.once("ready-to-show", () => window.show());

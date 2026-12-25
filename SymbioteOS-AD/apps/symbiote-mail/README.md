@@ -4,9 +4,11 @@ created: 2026-12-24
 tags: [apps, android, mail, calendar]
 ---
 
-# Symbiote Mail and Calendar for Android
+# Symbiote Synapse for Android
 
-One phone app with two tabs, Mail and Calendar. Version 1.0.0, 2026-12-24. For Android 11 or later (package `os.symbiote.mail`, shown as **Mail & Calendar**). The computer's version is in `content-calendar-mail/` and in the desktop package.
+Called Mail & Calendar until 2026-12-24. The folder, the app id and the settings keep the old name, so an installed app updates in place.
+
+One phone app with two tabs, Mail and Calendar. Version 1.0.1, 2026-12-24. For Android 11 or later (package `os.symbiote.mail`, shown as **Symbiote Synapse**). The computer's version is in `content-calendar-mail/` and in the desktop package.
 
 Not yet run on a real phone, or with a real Proton account. See **Tests**.
 
@@ -56,7 +58,7 @@ Accounts, passwords and the unsent message are in one file, locked with a key fr
 
 ```sh
 npm ci
-SYMBIOTE_KS_PASS=… KS=/path/to/your.keystore ./build.sh     # out/symbiote-mail.apk
+SYMBIOTE_KS_PASS=… KS=/path/to/your.keystore ./build.sh     # out/symbiote-synapse.apk
 ```
 
 `build.sh` names the Debian/Ubuntu tools it needs and checks each downloaded library. An update only installs over an app signed with the **same key**. The key and its password are never committed. `NODE_PATH=$(npm root -g) node art/icons.js` redraws the icons.

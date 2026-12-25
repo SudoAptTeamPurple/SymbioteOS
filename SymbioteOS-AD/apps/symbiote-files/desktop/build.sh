@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Builds release/symbiote-files-*.rpm and the source package on RHEL 10, its rebuilds or CentOS Stream 10.
+# Builds release/symbiote-rhizome-*.rpm and the source package on RHEL 10, its rebuilds or CentOS Stream 10.
 # First: sudo dnf install dnf-plugins-core git rpm-build && sudo dnf config-manager --set-enabled crb
 #        (on RHEL: sudo subscription-manager repos --enable codeready-builder-for-rhel-10-x86_64-rpms)
-#        sudo dnf builddep symbiote-files.spec
+#        sudo dnf builddep symbiote-rhizome.spec
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 NAUTILUS=47.6
@@ -25,5 +25,5 @@ mkdir -p "$work/top/SOURCES" release
 tar -C "$work" -czf "$work/top/SOURCES/nautilus-$NAUTILUS-rhel.tar.gz" "nautilus-$NAUTILUS"
 cp rename.sh symbiote.patch "$work/top/SOURCES/"
 rpmbuild -ba --quiet --define "_topdir $work/top" --define "_rpmdir $here/release" --define "_srcrpmdir $here/release" \
-  --define "_rpmfilename %%{NAME}-%%{VERSION}-%%{RELEASE}.%%{ARCH}.rpm" symbiote-files.spec
+  --define "_rpmfilename %%{NAME}-%%{VERSION}-%%{RELEASE}.%%{ARCH}.rpm" symbiote-rhizome.spec
 ls -l release/*.rpm

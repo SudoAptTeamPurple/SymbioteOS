@@ -1,5 +1,5 @@
-Name:           symbiote-theme
-Version:        1.0.0
+Name:           symbiote-cuttlefish
+Version:        1.0.1
 Release:        1
 Summary:        The SymbioteOS look for the whole GNOME desktop
 # Shell stylesheet: GPL-2.0-or-later. GTK 3 theme: LGPL-2.1. Fonts: OFL-1.1.
@@ -7,6 +7,9 @@ License:        GPL-2.0-or-later AND LGPL-2.1-only AND OFL-1.1
 URL:            https://github.com/SudoAptTeamPurple/SymbioteOS
 Source0:        %{name}-%{version}.tar.gz
 BuildArch:      noarch
+# The name until 1.0.0. Its folders and the saved look keep it, so an update finds them.
+Provides:       symbiote-theme = %{version}-%{release}
+Obsoletes:      symbiote-theme < %{version}-%{release}
 
 Requires:       bash dconf python3
 Requires:       gnome-shell >= 49
@@ -19,8 +22,8 @@ Recommends:     gnome-browser-connector
 
 %description
 One look for GNOME Shell, the dock, GTK 3 and GTK 4 apps, icons, the terminal, fonts and wallpaper,
-in the SymbioteOS brand colors. Nothing changes until a user runs "symbiote-theme apply", and
-"symbiote-theme undo" puts back what they had. It brings the two GNOME extensions it needs and
+in the SymbioteOS brand colors. Nothing changes until a user runs "symbiote-cuttlefish apply", and
+"symbiote-cuttlefish undo" puts back what they had. It brings the two GNOME extensions it needs and
 GNOME's Extensions app to manage them.
 
 %prep
@@ -36,10 +39,12 @@ cp symbiote-backgrounds.xml %{buildroot}%{_datadir}/gnome-background-properties/
 mkdir -p %{buildroot}%{_datadir}/gtksourceview-5/styles
 cp symbiote-scheme.xml %{buildroot}%{_datadir}/gtksourceview-5/styles/symbiote.xml
 cp fonts/*.ttf %{buildroot}%{_datadir}/fonts/symbiote-theme/
-install -m755 symbiote-theme.sh %{buildroot}%{_bindir}/symbiote-theme
+install -m755 symbiote-theme.sh %{buildroot}%{_bindir}/symbiote-cuttlefish
+ln -s symbiote-cuttlefish %{buildroot}%{_bindir}/symbiote-theme
 
 %files
 %license licenses/*
+%{_bindir}/symbiote-cuttlefish
 %{_bindir}/symbiote-theme
 %{_datadir}/themes/Symbiote
 %{_datadir}/icons/Symbiote
@@ -50,5 +55,8 @@ install -m755 symbiote-theme.sh %{buildroot}%{_bindir}/symbiote-theme
 %{_datadir}/gtksourceview-5/styles/symbiote.xml
 
 %changelog
+* Thu Dec 24 2026 SymbioteOS <noreply@users.noreply.github.com> - 1.0.1-1
+- Renamed from symbiote-theme
+
 * Thu Dec 24 2026 SymbioteOS <noreply@users.noreply.github.com> - 1.0.0-1
 - First version

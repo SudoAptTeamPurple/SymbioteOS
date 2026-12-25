@@ -14,5 +14,5 @@ for (const r of results) {
 }
 if (lines.length) {
   console.log(lines.join("\n"));
-  spawnSync("notify-send", ["--app-name=Symbiote Sorter", "--icon=symbiote-sorter", "Symbiote Sorter", lines.join("\n")], { stdio: "ignore" });
+  spawnSync("notify-send", ["--app-name=Symbiote Leafcutter", "--icon=symbiote-sorter", "Symbiote Leafcutter", lines.join("\n")], { stdio: "ignore" });
 }

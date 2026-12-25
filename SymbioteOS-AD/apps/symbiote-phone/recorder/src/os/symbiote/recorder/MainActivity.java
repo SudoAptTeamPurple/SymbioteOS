@@ -1,5 +1,5 @@
 /*
- * Symbiote Recorder: voice memos in the Symbiote look.
+ * Symbiote Cochlea: voice memos in the Symbiote look.
  * Copyright (C) 2026 the SymbioteOS authors
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -99,7 +99,7 @@ public class MainActivity extends Activity {
         FrameLayout page = new FrameLayout(this);
         page.setBackgroundColor(Symbiote.VOID);
         LinearLayout col = SymbioteViews.column(this);
-        col.addView(SymbioteViews.header(this, "Recorder", null));
+        col.addView(SymbioteViews.header(this, "Cochlea", null));
         boolean recording = RecordService.recording();
         RecordService s = RecordService.instance;
 
@@ -293,7 +293,7 @@ public class MainActivity extends Activity {
                                 ok = getContentResolver().update(r.uri, v, null, null) > 0;
                             }
                         } catch (Throwable t) { ok = false; }
-                        if (!ok) Toast.makeText(MainActivity.this, "Android didn't let Symbiote Recorder rename that one", Toast.LENGTH_LONG).show();
+                        if (!ok) Toast.makeText(MainActivity.this, "Android didn't let Symbiote Cochlea rename that one", Toast.LENGTH_LONG).show();
                         render();
                     }
                 }).show();
@@ -307,7 +307,7 @@ public class MainActivity extends Activity {
                         if (r.uri.equals(playing)) stopPlaying();
                         boolean ok;
                         try { ok = r.file != null ? r.file.delete() : getContentResolver().delete(r.uri, null, null) > 0; } catch (Throwable t) { ok = false; }
-                        if (!ok) Toast.makeText(MainActivity.this, "Android didn't let Symbiote Recorder delete that one; use the Files app", Toast.LENGTH_LONG).show();
+                        if (!ok) Toast.makeText(MainActivity.this, "Android didn't let Symbiote Cochlea delete that one; use the Files app", Toast.LENGTH_LONG).show();
                         render();
                     }
                 }).show();

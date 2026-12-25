@@ -147,7 +147,7 @@ public class MainActivity extends Activity {
   }
 
   private JSONObject info() throws IOException, JSONException {
-    JSONObject out = new JSONObject().put("version", "1.0.0").put("accounts", Keep.shown(this)).put("draft", new JSONObject(String.valueOf(Keep.state(this).optJSONObject("draft") == null ? "{}" : Keep.state(this).getJSONObject("draft"))));
+    JSONObject out = new JSONObject().put("version", "1.0.1").put("accounts", Keep.shown(this)).put("draft", new JSONObject(String.valueOf(Keep.state(this).optJSONObject("draft") == null ? "{}" : Keep.state(this).getJSONObject("draft"))));
     synchronized (this) { if (start != null) out.put("start", start); start = null; }
     return out;
   }
