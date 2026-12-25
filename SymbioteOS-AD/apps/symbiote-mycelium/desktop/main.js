@@ -16,6 +16,7 @@ const home = homedir();
 const config = process.env.XDG_CONFIG_HOME?.startsWith("/") ? process.env.XDG_CONFIG_HOME : join(home, ".config");
 const CODE = "/opt/symbiote-apps/symbiote-apps"; // Symbiote Code, when its package is installed
 
+// Version 1.0.0 was called Symbiote Notes. These names stay, so an update keeps its settings and menu entry.
 app.setName("symbiote-notes");
 app.setDesktopName?.("symbiote-notes.desktop");
 app.setPath("userData", join(config, "symbiote-notes"));
@@ -30,7 +31,7 @@ const programs = createPrograms((id, type, data) => send({ kind: "program", id, 
 const reminders = createReminders((items, atStart) => {
   if (!Notification.isSupported()) return;
   const show = (title, body, target) => {
-    const n = new Notification({ title, body, icon: join(web, "icons", "symbiote-notes.png") });
+    const n = new Notification({ title, body, icon: join(web, "icons", "symbiote-mycelium.png") });
     n.on("click", () => { focus(); send({ kind: "open", ...target }); });
     n.show();
   };
@@ -65,7 +66,7 @@ const calls = {
   async trash(v, path) { await shell.trashItem(absolute(v, path)); return true; },
   show(v, path) { shell.showItemInFolder(absolute(v, path)); return true; },
   openCode(v, path) {
-    if (v === "work") throw new Error("Work/Personal notes stay in Symbiote Notes.");
+    if (v === "work") throw new Error("Work/Personal notes stay in Symbiote Mycelium.");
     spawn(CODE, ["--app=code", absolute(v, path)], { detached: true, stdio: "ignore" }).on("error", () => {}).unref();
     return true;
   },
@@ -99,8 +100,8 @@ let closing = false;
 function focus() { if (!window) return; if (window.isMinimized()) window.restore(); window.show(); window.focus(); }
 function createWindow() {
   window = new BrowserWindow({
-    width: 1320, height: 860, minWidth: 380, minHeight: 480, title: "Symbiote Notes", backgroundColor: "#070709", autoHideMenuBar: true, show: false,
-    icon: join(web, "icons", "symbiote-notes.png"),
+    width: 1320, height: 860, minWidth: 380, minHeight: 480, title: "Symbiote Mycelium", backgroundColor: "#070709", autoHideMenuBar: true, show: false,
+    icon: join(web, "icons", "symbiote-mycelium.png"),
     webPreferences: { preload: join(root, "desktop", "preload.cjs"), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false },
   });
   window.once("ready-to-show", () => window.show());

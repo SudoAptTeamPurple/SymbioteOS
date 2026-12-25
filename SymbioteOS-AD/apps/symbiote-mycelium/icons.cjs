@@ -11,7 +11,7 @@ const { readFileSync, mkdirSync } = require("node:fs");
     await page.screenshot({ path: `${__dirname}/${path}`, omitBackground: true });
   };
   mkdirSync(`${__dirname}/android/res/mipmap-xxxhdpi`, { recursive: true });
-  await draw("ui/icons/symbiote-notes.png", 256, 256, svg);
+  await draw("ui/icons/symbiote-mycelium.png", 256, 256, svg);
   await draw("android/res/mipmap-xxxhdpi/ic_launcher.png", 192, 192, svg);
   // Android cuts its own shape out of the front layer, so the art stays in the middle.
   await draw("android/res/mipmap-xxxhdpi/ic_front.png", 432, 290, svg.replace(/<rect width="512"[^>]*>/, ""));

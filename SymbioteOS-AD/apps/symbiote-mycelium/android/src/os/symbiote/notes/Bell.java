@@ -19,7 +19,7 @@ public class Bell extends BroadcastReceiver {
     new Thread(new Runnable() {
       @Override public void run() {
         try { act(c, intent); } catch (final Exception e) {
-          new Handler(Looper.getMainLooper()).post(new Runnable() { @Override public void run() { Toast.makeText(c, "Symbiote Notes: " + (e.getMessage() == null ? e.toString() : e.getMessage()), Toast.LENGTH_LONG).show(); } });
+          new Handler(Looper.getMainLooper()).post(new Runnable() { @Override public void run() { Toast.makeText(c, "Symbiote Mycelium: " + (e.getMessage() == null ? e.toString() : e.getMessage()), Toast.LENGTH_LONG).show(); } });
         } finally { if (wait != null) wait.finish(); }
       }
     }).start();

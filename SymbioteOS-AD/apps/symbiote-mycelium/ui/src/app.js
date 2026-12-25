@@ -1,4 +1,4 @@
-// Symbiote Notes: the window of the desktop app and of the phone app. `notesShell` is the only way out of it
+// Symbiote Mycelium: the window of the desktop app and of the phone app. `notesShell` is the only way out of it
 // (desktop/preload.cjs on the computer, android/shell.js on the phone).
 import { $, ago, ask, cell, icon, menu, sheet, toast, when } from "./bits.js";
 import { createEditor, find as findInNote, indent, insert, lineStart, redraw, wrap } from "./editor.js";
@@ -273,7 +273,7 @@ async function remind(path = cur?.path) {
   const picked = await sheet(`<form method="dialog"><h2>Remind me</h2><div class="row">${quick.map(([l], i) => `<button type="button" class="btn small" data-quick="${i}">${l}</button>`).join("")}</div>
     <label>Day and time<input type="datetime-local" name="at" value="${stampOf(start)}" required></label>
     <label>Repeat<select name="repeat">${names.map(([k, l]) => `<option value="${k}"${k === repeat ? " selected" : ""}>${l}</option>`).join("")}${repeat && !names.some(([k]) => k === repeat) ? `<option selected>${esc(repeat)}</option>` : ""}</select></label>
-    <p class="dim">${mobile() ? "Your phone reminds you at this time." : "This computer reminds you while Symbiote Notes is open. The phone app reminds you any time, once it has this note."}</p>
+    <p class="dim">${mobile() ? "Your phone reminds you at this time." : "This computer reminds you while Symbiote Mycelium is open. The phone app reminds you any time, once it has this note."}</p>
     <div class="row end">${note?.remind ? '<button type="button" class="btn" data-pick="off">Remove</button><button type="button" class="btn" data-pick="done">Done</button>' : '<button type="button" class="btn" data-no>Cancel</button>'}<button class="btn main">Set reminder</button></div></form>`, (d, done) => {
     const f = $("form", d);
     d.addEventListener("click", (e) => { const q = e.target.dataset.quick; if (q) f.at.value = stampOf(quick[q][1]); if ("no" in e.target.dataset) done(null); });
@@ -299,20 +299,20 @@ function draw() {
   $("#note").hidden = !isNote; $("#screen").hidden = !!isNote;
   graph?.stop();
   drawSide(); drawTabs(); drawNav();
-  if (isNote) { document.title = `${cur.path ? nameOf(cur.path) : "New note"} · Symbiote Notes`; return drawNote(); }
-  document.title = "Symbiote Notes";
+  if (isNote) { document.title = `${cur.path ? nameOf(cur.path) : "New note"} · Symbiote Mycelium`; return drawNote(); }
+  document.title = "Symbiote Mycelium";
   drawRight();
   const el = $("#screen"), x = vaultInfo();
   el.scrollTop = 0;
   if (at.view === "settings") return settings(el);
-  if (x.away) { el.innerHTML = head() + `<div class="col"><h1>Symbiote OS stays on the computer</h1><p>Remora carries Symbiote Colony and Work/Personal. Open Symbiote OS notes in Symbiote Notes on the computer.</p></div>`; return; }
+  if (x.away) { el.innerHTML = head() + `<div class="col"><h1>Symbiote OS stays on the computer</h1><p>Remora carries Symbiote Colony and Work/Personal. Open Symbiote OS notes in Symbiote Mycelium on the computer.</p></div>`; return; }
   if (info.access) { el.innerHTML = head() + `<div class="col"><h1>Allow access to your notes</h1><p>Your notes are plain files in a folder on this phone, so other apps can sync or back them up. For that, Android asks you to turn on “All files access”.</p><p>This app has no internet permission, so your notes cannot leave the phone through it.</p><button class="btn main" data-do="access">Open the setting</button></div>`; return; }
   if (!x.path) return welcome(el, x);
   if (!vault().ready) { el.innerHTML = head() + `<div class="col"><p role="status">${esc(vault().error || "Reading your notes…")}</p>${vault().error ? '<button class="btn" data-do="again">Try again</button> <button class="btn" data-do="go" data-view="settings">Settings</button>' : ""}</div>`; return; }
   (({ today: todayScreen, calendar: calendarScreen, notes: notesScreen, search: searchScreen, tasks: tasksScreen, reminders: remindersScreen, graph: graphScreen, bin: binScreen, github: githubScreen })[at.view] || todayScreen)(el);
 }
 const lobes = () => info.vaults.map((x) => `<button data-do="vault" data-v="${x.id}" aria-pressed="${x.id === v}">${esc(x.name)}</button>`).join("");
-const head = () => (phone() ? `<header class="top"><div class="brand">${cell(v)}<b>Symbiote Notes</b><button class="ib" data-do="go" data-view="search" aria-label="Search">${icon("search")}</button><button class="ib" data-do="go" data-view="graph" aria-label="Graph">${icon("graph")}</button><button class="ib" data-do="go" data-view="settings" aria-label="Settings">${icon("gear")}</button></div><div class="vaults" role="group" aria-label="Vaults">${lobes()}</div></header>` : "");
+const head = () => (phone() ? `<header class="top"><div class="brand">${cell(v)}<b>Symbiote Mycelium</b><button class="ib" data-do="go" data-view="search" aria-label="Search">${icon("search")}</button><button class="ib" data-do="go" data-view="graph" aria-label="Graph">${icon("graph")}</button><button class="ib" data-do="go" data-view="settings" aria-label="Settings">${icon("gear")}</button></div><div class="vaults" role="group" aria-label="Vaults">${lobes()}</div></header>` : "");
 
 function welcome(el, x) {
   el.innerHTML = `${head()}<div class="col hello"><h1>${esc(x.name)} needs a folder</h1><p>Each vault is a folder of plain Markdown notes on ${mobile() ? "this phone" : "this computer"}. You can open the same folder in Obsidian or any editor.</p>
@@ -477,7 +477,7 @@ function settings(el) {
       <div class="task"><button><span>Notifications</span><small>${info.notify ? "On" : "Off. Reminders cannot show."}</small></button>${info.notify ? "" : '<button class="btn small" data-do="asknotify">Turn on</button>'}</div>
       <div class="task"><button><span>On-time alarms</span><small>${info.alarms ? "On" : "Off. Android may show reminders late."}</small></button>${info.alarms ? "" : '<button class="btn small" data-do="askalarms">Turn on</button>'}</div>
       <h2>Bin</h2><button class="btn" data-do="go" data-view="bin">Open the bin</button>` : `<h2>Keys</h2><dl class="keys">${[["Ctrl O", "Open or make a note"], ["Ctrl N", "New note"], ["Ctrl D", "Today’s daily note"], ["Ctrl E", "Read or write"], ["Ctrl F", "Find in this note"], ["Ctrl Shift F", "Search every note"], ["Ctrl G", "Graph"], ["Ctrl B, Ctrl I", "Bold, italic"], ["Ctrl L", "Task"], ["Alt Left, Alt Right", "Back, forward"], ["Ctrl W", "Close the tab"]].map(([k, t]) => `<dt><kbd>${k}</kbd></dt><dd>${t}</dd>`).join("")}</dl>`}
-    <h2>About</h2><p>Symbiote Notes ${esc(info.version)}. Notes are Markdown files that also open in Obsidian. This app is not made by or connected to Obsidian.</p><p class="dim">Built with CodeMirror, Marked and DOMPurify, and the fonts Syne, Inter and JetBrains Mono. Their licenses are in the app’s “licenses” folder.</p></div>`;
+    <h2>About</h2><p>Symbiote Mycelium ${esc(info.version)}. Notes are Markdown files that also open in Obsidian. This app is not made by or connected to Obsidian.</p><p class="dim">Built with CodeMirror, Marked and DOMPurify, and the fonts Syne, Inter and JetBrains Mono. Their licenses are in the app’s “licenses” folder.</p></div>`;
 }
 
 // ---------- the frame around them ----------
@@ -500,7 +500,7 @@ function drawSide() {
   const V = vault(), old = $(".pane", el)?.scrollTop, ready = V?.ready, typing = document.activeElement?.id === "sq";
   const nav = [["today", "Today", "today"], ["notes", "Notes", "notes"], ["calendar", "Calendar", "calendar"], ["tasks", "To do", "check"], ["reminders", "Reminders", "bell"], ["graph", "Graph", "graph"], ...(v === "work" ? [] : [["github", "GitHub", "send"]])];
   if (!(typing && side === "search")) {
-    el.innerHTML = `<div class="brand">${cell(v)}<b>Symbiote Notes</b></div><div class="vaults" role="group" aria-label="Vaults">${lobes()}</div>
+    el.innerHTML = `<div class="brand">${cell(v)}<b>Symbiote Mycelium</b></div><div class="vaults" role="group" aria-label="Vaults">${lobes()}</div>
       <nav>${nav.map(([view, label, i]) => `<button data-do="go" data-view="${view}"${at.view === view ? ' aria-current="page"' : ""}>${icon(i)}${label}</button>`).join("")}</nav>
       <div class="row tools"><button class="btn main" data-do="new" title="New note (Ctrl+N)">${icon("plus")}New note</button><button class="btn" data-do="daily" title="Today’s daily note (Ctrl+D)">Daily note</button></div>
       <div class="seg" role="group" aria-label="Side list"><button data-do="side" data-side="files" aria-pressed="${side === "files"}">Files</button><button data-do="side" data-side="search" aria-pressed="${side === "search"}">Search</button></div>
@@ -859,4 +859,4 @@ async function start() {
   setInterval(() => { if (!document.hidden && info && !info.access) reloadAll(); }, 10000);
   setInterval(sendReminders, 10 * 60000); // the alerts reach two weeks ahead and move along
 }
-start().catch((e) => { $("#screen").innerHTML = `<div class="col"><h1>Symbiote Notes could not start</h1><p>${esc(e.message)}</p></div>`; });
+start().catch((e) => { $("#screen").innerHTML = `<div class="col"><h1>Symbiote Mycelium could not start</h1><p>${esc(e.message)}</p></div>`; });
