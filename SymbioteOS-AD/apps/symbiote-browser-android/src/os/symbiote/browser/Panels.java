@@ -175,7 +175,7 @@ final class Panels {
     all.addView(at);
     all.addView(main("Open the app", () -> { try { a.startActivity(go); } catch (ActivityNotFoundException | SecurityException e) { a.say("No app on this phone opens that link."); } }), wide());
     all.addView(second("Stay here", () -> {}), wide());
-    sheet("Leave Symbiote Browser?", all);
+    sheet("Leave Symbiote Orbweaver?", all);
   }
 
   // ---------- this site ----------
@@ -319,7 +319,7 @@ final class Panels {
     if (!a.isDefault()) all.addView(row(R.drawable.i_tab, "Make this the default browser", "Links then ask which vault to use", a::askDefault));
     all.addView(row(R.drawable.i_trash, "Clear browsing data", null, this::clear));
     long weeks = Engine.weeksOld();
-    all.addView(note("Symbiote Browser " + BuildConfig.VERSION_NAME + "\nEngine: GeckoView " + Engine.VERSION + " by Mozilla, the engine of Firefox. Packed " + (weeks == 0 ? "this week" : weeks == 1 ? "a week ago" : weeks + " weeks ago") + "."));
+    all.addView(note("Symbiote Orbweaver " + BuildConfig.VERSION_NAME + "\nEngine: GeckoView " + Engine.VERSION + " by Mozilla, the engine of Firefox. Packed " + (weeks == 0 ? "this week" : weeks == 1 ? "a week ago" : weeks + " weeks ago") + "."));
     sheet("Settings", all);
   }
   private View toggle(int icon, String name, boolean on, Runnable flip) {

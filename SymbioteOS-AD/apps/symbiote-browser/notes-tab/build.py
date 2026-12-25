@@ -1,5 +1,5 @@
 # Builds out/browser.html: the Browser tab for Symbiote Notes' Apps panel.
-# The Symbiote Browser package (../, without tests and this folder) is embedded as base64 so the tab can install it.
+# The Symbiote Orbweaver package (../, without tests and this folder) is embedded as base64 so the tab can install it.
 import base64, io, os, tarfile
 D = os.path.dirname(os.path.abspath(__file__)); P = os.path.dirname(D)
 r = lambda f: open(os.path.join(D, f)).read()
@@ -19,7 +19,7 @@ core = open(os.path.join(P, '..', 'proton-drive', 'src', 'core.css')).read()
 syne = base64.b64encode(open(os.path.join(P, 'start/fonts/syne-latin-wght-normal.woff2'), 'rb').read()).decode()
 html = f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Symbiote Browser</title>
+<title>Symbiote Orbweaver</title>
 <script type="application/json" id="claude-artifacts-manifest">{{"permissions": ["full-access"]}}</script>
 <style>
 {core}

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Symbiote Browser launcher (SymbioteOS).
+# Symbiote Orbweaver launcher (SymbioteOS).
 # Runs the system's Firefox ESR engine with its own Symbiote profile, theme
 # and start page, and keeps the start page's VPN status fresh while it runs.
 set -u
@@ -19,13 +19,13 @@ SYMBIOTE_STATUS_SECONDS="${SYMBIOTE_STATUS_SECONDS:-15}"
 
 say() { printf 'symbiote-browser: %s\n' "$*" >&2; }
 alert() {
-  if command -v zenity >/dev/null; then zenity --error --title="Symbiote Browser" --text="$1" 2>/dev/null
-  elif command -v notify-send >/dev/null; then notify-send "Symbiote Browser" "$1"; fi
+  if command -v zenity >/dev/null; then zenity --error --title="Symbiote Orbweaver" --text="$1" 2>/dev/null
+  elif command -v notify-send >/dev/null; then notify-send "Symbiote Orbweaver" "$1"; fi
   say "$1"
 }
 
 if [ ! -d "$DATA/defaults" ]; then
-  alert "Symbiote Browser isn't installed yet. Run ./install.sh from its folder."
+  alert "Symbiote Orbweaver isn't installed yet. Run ./install.sh from its folder."
   exit 1
 fi
 
@@ -69,7 +69,7 @@ done
 if [ "$SYMBIOTE_REQUIRE_VPN" = "1" ] && [ "$force" = 0 ] && ! vpn_up; then
   msg="No VPN is connected (Tailscale, WireGuard or ProtonVPN). Connect one first, or open anyway."
   if command -v zenity >/dev/null; then
-    zenity --question --title="Symbiote Browser" --text="$msg" --ok-label="Open anyway" --cancel-label="Cancel" 2>/dev/null || exit 0
+    zenity --question --title="Symbiote Orbweaver" --text="$msg" --ok-label="Open anyway" --cancel-label="Cancel" 2>/dev/null || exit 0
   else
     say "$msg Start with --no-vpn-check to skip this check."
     exit 2

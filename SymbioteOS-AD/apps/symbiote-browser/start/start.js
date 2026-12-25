@@ -1,4 +1,4 @@
-// Symbiote Browser start page. Reads status.js (written by the launcher from
+// Symbiote Orbweaver start page. Reads status.js (written by the launcher from
 // local network state) and keeps shortcuts in localStorage. The only outside
 // request is the optional "Check public IP" button.
 (function () {
@@ -98,7 +98,7 @@
   }
   function draw(net) {
     if (!net) {
-      $("route").textContent = "Network status isn't available. Open Symbiote Browser from its launcher so it can read the VPN state.";
+      $("route").textContent = "Network status isn't available. Open Symbiote Orbweaver from its launcher so it can read the VPN state.";
       return;
     }
     var ifs = net.interfaces || [], ts = net.tailscale || {}, nm = net.nm || [];

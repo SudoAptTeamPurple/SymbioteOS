@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install Symbiote Browser for the current user (no root needed).
+# Install Symbiote Orbweaver for the current user (no root needed).
 #   ./install.sh              install or update
 #   ./install.sh --full       everything: installs the engine if it is missing and adds the
 #                             system hook. Asks for your password only if one is needed.
@@ -78,7 +78,7 @@ if [ "${1:-}" = "--system-hook" ] || [ "${1:-}" = "--remove-system-hook" ]; then
   cp "$SRC/hook/autoconfig.js" "$A/defaults/pref/symbiote-autoconfig.js"
   chmod 644 "$A/symbiote.cfg" "$A/defaults/pref/symbiote-autoconfig.js"
   echo "System hook installed in $A. It only acts on the Symbiote profile (path contains /symbiote-browser/profile)."
-  echo "Restart Symbiote Browser, then check:  symbiote-browser --doctor"
+  echo "Restart Symbiote Orbweaver, then check:  symbiote-browser --doctor"
   exit 0
 fi
 
@@ -119,7 +119,7 @@ command -v update-desktop-database >/dev/null && update-desktop-database -q "$AP
 command -v gtk-update-icon-cache >/dev/null && gtk-update-icon-cache -q -t "$ICONS" 2>/dev/null || true
 
 if [ "${1:-}" = "--default" ]; then
-  xdg-settings set default-web-browser symbiote-browser.desktop && echo "Symbiote Browser is now the default browser."
+  xdg-settings set default-web-browser symbiote-browser.desktop && echo "Symbiote Orbweaver is now the default browser."
 fi
 
 hooked() {
@@ -132,6 +132,6 @@ if [ "${1:-}" = "--full" ] && ! hooked; then
 fi
 
 "$DATA/bin/symbiote-netstatus" "$DATA/start/status.js" 2>/dev/null || true
-echo "Installed Symbiote Browser (engine: $($engine --version 2>/dev/null | head -1))."
+echo "Installed Symbiote Orbweaver (engine: $($engine --version 2>/dev/null | head -1))."
 echo "Open it from the app menu, or run: symbiote-browser"
 hooked || echo "For the full SymbioteOS look (own name, new tab, About, VPN button) run once:  sudo bash install.sh --system-hook"

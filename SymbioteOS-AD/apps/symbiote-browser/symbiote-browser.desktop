@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Symbiote Browser
+Name=Symbiote Orbweaver
 GenericName=Web Browser
 Comment=SymbioteOS web browser, tuned for Tailscale, WireGuard and ProtonVPN
 Exec=@BIN@ %u

@@ -38,8 +38,8 @@ The script checks every download against `SHA256SUMS` before it runs anything.
 | Symbiote Theme | `symbiote-theme/` | Look for the whole GNOME desktop (RHEL 10, GNOME 49) | `bash build.sh` | `sudo dnf install` the RPM, then `symbiote-theme apply` |
 | Remora Launcher | `symbiote-launcher/` | Android home screen app (native) | `SYMBIOTE_KS_PASS=… bash build.sh` | Sideload the APK, then pick Remora as the home app |
 | Toxin Notes | `toxin-notes/` | Claude app + Android APKs | APKs: `cd android && TOXIN_KS_PASS=… bash build-all.sh <code> <name>`; icon pack: `iconpack/build.sh` | Sideload the APKs on the phone |
-| Symbiote Browser | `symbiote-browser/` | Firefox ESR profile + launcher | `python3 notes-tab/build.py` for the Notes tab | `bash install.sh --full` |
-| Symbiote Browser for Android | `symbiote-browser-android/` | Android app (native, on Firefox's engine GeckoView) | `KS=… SYMBIOTE_KS_PASS=… gradle assembleRelease` | Sideload the APK |
+| Symbiote Orbweaver | `symbiote-browser/` | Firefox ESR profile + launcher | `python3 notes-tab/build.py` for the Notes tab | `bash install.sh --full` |
+| Symbiote Orbweaver for Android | `symbiote-browser-android/` | Android app (native, on Firefox's engine GeckoView) | `KS=… SYMBIOTE_KS_PASS=… gradle assembleRelease` | Sideload the APK |
 | Media server | `media-server/` | Jellyfin + Immich (Podman on RHEL, Docker on Debian) | none | `bash setup.sh` |
 | Orchid Hyprland rice | `hyprland-rice/` | Hyprland, Waybar, fuzzel, kitty, GTK | none (wallpapers ship in the release) | `bash install.sh --deps` |
 | App icons | `icons/` | PNG | none | used by the desktop entries |
@@ -68,4 +68,5 @@ That writes one `.tar.gz` per app, `symbiote-hyprland.tar.gz`, `symbioteos-wallp
 - 2026-12-24: Symbiote Files 1.0.0 added (`symbiote-files/`): a file manager for RHEL and Android that asks before anything crosses between vaults. Not yet run on a phone or on the computer.
 - 2026-12-24: Symbiote Tube 1.0.0 added (`symbiote-tube/`): YouTube on the desktop without a Google account. Not yet run on the computer.
 - 2026-12-24: Symbiote Files 2.0.0: the desktop app is now built from the source of GNOME Files, with the vaults added, and the phone app makes and opens archives. Not yet run on a phone or on the computer.
-- 2026-12-24: Symbiote Browser for Android 1.0.0 added (`symbiote-browser-android/`): the two phone vaults with separate sign-ins, and private tabs, on Firefox's engine. It needs a new build for each Firefox release. Not yet run on a phone.
+- 2026-12-24: Symbiote Orbweaver for Android 1.0.1 added (`symbiote-browser-android/`): the two phone vaults with separate sign-ins, and private tabs, on Firefox's engine. It needs a new build for each Firefox release. Not yet run on a phone.
+- 2026-12-24: Symbiote Browser is now called **Symbiote Orbweaver**, on the desktop (1.2.1) and on Android. The folders, the `symbiote-browser` command, the Android app id and the browsing profile keep their names, so an update keeps bookmarks, sign-ins and settings.

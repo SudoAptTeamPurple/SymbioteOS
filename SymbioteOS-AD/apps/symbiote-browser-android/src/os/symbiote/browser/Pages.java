@@ -24,7 +24,7 @@ final class Pages {
   View start(Tab tab) {
     Vault v = tab.vault;
     LinearLayout all = Ui.column(a);
-    all.addView(Ui.text(a, "SYMBIOTE BROWSER", 12, v.soft, Ui.mono));
+    all.addView(Ui.text(a, "SYMBIOTE ORBWEAVER", 12, v.soft, Ui.mono));
     TextView h = Ui.text(a, v.title, 34, Ui.INK, Ui.title);
     h.setAccessibilityHeading(true);
     all.addView(h, Ui.gap(a, Ui.FULL, Ui.WRAP, 0, 4, 0, 20));
@@ -51,7 +51,7 @@ final class Pages {
     if (Engine.old()) {
       LinearLayout c = card(v);
       c.addView(Ui.text(a, "Time for an update", 16, Ui.INK, Ui.bold));
-      c.addView(Ui.text(a, "The engine in this app is " + Engine.weeksOld() + " weeks old, and newer ones fix security holes. Install the latest Symbiote Browser over this one; nothing is lost.", 14, Ui.MUTED, Ui.body), Ui.gap(a, Ui.FULL, Ui.WRAP, 0, 6, 0, 0));
+      c.addView(Ui.text(a, "The engine in this app is " + Engine.weeksOld() + " weeks old, and newer ones fix security holes. Install the latest Symbiote Orbweaver over this one; nothing is lost.", 14, Ui.MUTED, Ui.body), Ui.gap(a, Ui.FULL, Ui.WRAP, 0, 6, 0, 0));
       all.addView(c, Ui.gap(a, Ui.FULL, Ui.WRAP, 0, 12, 0, 0));
     }
     if (!v.keeps()) {

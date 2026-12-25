@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write the network status the Symbiote Browser start page shows.
+"""Write the network status the Symbiote Orbweaver start page shows.
 
 Reads only local state: network interfaces and routes (iproute2), active
 NetworkManager connections, `tailscale status --json` and the resolver

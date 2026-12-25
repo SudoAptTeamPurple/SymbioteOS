@@ -4,9 +4,11 @@ created: 2026-12-24
 tags: [apps, android, browser]
 ---
 
-# Symbiote Browser for Android
+# Symbiote Orbweaver for Android
 
-The phone counterpart of the desktop Symbiote Browser. Version 1.0.0, 2026-12-24, for Android 11 or later on 64-bit ARM phones (package `os.symbiote.browser`).
+The phone counterpart of the desktop Symbiote Orbweaver. Version 1.0.1, 2026-12-24, for Android 11 or later on 64-bit ARM phones (package `os.symbiote.browser`).
+
+It was called Symbiote Browser in 1.0.0. The folder, the app id and the signing key did not change, so 1.0.1 installs over it and keeps bookmarks, sign-ins and settings.
 
 It runs on **Firefox's engine**, not Chrome's: Mozilla's [GeckoView](https://mozilla.github.io/geckoview/) is packed inside the app, and Android's own web view (Chromium) is not used.
 

@@ -185,7 +185,7 @@ final class Prompts implements GeckoSession.PromptDelegate, GeckoSession.Permiss
       if (!n.equals(Manifest.permission.CAMERA) && !n.equals(Manifest.permission.RECORD_AUDIO)) { c.reject(); return; }
       want.add(n);
     }
-    a.need(want.toArray(new String[0]), c::grant, () -> { c.reject(); a.say("Android has not given Symbiote Browser that permission."); });
+    a.need(want.toArray(new String[0]), c::grant, () -> { c.reject(); a.say("Android has not given Symbiote Orbweaver that permission."); });
   }
   @Override public GeckoResult<Integer> onContentPermissionRequest(GeckoSession s, ContentPermission p) {
     String host = Address.host(p.uri);
