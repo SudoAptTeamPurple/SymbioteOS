@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Symbiote Siphon">
+<defs><radialGradient id="g" cx=".5" cy=".42" r=".7"><stop stop-color="#F2A6A6"/><stop offset=".45" stop-color="#E24A4A"/><stop offset="1" stop-color="#6E1A1A"/></radialGradient></defs>
+<rect width="512" height="512" rx="112" fill="#070709"/>
+<g fill="none" stroke="#E24A4A" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+<path d="M126 262C112 146 172 74 256 74s144 72 130 188c-2 18-22 24-36 12-14-11-32-11-46 0-14 12-34 12-48 0-14 12-34 12-48 0-14-11-32-11-46 0-14 12-34 6-36-12z" fill="#1A0909"/>
+<path d="M256 300c0 34-34 40-34 72s46 34 46 66"/>
+<path d="M174 304c-6 32-28 38-26 68"/><path d="M338 304c6 32 28 38 26 68"/>
+</g>
+<g fill="url(#g)" stroke="#F2A6A6" stroke-width="8" stroke-linejoin="round">
+<path d="M222 124c0-9 9-14 17-10l72 43c8 5 8 15 0 20l-72 43c-8 4-17-1-17-10z"/>
+<ellipse cx="222" cy="366" rx="24" ry="19"/><ellipse cx="268" cy="430" rx="19" ry="15"/><circle cx="148" cy="384" r="13"/><circle cx="364" cy="384" r="13"/>
+</g></svg>
