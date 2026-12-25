@@ -25,6 +25,7 @@ The script checks every download against `SHA256SUMS` before it runs anything.
 | App | Folder | Kind | Build | Install |
 |---|---|---|---|---|
 | **Desktop package: Genome (code), Hypha (notes), Synapse (mail) and Circadian (calendar)** | `desktop/` | Linux apps (Electron), RPM for RHEL 10 | `npm ci && npm run rpm` | `sudo dnf install ./symbiote-apps-*.rpm` |
+| Symbiote Mycelium | `symbiote-mycelium/` | Desktop app (Electron, RPM for RHEL 10) and Android app: notes, daily brief, calendar, scheduler, to-do, reminders | `npm ci && npm run rpm`; APK: `bash android/build.sh` (see its README) | `sudo dnf install ./symbiote-mycelium-*.rpm`; sideload the APK |
 | Symbiote Hypha | `symbiote-notes/` | in the desktop package; also a Claude desktop app (HTML) | no build step; `apps/*.html` are copies of the built tabs below | Desktop package, or publish the folder as a Claude artifact, then **Install as app** |
 | Symbiote Hypha (Writing) | `symbiote-notes-writing/` | Claude desktop app (HTML) | `python3 writing-apps/build.py` writes `apps/*.html` | as above |
 | Vault apps (Journal, Protocol Runner, Network Phases, Clipper, Mail Routing, Project Tracker, Workspace) | `vault-apps/` | HTML tabs | `python3 build.py` (sources in `src/`) | Tabs in Hypha's Apps panel |
@@ -91,6 +92,7 @@ That writes one `.tar.gz` per app, `symbiote-hyprland.tar.gz`, `symbioteos-wallp
 - 2026-12-18: SymbioteOS Launcher 0.1 added (`symbiote-launcher/`): a Linux-desktop style Android home screen in the Orchid look. Prototype, not yet run on a phone.
 - 2026-12-24: Symbiote Sorter 1.0.0 added (`symbiote-sorter/`): sorts files by rules, one vault at a time, on RHEL and Android. Not yet run on a phone or on the computer.
 - 2026-12-24: `desktop/` added: one RPM with Code, Notes, Mail and Calendar for the app menu. Code and Notes gained RHEL AI and GitHub, Code opens Notes beside the editor, the calendar holds one SymbioteOS calendar with .ics import, and all four follow the brand kit.
+- 2026-12-24: `symbiote-mycelium/` added: Symbiote Mycelium, a standalone notes app (first called Symbiote Notes) for RHEL and Android with a daily brief, calendar, scheduler, to-do and reminders.
 - 2026-12-24: Symbiote Files 1.0.0 added (`symbiote-files/`): a file manager for RHEL and Android that asks before anything crosses between vaults. Not yet run on a phone or on the computer.
 - 2026-12-24: Symbiote Tube 1.0.0 added (`symbiote-tube/`): YouTube on the desktop without a Google account. Not yet run on the computer.
 - 2026-12-24: Symbiote Mail and Calendar for Android 1.0.0 added (`symbiote-mail/`): one phone app for mail (Proton through Bridge over Tailscale, or any IMAP account) and a calendar with reminders and .ics files. Not yet run on a real phone or with a real account.
