@@ -6,7 +6,7 @@ tags: [apps, android, desktop, photos]
 
 # Symbiote Ocelli (photos)
 
-[Immich](https://github.com/immich-app/immich) 4.0.1 with our name and look, for the photos on your own Immich server. A phone app that backs up the camera, and a desktop app for RHEL 10. Version 1.0.0, 2026-12-25. Ocelli are the small extra eyes of insects.
+[Immich](https://github.com/immich-app/immich) 4.0.1 with our name and look, for the photos on your own Immich server. A phone app that backs up the camera, and a desktop app for RHEL 10. Version 4.0.1, 2026-12-25: the number is always that of the Immich it is built from. Ocelli are the small extra eyes of insects.
 
 Not yet run on a real phone or on the computer. See **Tests**.
 
@@ -19,14 +19,16 @@ It needs a running Immich server. Ours is set up by `deploy/podman/media.sh` in 
 
 ## Install
 
-- **Computer:** `sudo dnf install ./symbiote-ocelli-1.0.0-1.x86_64.rpm`, then open **Symbiote Ocelli** from the app menu. Type `localhost` on the computer that runs Immich, or its Tailscale address or name from another one. The app starts again once, then asks for your Immich email and password.
+- **Computer:** `sudo dnf install ./symbiote-ocelli-4.0.1-1.x86_64.rpm`, then open **Symbiote Ocelli** from the app menu. Type `localhost` on the computer that runs Immich, or its Tailscale address or name from another one. The app starts again once, then asks for your Immich email and password.
 - **Phone:** open the APK and allow the install. The server address is `http://` + the computer's Tailscale address + `:2283`. Sign in, tap the cloud at the top, choose the albums to back up (usually **Camera**) and turn on backup. When Android asks for access to photos, choose **Allow all**, otherwise only the photos you pick are backed up.
 
 **If Immich's own app is on the phone too**, turn off backup in one of them. Both would upload the same photos. The server keeps one copy, but it costs time and battery.
 
 ## Backup, and what can delete photos
 
-Finding, checking, uploading and deleting photos is Immich's own code, not changed in any line. `test/untouched.sh` proves it for each build.
+Finding, checking, uploading and deleting photos is Immich's own code, but for one line. `test/untouched.sh` proves it for each build.
+
+That line fixes a bug in Immich 4.0.1. Coming back to the app cancels the running backup and starts another, and on a slow phone the cancelled one could stop the new one after three files. No photo was lost, but the rest waited until the app was opened again. `brand.py` holds the fix, and `overlay/mobile/test/services/backup_restart_test.dart` fails without it.
 
 - Backup only copies. Nothing on the phone is deleted by it.
 - The server knows each file by its checksum, so a photo is not stored twice, and a cut-off upload is sent again.
@@ -53,7 +55,7 @@ This folder holds only the differences. `get-source.sh` fetches Immich at a fixe
 ## Limits
 
 - Signing in with another account (OAuth) and with a passkey is not supported in the desktop app. Use the email and password.
-- The phone app does not update itself. The server can be newer than the phone app within version 4.
+- The phone app does not update itself. When the server moves to Immich 4.1 or later, the phone app warns that it is too old. Build a newer one then.
 - One server at a time. **File > Change server** switches on the computer.
 
 ## Build
@@ -69,18 +71,24 @@ cd .. && KS=/path/to/key.keystore SYMBIOTE_KS_PASS=… bash android/build.sh    
 
 `android/build.sh` lists what the phone build needs. It takes about half an hour. The signing key and its password never go in the repo, and every update needs the same key.
 
-**A newer Immich:** set `IMMICH_VERSION`, `IMMICH`, `VERSION` and `VERSION_CODE` in `app.env`, remove `build-tree/`, and build again. `brand.py` stops when Immich has moved something that it changes.
+**A newer Immich:** set `VERSION`, `IMMICH` and `VERSION_CODE` in `app.env`, remove `build-tree/`, and build again. `brand.py` stops when Immich has moved something that it changes.
 
 ## Tests
 
 | Test | What it checks |
 |---|---|
-| `bash test/untouched.sh` | The phone app's code for photos is Immich's |
+| `bash test/untouched.sh` | The phone app's code for photos is Immich's, but for the one line |
+| `flutter test test/services/backup_restart_test.dart` in `build-tree/mobile` | A cancelled backup does not stop the next one |
 | `node --test desktop/test/address.test.js` | Which server addresses are accepted |
 | `node --test desktop/test/window.test.js` | The window against a real, empty Immich server (settings at the top of the file) |
-| `bash test/backup.sh` | Phone backup on an emulator against a real, empty Immich server |
 
-Results are added when the phone tests are done.
+Run on 2026-12-25 against a real Immich 4.0.1 server with made-up photos:
+
+- **Computer:** the installed RPM on AlmaLinux 10.3, 11 of 11 window tests pass: sign-in, upload and download with equal checksums, an 87 MB video, all pages, blocked hosts, a server of another version, a server that goes away.
+- **Phone backup**, on an Android 11 emulator, with 38 photos and videos, two of them the same photo. All 37 different files reached the server with equal checksums, none twice, and every file on the phone stayed as it was. This held with connections that were cut, a slow connection, the app killed during the 87 MB video, the server switched off and on, the app opened again and again, and a new photo while the app was in the background.
+- **Immich's own phone tests** on our source: 371 pass and 6 fail. Five expect Immich's default theme and one the width of its logo.
+
+Not tested: a real phone, the real computer, SELinux, a real Tailscale link, and video playback on the phone (the emulator cannot decode it).
 
 ## License
 

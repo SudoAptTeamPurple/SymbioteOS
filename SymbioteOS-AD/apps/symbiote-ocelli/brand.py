@@ -79,6 +79,16 @@ for path in glob.glob(f"{M}/lib/**/*.dart", recursive=True):
     if "GoogleSans" in text:
         open(path, "w", encoding="utf-8").write(text.replace("GoogleSansCode", "JetBrainsMono").replace("GoogleSans", "Inter"))
 
+# --- One fix in the backup, the only change there. Coming back to the app cancels the running backup and starts
+# --- another; the cancelled one then told the new one to stop too, after three files. A cancelled backup stops
+# --- by its own cancelToken, so it has no need to. test/services/backup_restart_test.dart shows it.
+edit(f"{M}/lib/services/foreground_upload.service.dart",
+     ("""      } else if (result.isCancelled) {
+        shouldAbortUpload = true;
+""", """      } else if (result.isCancelled) {
+        if (!(cancelToken?.isCompleted ?? false)) shouldAbortUpload = true;
+"""))
+
 # --- Phone: name, id, version, signing key from outside, no Google Play code
 edit(f"{M}/android/app/build.gradle",
      ('applicationId "app.alextran.immich"', f'applicationId "{APP_ID}"'),
@@ -214,4 +224,4 @@ edit(f"{W}/vite.config.ts", ("const cspManifest = (): Plugin", f'''const ourLogo
 }});
 
 const cspManifest = (): Plugin'''), ("  plugins: [\n", "  plugins: [\n    ourLogos(),\n"))
-print(f"brand.py: {NAME} from Immich {ENV['IMMICH_VERSION']}")
+print(f"brand.py: {NAME} from Immich {ENV['VERSION']}")

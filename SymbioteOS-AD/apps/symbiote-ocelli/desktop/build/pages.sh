@@ -15,7 +15,7 @@ mkdir -p pages/fonts
 tar -C "$tree/web/build" --exclude='*.br' --exclude='*.gz' --exclude=robots.txt --exclude=feature-panel.png -cf - . | tar -C pages -xf -
 cp "$tree"/fonts/{Inter,Syne}.ttf "$tree"/fonts/*-OFL.txt pages/fonts/
 cp "$tree/LICENSE" LICENSE
-node -e 'console.log(JSON.stringify({ name: process.argv[1], version: process.argv[2], immich: process.argv[3] }))' "$NAME" "$VERSION" "$IMMICH_VERSION" > pages/about.json
+node -e 'console.log(JSON.stringify({ name: process.argv[1], version: process.argv[2], immich: process.argv[3] }))' "$NAME" "$VERSION" "$VERSION" > pages/about.json
 # The license of every library the pages may contain.
 (cd "$tree" && pnpm --filter immich-web licenses list --prod --json) | node -e '
   const { existsSync, readdirSync, readFileSync } = require("node:fs");
