@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Pictures of the main places, after "symbiote-theme apply", in $SHOTS.
-symbiote-theme apply >/dev/null; sleep 7
+# Pictures of the main places, after "symbiote-cuttlefish apply", in $SHOTS.
+symbiote-cuttlefish apply >/dev/null; sleep 7
 shot overview; ev 'Main.overview.hide()'; sleep 1; shot desktop
 for m in quickSettings dateMenu; do ev "Main.panel.statusArea.$m.menu.open(false)"; sleep 1; shot $m; ev "Main.panel.statusArea.$m.menu.close(false)"; done
 xdg-user-dirs-update; mkdir -p ~/Projects

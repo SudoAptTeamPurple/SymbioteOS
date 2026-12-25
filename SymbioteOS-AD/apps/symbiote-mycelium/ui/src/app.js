@@ -533,7 +533,7 @@ function noteMenu(at0, path) {
     null,
     ...(n ? [{ label: "Rename", icon: "pen", run: () => rename(path) }, { label: "Move", icon: "folder", run: () => moveTo(path) }, { label: "Copy link", icon: "link", run: async () => { await navigator.clipboard?.writeText(`[[${linkFor(path)}]]`).then(() => toast("Link copied."), () => toast("The link could not be copied.")); } }] : []),
     ...(n && !mobile() ? [{ label: "Show in Files", icon: "side", run: () => guard(() => call("show", v, path)) }] : []),
-    ...(n && info.code && v !== "work" ? [{ label: "Open in Symbiote Code", icon: "side", run: async () => { await save(); guard(() => call("openCode", v, path)); } }] : []),
+    ...(n && info.code && v !== "work" ? [{ label: "Open in Symbiote Genome", icon: "side", run: async () => { await save(); guard(() => call("openCode", v, path)); } }] : []),
     ...(n && here && !mobile() && v !== "work" ? [{ label: "Ask RHEL AI", icon: "send", run: ai }] : []),
     ...(here && !phone() ? [{ label: keep.get("right", true) ? "Hide the side panel" : "Show the side panel", icon: "side", run: () => { keep.set("right", !keep.get("right", true)); drawRight(); } }] : []),
     null,

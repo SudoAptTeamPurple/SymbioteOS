@@ -14,7 +14,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const web = join(root, "web"), page = "notes://app/index.html";
 const home = homedir();
 const config = process.env.XDG_CONFIG_HOME?.startsWith("/") ? process.env.XDG_CONFIG_HOME : join(home, ".config");
-const CODE = "/opt/symbiote-apps/symbiote-apps"; // Symbiote Code, when its package is installed
+const CODE = "/opt/symbiote-apps/symbiote-apps"; // Symbiote Genome, when its package is installed
 
 // Version 1.0.0 was called Symbiote Notes. These names stay, so an update keeps its settings and menu entry.
 app.setName("symbiote-notes");
@@ -39,7 +39,7 @@ const reminders = createReminders((items, atStart) => {
   for (const r of items.slice(0, 10)) show(r.title, r.body || VAULTS[r.v], r.kind === "event" ? { v: r.v, view: "calendar" } : { v: r.v, path: r.path });
 });
 
-/** Folders that look like a vault already: the one Symbiote Code uses, or the usual places. */
+/** Folders that look like a vault already: the one Symbiote Genome uses, or the usual places. */
 function guess(v) {
   if (v !== "os") return "";
   let shared = "";
@@ -76,7 +76,7 @@ const calls = {
     return true;
   },
   reminders(list) { reminders.set(Array.isArray(list) ? list.filter((r) => Object.hasOwn(VAULTS, r?.v)) : []); return true; },
-  // Git and RHEL AI use the same short list of allowed commands as the package with Symbiote Code.
+  // Git and RHEL AI use the same short list of allowed commands as the package with Symbiote Genome.
   spawn(id, v, command, args) {
     if (v === "work") throw new Error("Work/Personal stays on this computer: no GitHub and no AI.");
     const vault = vaults.roots()[v] || "";

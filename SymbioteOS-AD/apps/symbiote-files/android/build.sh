@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds out/symbiote-files.apk with the Debian/Ubuntu Android tools, like the Remora launcher.
+# Builds out/symbiote-rhizome.apk with the Debian/Ubuntu Android tools, like the Remora launcher.
 # Needs: sudo apt install aapt apksigner zipalign android-sdk-platform-23 openjdk-21-jdk-headless npm unzip
 set -euo pipefail
 : "${SYMBIOTE_KS_PASS:?Set SYMBIOTE_KS_PASS to the password of your signing key (a new key is made if there is none)}"
@@ -35,7 +35,7 @@ java -cp libs/r8-*.jar com.android.tools.r8.D8 --release --min-api 30 --lib "$AP
 mkdir -p out/lib && unzip -qo libs/libarchive-*.aar 'jni/arm64-v8a/*' 'jni/armeabi-v7a/*' 'jni/x86_64/*' -d out && cp -r out/jni/* out/lib/
 (cd out && aapt add unsigned.apk classes*.dex lib/*/*.so >/dev/null)
 zipalign -f -p 4 out/unsigned.apk out/aligned.apk
-[ -f "$KS" ] || keytool -genkeypair -keystore "$KS" -storepass:env SYMBIOTE_KS_PASS -alias symbiote -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=Symbiote Files"
-apksigner sign --ks "$KS" --ks-pass env:SYMBIOTE_KS_PASS --ks-key-alias symbiote --out out/symbiote-files.apk out/aligned.apk
-apksigner verify --print-certs out/symbiote-files.apk | head -2
-ls -l out/symbiote-files.apk
+[ -f "$KS" ] || keytool -genkeypair -keystore "$KS" -storepass:env SYMBIOTE_KS_PASS -alias symbiote -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=Symbiote Rhizome"
+apksigner sign --ks "$KS" --ks-pass env:SYMBIOTE_KS_PASS --ks-key-alias symbiote --out out/symbiote-rhizome.apk out/aligned.apk
+apksigner verify --print-certs out/symbiote-rhizome.apk | head -2
+ls -l out/symbiote-rhizome.apk

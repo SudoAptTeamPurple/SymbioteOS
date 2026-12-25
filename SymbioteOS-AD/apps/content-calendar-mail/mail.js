@@ -323,7 +323,7 @@ function settings(msg){
 }
 function keyring(user,pw){
  return new Promise((res,rej)=>{
-  const p=S.dk.childProcess.spawn('secret-tool',['store','--label=Proton Mail Bridge (Symbiote Mail)','service','symbiote-mail','account',user]);
+  const p=S.dk.childProcess.spawn('secret-tool',['store','--label=Proton Mail Bridge (Symbiote Synapse)','service','symbiote-mail','account',user]);
   let err='';p.stderr.on('data',d=>err+=d);
   p.on('error',e=>rej(new Error(/ENOENT/.test(e.message)?'secret-tool isn\'t installed. Run: sudo dnf install libsecret (Debian, Ubuntu: sudo apt install libsecret-tools)':e.message)));
   p.on('exit',code=>code===0?res():rej(new Error('The keyring didn\'t save the password'+(err?': '+err.trim():'.'))));

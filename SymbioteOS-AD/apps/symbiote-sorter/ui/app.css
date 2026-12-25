@@ -1,0 +1,81 @@
+@font-face{font-family:Syne;font-weight:400 800;src:url(fonts/syne.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:100 900;src:url(fonts/inter.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-weight:100 800;src:url(fonts/jetbrains-mono.woff2) format("woff2")}
+:root{color-scheme:dark;--void:#070709;--surface:#101014;--raised:#1A1A21;--line:#2A2A33;--ink:#F3EFF8;--muted:#A9A3B5;--gold:#F2C230;--gold-soft:#FFE08A;--gold-deep:#6B4F00;--gold-black:#1A1404}
+[data-vault=os]{--bright:#9D5CFF;--soft:#CDAEFF;--deep:#3F1E73;--black:#130A22}
+[data-vault=colony]{--bright:#E24A4A;--soft:#F2A6A6;--deep:#6E1A1A;--black:#1A0909}
+[data-vault=work]{--bright:#F08A24;--soft:#F7C98A;--deep:#6A3A0A;--black:#1A1006}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--void)}
+body{margin:0;min-height:100vh;background:var(--black);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2,h3{font-family:Syne,Inter,sans-serif;margin:0;font-weight:800;letter-spacing:-.025em;line-height:1.2;text-wrap:balance}
+h1{font-size:20px}h2{font-size:24px}h3{font-size:17px}
+p{margin:0}
+header{display:flex;align-items:center;gap:12px;padding:14px 24px;background:var(--void)}
+/* Vault badge: the open vault's lobe is lit, the others use their black variants. */
+#badge{flex:none}#badge path,.core{stroke:var(--gold)}.core{fill:var(--gold-black)}
+.lobe-os{fill:#130A22}.lobe-colony{fill:#1A0909}.lobe-work{fill:#1A1006}
+[data-vault=os] .lobe-os,[data-vault=colony] .lobe-colony,[data-vault=work] .lobe-work{fill:var(--bright)}
+header nav{margin-left:auto;display:flex;gap:4px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--raised);cursor:pointer}
+button:hover{border-color:var(--soft)}
+button:disabled{opacity:.5;cursor:default}
+button.main{background:var(--bright);border-color:var(--bright);color:#070709;font-weight:650}
+button.plain{background:none;border-color:transparent;color:var(--soft)}
+button.gold{background:var(--gold);border-color:var(--gold);color:#1A1404;font-weight:650}
+:focus-visible{outline:2px solid var(--soft);outline-offset:2px}
+main:focus{outline:none}
+nav button{background:none;border-color:transparent;color:var(--muted)}
+nav button[aria-current=page]{color:var(--ink);background:var(--raised)}
+/* The three vaults, with the gold membrane between them. */
+#vaults{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--gold-deep);border-block:2px solid var(--gold-deep)}
+#vaults button{min-height:56px;border:0;border-radius:0;background:var(--black);color:var(--muted);display:flex;align-items:center;justify-content:center;gap:10px;font-family:Syne,Inter,sans-serif;font-weight:700}
+#vaults button::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--deep);flex:none}
+#vaults button[aria-selected=true]{background:var(--deep);color:var(--ink)}
+#vaults button[aria-selected=true]::before{background:var(--bright)}
+#vaults button:focus-visible{outline-offset:-4px}
+main{max-width:920px;margin:0 auto;padding:28px 24px 96px;display:grid;gap:20px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.muted{color:var(--muted)}
+.path{font-family:"JetBrains Mono",monospace;font-size:13px;overflow-wrap:anywhere}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px 24px;display:grid;gap:12px}
+.wall{background:var(--gold-black);border:1px dashed var(--gold)}
+.label{color:var(--gold-soft);font:600 12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
+.list{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:18px 0 0;display:grid;gap:14px;min-width:0}
+legend{font-family:Syne,Inter,sans-serif;font-weight:700;font-size:17px;padding:0 12px 0 0}
+label{display:grid;gap:6px}
+input:not([type=checkbox]),select,textarea{width:100%;min-height:44px;padding:8px 12px;background:var(--void);border:1px solid var(--line);border-radius:8px}
+textarea{min-height:72px;resize:vertical;font-family:"JetBrains Mono",monospace;font-size:13px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:8px;background:var(--void);cursor:pointer}
+.chip:has(:checked){border-color:var(--bright);background:var(--deep)}
+.chip:has(:focus-visible){outline:2px solid var(--soft);outline-offset:2px}
+input[type=checkbox]{accent-color:var(--bright);width:18px;height:18px;margin:0;flex:none}
+.check{display:flex;align-items:center;gap:10px;min-height:44px}
+dialog{width:min(820px,calc(100vw - 24px));max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--ink)}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:rgba(7,7,9,.78)}
+dialog>*{padding:16px 20px}
+dialog .files{padding:4px 20px}
+dialog .scroll{overflow:auto;flex:1;border-block:1px solid var(--line)}
+.files{width:100%;list-style:none;margin:0;padding:0}
+.files li{padding:10px 0;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center}
+.files li:last-child{border:0}
+.no{color:var(--muted)}
+progress{width:100%;height:8px;accent-color:var(--bright)}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100vw - 32px);display:flex;gap:12px;align-items:center;padding:12px 18px;border-radius:12px;background:var(--raised);border:1px solid var(--soft)}
+#toast:empty{display:none}
+@media(max-width:620px){
+  header{padding:12px 16px}h1{font-size:17px}
+  header nav button{padding:8px 10px}
+  main{padding:20px 16px 96px}
+  #vaults button{font-size:13px;gap:7px;padding:8px 6px}
+  h2.grow{flex:1 0 100%}
+  #toast{width:calc(100vw - 32px);justify-content:space-between}
+  dialog{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;border:0;border-radius:0}
+}

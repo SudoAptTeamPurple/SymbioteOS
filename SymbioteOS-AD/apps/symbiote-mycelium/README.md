@@ -48,7 +48,7 @@ If a note changed in another app while it is open here, the app asks which versi
 
 ## Install
 
-Computer: `sudo dnf install ./symbiote-mycelium-1.1.0-1.x86_64.rpm`, then open **Symbiote Mycelium** from the app menu. It replaces the `symbiote-notes` package. It can sit beside the `symbiote-apps` package: its menu entry in `/usr/local/share` takes the place of the older Notes entry, and Symbiote Code keeps its own notes pane. Remove it with `sudo dnf remove symbiote-mycelium` and the older entry is back.
+Computer: `sudo dnf install ./symbiote-mycelium-1.1.0-1.x86_64.rpm`, then open **Symbiote Mycelium** from the app menu. It replaces the `symbiote-notes` package. It can sit beside the `symbiote-apps` package: its menu entry in `/usr/local/share` takes the place of the older Notes entry, and Symbiote Genome keeps its own notes pane. Remove it with `sudo dnf remove symbiote-mycelium` and the older entry is back.
 
 Phone: open the APK, allow the install, then turn on **All files access** when the app asks. The notes are ordinary folders in the phone's storage, which is why it needs that.
 

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Everything uses https. The one exception is a made-up name that Jellyfin.kt points at a Tailscale
+     address, where Tailscale does the encryption. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">jellyfin.internal</domain>
+    </domain-config>
+</network-security-config>

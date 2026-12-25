@@ -1,4 +1,6 @@
-# Symbiote Mail & Calendar
+# Symbiote Synapse & Circadian
+
+Called Symbiote Mail and Symbiote Calendar until 2026-12-24. The folder, the app id and the settings keep the old name, so an installed app updates in place.
 
 A calendar and a Proton inbox side by side, talking only to Proton Mail Bridge on this computer. On RHEL, install the package in `../desktop`; it also runs as a Claude desktop app.
 
@@ -27,7 +29,7 @@ Not in v1: whole-mailbox search, multiple accounts.
    secret-tool clear service test account test
    ```
 3. Open Proton Mail Bridge, sign in, open Mailbox details. Note the Bridge password; ports should be IMAP 1143, SMTP 1025.
-4. Open Symbiote Mail (in the Claude app: Mail, then Connect to Bridge). In Settings, enter the Proton address and the Bridge password (not the Proton login), Save.
+4. Open Symbiote Synapse (in the Claude app: Mail, then Connect to Bridge). In Settings, enter the Proton address and the Bridge password (not the Proton login), Save.
 
 Status: tested against a simulated Bridge only; first real connection not yet confirmed.
 

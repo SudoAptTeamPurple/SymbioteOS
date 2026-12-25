@@ -1,0 +1,70 @@
+{
+  "about": "Checked by both engines. {R} is a test folder; times are local.",
+  "wild": [
+    ["*", "anything.txt", true], ["*.pdf", "Invoice.PDF", true], ["*.pdf", "pdf", false], ["IMG_????.jpg", "IMG_1234.jpg", true],
+    ["IMG_????.jpg", "IMG_12345.jpg", false], ["*cache*", "app_cache_2", true], ["cache", "app_cache", false], ["a*b*c", "aXXbYYbc", true],
+    ["a.c", "abc", false], ["(1)*[x]", "(1) test [x]", true], ["", "", true], ["", "a", false], ["*a*a*a*a*a*b", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", false], ["?", "é", true]
+  ],
+  "extension": [["a.TXT", "txt"], [".gitignore", ""], [".env.local", "local"], ["name.", ""], ["a.tar.gz", "gz"], ["plain", ""]],
+  "numbered": [["a.txt", 2, "a (2).txt"], ["plain", 3, "plain (3)"], ["b.TAR.GZ", 2, "b.TAR (2).GZ"], [".profile", 2, ".profile (2)"]],
+  "wanted": [
+    [{"kinds": ["pictures"]}, "a.JPG", 10, 0, true],
+    [{"kinds": ["pictures"]}, "a.pdf", 10, 0, false],
+    [{"types": ["*.PDF"]}, "a.pdf", 10, 0, true],
+    [{"kinds": ["any"]}, "a.crdownload", 10, 0, false],
+    [{"kinds": ["any"]}, ".hidden", 10, 0, false],
+    [{"kinds": ["any"], "hidden": true}, ".hidden", 10, 0, true],
+    [{"kinds": ["none"]}, "README", 10, 0, true],
+    [{"kinds": ["none"]}, "a.txt", 10, 0, false],
+    [{"kinds": ["any"], "only": ["Invoice*", "Bill*"]}, "bill 3.txt", 10, 0, true],
+    [{"kinds": ["any"], "only": ["Invoice*"], "skip": ["*draft*"]}, "Invoice draft.pdf", 10, 0, false],
+    [{"kinds": ["any"], "skip": ["draft/"]}, "draft", 10, 0, true],
+    [{"kinds": ["any"], "minSize": 100}, "a.txt", 99, 0, false],
+    [{"kinds": ["any"], "minSize": 100}, "a.txt", 100, 0, true],
+    [{"kinds": ["any"], "maxSize": 100}, "a.txt", 101, 0, false],
+    [{"kinds": ["any"], "olderDays": 7}, "a.txt", 1, 6.9, false],
+    [{"kinds": ["any"], "olderDays": 7}, "a.txt", 1, 7.1, true],
+    [{"kinds": ["any"], "newerDays": 7}, "a.txt", 1, 7.1, false],
+    [{"kinds": []}, "a.txt", 1, 0, false]
+  ],
+  "skipsFolder": [
+    [["cache/"], "x/cache", true], [["/cache/"], "x/cache", false], [["/cache/"], "cache", true], [["DCIM/cache/"], "DCIM/cache", true],
+    [["DCIM/cache/"], "a/DCIM/cache", false], [["thumb*/"], "a/Thumbnails", true], [["cache"], "cache", false], [["/"], "cache", false]
+  ],
+  "isDue": [
+    [{"every": "off"}, "", "", "2026-12-24T09:00", false],
+    [{"every": "hours", "hours": 6}, "2026-12-24T03:01", "", "2026-12-24T09:00", false],
+    [{"every": "hours", "hours": 6}, "2026-12-24T03:00", "", "2026-12-24T09:00", true],
+    [{"every": "day", "time": "09:00"}, "2026-12-23T09:05", "", "2026-12-24T08:59", false],
+    [{"every": "day", "time": "09:00"}, "2026-12-23T09:05", "", "2026-12-24T09:00", true],
+    [{"every": "day", "time": "09:00"}, "2026-12-20T09:05", "", "2026-12-24T08:00", true],
+    [{"every": "day", "time": "09:00"}, "", "2026-12-24T10:00", "2026-12-24T11:00", false],
+    [{"every": "week", "time": "09:00", "days": [1]}, "2026-12-21T09:01", "", "2026-12-24T11:00", false],
+    [{"every": "week", "time": "09:00", "days": [1]}, "2026-12-14T09:01", "", "2026-12-24T11:00", true],
+    [{"every": "week", "time": "09:00", "days": [4]}, "2026-12-17T09:01", "", "2026-12-24T09:00", true],
+    [{"every": "week", "time": "09:00", "days": [4]}, "2026-12-17T09:01", "", "2026-12-24T08:00", false]
+  ],
+  "problems": [
+    [{"name": "a", "from": ["/tmp/a"], "to": "/tmp/b", "kinds": ["any"]}, 0],
+    [{}, 4],
+    [{"name": "a", "from": ["/etc"], "to": "/tmp/b", "kinds": ["any"]}, 1],
+    [{"name": "a", "from": ["tmp"], "to": "/tmp/b", "kinds": ["any"]}, 1],
+    [{"name": "a", "from": ["/tmp/a/"], "to": "/tmp/a", "kinds": ["any"]}, 1],
+    [{"name": "a", "from": ["/tmp/a"], "to": "/tmp/a", "kinds": ["any"], "layout": "kind"}, 0],
+    [{"name": "a", "from": ["/tmp/a"], "action": "bin", "kinds": ["any"]}, 0],
+    [{"name": "a", "from": ["/tmp/a"], "to": "/tmp/b", "kinds": ["bogus"]}, 1],
+    [{"name": "a", "from": ["/tmp/a"], "to": "/tmp/b", "kinds": ["any"], "minSize": 5, "maxSize": 4, "olderDays": 3, "newerDays": 2, "schedule": {"every": "week"}}, 3]
+  ],
+  "plans": [
+    {"name": "flat, top folder only", "tree": ["in/a.jpg", "in/b.txt", "in/sub/c.jpg"], "rule": {"vault": "work", "from": ["{R}/in"], "to": "{R}/out", "kinds": ["pictures"]}, "expect": [["in/a.jpg", "out/a.jpg"]]},
+    {"name": "keeps folders", "tree": ["in/a.jpg", "in/s/t/c.jpg"], "rule": {"from": ["{R}/in"], "to": "{R}/out", "kinds": ["pictures"], "deep": true, "layout": "keep"}, "expect": [["in/a.jpg", "out/a.jpg"], ["in/s/t/c.jpg", "out/s/t/c.jpg"]]},
+    {"name": "by kind in place, sorted files stay", "tree": ["in/a.jpg", "in/b.pdf", "in/c.xyz", "in/pictures/d.jpg"], "rule": {"from": ["{R}/in"], "to": "{R}/in", "kinds": ["any"], "deep": true, "layout": "kind"}, "expect": [["in/a.jpg", "in/pictures/a.jpg"], ["in/b.pdf", "in/documents/b.pdf"], ["in/c.xyz", "in/other/c.xyz"]]},
+    {"name": "same names are numbered", "tree": ["in/a.txt", "in/s/a.txt", "out/a.txt"], "rule": {"from": ["{R}/in"], "to": "{R}/out", "kinds": ["any"], "deep": true}, "expect": [["in/a.txt", "out/a (2).txt"], ["in/s/a.txt", "out/a (3).txt"]]},
+    {"name": "same names are skipped", "tree": ["in/a.txt", "in/b.txt", "out/a.txt"], "rule": {"from": ["{R}/in"], "to": "{R}/out", "kinds": ["any"], "clash": "skip"}, "expect": [["in/a.txt", null], ["in/b.txt", "out/b.txt"]]},
+    {"name": "projects, hidden folders and the destination are left alone", "tree": ["in/a.txt", "in/proj/.git/HEAD", "in/proj/x.txt", "in/.h/y.txt", "in/out/z.txt"], "rule": {"from": ["{R}/in"], "to": "{R}/in/out", "kinds": ["any"], "deep": true}, "expect": [["in/a.txt", "in/out/a.txt"]]},
+    {"name": "another vault inside the source is not entered", "tree": ["home/a.txt", "home/Colony/b.txt", "home/Work/c.txt"], "vaults": {"colony": "{R}/home/Colony", "work": "{R}/home/Work"}, "rule": {"vault": "work", "from": ["{R}/home"], "to": "{R}/home/Work/Inbox", "kinds": ["any"], "deep": true}, "notes": 1, "expect": [["home/Work/c.txt", "home/Work/Inbox/c.txt"], ["home/a.txt", "home/Work/Inbox/a.txt"]]},
+    {"name": "moving into another vault is a crossing", "tree": ["Work/a.txt", "Colony/x.txt"], "vaults": {"colony": "{R}/Colony", "work": "{R}/Work"}, "rule": {"vault": "work", "from": ["{R}/Work"], "to": "{R}/Colony", "kinds": ["any"]}, "crossings": 1, "expect": [["Work/a.txt", "Colony/a.txt"]]},
+    {"name": "a vault below the destination is not entered", "tree": ["in/a.jpg", "out/pictures/x.jpg"], "vaults": {"os": "{R}/out/pictures"}, "rule": {"vault": "work", "from": ["{R}/in"], "to": "{R}/out", "kinds": ["any"], "layout": "kind"}, "expect": [["in/a.jpg", null]]},
+    {"name": "a missing folder is noted", "tree": ["in/a.txt"], "rule": {"from": ["{R}/gone", "{R}/in"], "action": "bin", "kinds": ["any"]}, "notes": 1, "expect": [["in/a.txt", ""]]}
+  ]
+}

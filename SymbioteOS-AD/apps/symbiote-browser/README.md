@@ -4,7 +4,7 @@ The SymbioteOS web browser. It runs on the Firefox ESR engine that your system s
 
 Built 16 Dec 2026. Window chrome, start page and icon are original SymbioteOS work; no Mozilla logos or names are used in them.
 
-## Inside Symbiote Notes
+## Inside Symbiote Hypha
 
 Notes has a **Browser** button (sidebar, beside Code and Apps) and a Browser tab in the Apps panel. From there you can install the engine, install or update Symbiote Browser (the package is embedded in the tab, no download folder needed), enable the SymbioteOS look (password prompt), open the browser or any address or tailnet device, see VPN status, change the two settings and run the check. Source: `notes-tab/` (`python3 build.py` writes `out/browser.html`, published as `apps/browser.html` in the Notes artifact).
 

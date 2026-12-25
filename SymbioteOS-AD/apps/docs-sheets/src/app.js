@@ -486,7 +486,7 @@ function buildPrompt(a, q) {
   return { prompt: T[a] };
 }
 async function runAi(a, q) {
-  if (!S.sample) return toast('Claude isn\'t available in this window. Open Symbiote Notes from the Claude desktop app while signed in.');
+  if (!S.sample) return toast('Claude isn\'t available in this window. Open Symbiote Hypha from the Claude desktop app while signed in.');
   const labels = Object.fromEntries([...AI.DOC, ...AI.SHEET]); delete $('aiq').dataset.a;
   const { prompt, sel } = buildPrompt(a, q); const at = S.doc.kind === 'sheet' ? { ...Sheet.f } : null;
   const card = document.createElement('div'); card.className = 'ans';
@@ -583,5 +583,5 @@ const Preview = {
     return;
   }
   S.preview = true; S.home = '/home/you'; Preview.seed(); setView('lib');
-  banner('Preview with sample files; nothing here is saved. Open Symbiote Notes as the installed app to use your own files and Proton Drive.');
+  banner('Preview with sample files; nothing here is saved. Open Symbiote Hypha as the installed app to use your own files and Proton Drive.');
 })();

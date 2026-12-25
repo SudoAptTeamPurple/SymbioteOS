@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Symbiote Notes</title>
+<title>Symbiote Hypha</title>
 <meta name="claude:search" content="A private notes app for a folder of Markdown files on your own computer. Write notes, join them with [[wiki links]], see backlinks, tags, full-text search, daily notes and a graph of how notes connect. Opens the SymbioteOS vault folder. A dark sidebar with a vault switcher and file tree beside a clean writing and reading pane. Like a personal wiki, second brain or Markdown vault editor. An Apps panel adds a code editor with GitHub Copilot and Claude, a daily check-in journal, a checklist runner, a network phase board, a clipper and inbox, a mail routing helper and a project tracker.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
 <style>
@@ -199,7 +199,7 @@ dialog::backdrop{background:#0006}
 <div id="banner" hidden><span id="bannertxt"></span><button id="bannerbtn" hidden></button></div>
 <div id="app" class="noright">
  <aside id="side">
-  <div class="brand"><canvas id="logo" width="56" height="56"></canvas><div><b>Symbiote Notes</b><small id="vaultname">Starting…</small></div></div>
+  <div class="brand"><canvas id="logo" width="56" height="56"></canvas><div><b>Symbiote Hypha</b><small id="vaultname">Starting…</small></div></div>
   <div class="vaults" id="vaults" role="group" aria-label="Vaults"></div>
   <div class="tabs" role="group" aria-label="Sidebar view">
    <button data-p="files" aria-pressed="true">Files</button><button data-p="search" aria-pressed="false">Search</button><button data-p="tags" aria-pressed="false">Tags</button><button data-p="sync" aria-pressed="false">GitHub</button>
@@ -209,7 +209,7 @@ dialog::backdrop{background:#0006}
   <div class="pane" id="p-search" hidden><input type="search" id="q" placeholder="Search all notes" aria-label="Search all notes"><div id="hits"></div></div>
   <div class="pane" id="p-tags" hidden><div class="taglist" id="tags"></div></div>
   <div class="pane" id="p-sync" hidden><div class="sy" id="sync"></div></div>
-  <div class="sapps" style="display:flex;gap:6px"><button id="codebtn" title="Symbiote Code: code editor with GitHub Copilot and Claude">Code</button><button id="appsbtn" title="Code, journal, protocols, network, clipper, mail routing, projects">Apps</button></div>
+  <div class="sapps" style="display:flex;gap:6px"><button id="codebtn" title="Symbiote Genome: code editor with GitHub Copilot and Claude">Genome</button><button id="appsbtn" title="Genome, journal, protocols, network, clipper, mail routing, projects">Apps</button></div>
   <div class="sfoot"><button id="gbtn" title="Graph (Ctrl+G)">Graph</button><button id="qsbtn" title="Quick open (Ctrl+O)">Quick open</button><button id="vbtn">Folders</button></div>
  </aside>
  <main id="main">
@@ -219,7 +219,7 @@ dialog::backdrop{background:#0006}
    <span class="state" id="state"></span>
    <div class="seg" role="group" aria-label="View mode" id="modes"><button data-m="edit" aria-pressed="false">Edit</button><button data-m="split" aria-pressed="false">Split</button><button data-m="read" aria-pressed="true">Read</button></div>
    <button class="ib" id="aibtn" title="Ask RHEL AI about this note" hidden>Ask RHEL AI</button>
-   <button class="ib" id="tocode" title="Open this note in Symbiote Code" hidden>Open in Code</button>
+   <button class="ib" id="tocode" title="Open this note in Symbiote Genome" hidden>Open in Genome</button>
    <button class="ib" id="tplbtn" title="Insert template (Ctrl+T)" hidden>Template</button>
    <button class="ib" id="more" aria-label="Note actions" title="Note actions">⋯</button>
   </div>
@@ -256,7 +256,7 @@ dialog::backdrop{background:#0006}
 <div id="toast" hidden role="status"></div>
 <div id="appsov" hidden><div class="aobar" role="tablist" id="aotabs"></div><iframe id="aoframe" title="Vault app"></iframe></div>
 <script>{
-const APPS=[['code','Code'],['docs','Docs & Sheets'],['drive','Drive'],['journal','Journal'],['protocols','Protocols'],['network','Network'],['clipper','Clipper'],['mail-routing','Mail routing'],['projects','Projects']];
+const APPS=[['code','Genome'],['docs','Docs & Sheets'],['drive','Drive'],['journal','Journal'],['protocols','Protocols'],['network','Network'],['clipper','Clipper'],['mail-routing','Mail routing'],['projects','Projects']];
 let cur=null;const ov=document.getElementById('appsov'),fr=document.getElementById('aoframe'),tb=document.getElementById('aotabs');
 const draw=()=>{tb.innerHTML=APPS.map(([k,l])=>'<button role="tab" data-a="'+k+'" aria-pressed="'+(k===cur)+'">'+l+'</button>').join('')+'<button id="aoclose">Back to notes</button>'};
 const open=k=>{cur=k;draw();fr.src=k==='code'?'apps/code/index.html':'apps/'+k+'.html';ov.hidden=false;try{localStorage.setItem('sn.lastapp',k)}catch{}};

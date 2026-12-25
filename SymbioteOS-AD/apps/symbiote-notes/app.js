@@ -604,15 +604,15 @@ const sync = (() => {
   function draw() {
     if (!S.dk?.childProcess || !S.store?.disk) { host.innerHTML = '<p>GitHub sync works in the installed app, with your own vault folder.</p>'; return; }
     if (!st) { host.innerHTML = '<p>Checking the vault…</p>'; return; }
-    if (!st.repo) { host.innerHTML = `<p>${esc(st.error || 'This vault is not connected to GitHub yet. Open it in Symbiote Code, then use Source control to set it up.')}</p>${btn('again', 'Check again')}`; return; }
+    if (!st.repo) { host.innerHTML = `<p>${esc(st.error || 'This vault is not connected to GitHub yet. Open it in Symbiote Genome, then use Source control to set it up.')}</p>${btn('again', 'Check again')}`; return; }
     const files = usable(), hid = st.files.filter(hidden).length, conf = st.files.filter(f => f.conflict).length;
     const state = conf ? 'Conflict' : st.files.length ? `${st.files.length} change${st.files.length > 1 ? 's' : ''}` : st.ahead ? 'Not sent yet' : 'Up to date';
     host.innerHTML = `<div class="st${state === 'Up to date' ? ' ok' : ''}">${esc(state)} · ${esc(st.branch || 'no branch')}</div>
       <p>${st.remote ? 'GitHub: ' + (st.remote.startsWith('https') ? `<a href="${esc(st.remote)}" target="_blank" rel="noopener" style="color:var(--accink)">${esc(st.remote.replace('https://github.com/', ''))}</a>` : esc(st.remote)) : 'No GitHub address is set for this vault.'}${st.ahead ? `<br>${st.ahead} commit${st.ahead > 1 ? 's' : ''} to send` : ''}${st.behind ? `<br>${st.behind} new on GitHub` : ''}</p>
       ${busy || info ? `<p role="status">${esc(busy || info)}</p>` : ''}
-      ${conf ? '<p>Some notes have changes from both sides. Open the vault in Symbiote Code to merge them.</p>' : ''}
+      ${conf ? '<p>Some notes have changes from both sides. Open the vault in Symbiote Genome to merge them.</p>' : ''}
       ${files.map(f => `<label title="${esc(f.path)}"><input type="checkbox" data-f="${esc(f.path)}"${off.has(f.path) ? '' : ' checked'}><span>${esc(nameOf(f.path))}</span><i>${VAULT_SYNC.NAMES[f.code] || f.code}</i></label>`).join('')}
-      ${hid ? `<p>${hid} hidden settings file${hid > 1 ? 's are' : ' is'} left out. Symbiote Code shows them.</p>` : ''}
+      ${hid ? `<p>${hid} hidden settings file${hid > 1 ? 's are' : ' is'} left out. Symbiote Genome shows them.</p>` : ''}
       ${files.length ? `<textarea id="symsg" aria-label="What changed" placeholder="What changed?">${esc(message)}</textarea><div class="row2">${btn('commit', 'Commit', 'p', !chosen().length)}</div>` : ''}
       ${st.remote ? `<div class="row2" style="margin-top:10px">${btn('pull', 'Get changes')}${st.ahead || !st.upstream ? '' : btn('again', 'Check again')}</div>
       ${st.ahead || !st.upstream ? `<div class="gate"><b>Membrane</b><p>Send ${st.ahead ? `${st.ahead} commit${st.ahead > 1 ? 's' : ''}` : 'this branch'} to ${esc(st.remote.replace('https://', ''))}. If that repository is public, anyone can read these notes.</p>${btn('push', 'Send to GitHub', 'p', !st.branch)}</div>` : ''}` : ''}`;
@@ -669,7 +669,7 @@ ${answer}
   $('#aicopy').onclick = () => navigator.clipboard.writeText(answer).then(() => toast('Copied.'), () => toast('Copy was blocked. Select the text and press Ctrl+C.'));
   return { open };
 })();
-/** Make a note in the inbox. Also used by Symbiote Code. */
+/** Make a note in the inbox. Also used by Symbiote Genome. */
 async function capture(title, body) {
   const dir = S.dirs.find(d => /^(\d+\.)?inbox$/i.test(d)) || '';
   return createNote(title, dir, `---
@@ -683,7 +683,7 @@ ${body}`);
 }
 
 const EMB = (() => { try { return window.parent !== window && !!window.parent.SOS_CODE; } catch { return false; } })();
-// Symbiote Code shows this page beside the editor and uses these.
+// Symbiote Genome shows this page beside the editor and uses these.
 window.SOS_NOTES = {
   current: () => { const n = S.view === 'doc' && S.store?.disk ? S.notes.get(S.cur) : null; return n && { path: S.store.abs(n.path), name: n.name, text: n.text }; },
   vault: () => S.store?.disk ? S.store.root : '',
@@ -691,7 +691,7 @@ window.SOS_NOTES = {
   async capture(title, body) { await ready; if (!S.store?.disk) return null; return capture(title, body); },
   flush: () => flush(), focus: () => rescan()
 };
-$('#tocode').onclick = async () => { await flush(); const p = S.store.abs(S.cur); if (EMB) return window.parent.SOS_CODE.openFile(p); if (S.dk?.sos) return S.dk.sos.openCode(p).catch(e => toast("Couldn't open Symbiote Code: " + e.message)); };
+$('#tocode').onclick = async () => { await flush(); const p = S.store.abs(S.cur); if (EMB) return window.parent.SOS_CODE.openFile(p); if (S.dk?.sos) return S.dk.sos.openCode(p).catch(e => toast("Couldn't open Symbiote Genome: " + e.message)); };
 
 function drawLogo(c, size) {
   const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, size, size);
@@ -705,10 +705,10 @@ const ready = (async () => {
   document.body.classList.toggle('emb', EMB);
   S.dk = dk?.fs ? dk : null;
   if (S.dk) window.__sosDk = dk; // shared with the vault apps in the Apps panel
-  window.claude?.use?.('sample')?.then(s => { if (s) window.__sosSample = s; }).catch(() => { }); // Claude for Symbiote Code in the Apps panel
+  window.claude?.use?.('sample')?.then(s => { if (s) window.__sosSample = s; }).catch(() => { }); // Claude for Symbiote Genome in the Apps panel
   if (S.dk?.sos) { // the installed app: one vault folder, shared by Notes and Code
     S.home = await dk.os.homedir();
-    $('#appsbtn').hidden = true; $('#codebtn').textContent = 'Open vault in Code'; $('#codebtn').title = ''; $('#codebtn').onclick = () => dk.sos.openCode(S.store?.disk ? S.store.root : S.home).catch(e => toast(e.message));
+    $('#appsbtn').hidden = true; $('#codebtn').textContent = 'Open vault in Genome'; $('#codebtn').title = ''; $('#codebtn').onclick = () => dk.sos.openCode(S.store?.disk ? S.store.root : S.home).catch(e => toast(e.message));
     const start = async path => { S.sosVault = path; $('#vaults').hidden = true; await openVault(path); };
     $('#vpick').onclick = async () => { try { const p = await dk.sos.pickVault(); if (p) await start(p); } catch (e) { $('#verr').textContent = e.message; $('#verr').hidden = false; } };
     if (!EMB) dk.sos.onEvent(m => { if (m.kind === 'open' && m.path) window.SOS_NOTES.open(m.path); });
@@ -733,7 +733,7 @@ const ready = (async () => {
   await openVault(last);
   const st = await dk?.install?.state().catch(() => 'unavailable');
   if (st === 'available') banner('Sample notes. Install the app to work on your real SymioteOSSystem folder.', 'Install as app', async () => { let r, why = ''; try { r = await dk.install.request(); } catch (e) { r = 'failed'; why = e?.message || String(e); }
-    const msg = { installed: 'Installing. If no window opens, look for Symbiote Notes in your apps.', cancelled: 'Install cancelled. Press Install as app to try again.', unavailable: "Claude says installing isn't available here. Try Install as app from this artifact's own menu in the Claude desktop app.", failed: "Claude couldn't install the app" + (why ? ' (' + why + ')' : '') + ". Try Install as app from this artifact's own menu in the Claude desktop app." }[r] || ('Install answered: ' + r);
+    const msg = { installed: 'Installing. If no window opens, look for Symbiote Hypha in your apps.', cancelled: 'Install cancelled. Press Install as app to try again.', unavailable: "Claude says installing isn't available here. Try Install as app from this artifact's own menu in the Claude desktop app.", failed: "Claude couldn't install the app" + (why ? ' (' + why + ')' : '') + ". Try Install as app from this artifact's own menu in the Claude desktop app." }[r] || ('Install answered: ' + r);
     banner(msg, r === 'installed' ? null : 'Install as app', $('#bannerbtn').onclick); });
   else if (st === 'installed' && dk.install.open) banner('Sample notes. Your real vault is in the installed app.', 'Open app', () => dk.install.open().catch(() => {}));
   else banner('Sample notes, saved only in this browser. Install it from the Claude desktop app to work on your real SymioteOSSystem folder.');

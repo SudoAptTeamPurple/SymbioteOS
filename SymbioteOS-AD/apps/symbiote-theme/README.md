@@ -5,17 +5,19 @@ updated: 2026-12-24
 tags: [apps, desktop, theme, gnome]
 ---
 
-# Symbiote Theme (GNOME on RHEL 10)
+# Symbiote Cuttlefish (GNOME on RHEL 10)
 
-One SymbioteOS look for the whole GNOME desktop, in the brand kit's colors ([[Brand-Kit]]). Version 1.0.0, 2026-12-24, for GNOME 49 as RHEL 10.3 ships it.
+Called Symbiote Theme until 2026-12-24. The folder, the app id and the settings keep the old name, so an installed app updates in place.
+
+One SymbioteOS look for the whole GNOME desktop, in the brand kit's colors ([[Brand-Kit]]). Version 1.0.1, 2026-12-24, for GNOME 49 as RHEL 10.3 ships it.
 
 ![Desktop, windows, overview, quick settings, calendar and Settings](preview.jpg)
 
 ## Install
 
 ```sh
-sudo dnf install ./symbiote-theme-1.0.0-1.noarch.rpm
-symbiote-theme apply
+sudo dnf install ./symbiote-cuttlefish-1.0.1-1.noarch.rpm
+symbiote-cuttlefish apply
 ```
 
 Then log out and in once. `dnf` also brings what the look needs from RHEL's own AppStream:
@@ -30,14 +32,14 @@ To also browse and install new extensions in an app, add **Extension Manager** f
 sudo dnf install flatpak
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 flatpak install --user flathub com.mattjakeman.ExtensionManager
-symbiote-theme apply --flatpak     # gives Flatpak apps the colors too
+symbiote-cuttlefish apply --flatpak     # gives Flatpak apps the colors too
 ```
 
 ## Go back
 
-`symbiote-theme undo` puts back the settings, extensions and style file you had. Run it before you remove the package.
+`symbiote-cuttlefish undo` puts back the settings, extensions and style file you had. Run it before you remove the package.
 
-If the desktop is unusable: Ctrl+Alt+F3, sign in, `symbiote-theme undo`, then `sudo reboot`.
+If the desktop is unusable: Ctrl+Alt+F3, sign in, `symbiote-cuttlefish undo`, then `sudo reboot`.
 
 ## What it changes
 
@@ -53,7 +55,7 @@ If the desktop is unusable: Ctrl+Alt+F3, sign in, `symbiote-theme undo`, then `s
 
 Not changed: the login screen (it belongs to the system, and a fault there can lock you out), the lock screen beyond its wallpaper and font (GNOME turns extensions off there), the boot screen, and apps that draw their own colors. It is dark only, like the brand. Purple is the system's color; gold appears only in the emblem.
 
-In Symbiote Files, a window inside the Symbiote OS vault gets a stronger purple header, so it still differs from one outside the vaults.
+In Symbiote Rhizome, a window inside the Symbiote OS vault gets a stronger purple header, so it still differs from one outside the vaults.
 
 ## Build
 
@@ -66,7 +68,7 @@ In a RHEL 10 or AlmaLinux 10 container; `test/session.sh` starts a real GNOME Sh
 - `bash test/session.sh undo.sh`: both extensions run, and undo puts everything back
 - `bash test/session.sh screens.sh`: pictures of the main places
 
-Checked on 2026-12-24 on AlmaLinux 10.3 with GNOME Shell 49.5. Not checked: the computer itself, a real graphics card, a scaled (HiDPI) screen, Flatpak apps with the colors on, and Symbiote Files 2 with the theme.
+Checked on 2026-12-24 on AlmaLinux 10.3 with GNOME Shell 49.5. Not checked: the computer itself, a real graphics card, a scaled (HiDPI) screen, Flatpak apps with the colors on, and Symbiote Rhizome 2 with the theme.
 
 ## License
 

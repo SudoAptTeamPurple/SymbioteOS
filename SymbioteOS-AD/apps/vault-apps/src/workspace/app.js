@@ -39,7 +39,7 @@ $('wform').onsubmit = e => { e.preventDefault(); $('npname').value = $('wname').
 function claudeState() {
   const t = sample ? 'Claude ready' : 'Claude not available here';
   if ($('cstate')) { $('cstate').textContent = t; $('cstate').className = 'pill' + (sample ? '' : ' warn'); }
-  if ($('wclaude')) $('wclaude').textContent = sample ? 'Claude is ready for chat and briefings.' : 'Claude isn\'t reachable in this window yet. Open Symbiote Notes from the Claude desktop app while signed in; the first question asks your permission.';
+  if ($('wclaude')) $('wclaude').textContent = sample ? 'Claude is ready for chat and briefings.' : 'Claude isn\'t reachable in this window yet. Open Symbiote Hypha from the Claude desktop app while signed in; the first question asks your permission.';
 }
 $('newp').onclick = () => { $('npform').hidden = !$('npform').hidden; $('npname').focus(); };
 $('npform').onsubmit = async e => {
@@ -147,7 +147,7 @@ async function context() {
 }
 const SYS = 'You are the research assistant for a project workspace. Answer only from the sources below and the conversation. Quote or cite the source name in square brackets, like [Source name], after each claim. If the sources do not cover something, say so plainly instead of guessing. Be concise and use short Markdown.';
 async function ask(prompt, history, onText, signal) {
-  if (!sample) throw new Error('Claude isn\'t available in this window. Open Symbiote Notes from the Claude desktop app while signed in.');
+  if (!sample) throw new Error('Claude isn\'t available in this window. Open Symbiote Hypha from the Claude desktop app while signed in.');
   const c = await context(); if (!c.names.length) throw new Error('Tick at least one source first (Sources tab).');
   const first = `${SYS}\n\nProject: ${cur}\n\nSources:${c.text}\n\n`;
   const arr = history.length

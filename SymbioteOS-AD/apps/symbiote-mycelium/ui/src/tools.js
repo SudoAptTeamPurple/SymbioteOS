@@ -39,14 +39,14 @@ export async function github(el, { call, vault, root, save, reload }) {
     if (!el.isConnected) return;
     const typed = $("#gitmsg", el); if (typed) message = typed.value;
     if (!st) { el.innerHTML = "<p>Checking this vault…</p>"; return; }
-    if (!st.repo) { el.innerHTML = `<p>${esc(st.error || "This vault is not connected to GitHub yet. Open its folder in Symbiote Code, then use Source control to set it up.")}</p>${btn("again", "Check again")}`; return; }
+    if (!st.repo) { el.innerHTML = `<p>${esc(st.error || "This vault is not connected to GitHub yet. Open its folder in Symbiote Genome, then use Source control to set it up.")}</p>${btn("again", "Check again")}`; return; }
     const files = usable(), hid = st.files.filter(hidden).length, conflict = st.files.some((f) => f.conflict), unsent = st.ahead || !st.upstream;
     el.innerHTML = `<p class="mono">${esc(st.branch || "no branch")} · ${st.remote ? esc(st.remote.replace("https://", "")) : "no GitHub address"}</p>
       ${busy || info ? `<p role="status">${esc(busy || info)}</p>` : ""}
-      ${conflict ? "<p>Some notes changed on both sides. Open the vault in Symbiote Code to merge them.</p>" : ""}
+      ${conflict ? "<p>Some notes changed on both sides. Open the vault in Symbiote Genome to merge them.</p>" : ""}
       <h2>${files.length ? plural(files.length, "changed note") : "No changes to commit"}</h2>
       ${files.map((f) => `<label class="line"><input type="checkbox" data-file="${esc(f.path)}"${off.has(f.path) ? "" : " checked"}><span>${esc(f.path)}</span><small>${VAULT_SYNC.NAMES[f.code] || f.code}</small></label>`).join("")}
-      ${hid ? `<p class="dim">${plural(hid, "hidden settings file")} left out. Symbiote Code shows them.</p>` : ""}
+      ${hid ? `<p class="dim">${plural(hid, "hidden settings file")} left out. Symbiote Genome shows them.</p>` : ""}
       ${files.length ? `<label>What changed<input id="gitmsg" value="${esc(message)}" placeholder="Update notes"></label><div class="row">${btn("commit", `Commit ${plural(chosen().length, "note")}`, "main", !chosen().length)}</div>` : ""}
       ${st.remote ? `<div class="row">${btn("pull", st.behind ? `Get ${plural(st.behind, "change")}` : "Get changes")}${btn("again", "Check GitHub")}</div>` : ""}
       ${st.remote && unsent ? `<div class="membrane"><p class="mono gold">Membrane</p><p>Send ${st.ahead ? plural(st.ahead, "commit") : "this branch"} to ${esc(st.remote.replace("https://", ""))}. If that repository is public, anyone can read these notes.</p>${btn("push", "Send to GitHub", "goldbtn", !st.branch)}</div>` : ""}`;

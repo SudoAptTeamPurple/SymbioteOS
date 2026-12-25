@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="jellyfin" translatable="false">Jellyfin</string>
+    <string name="jellyfin_send">Send to Jellyfin</string>
+    <string name="jellyfin_sign_in">Sign in to Jellyfin</string>
+    <string name="jellyfin_sign_in_button">Sign in</string>
+    <string name="jellyfin_send_button">Send</string>
+    <string name="jellyfin_sign_out">Sign out</string>
+    <string name="jellyfin_signed_in">Signed in as %1$s at %2$s</string>
+    <string name="jellyfin_address">Tailscale address or name</string>
+    <string name="jellyfin_user">Jellyfin user name</string>
+    <string name="jellyfin_password">Password</string>
+    <string name="jellyfin_password_note">The password is not kept. Tailscale has to be on.</string>
+    <string name="jellyfin_connecting">Connecting to Jellyfin</string>
+    <string name="jellyfin_folder">Send to folder</string>
+    <string name="jellyfin_video_folder">Videos and subtitles go to</string>
+    <string name="jellyfin_sound_folder">Sound goes to</string>
+    <string name="jellyfin_auto">Send every finished download</string>
+    <string name="jellyfin_auto_note">Waits for Wi-Fi. The download also stays on the phone.</string>
+    <string name="jellyfin_save">Save</string>
+    <string name="jellyfin_queued">Sending to %1$s</string>
+    <string name="jellyfin_sent">Sent to Jellyfin, in %1$s</string>
+    <string name="jellyfin_failed">Not sent to Jellyfin</string>
+    <string name="jellyfin_not_tailnet">This is not a Tailscale address. Use the address or name that Tailscale shows for your computer, and check that Tailscale is on.</string>
+    <string name="jellyfin_no_answer">Jellyfin does not answer. Check that Tailscale is on and the computer is running.</string>
+    <string name="jellyfin_wrong_password">Jellyfin did not accept this user name and password.</string>
+    <string name="jellyfin_no_receiver">Jellyfin works, but the Symbiote Lamprey receiver does not answer. Install it on the computer that runs Jellyfin, or let port 8097 through its firewall for Tailscale.</string>
+    <string name="jellyfin_expired">Sign in to Jellyfin again.</string>
+    <string name="jellyfin_not_admin">Only a Jellyfin administrator may send files.</string>
+    <string name="jellyfin_no_folder">That folder is not in Jellyfin\'s media folder any more.</string>
+    <string name="jellyfin_wrong_type">The receiver does not take this type of file.</string>
+    <string name="jellyfin_full">There is not enough free space on the computer.</string>
+    <string name="jellyfin_receiver_error">The computer could not save the file.</string>
+    <string name="jellyfin_file_missing">The downloaded file is not there any more.</string>
+</resources>

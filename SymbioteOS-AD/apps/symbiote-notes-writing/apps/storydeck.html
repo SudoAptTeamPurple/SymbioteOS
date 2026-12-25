@@ -303,7 +303,7 @@ const safeName = s => String(s).replace(/[\\/:*?"<>|#^\[\]]/g, ' ').replace(/\s+
 let toastT;
 function toast(m) { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 4200); }
 
-// Inside Symbiote Notes the apps run in a frame and borrow its desktop access.
+// Inside Symbiote Hypha the apps run in a frame and borrow its desktop access.
 const EMB = (() => { try { return window.parent !== window && !!window.parent.document; } catch { return false; } })();
 if (EMB) document.documentElement.classList.add('emb');
 const VAULT_DEFAULT = '/home/user/Writing';

@@ -6,8 +6,8 @@
 %global __requires_exclude ^libnautilus-extension\\.so
 %global __provides_exclude ^libnautilus-extension\\.so
 
-Name:           symbiote-files
-Version:        2.0.0
+Name:           symbiote-rhizome
+Version:        2.0.1
 Release:        1
 Summary:        File manager based on GNOME Files, with a wall between the three vaults
 License:        GPL-3.0-or-later AND LGPL-2.1-or-later AND CC0-1.0
@@ -24,6 +24,10 @@ BuildRequires:  pkgconfig(libadwaita-1) pkgconfig(libportal) pkgconfig(libportal
 BuildRequires:  pkgconfig(libselinux) pkgconfig(tracker-sparql-3.0) pkgconfig(x11)
 BuildRequires:  pkgconfig(wayland-client)
 
+# The name until 2.0.0. The program, its folders and its settings still use it, so an update finds them.
+Provides:       symbiote-files = %{version}-%{release}
+Obsoletes:      symbiote-files < %{version}-%{release}
+
 Requires:       gvfs%{_isa}
 Requires:       gsettings-desktop-schemas
 Requires:       hicolor-icon-theme
@@ -31,7 +35,7 @@ Requires:       hicolor-icon-theme
 Requires:       tracker-miners
 
 %description
-Symbiote Files browses, copies, moves, compresses and extracts files. It is GNOME Files
+Symbiote Rhizome browses, copies, moves, compresses and extracts files. It is GNOME Files
 (Nautilus), changed for SymbioteOS: the three vaults have their own place and color, and
 taking files from one vault to another needs approval every time. It installs beside GNOME
 Files and keeps its own settings. It is not made or endorsed by the GNOME Project.
@@ -64,6 +68,7 @@ mv share/glib-2.0/schemas %{buildroot}/usr/share/glib-2.0/
 rmdir share/glib-2.0
 cp %{_builddir}/nautilus-%{nautilus}/LICENSE %{buildroot}/usr/share/licenses/%{name}/
 ln -s %{prefix_dir}/bin/symbiote-files %{buildroot}/usr/bin/symbiote-files
+ln -s symbiote-files %{buildroot}/usr/bin/symbiote-rhizome
 
 %check
 desktop-file-validate %{buildroot}/usr/share/applications/os.symbiote.Files.desktop
@@ -72,6 +77,7 @@ desktop-file-validate %{buildroot}/usr/share/applications/os.symbiote.Files.desk
 %license /usr/share/licenses/%{name}/LICENSE
 %{prefix_dir}
 /usr/bin/symbiote-files
+/usr/bin/symbiote-rhizome
 /usr/share/applications/os.symbiote.Files.desktop
 /usr/share/glib-2.0/schemas/os.symbiote.files.gschema.xml
 /usr/share/icons/hicolor/scalable/apps/os.symbiote.Files.svg

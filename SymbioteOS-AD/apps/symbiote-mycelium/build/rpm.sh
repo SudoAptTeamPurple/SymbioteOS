@@ -12,7 +12,7 @@ trap 'rm -rf "$work"' EXIT
 
 # Version 1.0.0 was called Symbiote Notes. The menu entry keeps its old file name and window class, so a pinned
 # icon still works. It also stands in for the older Notes entry of the symbiote-apps package, which has the same file
-# name in /usr/share: /usr/local/share comes first. Symbiote Code keeps its own notes pane.
+# name in /usr/share: /usr/local/share comes first. Symbiote Genome keeps its own notes pane.
 entry=symbiote-notes
 cat > "$work/$entry.desktop" <<EOF
 [Desktop Entry]

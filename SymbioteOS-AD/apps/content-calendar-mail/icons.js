@@ -79,7 +79,7 @@ function orchidIcon(name, S = 256) {
   return c;
 }
 
-// Symbiote Mail: one envelope. Symbiote Calendar: one page with today lit.
+// Symbiote Synapse: one envelope. Symbiote Circadian: one page with today lit.
 ICONS.envelope = function (g) {
   const I = ORCHID; g.lineCap = g.lineJoin = 'round';
   g.fillStyle = I.ink; g.beginPath(); g.roundRect(44, 76, 168, 118, 16); g.fill();
