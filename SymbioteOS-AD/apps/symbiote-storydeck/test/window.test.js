@@ -6,6 +6,7 @@ import * as fs from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { test } from "node:test";
+import { fake, GOOD } from "./fake-claude.js";
 import { CURLY, files, home, STRAIGHT } from "./helpers.js";
 
 const require = createRequire(import.meta.url);
@@ -13,17 +14,17 @@ let electron;
 try { ({ _electron: electron } = require("playwright")); } catch { /* Playwright is optional */ }
 const skip = !electron || !process.env.DISPLAY, SHOTS = process.env.SHOTS, box = process.getuid?.() === 0 || process.env.NO_SANDBOX ? ["--no-sandbox"] : [];
 
-async function open(t, h, args = [], size = [1280, 860]) {
+async function open(t, h, args = [], size = [1280, 860], more = {}) {
   const bin = join(h.home, "bin"), log = join(h.home, "opened.txt"), errors = [];
   fs.mkdirSync(bin, { recursive: true });
   fs.writeFileSync(join(bin, "xdg-open"), `#!/bin/sh\nprintf '%s\\n' "$1" >> "${log}"\n`, { mode: 0o755 }); // stands in for the program that opens notes
   const scale = SHOTS ? ["--force-device-scale-factor=2"] : [];
-  const env = { ...process.env, HOME: h.home, XDG_CONFIG_HOME: "", PATH: `${bin}:${process.env.PATH}`, NODE_OPTIONS: "" };
+  const env = { ...process.env, HOME: h.home, XDG_CONFIG_HOME: "", PATH: `${bin}:${process.env.PATH}`, NODE_OPTIONS: "", ...more };
   const app = await electron.launch(process.env.APP ? { executablePath: process.env.APP, args: [...box, ...scale, ...args], env } : { executablePath: require("electron"), args: [...box, ...scale, process.cwd(), ...args], env });
   t.after(() => app.close().catch(() => {}));
   const page = await app.firstWindow();
   page.setDefaultTimeout(8000);
-  page.on("pageerror", (e) => errors.push(e.stack)); page.on("console", (m) => { if (m.type() === "error") errors.push(`${m.text()} ${JSON.stringify(m.location())}`); });
+  page.on("pageerror", (e) => errors.push(e.stack || String(e))); page.on("console", (m) => { if (m.type() === "error") errors.push(`${m.text()} ${JSON.stringify(m.location())}`); });
   await app.evaluate(({ BrowserWindow }, [w, x]) => BrowserWindow.getAllWindows()[0].setContentSize(w, x), size);
   await page.locator("body[data-ready]").waitFor();
   return {
@@ -157,11 +158,85 @@ test("first start without a folder, picking one, and drawing again asks first", 
   assert.deepEqual(w.errors, []);
 });
 
+test("talk to Claude about the cards, stop, save the chat, and take the key out", { skip }, async (t) => {
+  const h = home(t), f = await fake(t), env = { STORYDECK_TEST_CLAUDE: f.base };
+  fs.writeFileSync(join(h.folder, "Secret chapter.md"), "Nobody may read this.\n");
+  let w = await open(t, h, [`--folder=${h.folder}`], undefined, env);
+  await w.page.locator("#table .card").first().click();
+  await w.page.locator(".say textarea").first().fill("The ferry never came back.");
+  await w.page.getByRole("button", { name: "Claude", exact: true }).click();
+  await w.page.getByText("Claude needs a key of your own").waitFor();
+  assert.equal(await w.page.locator("#keep").isVisible(), false); assert.equal(await w.page.locator("#ask").isVisible(), false);
+  await w.shot("claude-key");
+  await w.page.getByLabel("Your Claude API key").fill("sk-ant-wrong-0123456789abcdef");
+  await w.page.getByRole("button", { name: "Use this key" }).click();
+  await w.page.getByText("Claude doesn't accept this key.").waitFor();
+  await w.page.getByLabel("Your Claude API key").fill(GOOD);
+  await w.page.getByRole("button", { name: "Use this key" }).click();
+  await w.page.getByText("The key works.").waitFor();
+  assert.ok(!(await w.page.content()).includes(GOOD));
+  await w.shot("claude-start");
+  await w.page.getByRole("button", { name: "What story do these cards tell together?" }).click();
+  await w.page.locator(".msg.claude").getByText("Who rang the bell?").waitFor();
+  assert.equal(await w.page.locator(".msg.claude li").count(), 2); assert.equal(await w.page.locator(".msg.claude strong").innerText(), "late");
+  assert.equal(await w.page.locator(".msg.claude").getByText("lies <b>twice</b>").count(), 1); // shown as typed, never run as a page
+  const sent = JSON.stringify(f.asked[0].q);
+  const names = await w.page.locator("#table .card").evaluateAll((l) => l.map((c) => [c.dataset.up, c.querySelector(".face b").textContent]));
+  for (const [up, name] of names) assert.equal(sent.includes(`Card: ${name}`), up === "true", name);
+  assert.match(sent, /The ferry never came back/); assert.equal(sent.match(/Still face down/g).length, 2);
+  for (const no of [STRAIGHT, "Secret chapter", "Nobody may", h.home]) assert.ok(!sent.includes(no), no);
+  await w.page.getByLabel("Your message to Claude").fill("this is slow");
+  await w.page.keyboard.press("Enter");
+  await w.page.locator(".msg.claude").nth(1).getByText("word word word").waitFor();
+  await w.page.getByRole("button", { name: "Stop" }).click();
+  await w.page.getByText("You stopped this answer.").waitFor();
+  assert.equal(JSON.stringify(f.asked[1].q.messages.at(-1)).includes("<table>"), false);
+  await w.page.getByLabel("Your message to Claude").fill("my words, then busy");
+  await w.page.getByRole("button", { name: "Send" }).click();
+  await w.page.getByText("Claude is very busy right now.").waitFor();
+  assert.equal(await w.page.getByLabel("Your message to Claude").inputValue(), "my words, then busy");
+  assert.equal(await w.page.locator(".msg").count(), 4);
+  await w.page.getByRole("button", { name: "Save chat" }).click();
+  await w.page.getByRole("heading", { name: "Chat saved as a note" }).waitFor();
+  await w.page.getByRole("button", { name: "Done" }).click();
+  const kept = Object.keys(files(h.folder)).find((n) => n.endsWith("Chat with Claude.md"));
+  assert.match(files(h.folder)[kept], /^---\ntype: storydeck-chat\n[\s\S]*\*\*You:\*\*\n\nWhat story[\s\S]*\*\*Claude:\*\*\n\nAnswer 1/);
+  await w.page.getByLabel("Your message to Claude").fill("One more");
+  await w.page.keyboard.press("Enter");
+  await w.page.locator(".msg.claude").nth(2).getByText("Who rang the bell?").waitFor();
+  await w.page.keyboard.press("Control+s");
+  await w.page.getByRole("heading", { name: "Chat updated" }).waitFor();
+  await w.page.getByRole("button", { name: "Done" }).click();
+  assert.equal(Object.keys(files(h.folder)).length, 2); assert.match(files(h.folder)[kept], /One more/);
+  await w.tab("Readings"); await w.page.getByText("No readings yet.").waitFor(); await w.tab("Draw");
+  await w.shot("claude-chat");
+  await w.quit();
+  assert.deepEqual(w.errors, []);
+  // this account has no keyring here: the chat is still there, the key isn't
+  w = await open(t, h, [], undefined, env);
+  await w.page.getByRole("button", { name: "Claude", exact: true }).click();
+  await w.page.getByText("Your chat is still here").waitFor();
+  for (const [n, text] of Object.entries(files(join(h.home, ".config", "symbiote-storydeck")))) assert.ok(!text.includes(GOOD), n);
+  await w.page.getByLabel("Your Claude API key").fill(GOOD);
+  await w.page.keyboard.press("Enter");
+  await w.page.locator(".msg").nth(5).waitFor();
+  await w.page.getByRole("button", { name: "New chat" }).click();
+  await w.page.locator("dialog").getByRole("button", { name: "New chat" }).click();
+  await w.page.getByText("Talk the cards over with Claude.").waitFor();
+  await w.page.getByRole("button", { name: "Key", exact: true }).click();
+  await w.page.getByRole("button", { name: "Take the key out" }).click();
+  await w.page.getByText("Claude needs a key of your own").waitFor();
+  assert.deepEqual(w.errors, []);
+});
+
 test("a small window has no sideways scrolling and nothing cut off", { skip }, async (t) => {
   const h = home(t);
   const w = await open(t, h, [`--folder=${h.folder}`], [430, 760]);
   await w.page.getByRole("button", { name: "Turn them all over" }).click();
   for (const n of ["Draw", "Cards", "Readings"]) { await w.tab(n); assert.ok(await w.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await w.shot(`small-${n}`); }
+  await w.tab("Draw");
+  await w.page.getByRole("button", { name: "Claude", exact: true }).click();
+  assert.ok(await w.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await w.shot("small-claude");
   assert.deepEqual(w.errors, []);
 });
 

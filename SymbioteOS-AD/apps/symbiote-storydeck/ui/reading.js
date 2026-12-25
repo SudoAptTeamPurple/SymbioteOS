@@ -29,6 +29,28 @@ export function plain(spread, drawn) {
   return b;
 }
 
+/** What Claude gets to see of the table: the cards that were turned, their notes, and the project when one was typed. */
+export function table(spread, project, drawn) {
+  let b = `Spread: ${spread.name} (${spread.use})\n`;
+  if (project.trim()) b += `Project: ${oneLine(project)}\n`;
+  drawn.forEach((d, i) => {
+    b += `\n${i + 1}. ${oneLine(d.label)}\n`;
+    if (!d.up) { b += "Still face down.\n"; return; }
+    b += `Card: ${d.card.name}${d.card.tarot_name ? ` (\u201c${d.card.tarot_name}\u201d)` : ""}, ${family(d.card)}, ${d.reversed ? "reversed" : "upright"}\nMeaning: ${meaning(d.card, d.reversed)}\n`;
+    if (d.card.hides) b += `Hides: ${d.card.hides}\n`;
+    b += `Prompt: ${d.card.prompt}\n`;
+    if (d.note.trim()) b += `The writer's notes: ${d.note.trim()}\n`;
+  });
+  return b;
+}
+
+/** The chat as a note of its own. It is not a reading, so it stays out of the list of readings. */
+export function chatNote(project, date, chat) {
+  let b = `---\ntype: storydeck-chat\nproject: ${quoted(project)}\ndate: ${date}\ntags:\n  - storydeck\n---\n# Chat with Claude \u00b7 ${oneLine(project)}\n`;
+  for (const m of chat) b += `\n**${m.who === "you" ? "You" : "Claude"}:**\n\n${m.text.trim()}\n`;
+  return b;
+}
+
 /** A name that every phone, computer and note link can use. */
 export function safe(s) {
   let n = s.replace(/[\\/:*?"<>|#^[\]\x00-\x1f\x7f]/g, " ").replace(/\s+/g, " ").replace(/^[\s.]+|[\s.]+$/g, "");
@@ -60,6 +82,7 @@ function head(text, whole = true) {
   return i >= l.length && whole ? null : { ...p, body: l.slice(i + 1) };
 }
 export const isReading = (text) => head(text, false)?.type === "storydeck-reading";
+export const isChat = (text) => head(text, false)?.type === "storydeck-chat";
 
 /** Reads a note back; null when it isn't a StoryDeck reading. */
 export function read(path, text) {
@@ -69,9 +92,10 @@ export function read(path, text) {
 }
 
 /** The note as parts to show, whatever was changed or added elsewhere: [kind, text]. Only **bold** is turned into bold. */
-export function page(reading) {
+export const page = (reading) => parts(reading.body);
+export function parts(lines) {
   const out = [];
-  for (const line of reading.body) {
+  for (const line of lines) {
     const t = line.trim();
     if (!t) continue;
     const h = /^(#{1,6}) (.*)/.exec(t);

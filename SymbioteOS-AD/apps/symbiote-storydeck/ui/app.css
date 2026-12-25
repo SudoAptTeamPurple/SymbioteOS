@@ -44,6 +44,14 @@ main{flex:1;min-height:0}
 .say{background:var(--void);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:7px}
 .say h3{font:700 19px/1.25 var(--serif);color:var(--gold);margin:0}.prompt{color:var(--muted);font-style:italic}.say textarea{margin-top:5px}
 #keep{padding:14px 18px 18px;border-top:1px solid var(--line);display:grid;gap:12px;flex:none}#keep .main{flex:1}
+#sides{display:flex;gap:8px;padding:14px 18px;border-bottom:1px solid var(--line);flex:none}
+#claude{flex:1;min-height:0;display:flex;flex-direction:column}
+#log{flex:1;overflow:auto;padding:16px 18px;display:grid;gap:14px;align-content:start}
+#ask{padding:14px 18px 16px;border-top:1px solid var(--line);display:grid;gap:10px;flex:none}#ask textarea{max-height:40vh}#ask .row{gap:8px}#ask .row button{padding:0 12px}#send{flex:1}#ask .dim{font-size:12px}
+.msg{display:grid;gap:5px;justify-items:start;overflow-wrap:anywhere}.msg .mine{white-space:pre-wrap;background:var(--black);border:1px solid var(--deep);border-radius:14px;padding:10px 14px}
+.msg .paper{padding:0;max-width:none;font-size:15px;width:100%}.msg .paper>:first-child{margin-top:0}.msg .paper ul{padding-left:20px}
+.small{min-height:30px;padding:0 12px;font-size:13px;color:var(--muted)}.idea{text-align:left;padding:10px 14px;font-weight:500;color:var(--soft)}
+#keyform{display:grid;gap:14px}#keyform h3{font:700 19px/1.25 var(--serif);color:var(--gold);margin:0}button:disabled{opacity:.5;cursor:default}
 /* a card: everything on it grows with its width */
 .card{display:block;width:100%;aspect-ratio:7/12;padding:0;border:0;min-height:0;background:none;container-type:inline-size;perspective:1100px;color:var(--bayou);font-weight:400}
 .sides,.face,.back{position:absolute;inset:0;border-radius:7cqw}.card{position:relative}
@@ -76,7 +84,7 @@ dialog{border:1px solid var(--line);border-radius:18px;background:var(--surface)
 dialog h2{font:700 21px/1.25 var(--display);margin:0 0 12px}dialog p+p{margin-top:12px}dialog textarea{margin-top:12px}
 .about{display:grid;grid-template-columns:190px 1fr;gap:22px}.about p+p{margin-top:10px}
 #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--raised);border:1px solid var(--acc);border-radius:12px;padding:11px 18px;max-width:min(640px,90vw);box-shadow:0 6px 24px rgba(0,0,0,.5);z-index:5}
-@media(max-width:900px){#draw{display:block;overflow:auto}#left,#right,#notes{overflow:visible}#right{border-left:0}#cloth{min-height:300px}#table{grid-template-columns:repeat(min(var(--cols),3),minmax(0,190px))}#keep{position:sticky;bottom:0;background:var(--surface)}
+@media(max-width:900px){#draw{display:block;overflow:auto}#left,#right,#notes,#log{overflow:visible}#right{border-left:0}#cloth{min-height:300px}#table{grid-template-columns:repeat(min(var(--cols),3),minmax(0,190px))}#keep,#ask{position:sticky;bottom:0;background:var(--surface)}
   #readings{grid-template-columns:1fr;grid-template-rows:38% 1fr}#list{border-right:0;border-bottom:1px solid var(--line)}#bar{gap:12px;padding:10px 14px}.about{grid-template-columns:140px 1fr}}
 @media(max-width:620px){#bar{flex-wrap:wrap}#tabs{order:3;flex:1 0 100%}#folder{margin-left:auto}#table{grid-template-columns:repeat(min(var(--cols),2),minmax(0,190px))}.about{grid-template-columns:1fr}.about .card{width:150px}}
 @media(prefers-reduced-motion:reduce){.sides,.sides>*{transition:none}}

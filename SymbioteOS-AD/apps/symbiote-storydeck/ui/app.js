@@ -2,7 +2,7 @@
 // Copyright (C) 2026 the SymbioteOS authors. SPDX-License-Identifier: GPL-3.0-or-later
 import { face, sides } from "./card.js";
 import { deal, FAMILIES, family, meaning, names, perCharacter, positions, search, under } from "./deck.js";
-import { note, page, plain, read } from "./reading.js";
+import { note, page, parts, plain, read, table } from "./reading.js";
 
 const $ = (id) => document.getElementById(id), call = window.storydeck.call;
 function el(tag, props = {}, ...kids) {
@@ -19,6 +19,7 @@ let deck, folder, mycelium = false, tab = "draw";
 let spread, drawn = [], characters = "", project = "", turns = true;
 let saved = { path: "", text: "", date: "" }; // the note this reading was last kept in, and what was written
 let kind = "", readings = [], openPath = "";
+let claude, side = "notes", waiting = null; // waiting: the message Claude is answering, and the answer so far
 
 // ---- Small things
 
@@ -99,7 +100,7 @@ function drawTable() {
 function drawNotes(fresh) {
   const up = drawn.filter((d) => d.up);
   $("all").hidden = up.length === drawn.length;
-  $("keep").hidden = !up.length;
+  $("keep").hidden = !up.length || side !== "notes";
   $("project").value = project;
   $("project").placeholder = folder.name || "A story, a book, a character";
   $("save").textContent = folder.state === "none" ? "Pick a folder and save" : `Save to ${folder.name}`;
@@ -169,7 +170,7 @@ function took(f) { if (f.path !== folder.path) openPath = ""; folder = f; showFo
 function settings() {
   if (folder.state === "none") { choose(); return; }
   ask("Your folder", [el("p", { class: "path" }, folder.path),
-    el("p", {}, "New readings are kept there in a folder called StoryDeck, as plain notes. StoryDeck never deletes a note or writes over one that was changed somewhere else, and it doesn't use the internet.")],
+    el("p", {}, "New readings are kept there in a folder called StoryDeck, as plain notes. StoryDeck never deletes a note or writes over one that was changed somewhere else. It only goes online when you send Claude a message, and never sends your notes by itself.")],
     [["Pick another folder", () => choose()], ["Done", null, true]]);
 }
 
@@ -222,16 +223,21 @@ function drawList(why, skipped) {
   $("list").scrollTop = at;
   drawReading(readings.find((r) => r.path === openPath));
 }
-function bold(s) { return s.split(/\*\*(.+?)\*\*/).map((x, i) => (i % 2 ? el("strong", {}, x) : x)); }
-function drawReading(r) {
-  if (!r) return $("reading").replaceChildren();
-  const body = el("div", { class: "paper" }, el("p", { class: "path" }, r.path.replaceAll("/", " / ")));
+/** The parts of a text, under each other. */
+function lay(l, body) {
   let list = null;
-  for (const [k, t] of page(r)) {
+  for (const [k, t] of l) {
     if (k === "item") { if (!list) body.append(list = el("ul")); list.append(el("li", {}, ...bold(t))); continue; }
     list = null;
     body.append(k === "dim" ? el("p", { class: "dim" }, t) : el(k === "quote" ? "blockquote" : k === "text" ? "p" : k, {}, ...bold(t)));
   }
+  return body;
+}
+function bold(s) { return s.split(/\*\*(.+?)\*\*/).map((x, i) => (i % 2 ? el("strong", {}, x) : x)); }
+function drawReading(r) {
+  if (!r) return $("reading").replaceChildren();
+  const body = el("div", { class: "paper" }, el("p", { class: "path" }, r.path.replaceAll("/", " / ")));
+  lay(page(r), body);
   return $("reading").replaceChildren(el("div", { class: "row acts" },
     el("button", { class: "main", onclick: () => call("openNote", r.path).catch(tell) }, "Open the note"), el("button", { onclick: () => add(r) }, "Add a line"),
     el("button", { onclick: () => call("showNote", r.path).catch(tell) }, "Show in Files"), el("button", { onclick: () => call("copy", r.text).then(() => toast("Copied."), tell) }, "Copy"),
@@ -248,6 +254,88 @@ function add(r) {
   }, true]]);
   area.focus();
 }
+
+// ---- Claude
+
+const IDEAS = ["What story do these cards tell together?", "Give me three ways this scene could open.", "Ask me questions about my characters."];
+const answer = (t) => lay(parts(t.split("\n")), el("div", { class: "paper" }));
+const bubble = (who, text, more) => el("article", { class: `msg ${who}` }, el("span", { class: "dim" }, who === "you" ? "You" : "Claude"), who === "you" ? el("p", { class: "mine" }, text) : answer(text), more);
+const roll = () => (innerWidth <= 900 ? $("draw") : $("log")); // what scrolls: in a small window the whole page does
+const atEnd = () => roll().scrollHeight - roll().scrollTop - roll().clientHeight < 60;
+const toEnd = () => { if (side === "claude") roll().scrollTop = roll().scrollHeight; };
+
+function drawClaude(note) {
+  const has = claude.chat.length > 0;
+  $("ask").hidden = !claude.key;
+  $("fresh").hidden = $("keepchat").hidden = !has;
+  $("send").textContent = waiting ? "Stop" : "Send";
+  for (const id of ["fresh", "keepchat", "key"]) $(id).disabled = !!waiting;
+  if (!claude.key) return $("log").replaceChildren(keyForm(has));
+  const out = claude.chat.map((m) => bubble(m.who, m.text, m.who === "claude" ? el("button", { class: "small", onclick: () => call("copy", m.text).then(() => toast("Copied."), tell) }, "Copy") : null));
+  if (note) out.push(el("p", { class: "dim" }, note));
+  if (waiting) { waiting.at = answer(waiting.got); out.push(bubble("you", waiting.text), el("article", { class: "msg claude" }, el("span", { class: "dim" }, "Claude"), waiting.at, waiting.dots = el("p", { class: "dim", role: "status", hidden: !!waiting.got }, "Thinking..."))); }
+  if (!out.length) out.push(el("p", { class: "empty" }, "Talk the cards over with Claude."), ...IDEAS.map((t) => el("button", { class: "idea", onclick: () => say(t) }, t)));
+  $("log").replaceChildren(...out);
+  toEnd();
+  return undefined;
+}
+function keyForm(has) {
+  const box = el("input", { type: "password", autocomplete: "off", spellcheck: "false", placeholder: "sk-ant-...", "aria-label": "Your Claude API key" });
+  const go = el("button", { class: "main" }, "Use this key");
+  return el("form", { id: "keyform", onsubmit: async (e) => {
+    e.preventDefault();
+    if (go.disabled) return;
+    go.disabled = true; go.textContent = "Checking...";
+    try { claude = await call("claudeKey", box.value); box.value = ""; drawClaude(); $("words").focus(); toast(claude.key === "kept" ? "The key works. It's locked in your account's keyring." : "The key works. StoryDeck forgets it when you close the app."); }
+    catch (error) { tell(error); go.disabled = false; go.textContent = "Use this key"; box.focus(); }
+  } }, el("h3", {}, has ? "Your chat is still here" : "Talk the cards over with Claude"),
+  el("p", {}, "Claude needs a key of your own from the Claude Console. What you use is billed there, apart from any Claude plan."),
+  el("p", {}, claude.keyring ? "StoryDeck keeps the key locked in this account's keyring, and only sends it to Claude." : "This account has no keyring that StoryDeck can use, so it forgets the key when you close the app."),
+  box, el("div", { class: "row" }, go, el("button", { type: "button", onclick: () => call("claudeKeys").catch(tell) }, "Get a key")));
+}
+async function say(t) {
+  if (waiting || !t.trim()) return;
+  waiting = { text: t.trim(), got: "" };
+  const mine = waiting;
+  $("words").value = "";
+  drawClaude();
+  let note = "", back = false;
+  try { const r = await call("claudeSay", mine.text, drawn.some((d) => d.up) ? table(spread, project, drawn) : ""); claude = r; note = r.note; back = r.lost && r.stopped; }
+  catch (error) { note = error.message; back = true; }
+  waiting = null;
+  if (back && !$("words").value) $("words").value = mine.text; // nothing typed is lost
+  drawClaude(note);
+}
+/** A piece of the answer. The text is laid out again at most once a frame. */
+let laying = 0;
+function piece(t) {
+  if (!waiting) return;
+  waiting.got += t; waiting.dots.hidden = true;
+  laying ||= requestAnimationFrame(() => { laying = 0; if (!waiting) return; const end = atEnd(), a = answer(waiting.got); waiting.at.replaceWith(a); waiting.at = a; if (end) toEnd(); });
+}
+function beside(name) {
+  side = name;
+  for (const b of $("sides").children) b.setAttribute("aria-pressed", String(b.dataset.side === name));
+  $("notes").hidden = name !== "notes"; $("claude").hidden = name !== "claude";
+  drawNotes();
+  if (name === "claude") { toEnd(); (claude.key ? $("words") : $("log").querySelector("input"))?.focus(); }
+}
+async function keepChat() {
+  try {
+    if (folder.state === "none" && !(await choose())) return;
+    const { path, again: same } = await call("claudeSave", projectName(), today());
+    ask(same ? "Chat updated" : "Chat saved as a note", [el("p", { class: "path" }, `${folder.name} / ${path.replace(/\.md$/, "").replaceAll("/", " / ")}`)],
+      [["Show in Files", () => call("showNote", path).catch(tell)], ["Open the note", () => call("openNote", path).catch(tell)], ["Done", null, true]]);
+  } catch (error) { await look(); tell(error); }
+}
+$("sides").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) beside(b.dataset.side); });
+$("ask").addEventListener("submit", (e) => { e.preventDefault(); if (waiting) call("claudeStop").catch(tell); else say($("words").value); });
+$("words").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); say(e.target.value); } });
+$("keepchat").addEventListener("click", keepChat);
+$("fresh").addEventListener("click", () => ask("Start a new chat?", [el("p", {}, "This chat goes away, unless you saved it as a note.")],
+  [["Keep this chat"], ["New chat", async () => { try { claude = await call("claudeNew"); drawClaude(); $("words").focus(); } catch (error) { tell(error); } }, true]]));
+$("key").addEventListener("click", () => ask("Your Claude key", [el("p", {}, claude.key === "kept" ? "The key is locked in this account's keyring. Taking it out here doesn't switch it off in the Claude Console." : "StoryDeck forgets this key when you close the app.")],
+  [["Open the Claude Console", () => call("claudeKeys").catch(tell)], ["Take the key out", async () => { try { claude = await call("claudeForget"); drawClaude(); } catch (error) { tell(error); } }], ["Done", null, true]]));
 
 // ---- Start
 
@@ -267,17 +355,22 @@ $("project").addEventListener("input", (e) => { project = e.target.value; rememb
 $("keep").addEventListener("submit", (e) => { e.preventDefault(); save(); });
 $("copy").addEventListener("click", () => call("copy", plain(spread, drawn)).then(() => toast("Copied."), tell));
 $("q").addEventListener("input", library);
-document.addEventListener("keydown", (e) => { if (e.ctrlKey && e.key.toLowerCase() === "s") { e.preventDefault(); if (!$("dialog").open && drawn.some((d) => d.up)) save(); } });
+document.addEventListener("keydown", (e) => { if (e.ctrlKey && e.key.toLowerCase() === "s") { e.preventDefault(); if ($("dialog").open || tab !== "draw") return; if (side === "claude") { if (claude.chat.length && !waiting) keepChat(); } else if (drawn.some((d) => d.up)) save(); } });
+let ready, begun = false; // what happens to the window before the first card is dealt has to wait
+const start = new Promise((go) => { ready = go; });
 window.storydeck.on(async (m) => {
+  if (!begun) { if (m.kind === "closing") { await call("saved"); return; } await start; }
   if (m.kind === "closing") { clearTimeout(remembering); await call("remember", state()).catch(() => {}); await call("saved"); }
+  else if (m.kind === "claude") piece(m.text);
   else if (m.kind === "resume") { await look(); if (tab === "readings" && !$("dialog").open) load(); }
   else if (m.kind === "folder") { took(await call("look")); if (m.say) toast(m.say); }
 });
 
-const info = await call("info");
-({ deck, folder } = info); mycelium = info.mycelium;
+const [info, chat] = await Promise.all([call("info"), call("claude")]);
+({ deck, folder } = info); mycelium = info.mycelium; claude = chat;
 recall(info.table);
 if (!drawn.length) drawn = deal(deck.cards, spread, characters, turns);
-showFolder(); drawPick(); drawTable(); drawNotes(); library(); load();
+showFolder(); drawPick(); drawTable(); drawNotes(); drawClaude(); library(); load();
 if (info.say) toast(info.say);
+begun = true; ready();
 document.body.dataset.ready = "true";

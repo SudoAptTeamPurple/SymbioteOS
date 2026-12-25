@@ -39,13 +39,14 @@ Name: $name
 Version: $version
 Release: 1
 Summary: Draw story cards and keep the readings as notes
-License: GPL-3.0-or-later AND MIT AND OFL-1.1
+License: GPL-3.0-or-later AND Apache-2.0 AND MIT AND OFL-1.1
 URL: https://github.com/SudoAptTeamPurple/SymbioteOS
 AutoReqProv: no
 $requires
 
 %description
 Symbiote StoryDeck deals spreads from a deck of 102 story cards, with room to write under each card.
+Claude can talk the cards over with you, using a key of your own.
 Readings are kept as plain Markdown notes in one folder that each account picks for itself.
 
 %install

@@ -1,14 +1,15 @@
 // Symbiote StoryDeck for the computer: the window, and the few things it may ask for.
 // Copyright (C) 2026 the SymbioteOS authors. SPDX-License-Identifier: GPL-3.0-or-later
-import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, net, protocol, session, shell } from "electron";
+import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, net, protocol, safeStorage, session, shell } from "electron";
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { createClaude, KEYS } from "./claude.js";
 import { createFolder } from "./folder.js";
-import { added } from "../web/reading.js";
+import { added, chatNote } from "../web/reading.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), ".."), web = join(root, "web"), home = homedir();
 const config = process.env.XDG_CONFIG_HOME?.startsWith("/") ? process.env.XDG_CONFIG_HOME : join(home, ".config");
@@ -17,13 +18,23 @@ const MYCELIUM = "/opt/symbiote-mycelium/symbiote-mycelium";
 app.setName("symbiote-storydeck");
 app.setDesktopName?.("symbiote-storydeck.desktop");
 app.setPath("userData", join(config, "symbiote-storydeck"));
-// The app never uses the internet: no name can be looked up, also not through a proxy, and nothing is fetched on the side.
+// The window never uses the internet: no name can be looked up, also not through a proxy, and nothing is fetched on the side.
+// Only the chat does, in claude.js, and only after the person put in a key and sent a message.
 app.commandLine.appendSwitch("host-resolver-rules", "MAP * ~NOTFOUND");
 for (const s of ["no-proxy-server", "disable-component-update", "disable-background-networking"]) app.commandLine.appendSwitch(s);
 protocol.registerSchemesAsPrivileged([{ scheme: "storydeck", privileges: { standard: true, secure: true } }]);
 
 const data = app.getPath("userData"), table = join(data, "table.json");
 const folder = createFolder({ home, file: join(data, "settings.json") });
+
+// The key is locked with the account's own keyring (GNOME Keyring). Without one, it is only used until the app closes.
+const seal = {
+  ready: () => { try { return safeStorage.isEncryptionAvailable() && safeStorage.getSelectedStorageBackend() !== "basic_text"; } catch { return false; } },
+  close: (text) => safeStorage.encryptString(text),
+  open: (bytes) => { if (!seal.ready()) throw new Error("No keyring."); return safeStorage.decryptString(bytes); },
+};
+let claude = null; // made once the app is ready, because the keyring isn't there before
+const pretend = /^http:\/\/127\.0\.0\.1:\d+$/.test(process.env.STORYDECK_TEST_CLAUDE || "") ? process.env.STORYDECK_TEST_CLAUDE : undefined; // the tests answer for Claude on this computer
 
 /** --folder=/path or --folder /path: connects StoryDeck to that folder. It is kept for the next start. */
 function given(argv) {
@@ -69,6 +80,20 @@ const calls = {
   async openNote(path) { const why = await shell.openPath(await folder.where(path)); if (why) throw new Error("No program on this account opens notes yet. Use Show in Files."); return true; },
   async showNote(path) { shell.showItemInFolder(await folder.where(path)); return true; },
   mycelium() { spawn(MYCELIUM, [], { detached: true, stdio: "ignore" }).on("error", () => {}).unref(); return true; },
+  claude: () => claude.look(),
+  claudeKey: (key) => claude.use(key),
+  claudeForget: () => claude.forget(),
+  claudeKeys() { shell.openExternal(KEYS); return true; },
+  claudeSay: (text, table) => claude.say(text, table),
+  claudeStop: () => claude.stop(),
+  claudeNew: () => claude.fresh(),
+  /** Keeps the chat as a note of its own beside the readings. */
+  async claudeSave(project, date) {
+    const text = chatNote(project, date, claude.look().chat), was = claude.note;
+    const r = await folder.save({ text, project, date, spread: "Chat with Claude", path: was.path, was: was.was });
+    claude.note = { path: r.path, was: text };
+    return r;
+  },
   copy(text) { clipboard.writeText(String(text)); return true; },
   saved() { closing = true; window?.close(); return true; },
 };
@@ -123,6 +148,7 @@ else {
     session.defaultSession.setSpellCheckerLanguages([]); // it would download dictionaries
     session.defaultSession.setSpellCheckerEnabled(false);
     Menu.setApplicationMenu(null);
+    claude = createClaude({ keyFile: join(data, "claude.key"), chatFile: join(data, "chat.json"), seal, send, base: pretend });
     await connect(wanted);
     createWindow();
   });

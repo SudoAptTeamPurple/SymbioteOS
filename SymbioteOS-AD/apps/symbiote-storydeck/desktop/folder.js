@@ -6,7 +6,7 @@ import { randomBytes } from "node:crypto";
 import { constants, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { access, link, mkdir, open, readdir, readFile, rename, rm, stat } from "node:fs/promises";
 import { basename, dirname, join, resolve, sep } from "node:path";
-import { file as nameOf, isReading, safe } from "../web/reading.js";
+import { file as nameOf, isReading, safe, isChat } from "../web/reading.js";
 
 const MAX_NOTE = 4 * 1024 * 1024, MAX_FILES = 20000, MAX_DEPTH = 12;
 const stop = (message) => { throw new Error(message); };
@@ -145,7 +145,7 @@ export function createFolder({ home, file }) {
     },
     /** Keeps the reading on the table. The note it was last kept in is only changed while nobody else changed it. */
     async save({ text, project, date, spread, path: before, was }) {
-      if (typeof text !== "string" || Buffer.byteLength(text) > MAX_NOTE || !isReading(text) || !/^\d{4}-\d\d-\d\d$/.test(date)) stop("This reading can't be saved.");
+      if (typeof text !== "string" || Buffer.byteLength(text) > MAX_NOTE || !(isReading(text) || isChat(text)) || !/^\d{4}-\d\d-\d\d$/.test(date)) stop("This reading can't be saved.");
       const base = await root(true), name = safe(basename(base)), own = safe(project);
       const dir = (await place(base)) + (own === name ? "" : `/${own}`);
       if (before && dirname(before) === dir && await change(check(base, before), was, text)) return { path: before, again: true };
