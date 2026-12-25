@@ -286,7 +286,7 @@ function orchidIcon(name, S = 256) {
   return c;
 }
 
-// Symbiote Code: angle brackets around a glowing slash, a strand running into the node.
+// Symbiote Genome: angle brackets around a glowing slash, a strand running into the node.
 ICONS.code = function (g) {
   const I = ORCHID; g.lineCap = g.lineJoin = 'round';
   g.lineWidth = 20; g.strokeStyle = I.ink;
@@ -890,7 +890,7 @@ function savePos(now) {
 async function play(from) {
   if (!S.book) return;
   const eng = Speaker.engine();
-  if (eng === 'system' && !SysVoice.list().length) { openVoices(S.dk?.fs ? 'Choose a voice first: install Piper below, then download a voice (one-time download, then it works offline).' : 'No voice was found in this browser. Natural Piper voices work in the installed Symbiote Notes app.'); return; }
+  if (eng === 'system' && !SysVoice.list().length) { openVoices(S.dk?.fs ? 'Choose a voice first: install Piper below, then download a voice (one-time download, then it works offline).' : 'No voice was found in this browser. Natural Piper voices work in the installed Symbiote Hypha app.'); return; }
   const run = ++S.run; S.playing = true; playUi();
   let ch = S.ch, i = from ?? S.i;
   while (S.run === run) {
@@ -984,7 +984,7 @@ async function openVoices(msg) {
 async function drawVoices() {
   const ps = $('pstate'), pl = $('plist');
   if (!S.dk?.fs) {
-    ps.innerHTML = `<p class="mut">${EMB || S.dk ? 'Natural voices need access to this computer.' : 'Natural voices work in the installed Symbiote Notes app (Apps, then Reader). This preview can only use system voices.'}</p>${S.dk?.permissions ? '<button class="pri" id="perm">Allow access</button>' : ''}`;
+    ps.innerHTML = `<p class="mut">${EMB || S.dk ? 'Natural voices need access to this computer.' : 'Natural voices work in the installed Symbiote Hypha app (Apps, then Reader). This preview can only use system voices.'}</p>${S.dk?.permissions ? '<button class="pri" id="perm">Allow access</button>' : ''}`;
     pl.innerHTML = '';
     $('perm') && ($('perm').onclick = async () => { let r = {}; try { r = await S.dk.permissions.request(['full-access']); } catch { } if (r['full-access'] === 'granted') { S.dk = S.dk._full || S.dk; banner(''); await desktopReady(); drawVoices(); } else if (r['full-access'] === 'denied') S.dk.permissions.manage().catch(() => { }); });
   } else {
@@ -1084,7 +1084,7 @@ async function desktopReady() {
     banner('Reader can read your books with system voices now. Allow access to add natural Piper voices.', 'Allow access', async () => { let r = {}; try { r = await dk.permissions.request(['full-access']); } catch { } if (r['full-access'] === 'granted') { S.dk = dk; banner(''); desktopReady(); } else if (r['full-access'] === 'denied') dk.permissions.manage().catch(() => { }); });
     return;
   }
-  if (!dk?.fs && !EMB) banner('Preview: books and voices work in this browser with its own voices. Natural Piper voices need Symbiote Notes as the installed app (Apps, then Reader).');
+  if (!dk?.fs && !EMB) banner('Preview: books and voices work in this browser with its own voices. Natural Piper voices need Symbiote Hypha as the installed app (Apps, then Reader).');
 })();
 window.addEventListener('pagehide', () => { Speaker.cancel(); Piper.stop(); });
 

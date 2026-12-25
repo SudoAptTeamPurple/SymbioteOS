@@ -172,7 +172,7 @@ const safeName = s => String(s).replace(/[\\/:*?"<>|#^\[\]]/g, ' ').replace(/\s+
 let toastT;
 function toast(m) { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 4200); }
 
-// Inside Symbiote Notes the apps run in a frame and borrow its desktop access.
+// Inside Symbiote Hypha the apps run in a frame and borrow its desktop access.
 const EMB = (() => { try { return window.parent !== window && !!window.parent.document; } catch { return false; } })();
 if (EMB) document.documentElement.classList.add('emb');
 const VAULT_DEFAULT = '/home/user/SymioteOSSystem';
@@ -317,7 +317,7 @@ async function boot(cfg) {
   // Browser preview: a small sample vault kept in memory.
   Vault.mem = JSON.parse(JSON.stringify(cfg.sample || {})); showRoot(); $('vchange').hidden = true;
   await cfg.ready();
-  if (EMB) return banner('Preview with sample notes; nothing is saved. Open Symbiote Notes as the installed app to use your real vault.');
+  if (EMB) return banner('Preview with sample notes; nothing is saved. Open Symbiote Hypha as the installed app to use your real vault.');
   const st = await dk?.install?.state().catch(() => 'unavailable');
   const pre = 'Preview with sample notes; nothing is saved. ';
   if (st === 'available') banner(pre + 'Install it to work on your real vault.', 'Install as app', async () => {

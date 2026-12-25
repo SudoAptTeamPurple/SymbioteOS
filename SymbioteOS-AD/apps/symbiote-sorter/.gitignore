@@ -1,0 +1,5 @@
+desktop/node_modules/
+ui/fonts/
+android/out/
+android/libs/
+*.keystore

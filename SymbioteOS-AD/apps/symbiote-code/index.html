@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Symbiote Code</title>
-<meta name="claude:search" content="Symbiote Code is a desktop code editor for SymbioteOS in the dark SymbioteOS style, similar to VS Code or VSCodium. Open a folder, browse files, edit in tabs, search, review git changes and run a terminal. It connects to your linked notes and to GitHub. RHEL AI or Claude explains, fixes and rewrites code, and GitHub Copilot gives inline suggestions.">
+<title>Symbiote Genome</title>
+<meta name="claude:search" content="Symbiote Genome is a desktop code editor for SymbioteOS in the dark SymbioteOS style, similar to VS Code or VSCodium. Open a folder, browse files, edit in tabs, search, review git changes and run a terminal. It connects to your linked notes and to GitHub. RHEL AI or Claude explains, fixes and rewrites code, and GitHub Copilot gives inline suggestions.">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
 <link rel="stylesheet" href="monaco.css">
 <link rel="stylesheet" href="xterm.css">
@@ -14,7 +14,7 @@
 <div id="app">
   <header id="top">
     <canvas id="logo" width="64" height="64" aria-hidden="true"></canvas>
-    <span class="name">Symbiote Code</span>
+    <span class="name">Symbiote Genome</span>
     <button class="ws" id="wsName" title="Open folder">No folder open</button>
     <div class="sp"></div>
     <button class="find" id="findBtn"><span class="cg">&#xea6d;</span><span id="findTxt">Search files</span><kbd>Ctrl+P</kbd></button>
@@ -29,7 +29,7 @@
       <button data-v="explorer" title="Explorer (Ctrl+Shift+E)"><span class="cg">&#xeaf0;</span></button>
       <button data-v="search" title="Search (Ctrl+Shift+F)"><span class="cg">&#xea6d;</span></button>
       <button data-v="git" title="Source control (Ctrl+Shift+G)"><span class="cg">&#xea68;</span><i class="dot" id="gitDot" hidden></i></button>
-      <button data-v="notes" id="notesBtn" title="Notes (Ctrl+Shift+N)" hidden><span class="cg">&#xeaa4;</span></button>
+      <button data-v="notes" id="notesBtn" title="Hypha notes (Ctrl+Shift+N)" hidden><span class="cg">&#xeaa4;</span></button>
       <button data-v="copilot" title="GitHub Copilot"><span class="cg">&#xec1e;</span><i class="dot" id="copDot"></i></button>
       <button data-v="claude" title="AI chat (Ctrl+L)"><span class="cg">&#xec10;</span></button>
       <div class="grow"></div>
@@ -66,7 +66,7 @@
       </section>
     </aside>
     <div class="gut" id="g1" role="separator" aria-label="Resize sidebar"></div>
-    <section id="notes" aria-label="Notes" hidden></section>
+    <section id="notes" aria-label="Hypha notes" hidden></section>
     <section id="center">
       <div id="tabs" role="tablist"></div>
       <div id="stage">
@@ -76,7 +76,7 @@
         <div id="welcome">
           <div class="in">
             <canvas id="wlogo" width="176" height="176" aria-hidden="true"></canvas>
-            <h1>Symbiote Code</h1>
+            <h1>Symbiote Genome</h1>
             <p class="mut">Code, linked notes, GitHub and AI in one place.</p>
             <div class="acts" id="wacts"></div>
             <div class="recent" id="wrecent"></div>

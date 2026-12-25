@@ -23,10 +23,10 @@ StartupWMClass=$2
 $6
 EOF
 }
-entry code symbiote-code "Symbiote Code" "Edit code with your notes, GitHub and AI beside you" "Development;IDE;TextEditor;" "MimeType=text/plain;inode/directory;" " %f"
-entry notes symbiote-notes "Symbiote Notes" "Linked notes in your own folder" "Office;" "Keywords=notes;vault;markdown;"
-entry mail symbiote-mail "Symbiote Mail" "Private mail through your local mail bridge" "Network;Email;" "Keywords=email;proton;"
-entry calendar symbiote-calendar "Symbiote Calendar" "Plan sessions, deadlines and events" "Office;Calendar;" "Keywords=planner;ics;"
+entry code symbiote-code "Symbiote Genome" "Edit code with your notes, GitHub and AI beside you" "Development;IDE;TextEditor;" $'Keywords=code;editor;\nMimeType=text/plain;inode/directory;' " %f"
+entry notes symbiote-notes "Symbiote Hypha" "Linked notes in your own folder" "Office;" "Keywords=notes;vault;markdown;"
+entry mail symbiote-mail "Symbiote Synapse" "Private mail through your local mail bridge" "Network;Email;" "Keywords=mail;email;proton;"
+entry calendar symbiote-calendar "Symbiote Circadian" "Plan sessions, deadlines and events" "Office;Calendar;" "Keywords=calendar;planner;ics;"
 
 # Depend on the libraries the app links to, by name, so it works across releases.
 requires="$(objdump -p "$app/symbiote-apps" | awk '$1 == "NEEDED" {print $2}' |
@@ -40,7 +40,7 @@ cat > "$work/app.spec" <<EOF
 Name: symbiote-apps
 Version: $version
 Release: 1
-Summary: Symbiote Code, Notes, Mail and Calendar
+Summary: Symbiote Genome, Hypha, Synapse and Circadian
 License: LicenseRef-Proprietary
 URL: https://github.com/SudoAptTeamPurple/SymbioteOS
 AutoReqProv: no
@@ -51,7 +51,7 @@ Recommends: python3
 Recommends: /usr/bin/secret-tool
 
 %description
-Symbiote Code, Notes, Mail and Calendar for the SymbioteOS desktop.
+Symbiote Genome, Hypha, Synapse and Circadian for the SymbioteOS desktop.
 
 %install
 mkdir -p %{buildroot}/opt %{buildroot}/usr/share/applications %{buildroot}/usr/share/icons/hicolor/256x256/apps

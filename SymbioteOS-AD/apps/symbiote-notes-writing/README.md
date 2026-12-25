@@ -1,11 +1,11 @@
 # Small Business Vault Notes (account 2, Writing vault)
 
-A separate copy of Symbiote Notes, renamed Small Business Vault Notes on 16 Dec 2026, for the account 2 Writing vault.
+A separate copy of Symbiote Hypha, renamed Small Business Vault Notes on 16 Dec 2026, for the account 2 Writing vault.
 
-- Live app: (private link removed) . Capability: desktop. Built 16 Dec 2026 from Symbiote Notes version 1797410307-89a7.
+- Live app: (private link removed) . Capability: desktop. Built 16 Dec 2026 from Symbiote Hypha version 1797410307-89a7.
 - One vault: **Writing** = `/home/user/Writing` (path changeable on the welcome screen).
 - Differences from the SymbioteOS copy: only the Writing vault, its own browser storage keys (`snw.`, `gun.vault`), writing-themed sample notes in the browser preview. Capabilities: desktop + sample.
-- Apps panel (16 Dec 2026): Manuscript, Story bible, Sprints, StoryDeck (Story decks tab removed on request; apps/decks.html kept, unlisted), Workspace, Docs & Sheets, Reader, Drive, Journal, Clipper. Removed on request as not needed for writing: Code, Network, Mail routing, Protocols, Projects, Media. Sidebar buttons: Manuscript, Sprints, Apps. pdf.js for Reader was copied server-side from the Symbiote Notes artifact and isn't in `apps/reader/` here.
+- Apps panel (16 Dec 2026): Manuscript, Story bible, Sprints, StoryDeck (Story decks tab removed on request; apps/decks.html kept, unlisted), Workspace, Docs & Sheets, Reader, Drive, Journal, Clipper. Removed on request as not needed for writing: Code, Network, Mail routing, Protocols, Projects, Media. Sidebar buttons: Manuscript, Sprints, Apps. pdf.js for Reader was copied server-side from the Symbiote Hypha artifact and isn't in `apps/reader/` here.
 
 ## The four writing apps (source: `writing-apps/`, build with `python3 build.py manuscript bible sprints decks`, output in `writing-apps/out/`, then copy into `apps/`)
 - **Manuscript**: pick the chapters folder; reorder (drag or arrows); words, status (`status:` front matter), POV, target; order saved in `<folder>/Manuscript.md` (app-owned); Compile creates `<folder>/Exports/<book> draft YYYY-MM-DD.md`.
@@ -27,4 +27,4 @@ A separate copy of Symbiote Notes, renamed Small Business Vault Notes on 16 Dec 
 
 - `python3 writing-apps/build.py bible decks manuscript publish sprints storydeck` writes `writing-apps/src/<app>/out/index.html`; copy each to `apps/<app>.html`.
 - Other tabs (`calmail/`, `docs.html`, `drive.html`, `reader/`, `journal.html`, `clipper.html`, `workspace.html`) are copies of the matching apps in this folder.
-- Install like Symbiote Notes, then set the vault path (default `/home/user/Writing`).
+- Install like Symbiote Hypha, then set the vault path (default `/home/user/Writing`).

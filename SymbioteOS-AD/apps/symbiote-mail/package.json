@@ -1,0 +1,11 @@
+{
+  "name": "symbiote-mail",
+  "private": true,
+  "description": "Fonts and the email cleaner that build.sh packs into the app",
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.2.8",
+    "@fontsource-variable/jetbrains-mono": "^5.2.8",
+    "@fontsource-variable/syne": "^5.2.7",
+    "dompurify": "^3.3.0"
+  }
+}

@@ -38,8 +38,8 @@ const VAULT_SYNC = (() => {
   const explain = e => /could not read Username|terminal prompts disabled|Authentication failed|Permission denied \(publickey/i.test(e)
     ? 'GitHub did not accept a sign-in from this computer. In a terminal run: gh auth login, then gh auth setup-git. After that, try again.'
     : /\[rejected\]|fetch first|non-fast-forward/i.test(e) ? 'GitHub has newer changes. Press Get changes first, then send again.'
-    : /Not possible to fast-forward|divergent/i.test(e) ? 'This computer and GitHub both have new commits. Open the folder in Symbiote Code to merge them.'
-    : /would be overwritten/i.test(e) ? 'GitHub has a newer version of a note you changed here. Commit your changes first, or open the folder in Symbiote Code.'
+    : /Not possible to fast-forward|divergent/i.test(e) ? 'This computer and GitHub both have new commits. Open the folder in Symbiote Genome to merge them.'
+    : /would be overwritten/i.test(e) ? 'GitHub has a newer version of a note you changed here. Commit your changes first, or open the folder in Symbiote Genome.'
     : /tell me who you are|empty ident/i.test(e) ? 'Git does not know your name yet. In a terminal run: git config --global user.name "Your name", then git config --global user.email "your address".'
     : e.split('\n').slice(-3).join(' ').slice(0, 400) || 'Git stopped without saying why.';
   const must = async p => { const r = await p; if (r.code) throw new Error(explain(r.err || r.out)); return r; };

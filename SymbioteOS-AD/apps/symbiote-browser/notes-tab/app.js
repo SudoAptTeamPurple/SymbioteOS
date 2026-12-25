@@ -1,4 +1,4 @@
-// Symbiote Orbweaver tab for Symbiote Notes' Apps panel.
+// Symbiote Orbweaver tab for Symbiote Hypha's Apps panel.
 // It installs, updates, checks and launches the native Symbiote Orbweaver (Firefox ESR engine).
 // It runs only fixed shell commands against the user's own files; the only inputs it passes are
 // a URL (as a quoted argument) and two settings. No outside network calls from this page.
@@ -134,7 +134,7 @@ const Preview = {
   try { if (EMB) dk = window.parent.__sosDk || null; else dk = await claude.use('desktop'); } catch { }
   if (!dk?.childProcess) {
     preview = true;
-    $('banner').hidden = false; $('bmsg').textContent = EMB ? 'Open Symbiote Notes as the installed app to install and launch the browser from here.' : 'Preview only. Open this inside the installed Symbiote Notes app.';
+    $('banner').hidden = false; $('bmsg').textContent = EMB ? 'Open Symbiote Hypha as the installed app to install and launch the browser from here.' : 'Preview only. Open this inside the installed Symbiote Hypha app.';
   }
   await refresh(); await loadSettings(); await net();
   setInterval(net, 15000);

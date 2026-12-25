@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Symbiote base theme: dark only, SymbioteOS brand kit colors. Shared by every Symbiote phone app. -->
+<resources>
+  <color name="sym_void">#070709</color>
+  <color name="sym_surface">#101014</color>
+  <color name="sym_raised">#1A1A21</color>
+  <color name="sym_line">#2A2A33</color>
+  <color name="sym_ink">#F3EFF8</color>
+  <color name="sym_muted">#A9A3B5</color>
+  <color name="sym_colony">#E24A4A</color>
+  <color name="sym_work">#F08A24</color>
+  <color name="sym_gold">#F2C230</color>
+
+  <style name="Symbiote" parent="@android:style/Theme.Material.NoActionBar">
+    <item name="android:windowBackground">@color/sym_void</item>
+    <item name="android:colorBackground">@color/sym_void</item>
+    <item name="android:statusBarColor">@color/sym_void</item>
+    <item name="android:navigationBarColor">@color/sym_surface</item>
+    <item name="android:colorPrimary">@color/sym_surface</item>
+    <item name="android:colorPrimaryDark">@color/sym_void</item>
+    <item name="android:colorAccent">@color/sym_colony</item>
+    <item name="android:textColorPrimary">@color/sym_ink</item>
+    <item name="android:textColorSecondary">@color/sym_muted</item>
+    <item name="android:colorControlNormal">@color/sym_muted</item>
+    <item name="android:colorControlActivated">@color/sym_colony</item>
+    <item name="android:textColorHighlight">#66E24A4A</item>
+    <item name="android:alertDialogTheme">@style/Symbiote.Dialog</item>
+    <item name="android:timePickerDialogTheme">@style/Symbiote.Dialog</item>
+  </style>
+
+  <style name="Symbiote.Dialog" parent="@android:style/Theme.Material.Dialog.Alert">
+    <item name="android:colorBackground">@color/sym_surface</item>
+    <item name="android:colorAccent">@color/sym_colony</item>
+    <item name="android:colorPrimary">@color/sym_surface</item>
+    <item name="android:textColorPrimary">@color/sym_ink</item>
+    <item name="android:textColorSecondary">@color/sym_muted</item>
+    <item name="android:colorControlActivated">@color/sym_colony</item>
+  </style>
+
+  <!-- Full-screen, shows over the lock screen (alarm ringing). -->
+  <style name="Symbiote.Ring" parent="Symbiote">
+    <item name="android:windowShowWallpaper">false</item>
+    <item name="android:navigationBarColor">@color/sym_void</item>
+  </style>
+</resources>

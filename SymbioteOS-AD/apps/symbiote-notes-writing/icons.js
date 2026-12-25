@@ -79,7 +79,7 @@ function orchidIcon(name, S = 256) {
   return c;
 }
 
-// Symbiote Code: angle brackets around a glowing slash, a strand running into the node.
+// Symbiote Genome: angle brackets around a glowing slash, a strand running into the node.
 ICONS.code = function (g) {
   const I = ORCHID; g.lineCap = g.lineJoin = 'round';
   g.lineWidth = 20; g.strokeStyle = I.ink;

@@ -1,6 +1,6 @@
 # Symbiote Drive (Proton Drive client)
 
-Built 16 Dec 2026. A Proton Drive file manager for SymbioteOS, in the orchid style. It lives in **Symbiote Notes → Apps → Drive** (Notes version 1797382272-7111), because standalone installs cancel on the desktop.
+Built 16 Dec 2026. A Proton Drive file manager for SymbioteOS, in the orchid style. It lives in **Symbiote Hypha → Apps → Drive** (Notes version 1797382272-7111), because standalone installs cancel on the desktop.
 
 ## How it works
 It drives Proton's official command-line tool, `proton-drive` (released June 2026, source: github.com/ProtonDriveApps/sdk, `cli/`), with `--json` output. The app never talks to the network itself.

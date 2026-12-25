@@ -1,6 +1,6 @@
 # Symbiote Docs & Sheets
 
-Built 16 Dec 2026. A Markdown document editor and a spreadsheet editor with Claude built in, saving to Proton Drive. It lives in **Symbiote Notes → Apps → Docs & Sheets** (Notes version 1797391199-3c2a), because standalone installs cancel on the desktop.
+Built 16 Dec 2026. A Markdown document editor and a spreadsheet editor with Claude built in, saving to Proton Drive. It lives in **Symbiote Hypha → Apps → Docs & Sheets** (Notes version 1797391199-3c2a), because standalone installs cancel on the desktop.
 
 ## Why it works this way
 Proton has no public API for Proton Docs or Sheets, and Proton's `proton-drive` tool skips them on download. Proton Docs and Sheets do import and export Markdown, .docx, CSV and .xlsx, so this app edits those formats and keeps them in your Drive. Native Proton Docs and Sheets are listed in the Proton Drive view and open in your browser (link format `docs.proton.me/doc|sheet?mode=open&volumeId=…&linkId=…`, a best guess; "Open Proton Drive" is always there as a fallback).

@@ -42,7 +42,7 @@ Window rules use the new 0.53+ syntax. If the installer finds an older Hyprland 
 |---|---|
 | Super + Return | Terminal |
 | Super + Space | App launcher |
-| Super + B / N / E | Symbiote Orbweaver / Symbiote Notes / Files |
+| Super + B / N / E | Symbiote Orbweaver / Symbiote Hypha / Files |
 | Super + Q | Close window |
 | Super + F, Super + V | Fullscreen, float |
 | Super + arrows (Shift moves, Ctrl resizes) | Focus |
@@ -53,7 +53,7 @@ Window rules use the new 0.53+ syntax. If the installer finds an older Hyprland 
 | Print, Shift + Print | Screenshot area / screen (saved and copied) |
 | Super + L, Super + Escape | Lock, power menu |
 
-Symbiote Notes opens through its installed desktop entry (install it from the Claude desktop app first). Symbiote Orbweaver uses `symbiote-browser`, falling back to Firefox ESR.
+Symbiote Hypha opens through its installed desktop entry (install it from the Claude desktop app first). Symbiote Orbweaver uses `symbiote-browser`, falling back to Firefox ESR.
 
 ## Palette
 

@@ -209,7 +209,7 @@ const safeName = s => String(s).replace(/[\\/:*?"<>|#^\[\]]/g, ' ').replace(/\s+
 let toastT;
 function toast(m) { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 4200); }
 
-// Inside Symbiote Notes the apps run in a frame and borrow its desktop access.
+// Inside Symbiote Hypha the apps run in a frame and borrow its desktop access.
 const EMB = (() => { try { return window.parent !== window && !!window.parent.document; } catch { return false; } })();
 if (EMB) document.documentElement.classList.add('emb');
 const VAULT_DEFAULT = '/home/user/SymioteOSSystem';
@@ -354,7 +354,7 @@ async function boot(cfg) {
   // Browser preview: a small sample vault kept in memory.
   Vault.mem = JSON.parse(JSON.stringify(cfg.sample || {})); showRoot(); $('vchange').hidden = true;
   await cfg.ready();
-  if (EMB) return banner('Preview with sample notes; nothing is saved. Open Symbiote Notes as the installed app to use your real vault.');
+  if (EMB) return banner('Preview with sample notes; nothing is saved. Open Symbiote Hypha as the installed app to use your real vault.');
   const st = await dk?.install?.state().catch(() => 'unavailable');
   const pre = 'Preview with sample notes; nothing is saved. ';
   if (st === 'available') banner(pre + 'Install it to work on your real vault.', 'Install as app', async () => {
@@ -508,7 +508,7 @@ async function context() {
 }
 const SYS = 'You are the research assistant for a project workspace. Answer only from the sources below and the conversation. Quote or cite the source name in square brackets, like [Source name], after each claim. If the sources do not cover something, say so plainly instead of guessing. Be concise and use short Markdown.';
 async function ask(prompt, history, onText, signal) {
-  if (!sample) throw new Error('Claude isn\'t available in this window. Open Symbiote Notes from the Claude desktop app while signed in.');
+  if (!sample) throw new Error('Claude isn\'t available in this window. Open Symbiote Hypha from the Claude desktop app while signed in.');
   const c = await context(); if (!c.names.length) throw new Error('Tick at least one source first (Sources tab).');
   const first = `${SYS}\n\nProject: ${cur}\n\nSources:${c.text}\n\n`;
   const arr = history.length

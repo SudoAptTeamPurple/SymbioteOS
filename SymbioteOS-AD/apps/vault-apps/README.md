@@ -15,11 +15,11 @@ Rules all six follow: no outside network calls (system fonts, no libraries), not
 
 Source: `core.js` + `core.css` (shared), `src/<app>/` (per app), `build.py` builds each into one index.html (`*.html` here are the built copies).
 
-## Inside Symbiote Notes (15 Dec 2026)
-New artifacts kept failing to install on the desktop ("Install cancelled"), so all six were also added to Symbiote Notes (version 1797378014-eb52) as an **Apps** button in its sidebar. They load from `apps/*.html` in the Notes artifact in a frame and use Notes' file access (`window.__sosDk`). core.js detects this (EMB) and skips its own icon and install banner.
+## Inside Symbiote Hypha (15 Dec 2026)
+New artifacts kept failing to install on the desktop ("Install cancelled"), so all six were also added to Symbiote Hypha (version 1797378014-eb52) as an **Apps** button in its sidebar. They load from `apps/*.html` in the Notes artifact in a frame and use Notes' file access (`window.__sosDk`). core.js detects this (EMB) and skips its own icon and install banner.
 
 ## Orchid restyle (16 Dec 2026)
-All eight apps (these six, Symbiote Notes, Content Calendar & Mail) use the orchid palette from the wallpaper: berry #85004F, wine #5E0035, plum #3A0033, indigo #1F1330, orchid violet, red accent. Icons are drawn by `icons.js` (shared; PNG copies in `apps/icons/`). Content Calendar & Mail now shows only the SymbioteOS calendar plus Mail; the Small Business Vault and LifeOS data is still stored, just hidden. It also no longer loads Google Fonts.
+All eight apps (these six, Symbiote Hypha, Content Calendar & Mail) use the orchid palette from the wallpaper: berry #85004F, wine #5E0035, plum #3A0033, indigo #1F1330, orchid violet, red accent. Icons are drawn by `icons.js` (shared; PNG copies in `apps/icons/`). Content Calendar & Mail now shows only the SymbioteOS calendar plus Mail; the Small Business Vault and LifeOS data is still stored, just hidden. It also no longer loads Google Fonts.
 
 ## Workspace (16 Dec 2026)
 A seventh vault app, **Workspace**, built natively (no Open Notebook): project notebooks stored as plain Markdown in `Workspace/<project>/` (Overview, Tasks, Log, Sources/, Notes/, Chats/). Sources are pointers to vault notes (read live) or pasted text; Chat and Studio (briefing, FAQ, timeline, study guide, next steps, gaps) use Claude through Notes' sample capability, only over the ticked sources, and results are saved as new notes. Never deletes or rewrites: files are created, Log/Tasks appended, a task tick or status change edits one unchanged line. Source: `src/workspace/`; build with `python3 build.py src/workspace`. It is the first tab in Notes' Apps panel and has a Workspace button in Notes' sidebar (Notes version 1797393606-be4f).
