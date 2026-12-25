@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'">
+<title>Connect</title>
+<link rel="stylesheet" href="connect.css">
+<main>
+  <img src="../art/logo.svg" alt="" id="logo">
+  <h1>Connect to your photos</h1>
+  <p>Type the address of the computer that runs Immich: its Tailscale address or name.</p>
+  <form>
+    <label for="address">Server address</label>
+    <input id="address" autocomplete="off" spellcheck="false" placeholder="100.101.102.103" autofocus>
+    <p id="message" role="alert"></p>
+    <button>Connect</button>
+  </form>
+  <p class="small">On the computer that runs Immich itself, use <b>localhost</b>.</p>
+</main>
+<script src="connect.js"></script>
+</html>

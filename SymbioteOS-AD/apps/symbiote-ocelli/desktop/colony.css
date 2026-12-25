@@ -1,0 +1,19 @@
+/* Symbiote Colony: red on Void, Syne for headings. From the SymbioteOS brand kit. */
+:root {
+  --immich-primary: 110 26 26;
+  --immich-ui-primary-50: #FBF1F1; --immich-ui-primary-100: #F5DADA; --immich-ui-primary-200: #E9B3B3; --immich-ui-primary-300: #D98686;
+  --immich-ui-primary-400: #B24848; --immich-ui-primary-500: #8A2222; --immich-ui-primary-600: #6E1A1A; --immich-ui-primary-700: #5A1515;
+  --immich-ui-primary-800: #451010; --immich-ui-primary-900: #300B0B; --immich-ui-primary-950: #1A0909;
+}
+.dark {
+  --color-neutral-950: #070709; --color-neutral-900: #101014; --color-neutral-800: #1A1A21; --color-neutral-700: #2A2A33;
+  --color-neutral-400: #A9A3B5; --color-neutral-50: #F3EFF8;
+  --color-gray-950: #070709; --color-gray-900: #101014; --color-gray-800: #1A1A21; --color-gray-700: #2A2A33; --color-gray-400: #A9A3B5;
+  --immich-dark-primary: 232 106 106; --immich-dark-bg: 7 7 9; --immich-dark-fg: 243 239 248; --immich-dark-gray: 16 16 20;
+  --immich-ui-primary-50: #1A0909; --immich-ui-primary-100: #2B0D0D; --immich-ui-primary-200: #4A1414; --immich-ui-primary-300: #6E1A1A;
+  --immich-ui-primary-400: #B93A3A; --immich-ui-primary-500: #E86A6A; --immich-ui-primary-600: #ED8888; --immich-ui-primary-700: #F2A6A6;
+  --immich-ui-primary-800: #F5BCBC; --immich-ui-primary-900: #F8D3D3; --immich-ui-primary-950: #FCE8E8;
+  --immich-ui-light: #070709; --immich-ui-dark: #F3EFF8; --immich-ui-muted: #A9A3B5; --immich-ui-gray: #101014;
+}
+h1, h2 { font-family: 'Syne', 'Inter', sans-serif; }
+:focus-visible { outline-color: #F2A6A6; }
