@@ -1,5 +1,5 @@
 // Subscriptions, history, saved lists and settings: one private file on this computer.
-import { chmodSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const HISTORY = 2000;
@@ -13,8 +13,10 @@ const video = (v) => {
 };
 
 export function createStore(folder) {
-  const file = join(folder, "tube.json");
+  const file = join(folder, "stylet.json");
   mkdirSync(folder, { recursive: true, mode: 0o700 });
+  const before = join(folder, "tube.json"); // its name until 1.1.0
+  if (!existsSync(file) && existsSync(before)) renameSync(before, file);
   const state = { channels: [], history: [], lists: [{ id: "later", name: "Watch later", items: [] }], settings: { ...SETTINGS } };
   try {
     const old = JSON.parse(readFileSync(file, "utf8"));
