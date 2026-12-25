@@ -1,0 +1,1413 @@
+{
+ "product": "StoryDeck",
+ "version": "1.0",
+ "suits": [
+  {
+   "name": "Hearts",
+   "emotion": "Longing",
+   "tarot_suit": "Cups",
+   "icon": "❤",
+   "light": "Love, devotion, tenderness, connection.",
+   "shadow": "Obsession, jealousy, grief that won't let go."
+  },
+  {
+   "name": "Flames",
+   "emotion": "Desire",
+   "tarot_suit": "Wands",
+   "icon": "🔥",
+   "light": "Ambition, passion, courage, appetite for life.",
+   "shadow": "Recklessness, burnout, using people to get ahead."
+  },
+  {
+   "name": "Quills",
+   "emotion": "Dread",
+   "tarot_suit": "Swords",
+   "icon": "🪶",
+   "light": "Truth, clear thinking, conscience, hard decisions.",
+   "shadow": "Guilt, anxiety, secrecy, cruelty, words used as weapons."
+  },
+  {
+   "name": "Roots",
+   "emotion": "Belonging",
+   "tarot_suit": "Pentacles",
+   "icon": "🌳",
+   "light": "Home, family, security, work, inheritance.",
+   "shadow": "Feeling trapped, owned, stuck, or never let in."
+  }
+ ],
+ "cards": [
+  {
+   "id": "major-0",
+   "deck": "majors",
+   "number": "0",
+   "name": "The Arrival",
+   "tarot_name": "The Fool",
+   "upright": "A stranger, a fresh start, a leap with no map.",
+   "reversed": "The leap is a fall, or the newcomer was expected all along.",
+   "prompt": "Who notices the arrival first, and what do they decide about it?"
+  },
+  {
+   "id": "major-1",
+   "deck": "majors",
+   "number": "I",
+   "name": "The Spark",
+   "tarot_name": "The Magician",
+   "upright": "A character discovers they can make something happen.",
+   "reversed": "A trick, a manipulation, or power used without understanding it.",
+   "prompt": "What does your character have in hand that they haven't learned to use yet?"
+  },
+  {
+   "id": "major-2",
+   "deck": "majors",
+   "number": "II",
+   "name": "The Secret",
+   "tarot_name": "The High Priestess",
+   "upright": "Hidden knowledge, a mystery, something known but not said.",
+   "reversed": "A secret kept too long, or knowledge someone pretends not to have.",
+   "prompt": "What does one character know that would change every scene if spoken?"
+  },
+  {
+   "id": "major-3",
+   "deck": "majors",
+   "number": "III",
+   "name": "The Garden",
+   "tarot_name": "The Empress",
+   "upright": "Growth, abundance, care, something tended into being.",
+   "reversed": "Smothering care, or a garden that wants something back.",
+   "prompt": "What has been growing quietly in the background of this story?"
+  },
+  {
+   "id": "major-4",
+   "deck": "majors",
+   "number": "IV",
+   "name": "The Throne",
+   "tarot_name": "The Emperor",
+   "upright": "Authority, rules, the structure that runs the world.",
+   "reversed": "Control for its own sake; order used as a cage.",
+   "prompt": "Who makes the rules here, and who quietly breaks them?"
+  },
+  {
+   "id": "major-5",
+   "deck": "majors",
+   "number": "V",
+   "name": "The Teacher",
+   "tarot_name": "The Hierophant",
+   "upright": "Tradition, faith, a mentor, the way things are done.",
+   "reversed": "Hollow tradition, or a teacher with something to sell.",
+   "prompt": "Which custom does your character obey without knowing why?"
+  },
+  {
+   "id": "major-6",
+   "deck": "majors",
+   "number": "VI",
+   "name": "The Choice",
+   "tarot_name": "The Lovers",
+   "upright": "A choice between two paths or two people; a bond tested.",
+   "reversed": "A choice made in secret, or a witness to the wrong choice.",
+   "prompt": "What does choosing one thing cost them in the other?"
+  },
+  {
+   "id": "major-7",
+   "deck": "majors",
+   "number": "VII",
+   "name": "The Journey",
+   "tarot_name": "The Chariot",
+   "upright": "Momentum, a route, willpower driving forward.",
+   "reversed": "A trip that becomes an alibi, or speed with no steering.",
+   "prompt": "Where is everyone going in such a hurry, and what are they leaving behind?"
+  },
+  {
+   "id": "major-8",
+   "deck": "majors",
+   "number": "VIII",
+   "name": "The Beast",
+   "tarot_name": "Strength",
+   "upright": "Courage, self-control, facing your own nature calmly.",
+   "reversed": "The beast gets loose; pride or anger takes over.",
+   "prompt": "What part of themselves is your character keeping on a leash?"
+  },
+  {
+   "id": "major-9",
+   "deck": "majors",
+   "number": "IX",
+   "name": "The Lantern",
+   "tarot_name": "The Hermit",
+   "upright": "Solitude, searching, wisdom found at the edges.",
+   "reversed": "Isolation as hiding, or a lesson nobody will hear.",
+   "prompt": "What does the outsider see that everyone else is too close to notice?"
+  },
+  {
+   "id": "major-10",
+   "deck": "majors",
+   "number": "X",
+   "name": "The Turn",
+   "tarot_name": "Wheel of Fortune",
+   "upright": "Luck changes; the story's direction spins.",
+   "reversed": "Luck that was bought, or a fall someone arranged.",
+   "prompt": "What one event flips your character's fortune?"
+  },
+  {
+   "id": "major-11",
+   "deck": "majors",
+   "number": "XI",
+   "name": "The Verdict",
+   "tarot_name": "Justice",
+   "upright": "Truth, consequences, a balance being settled.",
+   "reversed": "An unfair judgment, or evidence given to the wrong person.",
+   "prompt": "Who has the proof, and where does it end up?"
+  },
+  {
+   "id": "major-12",
+   "deck": "majors",
+   "number": "XII",
+   "name": "The Pause",
+   "tarot_name": "The Hanged Man",
+   "upright": "Waiting, sacrifice, seeing things upside down.",
+   "reversed": "Stuck too long; a sacrifice nobody asked for.",
+   "prompt": "What does your character give up, and who notices?"
+  },
+  {
+   "id": "major-13",
+   "deck": "majors",
+   "number": "XIII",
+   "name": "The Ending",
+   "tarot_name": "Death",
+   "upright": "An ending that clears the way for something new.",
+   "reversed": "Refusing to let go; an ending nobody will admit happened.",
+   "prompt": "What must end before the next part of the story can begin?"
+  },
+  {
+   "id": "major-14",
+   "deck": "majors",
+   "number": "XIV",
+   "name": "The Blend",
+   "tarot_name": "Temperance",
+   "upright": "Balance, patience, two things mixed into a third.",
+   "reversed": "Excess, imbalance, or a mixture that turns.",
+   "prompt": "Which two opposites in your story need to be combined?"
+  },
+  {
+   "id": "major-15",
+   "deck": "majors",
+   "number": "XV",
+   "name": "The Bargain",
+   "tarot_name": "The Devil",
+   "upright": "Temptation, obligation, the deal that binds.",
+   "reversed": "Breaking free, or discovering the chain was never locked.",
+   "prompt": "What would your character sign away to keep a secret safe?"
+  },
+  {
+   "id": "major-16",
+   "deck": "majors",
+   "number": "XVI",
+   "name": "The Storm",
+   "tarot_name": "The Tower",
+   "upright": "Sudden upheaval; a truth or disaster knocks everything down.",
+   "reversed": "A disaster that hides a second disaster, or collapse delayed.",
+   "prompt": "What falls apart all at once, and who was standing under it?"
+  },
+  {
+   "id": "major-17",
+   "deck": "majors",
+   "number": "XVII",
+   "name": "The Guiding Light",
+   "tarot_name": "The Star",
+   "upright": "Hope, healing, a sign that things can get better.",
+   "reversed": "Lost hope, or a promise that rings hollow.",
+   "prompt": "What small hope keeps your character going after the worst?"
+  },
+  {
+   "id": "major-18",
+   "deck": "majors",
+   "number": "XVIII",
+   "name": "The Dream",
+   "tarot_name": "The Moon",
+   "upright": "Intuition, illusion, fear in the dark, the uncanny.",
+   "reversed": "Confusion clears; a lie is exposed.",
+   "prompt": "What does your character see at night that they explain away by morning?"
+  },
+  {
+   "id": "major-19",
+   "deck": "majors",
+   "number": "XIX",
+   "name": "The Celebration",
+   "tarot_name": "The Sun",
+   "upright": "Joy, success, everything out in the open.",
+   "reversed": "A party thrown to prove nothing is wrong.",
+   "prompt": "Whose happiness changes the mood of the whole room?"
+  },
+  {
+   "id": "major-20",
+   "deck": "majors",
+   "number": "XX",
+   "name": "The Reckoning",
+   "tarot_name": "Judgement",
+   "upright": "A calling, an awakening, accounting for the past.",
+   "reversed": "A confession too late, or to the wrong person.",
+   "prompt": "Who finally has to answer for what they did?"
+  },
+  {
+   "id": "major-21",
+   "deck": "majors",
+   "number": "XXI",
+   "name": "The Homecoming",
+   "tarot_name": "The World",
+   "upright": "Completion, wholeness, a cycle closing.",
+   "reversed": "Unfinished business; the loose end that won't stay tied.",
+   "prompt": "What does your character carry with them as the story ends?"
+  },
+  {
+   "id": "hearts-ace",
+   "deck": "suits",
+   "suit": "Hearts",
+   "emotion": "Longing",
+   "rank": "Ace",
+   "name": "Ace of Hearts",
+   "tarot_name": "Ace of Cups",
+   "upright": "A first pull toward someone",
+   "reversed": "Blocked or turned: a first pull toward someone, hidden, delayed, or aimed at the wrong person",
+   "prompt": "What do they notice about someone before they know their name?"
+  },
+  {
+   "id": "hearts-two",
+   "deck": "suits",
+   "suit": "Hearts",
+   "emotion": "Longing",
+   "rank": "Two",
+   "name": "Two of Hearts",
+   "tarot_name": "Two of Cups",
+   "upright": "A connection made",
+   "reversed": "Blocked or turned: a connection made, hidden, delayed, or aimed at the wrong person",
+   "prompt": "Two people reach for the same thing at the same moment."
+  },
+  {
+   "id": "hearts-three",
+   "deck": "suits",
+   "suit": "Hearts",
+   "emotion": "Longing",
+   "rank": "Three",
+   "name": "Three of Hearts",
+   "tarot_name": "Three of Cups",
+   "upright": "Celebration with an empty chair",
+   "reversed": "Blocked or turned: celebration with an empty chair, hidden, delayed, or aimed at the wrong person",
+   "prompt": "Who is missing from the happy gathering?"
+  },
+  {
+   "id": "hearts-four",
+   "deck": "suits",
+   "suit": "Hearts",
+   "emotion": "Longing",
+   "rank": "Four",
+   "name": "Four of Hearts",
+   "tarot_name": "Four of Cups",
+   "upright": "Hope gone quiet",
+   "reversed": "Blocked or turned: hope gone quiet, hidden, delayed, or aimed at the wrong person",
+   "prompt": "What has your character stopped hoping for, and when?"
+  },
+  {
+   "id": "hearts-five",
+   "deck": "suits",
+   "suit": "Hearts",
+   "emotion": "Longing",
+   "rank": "Five",
+   "name": "Five of Hearts",
+   "tarot_name": "Five of Cups",
+   "upright": "Mourning a loss",
+   "reversed": "Blocked or turned: mourning a loss, hidden, delayed, or aimed at the wrong person",
+   "prompt": "What loss is a character still standing over?"
+  },
+  {
+   "id": "hearts-six",
+   "deck": "suits",
+   "suit": "Hearts",
+   "emotion": "Longing",
+   "rank": "Six",
+   "name": "Six of Hearts",
+   "tarot_name": "Six of Cups",
+   "upright": "A sweeter time remembered",
+   "reversed": "Blocked or turned: a sweeter time remembered, hidden, delayed, or aimed at the wrong person",
+   "prompt": "A smell or song brings back a year they'd rather forget."
+  },
+  {
+   "id": "hearts-seven",
+   "deck": "suits",
+   "suit": "Hearts",
+   "emotion": "Longing",
+   "rank": "Seven",
+   "name": "Seven of Hearts",
+   "tarot_name": "Seven of Cups",
+   "upright": "Daydreams and illusions",
+   "reversed": "Blocked or turned: daydreams and illusions, hidden, delayed, or aimed at the wrong person",
+   "prompt": "Which future are they imagining, and which one is real?"
+  },
+  {
+   "id": "hearts-eight",
+   "deck": "suits",
+   "suit": "Hearts",
+   "emotion": "Longing",
+   "rank": "Eight",
+   "name": "Eight of Hearts",
+   "tarot_name": "Eight of Cups",
+   "upright": "Walking away",
+   "reversed": "Blocked or turned: walking away, hidden, delayed, or aimed at the wrong person",
+   "prompt": "What do they leave behind, and who sees them go?"
+  },
+  {
+   "id": "hearts-nine",
+   "deck": "suits",
+   "suit": "Hearts",
+   "emotion": "Longing",
+   "rank": "Nine",
+   "name": "Nine of Hearts",
+   "tarot_name": "Nine of Cups",
+   "upright": "A wish granted",
+   "reversed": "Blocked or turned: a wish granted, hidden, delayed, or aimed at the wrong person",
+   "prompt": "They get exactly what they wanted. Why is it a problem?"
+  },
+  {
+   "id": "hearts-ten",
+   "deck": "suits",
+   "suit": "Hearts",
+   "emotion": "Longing",
+   "rank": "Ten",
+   "name": "Ten of Hearts",
+   "tarot_name": "Ten of Cups",
+   "upright": "Longing fulfilled, or all-consuming",
+   "reversed": "Blocked or turned: longing fulfilled, or all-consuming, hidden, delayed, or aimed at the wrong person",
+   "prompt": "The family they always wanted, or what they'd destroy to have it."
+  },
+  {
+   "id": "hearts-page",
+   "deck": "suits",
+   "suit": "Hearts",
+   "emotion": "Longing",
+   "rank": "Page",
+   "name": "Page of Hearts",
+   "tarot_name": "Page of Cups",
+   "character_type": "The Dreamer",
+   "upright": "Sensitive, romantic, new to love; says the quiet part out loud.",
+   "reversed": "The dreamer at their worst: obsession, jealousy, grief that won't let go.",
+   "prompt": "How does this character act when the feeling of longing gets too strong?"
+  },
+  {
+   "id": "hearts-knight",
+   "deck": "suits",
+   "suit": "Hearts",
+   "emotion": "Longing",
+   "rank": "Knight",
+   "name": "Knight of Hearts",
+   "tarot_name": "Knight of Cups",
+   "character_type": "The Suitor",
+   "upright": "Chases the feeling all the way; charming and impulsive.",
+   "reversed": "The suitor at their worst: obsession, jealousy, grief that won't let go.",
+   "prompt": "How does this character act when the feeling of longing gets too strong?"
+  },
+  {
+   "id": "hearts-queen",
+   "deck": "suits",
+   "suit": "Hearts",
+   "emotion": "Longing",
+   "rank": "Queen",
+   "name": "Queen of Hearts",
+   "tarot_name": "Queen of Cups",
+   "character_type": "The Confidant",
+   "upright": "Feels deeply, keeps it private, notices everyone's heart.",
+   "reversed": "The confidant at their worst: obsession, jealousy, grief that won't let go.",
+   "prompt": "How does this character act when the feeling of longing gets too strong?"
+  },
+  {
+   "id": "hearts-king",
+   "deck": "suits",
+   "suit": "Hearts",
+   "emotion": "Longing",
+   "rank": "King",
+   "name": "King of Hearts",
+   "tarot_name": "King of Cups",
+   "character_type": "The Patron",
+   "upright": "Protects what they love with power, sometimes too much.",
+   "reversed": "The patron at their worst: obsession, jealousy, grief that won't let go.",
+   "prompt": "How does this character act when the feeling of longing gets too strong?"
+  },
+  {
+   "id": "flames-ace",
+   "deck": "suits",
+   "suit": "Flames",
+   "emotion": "Desire",
+   "rank": "Ace",
+   "name": "Ace of Flames",
+   "tarot_name": "Ace of Wands",
+   "upright": "A spark of want",
+   "reversed": "Blocked or turned: a spark of want, hidden, delayed, or aimed at the wrong person",
+   "prompt": "What do they want the moment they see the opportunity?"
+  },
+  {
+   "id": "flames-two",
+   "deck": "suits",
+   "suit": "Flames",
+   "emotion": "Desire",
+   "rank": "Two",
+   "name": "Two of Flames",
+   "tarot_name": "Two of Wands",
+   "upright": "Planning the next move",
+   "reversed": "Blocked or turned: planning the next move, hidden, delayed, or aimed at the wrong person",
+   "prompt": "Looking out over the city, what do they decide to take?"
+  },
+  {
+   "id": "flames-three",
+   "deck": "suits",
+   "suit": "Flames",
+   "emotion": "Desire",
+   "rank": "Three",
+   "name": "Three of Flames",
+   "tarot_name": "Three of Wands",
+   "upright": "The first ships come in",
+   "reversed": "Blocked or turned: the first ships come in, hidden, delayed, or aimed at the wrong person",
+   "prompt": "They made the first move. What comes back because of it?"
+  },
+  {
+   "id": "flames-four",
+   "deck": "suits",
+   "suit": "Flames",
+   "emotion": "Desire",
+   "rank": "Four",
+   "name": "Four of Flames",
+   "tarot_name": "Four of Wands",
+   "upright": "A threshold celebration",
+   "reversed": "Blocked or turned: a threshold celebration, hidden, delayed, or aimed at the wrong person",
+   "prompt": "Something new opens its doors. Who isn't invited?"
+  },
+  {
+   "id": "flames-five",
+   "deck": "suits",
+   "suit": "Flames",
+   "emotion": "Desire",
+   "rank": "Five",
+   "name": "Five of Flames",
+   "tarot_name": "Five of Wands",
+   "upright": "Rivals in the room",
+   "reversed": "Blocked or turned: rivals in the room, hidden, delayed, or aimed at the wrong person",
+   "prompt": "Two people want the same thing and act polite about it."
+  },
+  {
+   "id": "flames-six",
+   "deck": "suits",
+   "suit": "Flames",
+   "emotion": "Desire",
+   "rank": "Six",
+   "name": "Six of Flames",
+   "tarot_name": "Six of Wands",
+   "upright": "A public victory",
+   "reversed": "Blocked or turned: a public victory, hidden, delayed, or aimed at the wrong person",
+   "prompt": "The crowd cheers. Who claps loudest, and why?"
+  },
+  {
+   "id": "flames-seven",
+   "deck": "suits",
+   "suit": "Flames",
+   "emotion": "Desire",
+   "rank": "Seven",
+   "name": "Seven of Flames",
+   "tarot_name": "Seven of Wands",
+   "upright": "Defending your ground",
+   "reversed": "Blocked or turned: defending your ground, hidden, delayed, or aimed at the wrong person",
+   "prompt": "Someone tries to take it. What will they fight for?"
+  },
+  {
+   "id": "flames-eight",
+   "deck": "suits",
+   "suit": "Flames",
+   "emotion": "Desire",
+   "rank": "Eight",
+   "name": "Eight of Flames",
+   "tarot_name": "Eight of Wands",
+   "upright": "Everything at once",
+   "reversed": "Blocked or turned: everything at once, hidden, delayed, or aimed at the wrong person",
+   "prompt": "News, visitors and trouble arrive in one day. What gets dropped?"
+  },
+  {
+   "id": "flames-nine",
+   "deck": "suits",
+   "suit": "Flames",
+   "emotion": "Desire",
+   "rank": "Nine",
+   "name": "Nine of Flames",
+   "tarot_name": "Nine of Wands",
+   "upright": "Wounded but standing",
+   "reversed": "Blocked or turned: wounded but standing, hidden, delayed, or aimed at the wrong person",
+   "prompt": "One more push and they'll quit. Who pushes?"
+  },
+  {
+   "id": "flames-ten",
+   "deck": "suits",
+   "suit": "Flames",
+   "emotion": "Desire",
+   "rank": "Ten",
+   "name": "Ten of Flames",
+   "tarot_name": "Ten of Wands",
+   "upright": "Carrying too much",
+   "reversed": "Blocked or turned: carrying too much, hidden, delayed, or aimed at the wrong person",
+   "prompt": "Ambition becomes a burden. What are they hauling that isn't theirs?"
+  },
+  {
+   "id": "flames-page",
+   "deck": "suits",
+   "suit": "Flames",
+   "emotion": "Desire",
+   "rank": "Page",
+   "name": "Page of Flames",
+   "tarot_name": "Page of Wands",
+   "character_type": "The Apprentice",
+   "upright": "Eager, curious, hungry to begin; big ideas, little experience.",
+   "reversed": "The apprentice at their worst: recklessness, burnout, using people to get ahead.",
+   "prompt": "How does this character act when the feeling of desire gets too strong?"
+  },
+  {
+   "id": "flames-knight",
+   "deck": "suits",
+   "suit": "Flames",
+   "emotion": "Desire",
+   "rank": "Knight",
+   "name": "Knight of Flames",
+   "tarot_name": "Knight of Wands",
+   "character_type": "The Daredevil",
+   "upright": "Charges in, all heat and nerve; brilliant and unstable.",
+   "reversed": "The daredevil at their worst: recklessness, burnout, using people to get ahead.",
+   "prompt": "How does this character act when the feeling of desire gets too strong?"
+  },
+  {
+   "id": "flames-queen",
+   "deck": "suits",
+   "suit": "Flames",
+   "emotion": "Desire",
+   "rank": "Queen",
+   "name": "Queen of Flames",
+   "tarot_name": "Queen of Wands",
+   "character_type": "The Hostess",
+   "upright": "Magnetic and warm; knows what everyone in the room wants.",
+   "reversed": "The hostess at their worst: recklessness, burnout, using people to get ahead.",
+   "prompt": "How does this character act when the feeling of desire gets too strong?"
+  },
+  {
+   "id": "flames-king",
+   "deck": "suits",
+   "suit": "Flames",
+   "emotion": "Desire",
+   "rank": "King",
+   "name": "King of Flames",
+   "tarot_name": "King of Wands",
+   "character_type": "The Visionary",
+   "upright": "A leader who makes things happen and expects others to follow.",
+   "reversed": "The visionary at their worst: recklessness, burnout, using people to get ahead.",
+   "prompt": "How does this character act when the feeling of desire gets too strong?"
+  },
+  {
+   "id": "quills-ace",
+   "deck": "suits",
+   "suit": "Quills",
+   "emotion": "Dread",
+   "rank": "Ace",
+   "name": "Ace of Quills",
+   "tarot_name": "Ace of Swords",
+   "upright": "A sharp truth",
+   "reversed": "Blocked or turned: a sharp truth, hidden, delayed, or aimed at the wrong person",
+   "prompt": "What fact, once known, can't be unknown?"
+  },
+  {
+   "id": "quills-two",
+   "deck": "suits",
+   "suit": "Quills",
+   "emotion": "Dread",
+   "rank": "Two",
+   "name": "Two of Quills",
+   "tarot_name": "Two of Swords",
+   "upright": "Refusing to look",
+   "reversed": "Blocked or turned: refusing to look, hidden, delayed, or aimed at the wrong person",
+   "prompt": "What are they choosing not to see?"
+  },
+  {
+   "id": "quills-three",
+   "deck": "suits",
+   "suit": "Quills",
+   "emotion": "Dread",
+   "rank": "Three",
+   "name": "Three of Quills",
+   "tarot_name": "Three of Swords",
+   "upright": "Heartbreak",
+   "reversed": "Blocked or turned: heartbreak, hidden, delayed, or aimed at the wrong person",
+   "prompt": "Who learns something that breaks them, and from whom?"
+  },
+  {
+   "id": "quills-four",
+   "deck": "suits",
+   "suit": "Quills",
+   "emotion": "Dread",
+   "rank": "Four",
+   "name": "Four of Quills",
+   "tarot_name": "Four of Swords",
+   "upright": "Restless rest",
+   "reversed": "Blocked or turned: restless rest, hidden, delayed, or aimed at the wrong person",
+   "prompt": "They lie down, but their mind won't. What keeps them up?"
+  },
+  {
+   "id": "quills-five",
+   "deck": "suits",
+   "suit": "Quills",
+   "emotion": "Dread",
+   "rank": "Five",
+   "name": "Five of Quills",
+   "tarot_name": "Five of Swords",
+   "upright": "A hollow victory",
+   "reversed": "Blocked or turned: a hollow victory, hidden, delayed, or aimed at the wrong person",
+   "prompt": "They win the argument and lose the person."
+  },
+  {
+   "id": "quills-six",
+   "deck": "suits",
+   "suit": "Quills",
+   "emotion": "Dread",
+   "rank": "Six",
+   "name": "Six of Quills",
+   "tarot_name": "Six of Swords",
+   "upright": "Leaving troubled waters",
+   "reversed": "Blocked or turned: leaving troubled waters, hidden, delayed, or aimed at the wrong person",
+   "prompt": "They escape, carrying part of the trouble with them."
+  },
+  {
+   "id": "quills-seven",
+   "deck": "suits",
+   "suit": "Quills",
+   "emotion": "Dread",
+   "rank": "Seven",
+   "name": "Seven of Quills",
+   "tarot_name": "Seven of Swords",
+   "upright": "Something taken in secret",
+   "reversed": "Blocked or turned: something taken in secret, hidden, delayed, or aimed at the wrong person",
+   "prompt": "What goes missing, and who gets blamed?"
+  },
+  {
+   "id": "quills-eight",
+   "deck": "suits",
+   "suit": "Quills",
+   "emotion": "Dread",
+   "rank": "Eight",
+   "name": "Eight of Quills",
+   "tarot_name": "Eight of Swords",
+   "upright": "Trapped by your own mind",
+   "reversed": "Blocked or turned: trapped by your own mind, hidden, delayed, or aimed at the wrong person",
+   "prompt": "The walls around them are made of what they believe."
+  },
+  {
+   "id": "quills-nine",
+   "deck": "suits",
+   "suit": "Quills",
+   "emotion": "Dread",
+   "rank": "Nine",
+   "name": "Nine of Quills",
+   "tarot_name": "Nine of Swords",
+   "upright": "Night terrors",
+   "reversed": "Blocked or turned: night terrors, hidden, delayed, or aimed at the wrong person",
+   "prompt": "What do they see at 3 a.m. that daylight denies?"
+  },
+  {
+   "id": "quills-ten",
+   "deck": "suits",
+   "suit": "Quills",
+   "emotion": "Dread",
+   "rank": "Ten",
+   "name": "Ten of Quills",
+   "tarot_name": "Ten of Swords",
+   "upright": "Rock bottom",
+   "reversed": "Blocked or turned: rock bottom, hidden, delayed, or aimed at the wrong person",
+   "prompt": "The worst has happened. What's the first honest thing they do?"
+  },
+  {
+   "id": "quills-page",
+   "deck": "suits",
+   "suit": "Quills",
+   "emotion": "Dread",
+   "rank": "Page",
+   "name": "Page of Quills",
+   "tarot_name": "Page of Swords",
+   "character_type": "The Messenger",
+   "upright": "Curious and watchful; carries news, true or false.",
+   "reversed": "The messenger at their worst: guilt, anxiety, secrecy, cruelty, words used as weapons.",
+   "prompt": "How does this character act when the feeling of dread gets too strong?"
+  },
+  {
+   "id": "quills-knight",
+   "deck": "suits",
+   "suit": "Quills",
+   "emotion": "Dread",
+   "rank": "Knight",
+   "name": "Knight of Quills",
+   "tarot_name": "Knight of Swords",
+   "character_type": "The Crusader",
+   "upright": "Certain and fast; cuts through anything in the way.",
+   "reversed": "The crusader at their worst: guilt, anxiety, secrecy, cruelty, words used as weapons.",
+   "prompt": "How does this character act when the feeling of dread gets too strong?"
+  },
+  {
+   "id": "quills-queen",
+   "deck": "suits",
+   "suit": "Quills",
+   "emotion": "Dread",
+   "rank": "Queen",
+   "name": "Queen of Quills",
+   "tarot_name": "Queen of Swords",
+   "character_type": "The Keeper",
+   "upright": "Sees clearly, speaks rarely, remembers everything.",
+   "reversed": "The keeper at their worst: guilt, anxiety, secrecy, cruelty, words used as weapons.",
+   "prompt": "How does this character act when the feeling of dread gets too strong?"
+  },
+  {
+   "id": "quills-king",
+   "deck": "suits",
+   "suit": "Quills",
+   "emotion": "Dread",
+   "rank": "King",
+   "name": "King of Quills",
+   "tarot_name": "King of Swords",
+   "character_type": "The Judge",
+   "upright": "Rules by logic and the record; fair or cold.",
+   "reversed": "The judge at their worst: guilt, anxiety, secrecy, cruelty, words used as weapons.",
+   "prompt": "How does this character act when the feeling of dread gets too strong?"
+  },
+  {
+   "id": "roots-ace",
+   "deck": "suits",
+   "suit": "Roots",
+   "emotion": "Belonging",
+   "rank": "Ace",
+   "name": "Ace of Roots",
+   "tarot_name": "Ace of Pentacles",
+   "upright": "A gift that roots you",
+   "reversed": "Blocked or turned: a gift that roots you, hidden, delayed, or aimed at the wrong person",
+   "prompt": "What object makes a place feel like theirs?"
+  },
+  {
+   "id": "roots-two",
+   "deck": "suits",
+   "suit": "Roots",
+   "emotion": "Belonging",
+   "rank": "Two",
+   "name": "Two of Roots",
+   "tarot_name": "Two of Pentacles",
+   "upright": "Juggling two worlds",
+   "reversed": "Blocked or turned: juggling two worlds, hidden, delayed, or aimed at the wrong person",
+   "prompt": "Which home do they go back to tonight?"
+  },
+  {
+   "id": "roots-three",
+   "deck": "suits",
+   "suit": "Roots",
+   "emotion": "Belonging",
+   "rank": "Three",
+   "name": "Three of Roots",
+   "tarot_name": "Three of Pentacles",
+   "upright": "Building together",
+   "reversed": "Blocked or turned: building together, hidden, delayed, or aimed at the wrong person",
+   "prompt": "Who helps build it, and whose name goes on it?"
+  },
+  {
+   "id": "roots-four",
+   "deck": "suits",
+   "suit": "Roots",
+   "emotion": "Belonging",
+   "rank": "Four",
+   "name": "Four of Roots",
+   "tarot_name": "Four of Pentacles",
+   "upright": "Holding on too tight",
+   "reversed": "Blocked or turned: holding on too tight, hidden, delayed, or aimed at the wrong person",
+   "prompt": "What are they guarding so hard that it's choking?"
+  },
+  {
+   "id": "roots-five",
+   "deck": "suits",
+   "suit": "Roots",
+   "emotion": "Belonging",
+   "rank": "Five",
+   "name": "Five of Roots",
+   "tarot_name": "Five of Pentacles",
+   "upright": "Out in the cold",
+   "reversed": "Blocked or turned: out in the cold, hidden, delayed, or aimed at the wrong person",
+   "prompt": "Who is outside the lit window, looking in?"
+  },
+  {
+   "id": "roots-six",
+   "deck": "suits",
+   "suit": "Roots",
+   "emotion": "Belonging",
+   "rank": "Six",
+   "name": "Six of Roots",
+   "tarot_name": "Six of Pentacles",
+   "upright": "Generosity with strings",
+   "reversed": "Blocked or turned: generosity with strings, hidden, delayed, or aimed at the wrong person",
+   "prompt": "A generous gift. What's owed in return?"
+  },
+  {
+   "id": "roots-seven",
+   "deck": "suits",
+   "suit": "Roots",
+   "emotion": "Belonging",
+   "rank": "Seven",
+   "name": "Seven of Roots",
+   "tarot_name": "Seven of Pentacles",
+   "upright": "Waiting for the harvest",
+   "reversed": "Blocked or turned: waiting for the harvest, hidden, delayed, or aimed at the wrong person",
+   "prompt": "They've tended it for years. Is it ready?"
+  },
+  {
+   "id": "roots-eight",
+   "deck": "suits",
+   "suit": "Roots",
+   "emotion": "Belonging",
+   "rank": "Eight",
+   "name": "Eight of Roots",
+   "tarot_name": "Eight of Pentacles",
+   "upright": "Steady work",
+   "reversed": "Blocked or turned: steady work, hidden, delayed, or aimed at the wrong person",
+   "prompt": "Hands busy, head down. What are they thinking about?"
+  },
+  {
+   "id": "roots-nine",
+   "deck": "suits",
+   "suit": "Roots",
+   "emotion": "Belonging",
+   "rank": "Nine",
+   "name": "Nine of Roots",
+   "tarot_name": "Nine of Pentacles",
+   "upright": "Independence earned",
+   "reversed": "Blocked or turned: independence earned, hidden, delayed, or aimed at the wrong person",
+   "prompt": "They have a place of their own. Who resents it?"
+  },
+  {
+   "id": "roots-ten",
+   "deck": "suits",
+   "suit": "Roots",
+   "emotion": "Belonging",
+   "rank": "Ten",
+   "name": "Ten of Roots",
+   "tarot_name": "Ten of Pentacles",
+   "upright": "The family legacy",
+   "reversed": "Blocked or turned: the family legacy, hidden, delayed, or aimed at the wrong person",
+   "prompt": "Generations under one roof. What's buried on the grounds?"
+  },
+  {
+   "id": "roots-page",
+   "deck": "suits",
+   "suit": "Roots",
+   "emotion": "Belonging",
+   "rank": "Page",
+   "name": "Page of Roots",
+   "tarot_name": "Page of Pentacles",
+   "character_type": "The Student",
+   "upright": "Practical and patient; learning a trade, a family, a place.",
+   "reversed": "The student at their worst: feeling trapped, owned, stuck, or never let in.",
+   "prompt": "How does this character act when the feeling of belonging gets too strong?"
+  },
+  {
+   "id": "roots-knight",
+   "deck": "suits",
+   "suit": "Roots",
+   "emotion": "Belonging",
+   "rank": "Knight",
+   "name": "Knight of Roots",
+   "tarot_name": "Knight of Pentacles",
+   "character_type": "The Laborer",
+   "upright": "Reliable to a fault; slow to change, impossible to stop.",
+   "reversed": "The laborer at their worst: feeling trapped, owned, stuck, or never let in.",
+   "prompt": "How does this character act when the feeling of belonging gets too strong?"
+  },
+  {
+   "id": "roots-queen",
+   "deck": "suits",
+   "suit": "Roots",
+   "emotion": "Belonging",
+   "rank": "Queen",
+   "name": "Queen of Roots",
+   "tarot_name": "Queen of Pentacles",
+   "character_type": "The Caretaker",
+   "upright": "Makes a home for everyone; quietly holds the household together.",
+   "reversed": "The caretaker at their worst: feeling trapped, owned, stuck, or never let in.",
+   "prompt": "How does this character act when the feeling of belonging gets too strong?"
+  },
+  {
+   "id": "roots-king",
+   "deck": "suits",
+   "suit": "Roots",
+   "emotion": "Belonging",
+   "rank": "King",
+   "name": "King of Roots",
+   "tarot_name": "King of Pentacles",
+   "character_type": "The Heir",
+   "upright": "Old money, old name, old obligations.",
+   "reversed": "The heir at their worst: feeling trapped, owned, stuck, or never let in.",
+   "prompt": "How does this character act when the feeling of belonging gets too strong?"
+  },
+  {
+   "id": "place-1",
+   "deck": "places",
+   "number": "1",
+   "name": "The Crossroads",
+   "tarot_name": null,
+   "upright": "Where paths meet",
+   "reversed": "The scene happens at the wrong time: after dark, in a storm, or while someone is watching",
+   "hides": "Who else is waiting here",
+   "prompt": "Set a scene at the crossroads. What happens when someone uncovers who else is waiting here?"
+  },
+  {
+   "id": "place-2",
+   "deck": "places",
+   "number": "2",
+   "name": "The Market",
+   "tarot_name": null,
+   "upright": "Noise, trade, gossip",
+   "reversed": "The scene happens at the wrong time: after dark, in a storm, or while someone is watching",
+   "hides": "A deal made under the table",
+   "prompt": "Set a scene at the market. What happens when someone uncovers a deal made under the table?"
+  },
+  {
+   "id": "place-3",
+   "deck": "places",
+   "number": "3",
+   "name": "The Attic",
+   "tarot_name": null,
+   "upright": "Forgotten things",
+   "reversed": "The scene happens at the wrong time: after dark, in a storm, or while someone is watching",
+   "hides": "What someone hid on purpose",
+   "prompt": "Set a scene at the attic. What happens when someone uncovers what someone hid on purpose?"
+  },
+  {
+   "id": "place-4",
+   "deck": "places",
+   "number": "4",
+   "name": "The Garden",
+   "tarot_name": null,
+   "upright": "Beauty and growth",
+   "reversed": "The scene happens at the wrong time: after dark, in a storm, or while someone is watching",
+   "hides": "What's buried under the roots",
+   "prompt": "Set a scene at the garden. What happens when someone uncovers what's buried under the roots?"
+  },
+  {
+   "id": "place-5",
+   "deck": "places",
+   "number": "5",
+   "name": "The Tavern",
+   "tarot_name": null,
+   "upright": "Drink and company",
+   "reversed": "The scene happens at the wrong time: after dark, in a storm, or while someone is watching",
+   "hides": "Who's listening at the next table",
+   "prompt": "Set a scene at the tavern. What happens when someone uncovers who's listening at the next table?"
+  },
+  {
+   "id": "place-6",
+   "deck": "places",
+   "number": "6",
+   "name": "The Chapel",
+   "tarot_name": null,
+   "upright": "Faith and quiet",
+   "reversed": "The scene happens at the wrong time: after dark, in a storm, or while someone is watching",
+   "hides": "A confession nobody was meant to hear",
+   "prompt": "Set a scene at the chapel. What happens when someone uncovers a confession nobody was meant to hear?"
+  },
+  {
+   "id": "place-7",
+   "deck": "places",
+   "number": "7",
+   "name": "The Library",
+   "tarot_name": null,
+   "upright": "Records and stories",
+   "reversed": "The scene happens at the wrong time: after dark, in a storm, or while someone is watching",
+   "hides": "The missing page",
+   "prompt": "Set a scene at the library. What happens when someone uncovers the missing page?"
+  },
+  {
+   "id": "place-8",
+   "deck": "places",
+   "number": "8",
+   "name": "The Kitchen",
+   "tarot_name": null,
+   "upright": "Warmth and nourishment",
+   "reversed": "The scene happens at the wrong time: after dark, in a storm, or while someone is watching",
+   "hides": "What went into the food",
+   "prompt": "Set a scene at the kitchen. What happens when someone uncovers what went into the food?"
+  },
+  {
+   "id": "place-9",
+   "deck": "places",
+   "number": "9",
+   "name": "The Ballroom",
+   "tarot_name": null,
+   "upright": "Display and celebration",
+   "reversed": "The scene happens at the wrong time: after dark, in a storm, or while someone is watching",
+   "hides": "Who's dancing with the wrong partner",
+   "prompt": "Set a scene at the ballroom. What happens when someone uncovers who's dancing with the wrong partner?"
+  },
+  {
+   "id": "place-10",
+   "deck": "places",
+   "number": "10",
+   "name": "The Cemetery",
+   "tarot_name": null,
+   "upright": "Remembrance",
+   "reversed": "The scene happens at the wrong time: after dark, in a storm, or while someone is watching",
+   "hides": "A grave with the wrong story on it",
+   "prompt": "Set a scene at the cemetery. What happens when someone uncovers a grave with the wrong story on it?"
+  },
+  {
+   "id": "place-11",
+   "deck": "places",
+   "number": "11",
+   "name": "The Shore",
+   "tarot_name": null,
+   "upright": "Arrivals and departures",
+   "reversed": "The scene happens at the wrong time: after dark, in a storm, or while someone is watching",
+   "hides": "What the water brings back",
+   "prompt": "Set a scene at the shore. What happens when someone uncovers what the water brings back?"
+  },
+  {
+   "id": "place-12",
+   "deck": "places",
+   "number": "12",
+   "name": "The Woods",
+   "tarot_name": null,
+   "upright": "Wildness and getting lost",
+   "reversed": "The scene happens at the wrong time: after dark, in a storm, or while someone is watching",
+   "hides": "The path that wasn't there yesterday",
+   "prompt": "Set a scene at the woods. What happens when someone uncovers the path that wasn't there yesterday?"
+  },
+  {
+   "id": "place-13",
+   "deck": "places",
+   "number": "13",
+   "name": "The Town Hall",
+   "tarot_name": null,
+   "upright": "Rules and records",
+   "reversed": "The scene happens at the wrong time: after dark, in a storm, or while someone is watching",
+   "hides": "A signature traded for silence",
+   "prompt": "Set a scene at the town hall. What happens when someone uncovers a signature traded for silence?"
+  },
+  {
+   "id": "place-14",
+   "deck": "places",
+   "number": "14",
+   "name": "The Bedroom",
+   "tarot_name": null,
+   "upright": "Intimacy and rest",
+   "reversed": "The scene happens at the wrong time: after dark, in a storm, or while someone is watching",
+   "hides": "What's said only in the dark",
+   "prompt": "Set a scene at the bedroom. What happens when someone uncovers what's said only in the dark?"
+  },
+  {
+   "id": "place-15",
+   "deck": "places",
+   "number": "15",
+   "name": "The Cellar",
+   "tarot_name": null,
+   "upright": "Storage and shadow",
+   "reversed": "The scene happens at the wrong time: after dark, in a storm, or while someone is watching",
+   "hides": "The door that stays locked",
+   "prompt": "Set a scene at the cellar. What happens when someone uncovers the door that stays locked?"
+  },
+  {
+   "id": "place-16",
+   "deck": "places",
+   "number": "16",
+   "name": "The Road",
+   "tarot_name": null,
+   "upright": "Travel and passing through",
+   "reversed": "The scene happens at the wrong time: after dark, in a storm, or while someone is watching",
+   "hides": "Who's following",
+   "prompt": "Set a scene at the road. What happens when someone uncovers who's following?"
+  },
+  {
+   "id": "place-17",
+   "deck": "places",
+   "number": "17",
+   "name": "The Workshop",
+   "tarot_name": null,
+   "upright": "Making and craft",
+   "reversed": "The scene happens at the wrong time: after dark, in a storm, or while someone is watching",
+   "hides": "An unfinished piece nobody remembers starting",
+   "prompt": "Set a scene at the workshop. What happens when someone uncovers an unfinished piece nobody remembers starting?"
+  },
+  {
+   "id": "place-18",
+   "deck": "places",
+   "number": "18",
+   "name": "The Mansion",
+   "tarot_name": null,
+   "upright": "Wealth and family",
+   "reversed": "The scene happens at the wrong time: after dark, in a storm, or while someone is watching",
+   "hides": "The room nobody enters",
+   "prompt": "Set a scene at the mansion. What happens when someone uncovers the room nobody enters?"
+  },
+  {
+   "id": "place-19",
+   "deck": "places",
+   "number": "19",
+   "name": "The Train or Ship",
+   "tarot_name": null,
+   "upright": "Movement and strangers",
+   "reversed": "The scene happens at the wrong time: after dark, in a storm, or while someone is watching",
+   "hides": "A passenger who isn't on the list",
+   "prompt": "Set a scene at the train or ship. What happens when someone uncovers a passenger who isn't on the list?"
+  },
+  {
+   "id": "place-20",
+   "deck": "places",
+   "number": "20",
+   "name": "The Inn",
+   "tarot_name": null,
+   "upright": "Shelter for travelers",
+   "reversed": "The scene happens at the wrong time: after dark, in a storm, or while someone is watching",
+   "hides": "A guest registered under a false name",
+   "prompt": "Set a scene at the inn. What happens when someone uncovers a guest registered under a false name?"
+  },
+  {
+   "id": "place-21",
+   "deck": "places",
+   "number": "21",
+   "name": "The Ruins",
+   "tarot_name": null,
+   "upright": "What was lost",
+   "reversed": "The scene happens at the wrong time: after dark, in a storm, or while someone is watching",
+   "hides": "Why it really fell",
+   "prompt": "Set a scene at the ruins. What happens when someone uncovers why it really fell?"
+  },
+  {
+   "id": "place-22",
+   "deck": "places",
+   "number": "22",
+   "name": "The Shop",
+   "tarot_name": null,
+   "upright": "Wares and customers",
+   "reversed": "The scene happens at the wrong time: after dark, in a storm, or while someone is watching",
+   "hides": "What's sold only to some customers",
+   "prompt": "Set a scene at the shop. What happens when someone uncovers what's sold only to some customers?"
+  },
+  {
+   "id": "place-23",
+   "deck": "places",
+   "number": "23",
+   "name": "The Bridge",
+   "tarot_name": null,
+   "upright": "Crossing over",
+   "reversed": "The scene happens at the wrong time: after dark, in a storm, or while someone is watching",
+   "hides": "What can't cross back",
+   "prompt": "Set a scene at the bridge. What happens when someone uncovers what can't cross back?"
+  },
+  {
+   "id": "place-24",
+   "deck": "places",
+   "number": "24",
+   "name": "The Threshold",
+   "tarot_name": null,
+   "upright": "A doorway, a gate, an edge",
+   "reversed": "The scene happens at the wrong time: after dark, in a storm, or while someone is watching",
+   "hides": "Who decides who comes in",
+   "prompt": "Set a scene at the threshold. What happens when someone uncovers who decides who comes in?"
+  }
+ ],
+ "spreads": [
+  {
+   "id": "twist",
+   "name": "The Twist",
+   "based_on": "One-Card Pull",
+   "use": "A scene is stuck.",
+   "positions": [
+    {
+     "label": "The twist",
+     "deck": "majors"
+    }
+   ]
+  },
+  {
+   "id": "seed",
+   "name": "The Scene Seed",
+   "based_on": "Situation, Action, Outcome",
+   "use": "You need a scene from nothing.",
+   "positions": [
+    {
+     "label": "What happens",
+     "deck": "majors"
+    },
+    {
+     "label": "How someone feels",
+     "deck": "suits"
+    },
+    {
+     "label": "Where it happens",
+     "deck": "places"
+    }
+   ]
+  },
+  {
+   "id": "stf",
+   "name": "Setup, Twist, Fallout",
+   "based_on": "Past, Present, Future",
+   "use": "Plotting a turning point.",
+   "positions": [
+    {
+     "label": "Setup: what the reader believes",
+     "deck": "any"
+    },
+    {
+     "label": "Twist: what is really happening",
+     "deck": "majors"
+    },
+    {
+     "label": "Fallout: who pays, and how they feel",
+     "deck": "any"
+    }
+   ]
+  },
+  {
+   "id": "hearts",
+   "name": "Two Hearts",
+   "based_on": "Relationship Spread",
+   "use": "Two characters share a scene.",
+   "positions": [
+    {
+     "label": "What Character A brings",
+     "deck": "courts"
+    },
+    {
+     "label": "What Character B brings",
+     "deck": "courts"
+    },
+    {
+     "label": "What pulls them together",
+     "deck": "any"
+    },
+    {
+     "label": "What stands between them",
+     "deck": "any"
+    },
+    {
+     "label": "Where it's heading",
+     "deck": "majors"
+    }
+   ]
+  },
+  {
+   "id": "arc",
+   "name": "The Story Arc",
+   "based_on": "Five-card line",
+   "use": "Outlining a short story or one character's journey.",
+   "positions": [
+    {
+     "label": "Origin: the wound or wisdom they start with",
+     "deck": "any"
+    },
+    {
+     "label": "Catalyst: what sets the change in motion",
+     "deck": "any"
+    },
+    {
+     "label": "Omen: the promise or threat ahead",
+     "deck": "any"
+    },
+    {
+     "label": "Collision: the forces that meet head-on",
+     "deck": "any"
+    },
+    {
+     "label": "Transformation: what is learned, lost or reborn",
+     "deck": "any"
+    }
+   ]
+  },
+  {
+   "id": "profile",
+   "name": "The Character Profile",
+   "based_on": "Horseshoe Spread",
+   "use": "Building or deepening a character.",
+   "positions": [
+    {
+     "label": "What shaped them",
+     "deck": "any"
+    },
+    {
+     "label": "What they show the world",
+     "deck": "any"
+    },
+    {
+     "label": "What they secretly want",
+     "deck": "any"
+    },
+    {
+     "label": "What they fear",
+     "deck": "any"
+    },
+    {
+     "label": "Who or what has power over them",
+     "deck": "any"
+    },
+    {
+     "label": "What they truly need",
+     "deck": "any"
+    },
+    {
+     "label": "What it will cost them",
+     "deck": "any"
+    }
+   ]
+  },
+  {
+   "id": "cross",
+   "name": "The Novel Cross",
+   "based_on": "Celtic Cross",
+   "use": "Outlining a novel or a major plot line.",
+   "positions": [
+    {
+     "label": "Where the protagonist starts",
+     "deck": "any"
+    },
+    {
+     "label": "The central conflict",
+     "deck": "any"
+    },
+    {
+     "label": "Backstory: what's buried beneath them",
+     "deck": "any"
+    },
+    {
+     "label": "The inciting incident",
+     "deck": "any"
+    },
+    {
+     "label": "What they consciously want",
+     "deck": "any"
+    },
+    {
+     "label": "The next big turn",
+     "deck": "any"
+    },
+    {
+     "label": "How they see themselves",
+     "deck": "any"
+    },
+    {
+     "label": "Allies, enemies, the world around them",
+     "deck": "any"
+    },
+    {
+     "label": "The emotional stakes",
+     "deck": "any"
+    },
+    {
+     "label": "How the story ends",
+     "deck": "any"
+    }
+   ]
+  },
+  {
+   "id": "masq",
+   "name": "The Masquerade",
+   "based_on": "Significator (one per character)",
+   "use": "Crowded scenes: a party, a funeral, a trial.",
+   "positions": "one suit card per character, plus one place"
+  }
+ ]
+}

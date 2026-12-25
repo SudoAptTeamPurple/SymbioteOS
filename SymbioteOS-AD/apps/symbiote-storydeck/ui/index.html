@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Symbiote StoryDeck</title>
+<link rel="stylesheet" href="app.css">
+</head><body>
+<header id="bar">
+  <h1><img src="icons/symbiote-storydeck.png" alt="" width="30" height="30">StoryDeck</h1>
+  <nav id="tabs" aria-label="Main">
+    <button data-tab="draw" aria-current="page">Draw</button><button data-tab="cards">Cards</button><button data-tab="readings">Readings</button>
+  </nav>
+  <button id="folder"></button>
+</header>
+<div id="notice" role="alert" hidden></div>
+<main id="draw">
+  <section id="left">
+    <div id="pick">
+      <div id="spreads" role="group" aria-label="Spreads"></div>
+      <p id="use"></p>
+      <label id="who" hidden>Characters, separated by commas<input id="characters" autocomplete="off"></label>
+      <div class="row"><button id="shuffle" class="main">Shuffle and draw</button><label class="check"><input type="checkbox" id="turns">Reversals</label></div>
+    </div>
+    <div id="cloth"><div id="table"></div><button id="all">Turn them all over</button></div>
+  </section>
+  <section id="right" aria-label="What the cards say">
+    <div id="sides" role="group" aria-label="Beside the table"><button class="chip" data-side="notes" aria-pressed="true">Your notes</button><button class="chip" data-side="claude" aria-pressed="false">Claude</button></div>
+    <div id="notes"></div>
+    <form id="keep" hidden>
+      <label>Project<input id="project" list="projects" autocomplete="off" placeholder="A story, a book, a character"></label><datalist id="projects"></datalist>
+      <div class="row"><button class="main" id="save"></button><button type="button" id="copy">Copy</button></div>
+    </form>
+    <div id="claude" hidden>
+      <div id="log" role="log" aria-label="Chat with Claude"></div>
+      <form id="ask">
+        <textarea id="words" rows="3" aria-label="Your message to Claude" placeholder="Ask about these cards or your story"></textarea>
+        <div class="row"><button class="main" id="send">Send</button><button type="button" id="fresh">New chat</button><button type="button" id="keepchat">Save chat</button><button type="button" id="key">Key</button></div>
+        <p class="dim">Claude gets the cards you turned over, your notes on them, the project you typed and this chat. Nothing else in your folder.</p>
+      </form>
+    </div>
+  </section>
+</main>
+<main id="cards" hidden>
+  <div class="tools"><input id="q" type="search" placeholder="Search names, meanings and prompts" aria-label="Search the cards"><div id="families" role="group" aria-label="Kinds of cards"></div><span id="count" role="status"></span></div>
+  <div id="library"></div>
+</main>
+<main id="readings" hidden>
+  <section id="list" aria-label="Saved readings"></section>
+  <section id="reading" aria-label="Reading"></section>
+</main>
+<dialog id="dialog" aria-labelledby="dtitle"></dialog>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+</body></html>
