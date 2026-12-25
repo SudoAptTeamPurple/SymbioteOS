@@ -1,12 +1,12 @@
-// Symbiote Browser tab for Symbiote Hypha's Apps panel.
-// It installs, updates, checks and launches the native Symbiote Browser (Firefox ESR engine).
+// Symbiote Orbweaver tab for Symbiote Hypha's Apps panel.
+// It installs, updates, checks and launches the native Symbiote Orbweaver (Firefox ESR engine).
 // It runs only fixed shell commands against the user's own files; the only inputs it passes are
 // a URL (as a quoted argument) and two settings. No outside network calls from this page.
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const EMB = (() => { try { return window.parent !== window && !!window.parent.document; } catch { return false; } })();
 if (EMB) document.documentElement.classList.add('emb');
-const VERSION = '1.2';
+const VERSION = '1.2.1';
 let dk = null, preview = false;
 const D = '$HOME/.local/share/symbiote-browser', C = '$HOME/.config/symbiote-browser';
 
@@ -47,10 +47,10 @@ function drawStatus() {
   const [okN, failN] = S.hookLog.split('/').map(Number);
   $('status').innerHTML =
     card(!!S.engine, 'Engine', S.engine ? `Firefox ESR found at <code>${esc(S.engine)}</code>` : 'Not installed yet. Install it below (asks for your password).') +
-    card(S.installed, 'Symbiote Browser', S.installed ? `Installed${S.ver ? ', version ' + esc(S.ver) : ''}${S.ver && S.ver !== VERSION ? `. Version ${VERSION} is ready to install.` : '.'}` : 'Not installed yet.', S.installed && S.ver && S.ver !== VERSION ? 'warn' : '') +
+    card(S.installed, 'Symbiote Orbweaver', S.installed ? `Installed${S.ver ? ', version ' + esc(S.ver) : ''}${S.ver && S.ver !== VERSION ? `. Version ${VERSION} is ready to install.` : '.'}` : 'Not installed yet.', S.installed && S.ver && S.ver !== VERSION ? 'warn' : '') +
     card(S.hook && okN > 0 && !failN, 'SymbioteOS look', S.hook ? (okN > 0 ? `Active. ${okN} steps ran${failN ? ', ' + failN + ' failed (see Run check)' : ''}.` : 'Hook installed. Open the browser once, then press Refresh.') : 'Not enabled. Gives the browser its own name, About page, new tab and VPN button.', S.hook && okN > 0 && !failN ? 'ok' : S.hook ? 'warn' : 'no');
   $('btnEngine').hidden = !!S.engine;
-  $('btnInstall').textContent = S.installed ? (S.ver !== VERSION ? 'Update Symbiote Browser' : 'Reinstall') : 'Install Symbiote Browser';
+  $('btnInstall').textContent = S.installed ? (S.ver !== VERSION ? 'Update Symbiote Orbweaver' : 'Reinstall') : 'Install Symbiote Orbweaver';
   $('btnHook').hidden = !S.installed || !S.engine;
   $('btnHook').textContent = S.hook ? 'Reinstall SymbioteOS look' : 'Enable SymbioteOS look';
   $('btnOpen').disabled = !S.installed;
@@ -66,12 +66,12 @@ $('btnEngine').onclick = e => act(e.target, 'Install engine', async () => {
 });
 $('btnInstall').onclick = e => act(e.target, 'Install', async () => {
   const r = await sh(`set -e; mkdir -p ${D}/pkg; base64 -d | tar xz -C ${D}/pkg --strip-components=1; chmod +x ${D}/pkg/install.sh ${D}/pkg/bin/*; bash ${D}/pkg/install.sh && echo ${VERSION} > ${D}/VERSION`, { input: window.PKG_B64 });
-  logOut('Install Symbiote Browser', r.out + r.err);
-  if (!r.code) toast('Symbiote Browser installed.');
+  logOut('Install Symbiote Orbweaver', r.out + r.err);
+  if (!r.code) toast('Symbiote Orbweaver installed.');
 });
 $('btnHook').onclick = e => act(e.target, 'Hook', async () => {
   const r = await sh(`pkexec bash ${D}/pkg/install.sh --system-hook 2>&1`);
-  logOut('SymbioteOS look', r.out + r.err + (r.code ? '\nIf no password window appeared, run in a terminal: sudo bash ~/.local/share/symbiote-browser/pkg/install.sh --system-hook' : '\nNow open Symbiote Browser (close it first if it was running).'));
+  logOut('SymbioteOS look', r.out + r.err + (r.code ? '\nIf no password window appeared, run in a terminal: sudo bash ~/.local/share/symbiote-browser/pkg/install.sh --system-hook' : '\nNow open Symbiote Orbweaver (close it first if it was running).'));
 });
 $('btnOpen').onclick = () => launch('');
 $('urlform').onsubmit = e => { e.preventDefault(); launch($('url').value.trim()); };
@@ -79,7 +79,7 @@ async function launch(url) {
   let u = url;
   if (u && !/^[a-z][a-z0-9+.-]*:/i.test(u)) u = /\s/.test(u) || !/[.:]|^localhost$/.test(u) ? 'https://duckduckgo.com/?q=' + encodeURIComponent(u) : (/^(\d|localhost|.*\.ts\.net)/.test(u) ? 'http://' : 'https://') + u;
   const r = await sh('nohup setsid "$HOME/.local/bin/symbiote-browser" ${1:+"$1"} >/dev/null 2>&1 &\nsleep 0.3; echo started', { args: u ? [u] : [] });
-  toast(r.out.includes('started') ? 'Opening Symbiote Browser…' : 'Could not start: ' + (r.err || r.out));
+  toast(r.out.includes('started') ? 'Opening Symbiote Orbweaver…' : 'Could not start: ' + (r.err || r.out));
 }
 $('btnDoctor').onclick = async () => { const r = await sh('"$HOME/.local/bin/symbiote-browser" --doctor 2>&1'); logOut('Run check', r.out + r.err); };
 $('btnRefresh').onclick = () => { refresh(); net(); };
@@ -105,7 +105,7 @@ $('reqvpn').onchange = saveSettings; $('socks').onchange = saveSettings;
 // ---------- VPN status ----------
 async function net() {
   const r = await sh(`python3 ${D}/bin/symbiote-netstatus 2>/dev/null`);
-  let n; try { n = JSON.parse(r.out.replace(/^[^{]*/, '').replace(/;\s*$/, '')); } catch { $('netline').textContent = 'Network status unavailable (install Symbiote Browser first).'; $('chips').innerHTML = ''; $('peers').innerHTML = ''; return; }
+  let n; try { n = JSON.parse(r.out.replace(/^[^{]*/, '').replace(/;\s*$/, '')); } catch { $('netline').textContent = 'Network status unavailable (install Symbiote Orbweaver first).'; $('chips').innerHTML = ''; $('peers').innerHTML = ''; return; }
   const ifs = (n.interfaces || []).filter(i => i.group !== 'guard' && i.up), ts = n.tailscale || {}, nm = n.nm || [];
   const dev = ((n.route || {}).v4 || {}).dev, via = ifs.find(i => i.name === dev);
   const L = { tailscale: 'Tailscale', wireguard: 'WireGuard', proton: 'ProtonVPN', tunnel: 'a VPN tunnel' };
@@ -113,7 +113,7 @@ async function net() {
   const chip = (t, on) => `<span class="chip ${on ? 'on' : ''}"><span class="dot"></span>${esc(t)}</span>`;
   const has = g => ifs.some(i => i.group === g) || (g === 'proton' && nm.some(c => /proton/i.test(c.name)));
   $('chips').innerHTML = chip(ts.installed ? 'Tailscale ' + (ts.state === 'Running' ? 'on' : (ts.state || 'off').toLowerCase()) : 'Tailscale not installed', ts.state === 'Running') + chip('WireGuard ' + (has('wireguard') ? 'on' : 'off'), has('wireguard')) + chip('ProtonVPN ' + (has('proton') ? 'on' : 'off'), has('proton')) + (n.protonKillSwitch ? chip('Proton kill switch armed', true) : '');
-  $('peers').innerHTML = (ts.peers || []).slice(0, 12).map(p => `<button class="peer ${p.online ? '' : 'off'}" data-h="${esc(ts.magicDNS && p.dns ? p.dns : (p.ips || [])[0] || p.name)}" ${p.online ? '' : 'disabled'} title="Open in Symbiote Browser"><span class="dot"></span><b>${esc(p.name)}</b><small>${esc((p.ips || [])[0] || '')}</small></button>`).join('');
+  $('peers').innerHTML = (ts.peers || []).slice(0, 12).map(p => `<button class="peer ${p.online ? '' : 'off'}" data-h="${esc(ts.magicDNS && p.dns ? p.dns : (p.ips || [])[0] || p.name)}" ${p.online ? '' : 'disabled'} title="Open in Symbiote Orbweaver"><span class="dot"></span><b>${esc(p.name)}</b><small>${esc((p.ips || [])[0] || '')}</small></button>`).join('');
 }
 $('peers').onclick = e => { const b = e.target.closest('.peer'); if (b && S.installed) launch('http://' + b.dataset.h); };
 

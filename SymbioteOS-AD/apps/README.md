@@ -44,7 +44,8 @@ The script checks every download against `SHA256SUMS` before it runs anything.
 | Symbiote Cicada (clock), Helix (calculator), Cochlea (recorder), Retina (camera), Palps (keyboard) | `symbiote-phone/` | Android apps (native) | `SYMBIOTE_KS=… SYMBIOTE_KS_PASS=… bash build.sh clock`, or `calculator`, `recorder`, `camera`, `keyboard` | Sideload the APKs |
 | Remora Launcher | `symbiote-launcher/` | Android home screen app (native) | `SYMBIOTE_KS_PASS=… bash build.sh` | Sideload the APK, then pick Remora as the home app |
 | Toxin Notes | `toxin-notes/` | Claude app + Android APKs | APKs: `cd android && TOXIN_KS_PASS=… bash build-all.sh <code> <name>`; icon pack: `iconpack/build.sh` | Sideload the APKs on the phone |
-| Symbiote Browser | `symbiote-browser/` | Firefox ESR profile + launcher | `python3 notes-tab/build.py` for the Notes tab | `bash install.sh --full` |
+| Symbiote Orbweaver | `symbiote-browser/` | Firefox ESR profile + launcher | `python3 notes-tab/build.py` for the Notes tab | `bash install.sh --full` |
+| Symbiote Orbweaver for Android | `symbiote-browser-android/` | Android app (native, on Firefox's engine GeckoView) | `KS=… SYMBIOTE_KS_PASS=… gradle assembleRelease` | Sideload the APK |
 | Media server | `media-server/` | Jellyfin + Immich (Podman on RHEL, Docker on Debian) | none | `bash setup.sh` |
 | Orchid Hyprland rice | `hyprland-rice/` | Hyprland, Waybar, fuzzel, kitty, GTK | none (wallpapers ship in the release) | `bash install.sh --deps` |
 | App icons | `icons/` | PNG | none | used by the desktop entries |
@@ -69,6 +70,7 @@ The apps got names from biology on 2026-12-24. Folders, app ids, commands and se
 | Recorder | Symbiote Cochlea | The part of the ear that hears |
 | Camera | Symbiote Retina | Where the eye forms its picture |
 | Theme | Symbiote Cuttlefish | Changes its skin to match |
+| Browser | Symbiote Orbweaver | A spider that builds round webs |
 | Tube | Symbiote Stylet | The thin feeding tube of some insects and parasites |
 
 Symbiote Stylet also has a new folder, package and command. Its RPM replaces `symbiote-tube`, and the app moves the old data over.
@@ -104,3 +106,5 @@ That writes one `.tar.gz` per app, `symbiote-hyprland.tar.gz`, `symbioteos-wallp
 - 2026-12-24: Symbiote Stream 2.0.0 added (`symbiote-stream/`): NewPipe's own app with our name and look, for YouTube, PeerTube, SoundCloud, Bandcamp and media.ccc.de without an account. It can send downloads to Jellyfin over Tailscale. Not yet run on a phone.
 - 2026-12-24: fourteen apps renamed after biology (see **Names**). New versions with only the names changed: Rhizome 2.0.1, Leafcutter 1.0.1, Folium 1.0.1, Lamprey 2.0.1, Synapse for Android 1.0.1, Cuttlefish 1.0.1, the desktop package 1.0.1, Palps 0.3.1, Cicada, Helix, Cochlea and Retina 0.2.1.
 - 2026-12-24: Symbiote Tube renamed to Symbiote Stylet, 1.1.0 (`symbiote-stylet/`).
+- 2026-12-24: Symbiote Orbweaver for Android 1.0.1 added (`symbiote-browser-android/`): the two phone vaults with separate sign-ins, and private tabs, on Firefox's engine. It needs a new build for each Firefox release. Not yet run on a phone.
+- 2026-12-24: Symbiote Browser is now called **Symbiote Orbweaver**, on the desktop (1.2.1) and on Android. The folders, the `symbiote-browser` command, the Android app id and the browsing profile keep their names, so an update keeps bookmarks, sign-ins and settings.

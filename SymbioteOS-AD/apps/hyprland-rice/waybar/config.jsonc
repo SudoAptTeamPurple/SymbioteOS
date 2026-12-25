@@ -32,7 +32,7 @@
     "format": "{title}",
     "max-length": 48,
     "separate-outputs": true,
-    "rewrite": { "(.*) — Mozilla Firefox": "$1", "(.*) - Symbiote Browser": "$1" }
+    "rewrite": { "(.*) — Mozilla Firefox": "$1", "(.*) - Symbiote (?:Orbweaver|Browser)": "$1" }
   },
 
   "clock": {

@@ -1,4 +1,4 @@
-// Symbiote Browser preferences (SymbioteOS).
+// Symbiote Orbweaver preferences (SymbioteOS).
 // The launcher copies this file into the Symbiote profile on every start, so
 // changes made here win over the settings page. Put personal overrides in
 // ~/.config/symbiote-browser/user-overrides.js instead of editing this copy.

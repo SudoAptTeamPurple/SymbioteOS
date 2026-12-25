@@ -1,12 +1,14 @@
-# Symbiote Browser
+# Symbiote Orbweaver
 
 The SymbioteOS web browser. It runs on the Firefox ESR engine that your system ships (RHEL 10, Debian 13, or Ubuntu with Mozilla's repository), with its own profile, the SymbioteOS brand kit look, a SymbioteOS start page and settings tuned for Tailscale, WireGuard and ProtonVPN. It sits next to any regular Firefox you have and doesn't touch it. Nothing needs root except installing the engine.
+
+Called Symbiote Browser until 24 Dec 2026. The folder, the `symbiote-browser` command and the profile keep that name, so an update keeps your bookmarks, sign-ins and settings.
 
 Built 16 Dec 2026. Window chrome, start page and icon are original SymbioteOS work; no Mozilla logos or names are used in them.
 
 ## Inside Symbiote Hypha
 
-Notes has a **Browser** button (sidebar, beside Code and Apps) and a Browser tab in the Apps panel. From there you can install the engine, install or update Symbiote Browser (the package is embedded in the tab, no download folder needed), enable the SymbioteOS look (password prompt), open the browser or any address or tailnet device, see VPN status, change the two settings and run the check. Source: `notes-tab/` (`python3 build.py` writes `out/browser.html`, published as `apps/browser.html` in the Notes artifact).
+Notes has a **Browser** button (sidebar, beside Code and Apps) and a Browser tab in the Apps panel. From there you can install the engine, install or update Symbiote Orbweaver (the package is embedded in the tab, no download folder needed), enable the SymbioteOS look (password prompt), open the browser or any address or tailnet device, see VPN status, change the two settings and run the check. Source: `notes-tab/` (`python3 build.py` writes `out/browser.html`, published as `apps/browser.html` in the Notes artifact).
 
 ## Install on the desktop (by hand)
 
@@ -24,7 +26,7 @@ This installs the engine if it is missing, the browser for your user, and the sy
 
 To do the steps separately: install `firefox-esr` (`firefox` on RHEL), run `bash install.sh` (add `--default` to make it the default browser), then `sudo bash install.sh --system-hook` (undo with `--remove-system-hook`). After one launch, `symbiote-browser --doctor` shows whether the hook loaded.
 
-Then open **Symbiote Browser** from the app menu, or run `symbiote-browser`.
+Then open **Symbiote Orbweaver** from the app menu, or run `symbiote-browser`.
 Update: run `bash install.sh --full` again. Remove: `bash install.sh --uninstall` (keeps your profile; add `--purge` to delete it too).
 
 ## What it does for VPNs
@@ -60,7 +62,7 @@ The launcher refreshes the status every 15 seconds while the browser runs, using
 
 The ESR engine can load a small startup script (autoconfig). `--system-hook` writes `hook/symbiote.cfg` with `hook/symbiote-hook.js` inside it, because current engines refuse to run privileged scripts from the home folder. It acts only when the running profile path contains `/symbiote-browser/profile`. The hook:
 
-- renames the window title, menus and panels to "Symbiote Browser"
+- renames the window title, menus and panels to "Symbiote Orbweaver"
 - replaces Help > About with SymbioteOS's own About page (with the engine's licence credit)
 - makes New Tab open the SymbioteOS start page
 - adds a shield **VPN button** to the toolbar (tick: traffic goes through a VPN, dash: VPN up but not the default route, slash: no VPN); click opens the start page
