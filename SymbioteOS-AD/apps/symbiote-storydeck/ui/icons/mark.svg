@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><title>Symbiote StoryDeck</title>
+<rect width="512" height="512" rx="112" fill="#070709"/>
+<circle cx="256" cy="256" r="186" fill="#1A1006" stroke="#F08A24" stroke-width="18"/>
+<g fill="none" stroke="#F08A24" stroke-linecap="round"><path stroke-width="14" d="M206 326q-16 24-4 50t-6 34"/><path stroke-width="17" d="M256 330q14 26 2 50t4 36"/><path stroke-width="14" d="M302 326q18 22 6 46t6 34"/></g>
+<rect x="-56" y="-86" width="112" height="172" rx="14" transform="translate(212 238) rotate(-17)" fill="#6A3A0A" stroke="#F08A24" stroke-width="8"/>
+<g transform="translate(290 240) rotate(9)"><rect x="-58" y="-88" width="116" height="176" rx="14" fill="#F08A24" stroke="#1A1006" stroke-width="8"/><path fill="#FFE08A" stroke="#1A1006" stroke-width="5" stroke-linejoin="round" d="M0-46L12-12L42 0L12 12L0 46L-12 12L-42 0L-12-12Z"/></g>
+</svg>
