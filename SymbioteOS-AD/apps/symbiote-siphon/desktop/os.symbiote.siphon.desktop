@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Symbiote Siphon
+GenericName=Media Player
+Comment=Movies, shows and music from your Jellyfin server
+Exec=symbiote-siphon %u
+Icon=os.symbiote.siphon
+Terminal=false
+Categories=AudioVideo;Video;Player;
+Keywords=jellyfin;movies;shows;music;stream;
+MimeType=x-scheme-handler/siphon;
+StartupWMClass=os.symbiote.siphon
