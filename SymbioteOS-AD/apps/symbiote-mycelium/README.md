@@ -4,9 +4,11 @@ created: 2026-12-24
 tags: [apps, notes, android, desktop]
 ---
 
-# Symbiote Notes app (desktop and Android)
+# Symbiote Mycelium (desktop and Android)
 
-Linked Markdown notes with a daily brief, a calendar, a scheduler, to-dos and reminders. Version 1.0.0, 2026-12-24. The desktop app is an RPM for RHEL 10; the phone app is an APK for Android 11 or later (package `os.symbiote.notes`). Both show the same window (`ui/`). There are no accounts and no sign-in.
+Linked Markdown notes with a daily brief, a calendar, a scheduler, to-dos and reminders. Version 1.1.0, 2026-12-24. The desktop app is an RPM for RHEL 10; the phone app is an APK for Android 11 or later (package `os.symbiote.notes`). Both show the same window (`ui/`). There are no accounts and no sign-in.
+
+The name comes from the threads of a fungus that link the plants around it, as links join notes. Version 1.0.0 was called Symbiote Notes. Updating keeps notes, reminders and settings: the Android package, the signing key, the settings folder `~/.config/symbiote-notes` and the menu entry's file name are still the old ones.
 
 Not yet run on a real phone or on the computer itself. See **Tests**.
 
@@ -46,7 +48,7 @@ If a note changed in another app while it is open here, the app asks which versi
 
 ## Install
 
-Computer: `sudo dnf install ./symbiote-notes-1.0.0-1.x86_64.rpm`, then open **Symbiote Notes** from the app menu. It can sit beside the `symbiote-apps` package: its menu entry in `/usr/local/share` takes the place of the older Notes entry, and Symbiote Code keeps its own notes pane. Remove it with `sudo dnf remove symbiote-notes` and the older entry is back.
+Computer: `sudo dnf install ./symbiote-mycelium-1.1.0-1.x86_64.rpm`, then open **Symbiote Mycelium** from the app menu. It replaces the `symbiote-notes` package. It can sit beside the `symbiote-apps` package: its menu entry in `/usr/local/share` takes the place of the older Notes entry, and Symbiote Code keeps its own notes pane. Remove it with `sudo dnf remove symbiote-mycelium` and the older entry is back.
 
 Phone: open the APK, allow the install, then turn on **All files access** when the app asks. The notes are ordinary folders in the phone's storage, which is why it needs that.
 
@@ -61,9 +63,9 @@ Phone: open the APK, allow the install, then turn on **All files access** when t
 ```sh
 npm ci
 npm run start                                   # run it
-npm run rpm                                     # release/symbiote-notes-1.0.0-1.x86_64.rpm
+npm run rpm                                     # release/symbiote-mycelium-1.1.0-1.x86_64.rpm
 sudo apt install aapt apksigner zipalign dalvik-exchange android-sdk-platform-23   # once, on Debian or Ubuntu
-SYMBIOTE_KS_PASS=… KS=/path/to/symbiote-notes.keystore bash android/build.sh        # android/out/symbiote-notes.apk
+SYMBIOTE_KS_PASS=… KS=/path/to/symbiote-notes.keystore bash android/build.sh        # android/out/symbiote-mycelium.apk
 ```
 
 The signing key is never committed. Updates only install over an APK signed with the same key.
@@ -79,7 +81,7 @@ The signing key is never committed. Updates only install over an APK signed with
 
 `npm test` checks the text and calendar functions, the vault folders and the phone window. `xvfb-run -a npm test` adds the real desktop window. `bash android/test/run.sh` checks the phone's Java files and reminders. The window tests need Playwright.
 
-Checked on 2026-12-24: all of the above, the packaged desktop app, and the RPM installed beside `symbiote-apps` on AlmaLinux 10. The phone window was tested at phone size in Chromium with a stand-in for the Java side.
+Checked on 2026-12-24: all of the above, the packaged desktop app, and the RPM installed beside `symbiote-apps` on AlmaLinux 10. Also the update from Symbiote Notes 1.0.0 to 1.1.0 there: the old package is replaced, and the chosen folders, settings and notes are kept. The phone window was tested at phone size in Chromium with a stand-in for the Java side.
 
 Not tested: a real phone (notifications, alarms, widget, sharing, file access), SELinux, a real GitHub push and RHEL AI from this app.
 

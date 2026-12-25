@@ -137,7 +137,7 @@ public class MainActivity extends Activity {
     if (name.equals("keep")) { setting("keep", a.getBoolean(0)); return true; }
     if (name.equals("briefAt")) { if (!a.getString(0).matches("([01]\\d|2[0-3]):[0-5]\\d|")) throw new IOException("That is not a time."); setting("briefAt", a.getString(0)); return true; }
     if (name.equals("reminders")) return reminders(a.getJSONArray(0));
-    if (!Environment.isExternalStorageManager()) throw new IOException("Turn on “All files access” for Symbiote Notes first.");
+    if (!Environment.isExternalStorageManager()) throw new IOException("Turn on “All files access” for Symbiote Mycelium first.");
     if (name.equals("folders")) return folders(a.optString(0));
     if (name.equals("makeFolder")) return makeFolder(a.getString(0), a.getString(1));
     if (name.equals("use")) return use(a.getString(0), a.getString(1));

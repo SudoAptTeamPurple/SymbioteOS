@@ -110,7 +110,7 @@ final class Phone {
     if (!brief) b.addAction(action("In 1 hour", bell(c, Bell.LATER, key, item)));
     // The Work/Personal vault keeps its words off a locked screen.
     b.setVisibility(work ? Notification.VISIBILITY_PRIVATE : Notification.VISIBILITY_PUBLIC);
-    if (work) b.setPublicVersion(new Notification.Builder(c, "due").setSmallIcon(R.drawable.ic_note).setContentTitle("Symbiote Notes").setContentText("A reminder in Work/Personal").build());
+    if (work) b.setPublicVersion(new Notification.Builder(c, "due").setSmallIcon(R.drawable.ic_note).setContentTitle("Symbiote Mycelium").setContentText("A reminder in Work/Personal").build());
     m.notify(key, 1, b.build());
   }
   private static Notification.Action action(String label, PendingIntent what) { return new Notification.Action.Builder(null, label, what).build(); }
