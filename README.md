@@ -39,7 +39,7 @@ Obsidian vault for **SymbioteOS** — a documentation-first, privacy-oriented pe
 
 ## Install
 
-The vault and Symbiote Browser, on Debian or Ubuntu:
+The vault and Symbiote Orbweaver, on Debian or Ubuntu:
 
 ```sh
 git clone https://github.com/SudoAptTeamPurple/SymbioteOS.git ~/SymbioteOS

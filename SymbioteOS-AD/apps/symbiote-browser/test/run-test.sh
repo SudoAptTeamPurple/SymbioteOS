@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs Symbiote Browser into a throwaway HOME with fake engine/VPN tools,
+# Installs Symbiote Orbweaver into a throwaway HOME with fake engine/VPN tools,
 # launches it, and checks the profile, desktop entry and status file.
 set -eu
 T="$(cd "$(dirname "$0")" && pwd)"; SRC="$T/.."

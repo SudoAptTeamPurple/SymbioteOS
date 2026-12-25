@@ -2,7 +2,7 @@
 # SymbioteOS installer: downloads one part from the GitHub release and runs its own installer.
 # Usage: bash symbiote-install.sh <part> [--tag TAG] [-- extra args for the part's installer]
 # Parts:
-#   browser       Symbiote Browser (Firefox ESR profile + launcher), runs install.sh
+#   browser       Symbiote Orbweaver (Firefox ESR profile + launcher), runs install.sh
 #   media-server  Jellyfin + Immich in Docker, runs setup.sh (asks for sudo itself)
 #   rice          Orchid Hyprland rice, runs install.sh (add -- --deps the first time)
 #   apps          desktop HTML apps, unpacked to ~/SymbioteOS-apps (see the README there)
