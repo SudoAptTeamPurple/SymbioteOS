@@ -72,3 +72,21 @@ test("names, templates and previews", () => {
   assert.equal(T.fillTemplate("{{title}} {{date}} {{date:dddd D}} {{date:ddd DD MMM}} {{time:HH}} {{other}}", { title: "$& T", now: new Date(2026, 11, 24, 8, 5) }), "$& T 2026-12-24 Thursday 24 Thu 24 Dec 08 {{other}}");
   assert.equal(T.preview("---\na: 1\n---\n# Title\n**Bold** [[A|b]] and [x](http://y)\n- [ ] do\n- item"), "Bold b and x\n☐ do\n• item");
 });
+
+test("page icon and cover: read, set, and right after a move", () => {
+  assert.equal(T.iconOf("---\nicon: 🌿\n---\n"), "🌿");
+  assert.equal(T.iconOf("---\nicon: ◈\n---\n"), "◈");
+  assert.equal(T.iconOf("---\nicon: LiHome\n---\n"), ""); // the name of an icon pack, for another app
+  assert.equal(T.iconOf("No properties 🌿"), "");
+  const cover = (v) => T.coverOf(`---\ncover: ${v}\n---\n`);
+  assert.equal(cover('"[[Moss.png]]"'), "Moss.png");
+  assert.equal(cover('"![[Media/Moss.png|300]]"'), "Media/Moss.png");
+  assert.equal(cover("Media/Moss.webp"), "Media/Moss.webp");
+  assert.equal(cover("https://example.com/moss.png"), ""); // nothing is fetched
+  assert.equal(cover('"[[Moss Atlas]]"'), "");
+  const old = ["Media/Moss.png", "A/Note.md"], now = ["Pictures/Moss.png", "A/Note.md"], moved = new Map([["Media/Moss.png", "Pictures/Moss.png"]]);
+  const go = (t) => T.relinkCover(t, "A/Note.md", "A/Note.md", T.resolver(old), T.resolver(now), moved);
+  assert.equal(go('---\nx: 1\ncover: "[[Media/Moss.png]]"\n---\nBody'), '---\nx: 1\ncover: "[[Moss.png]]"\n---\nBody');
+  assert.equal(go('---\ncover: "[[Moss.png]]"\n---\nBody'), '---\ncover: "[[Moss.png]]"\n---\nBody');
+  assert.equal(go("Body"), "Body");
+});

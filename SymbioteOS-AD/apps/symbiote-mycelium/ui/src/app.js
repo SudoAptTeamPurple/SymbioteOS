@@ -4,8 +4,10 @@ import { $, ago, ask, cell, icon, menu, sheet, toast, when } from "./bits.js";
 import { createEditor, find as findInNote, indent, insert, lineStart, redraw, wrap } from "./editor.js";
 import { createGraph } from "./graph.js";
 import { Vault } from "./model.js";
-import { esc, render, table } from "./read.js";
-import { baseOf, cleanName, dayOf, dirOf, doneReminder, fillTemplate, frontMatter, headingsIn, join, nameOf, parseRepeat, setProps, parseWhen, stampOf, tasksIn, toggleTask } from "./text.js";
+import { boardFile, yamlValue } from "./boards.js";
+import { esc, facts, render } from "./read.js";
+import { base as showBase, lazyPictures } from "./views.js";
+import { baseOf, cleanName, coverOf, dayOf, dirOf, doneReminder, fillTemplate, frontMatter, getProp, headingsIn, iconOf, join, nameOf, parseRepeat, setProps, parseWhen, stampOf, tasksIn, toggleTask } from "./text.js";
 import { addLine, agenda, alerts, briefOf, eventLine, isCalendar, planTask, shiftDay, swapLine } from "./plan.js";
 import { askAI, github, programEvent } from "./tools.js";
 
@@ -19,11 +21,16 @@ let info, vaults = {}, v = "os";
 let at = { view: "today" }, past = [], ahead = [];
 let cur = null; // the open note: { v, path (null until it has a name), folder, conflict }
 let dirty = false, saveTimer = 0, reading = false, query = "", side = "files", showDone = false, folderShown = "";
+let source = false; // a .base file opens as its view; the pen shows its text
+let forCover = false; // the next picture that is picked becomes the cover
 let ed, graph, tabs = {}, shownDay = dayOf(new Date());
 // The editor works with \n; a note that came with Windows line ends keeps them.
 const typed = () => (cur?.crlf ? ed.text().replace(/\n/g, "\r\n") : ed.text());
 const plainEnds = (text) => text.replace(/\r\n/g, "\n");
 const vault = () => vaults[v], phone = () => document.body.dataset.form === "phone", mobile = () => info.platform === "phone";
+const isBase = (p) => /\.base$/i.test(p || "");
+/** Reading: the note as a page, or a .base file as its view. */
+const reads = () => (isBase(cur?.path) ? !source : reading);
 const vaultInfo = (id = v) => info.vaults.find((x) => x.id === id);
 const short = (p) => (info.home && p.startsWith(info.home) ? `~${p.slice(info.home.length)}` || "~" : p);
 
@@ -62,6 +69,7 @@ async function openNote(path, { head, pos, tab = false, inVault = v } = {}) {
     if (!V.get(path)) return;
     const list = (tabs[inVault] ||= []);
     if (!list.includes(path)) { const i = list.indexOf(cur?.v === inVault ? cur.path : null); if (tab || i < 0) list.push(path); else list[i] = path; }
+    source = false;
     cur = { v: inVault, path, folder: dirOf(path), crlf: V.get(path).text.includes("\r\n") };
     ed.open(plainEnds(V.get(path).text));
     dirty = false;
@@ -69,7 +77,7 @@ async function openNote(path, { head, pos, tab = false, inVault = v } = {}) {
   }
   await go({ view: "note", v: inVault, path });
   if (head) { const h = headingsIn(ed.text()).find((x) => x.text.toLowerCase() === head.split("#").pop().toLowerCase()); if (h) pos = h.at; }
-  if (pos !== undefined) reading ? scrollRead(pos) : ed.goTo(pos);
+  if (pos !== undefined) reads() ? scrollRead(pos) : ed.goTo(pos);
   else $("#page").scrollTop = 0;
 }
 function scrollRead(pos) {
@@ -146,7 +154,7 @@ async function save({ name = true } = {}) {
     if (r.conflict !== undefined) { if (cur === note) { note.conflict = r.conflict; dirty = true; banner(); } else await keepBoth(note, text); return false; }
     keep.set("draft", null);
     if (cur === note && !dirty) state("Saved");
-    sendReminders(); refreshSide(); drawMeta(); drawRight();
+    sendReminders(); refreshSide(); drawMeta(); drawRight(); if (cur && at.view === "note") drawLook();
     return true;
   } catch (e) { if (cur === note) { dirty = true; state("Not saved"); } toast(`Not saved: ${e.message}`); return false; }
 }
@@ -179,7 +187,7 @@ async function reload(id = v) {
       if (!now) { if (dirty) { cur.path = null; await save(); } else { tabs[id] = (tabs[id] || []).filter((p) => p !== cur.path); cur = null; at = { view: "notes", v: id }; draw(); } }
       else if (now.text !== typed()) { if (dirty) { cur.conflict = now.text; banner(); } else { ed.replace(plainEnds(now.text)); drawNote(); } }
     }
-    if (touched.length) { sendReminders(); if (id === v) { refreshSide(); drawRight(); if (at.view !== "note" && !$("#screen input:focus") && !$("dialog[open]")) { const y = $("#screen").scrollTop; draw(); $("#screen").scrollTop = y; } } }
+    if (touched.length) { sendReminders(); if (id === v) { refreshSide(); drawRight(); if (at.view === "note" && !$("dialog[open]")) redrawBases(); if (at.view !== "note" && !$("#screen input:focus") && !$("dialog[open]")) { const y = $("#screen").scrollTop; draw(); $("#screen").scrollTop = y; } } }
   } catch (e) { V.error = e.message; if (id === v && !V.ready) draw(); }
 }
 const reloadAll = () => Promise.all(Object.keys(vaults).map(reload));
@@ -192,25 +200,84 @@ function sendReminders() {
 
 // ---------- the note screen ----------
 function drawNote() {
-  const V = vaults[cur.v], note = cur.path && V.get(cur.path), isBase = /\.base$/i.test(cur.path || "");
+  const V = vaults[cur.v], note = cur.path && V.get(cur.path), base = isBase(cur.path), read = reads();
   $("#title").value = cur.path ? nameOf(cur.path).replace(/\.base$/i, "") : $("#title").value;
   $("#notebar").innerHTML = `<button class="ib" data-do="back" title="Back (Alt+Left)" aria-label="Back">${icon("back")}</button><span class="crumb">${esc(cur.folder ? cur.folder.split("/").join(" / ") : vaultInfo(cur.v).name)}</span><span id="state" class="mono" role="status"></span>
-    <button class="ib" data-do="remind" title="Reminder" aria-label="Reminder"${isBase ? " hidden" : ""}>${icon("bell")}</button>
-    <button class="ib" data-do="reading" aria-pressed="${reading}" title="${reading ? "Write" : "Read"} (Ctrl+E)" aria-label="${reading ? "Write" : "Read"}">${icon(reading ? "pen" : "eye")}</button>
+    <button class="ib" data-do="remind" title="Reminder" aria-label="Reminder"${base ? " hidden" : ""}>${icon("bell")}</button>
+    <button class="ib" data-do="reading" aria-pressed="${read}" title="${read ? "Write" : "Read"} (Ctrl+E)" aria-label="${read ? "Write" : "Read"}">${icon(read ? "pen" : "eye")}</button>
     <button class="ib" data-do="notemenu" title="More" aria-label="More">${icon("more")}</button>`;
-  $("#edit").hidden = reading; $("#read").hidden = !reading;
-  $("#tools").hidden = !phone() || reading || !ed.view.hasFocus;
-  if (reading) drawRead(note, isBase);
-  banner(); drawMeta(); drawRight();
+  $("#edit").hidden = read; $("#read").hidden = !read; $("#note").classList.toggle("wide", base && read);
+  $("#tools").hidden = !phone() || read || !ed.view.hasFocus;
+  if (read) drawRead(note);
+  drawLook(); banner(); drawMeta(); drawRight();
 }
-function drawRead(note, isBase) {
+/** The page's icon and cover, from the text as it is now. */
+let coverShown = "";
+function drawLook() {
+  const V = vaults[cur.v], text = ed.text(), i = iconOf(text), target = coverOf(text), path = (target && V.resolve(target, cur.path || "")) || "", key = path && `${cur.v}/${path}/${V.pictures.get(path)}`;
+  $("#icon").textContent = i; $("#icon").hidden = !i;
+  if (key === coverShown) return;
+  coverShown = key;
+  $("#cover").hidden = true;
+  if (path) call("picture", V.id, path).then((src) => { if (coverShown === key) { $("#cover img").src = src; $("#cover").hidden = false; } }, () => {});
+}
+const redrawBases = () => document.querySelectorAll("#read .base").forEach((b) => b.redraw?.());
+function drawRead(note) {
   const V = vaults[cur.v], text = ed.text(), path = cur.path || "", el = $("#read");
   const ctx = {
     path, text, find: (t, from = path) => V.resolve(t, from), exists: (t) => !t || !!V.resolve(t, path), note: (p) => V.get(p)?.text || "", files: () => V.list(),
-    picture: (t) => { const p = V.resolve(t, path); return p ? call("picture", V.id, p) : Promise.resolve(""); },
-    tick: (i) => { const t = tasksIn(ed.text())[i]; const next = t && toggleTask(ed.text(), t.line, t.raw); if (next) { ed.replace(next); edited(); save().then(() => drawRead(V.get(cur.path), isBase)); } },
+    picture: (t, from = path) => { const p = V.resolve(t, from); return p ? call("picture", V.id, p) : Promise.resolve(""); },
+    shown: (p) => keep.get(`view.${V.id}.${p}`, ""), show: (p, name) => keep.set(`view.${V.id}.${p}`, name), open: (p) => openNote(p),
+    set: async (p, props) => { if (p === cur?.path) await change((t) => setProps(t, props)); else await guard(async () => { await V.edit(p, (t) => setProps(t, props)); sendReminders(); refreshSide(); }); redrawBases(); },
+    create: newCard,
+    tick: (i) => { const t = tasksIn(ed.text())[i]; const next = t && toggleTask(ed.text(), t.line, t.raw); if (next) { ed.replace(next); edited(); save().then(() => drawRead(V.get(cur.path))); } },
   };
-  if (isBase) { el.innerHTML = "<div></div>"; table(el.firstChild, path, text, "", ctx); } else { render(el, ctx); const h = $("h1", el); if (h && h === el.firstElementChild && h.textContent.trim() === $("#title").value) h.className = "same"; }
+  if (isBase(path)) { el.innerHTML = "<div></div>"; showBase(el.firstChild, path, "", ctx); } else { render(el, ctx); const h = $("h1", el); if (h && h === el.firstElementChild && h.textContent.trim() === $("#title").value) h.className = "same"; el.insertAdjacentHTML("afterbegin", facts(text)); }
+}
+/** A new note that fits the view it was made in. The board stays open. */
+async function newCard({ folder, tags, props }) {
+  const V = vault(), name = cleanName(await ask({ title: "New card", value: "", yes: "Add" }) || "");
+  if (!name) return;
+  await guard(async () => {
+    const path = V.freePath(folder, name), values = Object.fromEntries(Object.entries(props).map(([k, x]) => [k, yamlValue(x)]).filter(([, x]) => x !== null));
+    await V.save(path, setProps(`\n# ${name}\n`, { type: "note", created: dayOf(new Date()), ...(tags.length ? { tags: `[${tags.join(", ")}]` } : {}), ...values }));
+    refreshSide(); redrawBases();
+    toast(`“${nameOf(path)}” is added.`, { label: "Open", run: () => openNote(path) });
+  });
+}
+/** A board is a .base file. A new one gets its own folder; `here` shows the notes of a folder that is there already. */
+async function newBoard(here = "") {
+  const V = vault();
+  if (!V?.ready) return;
+  const name = here ? baseOf(here) : cleanName(await ask({ title: "New board", text: "It gets its own folder. Every note in that folder is a card.", value: "", yes: "Make the board" }) || "");
+  if (!name) return;
+  const folder = here || join(at.view === "notes" ? folderShown : "", name), path = join(folder, `${name}.base`);
+  await guard(async () => { if (!V.get(path)) { await V.save(path, boardFile(folder)); await V.refresh(); } await openNote(path); refreshSide(); });
+}
+async function pageIcon() {
+  const now = getProp(ed.text(), "icon"), some = "📌 💡 📓 📖 🌿 🌹 🕯️ ☕ 🧪 📦 🛒 📷 🎨 🏠 ✅ ⭐ ◈ ✦ ❦ ⚱ ◉ ◐ ◇ ⟡".split(" ");
+  const got = await sheet(`<form method="dialog"><h2>Page icon</h2><div class="icons">${some.map((i) => `<button type="button" data-pick="${i}" aria-label="${i}">${i}</button>`).join("")}</div><label>Or type an emoji or symbol<input name="v" value="${esc(iconOf(ed.text()))}" autocomplete="off" maxlength="12"></label>
+    <div class="row end">${now ? '<button type="button" class="btn" data-off>Take off</button>' : ""}<button type="button" class="btn" data-no>Cancel</button><button class="btn main">Save</button></div></form>`, (d, done) => {
+    $("[data-no]", d).onclick = () => done(null); if (now) $("[data-off]", d).onclick = () => done("");
+    $("form", d).onsubmit = (e) => { e.preventDefault(); done($("input", d).value.trim()); };
+  });
+  if (got === null || (got && !iconOf(`---\nicon: ${got}\n---\n`))) return got && toast("Use an emoji or a symbol.");
+  await change((t) => setProps(t, { icon: got || null }));
+}
+async function pageCover() {
+  const V = vault(), all = [...V.pictures.keys()].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const got = await sheet(`<h2>Cover</h2>${all.length ? `<input type="search" placeholder="Find a picture" aria-label="Find a picture"><div class="picks">${all.map((p) => `<button data-pick="${esc(p)}"><span class="pic"><img hidden alt="" data-src="${esc(p)}"></span><small>${esc(baseOf(p))}</small></button>`).join("")}</div>` : "<p>This vault has no pictures yet.</p>"}
+    <div class="row end">${coverOf(ed.text()) ? '<button class="btn" data-pick="">Take off</button>' : ""}<button class="btn" data-no>Cancel</button><button class="btn main" data-file>Add a picture</button></div>`, (d, done) => {
+    $("[data-no]", d).onclick = () => done(null);
+    $("[data-file]", d).onclick = () => { done(null); forCover = true; $("#pickpicture").click(); };
+    if (all.length) $("input", d).oninput = (e) => { const q = e.target.value.trim().toLowerCase(); for (const b of d.querySelectorAll(".picks button")) b.hidden = !b.dataset.pick.toLowerCase().includes(q); };
+    lazyPictures(d, (p) => call("picture", V.id, p));
+  }, "wide");
+  if (got !== null) await setCover(got);
+}
+async function setCover(path) {
+  const short = path && (vault().resolve(baseOf(path), cur?.path || "") === path ? baseOf(path) : path);
+  await change((t) => setProps(t, { cover: path ? `"[[${short}]]"` : null }));
 }
 function drawMeta() {
   if (!cur || at.view !== "note") return;
@@ -319,15 +386,15 @@ function welcome(el, x) {
     ${x.guess ? `<button class="btn main" data-do="use" data-how="guess">Use ${esc(short(x.guess))}</button>` : `<button class="btn main" data-do="use" data-how="make">Make ${esc(short(x.suggested))}</button>`}
     <button class="btn" data-do="use" data-how="pick">Choose a folder</button></div>`;
 }
-const card = (n) => `<button class="card" data-do="open" data-path="${esc(n.path)}"><b>${n.pinned ? icon("pin") : ""}${esc(n.name)}</b>${vault().preview(n) ? `<span>${esc(vault().preview(n))}</span>` : ""}<small>${n.remind ? `${icon("bell")}${esc(when(n.remind.at))} · ` : ""}${esc(n.folder ? `${baseOf(n.folder)} · ` : "")}${ago(n.time)}</small></button>`;
+const card = (n) => `<button class="card" data-do="open" data-path="${esc(n.path)}"><b>${n.pinned ? icon("pin") : ""}${n.icon ? `<span class="ico">${esc(n.icon)}</span>` : ""}${esc(n.name)}</b>${vault().preview(n) ? `<span>${esc(vault().preview(n))}</span>` : ""}<small>${n.remind ? `${icon("bell")}${esc(when(n.remind.at))} · ` : ""}${esc(n.folder ? `${baseOf(n.folder)} · ` : "")}${ago(n.time)}</small></button>`;
 function notesScreen(el) {
   const V = vault();
   const kids = V.folders.filter((f) => dirOf(f) === folderShown), sort = keep.get("sort", "time");
   let list = V.list().filter((n) => (folderShown ? n.path.startsWith(`${folderShown}/`) : !V.isTemplate(n.path)));
   if (sort === "name") list = [...list].sort((a, b) => b.pinned - a.pinned || a.name.localeCompare(b.name, undefined, { numeric: true }));
   el.innerHTML = `${head()}<div class="col wide">
-    <div class="row">${phone() ? "" : `<button class="btn main" data-do="new">${icon("plus")}New note</button>`}<button class="btn" data-do="daily">${icon("today")}Daily note</button><button class="btn" data-do="checklist">${icon("check")}Checklist</button>${V.templates().length ? `<button class="btn" data-do="template">${icon("notes")}Template</button>` : ""}</div>
-    ${phone() ? `<div class="chips">${folderShown ? `<button data-do="folder" data-path="${esc(dirOf(folderShown))}">${icon("back")}${esc(baseOf(folderShown))}</button>` : ""}${kids.map((f) => `<button data-do="folder" data-path="${esc(f)}">${icon("folder")}${esc(baseOf(f))}</button>`).join("")}</div>` : ""}
+    <div class="row">${phone() ? "" : `<button class="btn main" data-do="new">${icon("plus")}New note</button>`}<button class="btn" data-do="daily">${icon("today")}Daily note</button><button class="btn" data-do="checklist">${icon("check")}Checklist</button><button class="btn" data-do="board">${icon("board")}Board</button>${V.templates().length ? `<button class="btn" data-do="template">${icon("notes")}Template</button>` : ""}</div>
+    ${phone() ? `<div class="chips">${folderShown ? `<button data-do="folder" data-path="${esc(dirOf(folderShown))}">${icon("back")}${esc(baseOf(folderShown))}</button>` : ""}${kids.map((f) => `<button data-do="folder" data-path="${esc(f)}">${icon("folder")}${esc(baseOf(f))}</button>`).join("")}${[...V.bases.keys()].filter((p) => dirOf(p) === folderShown).map((p) => `<button data-do="open" data-path="${esc(p)}">${icon("board")}${esc(nameOf(p).replace(/\.base$/i, ""))}</button>`).join("")}</div>` : ""}
     <div class="between"><h2>${folderShown && phone() ? esc(baseOf(folderShown)) : "Notes"} <small>${list.length}</small></h2><button class="btn small" data-do="sort">${sort === "name" ? "By name" : "Newest first"}</button></div>
     <div class="cards">${list.slice(0, at.all ? undefined : 60).map(card).join("") || '<p class="dim">No notes here yet. Make the first one.</p>'}</div>
     ${list.length > 60 && !at.all ? `<button class="btn" data-do="all">Show all ${list.length}</button>` : ""}</div>${phone() ? `<button class="fab" data-do="new" aria-label="New note">${icon("plus")}</button>` : ""}`;
@@ -487,10 +554,10 @@ function drawNav() {
   $("#nav").innerHTML = [["today", "Today", "today"], ["notes", "Notes", "notes"], ["calendar", "Calendar", "calendar"], ["tasks", "To do", "check"], ["reminders", "Reminders", "bell"]].map(([view, label, i]) => `<button data-do="go" data-view="${view}"${at.view === view ? ' aria-current="page"' : ""}>${icon(i)}<span>${label}</span>${view === "reminders" && waiting ? `<i>${waiting}</i>` : ""}</button>`).join("");
 }
 function drawTabs() {
-  const list = (tabs[v] || []).filter((p) => vault().get(p));
+  const V = vault(), list = (tabs[v] || []).filter((p) => V.get(p));
   tabs[v] = list;
   $("#tabs").hidden = phone() || !list.length;
-  $("#tabs").innerHTML = list.map((p) => `<span class="tab${at.view === "note" && cur?.path === p ? " on" : ""}"><button data-do="open" data-path="${esc(p)}" title="${esc(p)}">${esc(nameOf(p))}</button><button class="ib" data-do="closetab" data-path="${esc(p)}" aria-label="Close ${esc(nameOf(p))}">${icon("close")}</button></span>`).join("");
+  $("#tabs").innerHTML = list.map((p) => `<span class="tab${at.view === "note" && cur?.path === p ? " on" : ""}"><button data-do="open" data-path="${esc(p)}" title="${esc(p)}">${V.get(p).icon ? `<i class="ico">${esc(V.get(p).icon)}</i> ` : ""}${esc(nameOf(p).replace(/\.base$/i, ""))}</button><button class="ib" data-do="closetab" data-path="${esc(p)}" aria-label="Close ${esc(nameOf(p))}">${icon("close")}</button></span>`).join("");
 }
 let sideTimer;
 const refreshSide = () => { clearTimeout(sideTimer); sideTimer = setTimeout(() => { drawSide(); drawTabs(); }, 50); };
@@ -516,10 +583,10 @@ function tree() {
   for (let d = cur?.path ? dirOf(cur.path) : ""; d; d = dirOf(d)) open.add(d);
   const put = (dir, item) => { if (!kids.has(dir)) kids.set(dir, []); kids.get(dir).push(item); };
   for (const f of V.folders) put(dirOf(f), { folder: true, path: f, name: baseOf(f) });
-  for (const p of [...V.notes.keys(), ...V.bases.keys()]) put(dirOf(p), { path: p, name: nameOf(p) });
+  for (const p of [...V.notes.keys(), ...V.bases.keys()]) put(dirOf(p), { path: p, name: nameOf(p), icon: V.get(p).icon });
   const level = (dir) => `<ul>${(kids.get(dir) || []).sort((a, b) => !!b.folder - !!a.folder || a.name.localeCompare(b.name, undefined, { numeric: true })).map((i) => (i.folder
     ? `<li><button class="row dir" data-do="fold" data-folder="${esc(i.path)}" aria-expanded="${open.has(i.path)}">${icon("down")}<span>${esc(i.name)}</span></button>${open.has(i.path) ? level(i.path) : ""}</li>`
-    : `<li><button class="row${cur?.path === i.path ? " on" : ""}" draggable="true" data-do="open" data-path="${esc(i.path)}"><span>${esc(i.name)}</span></button></li>`)).join("")}</ul>`;
+    : `<li><button class="row${cur?.path === i.path ? " on" : ""}" draggable="true" data-do="open" data-path="${esc(i.path)}">${isBase(i.path) ? icon("board") : i.icon ? `<i class="ico">${esc(i.icon)}</i>` : ""}<span>${esc(i.name.replace(/\.base$/i, ""))}</span></button></li>`)).join("")}</ul>`;
   return `<div class="tree" data-folder="">${level("")}</div>`;
 }
 
@@ -527,8 +594,9 @@ function tree() {
 function noteMenu(at0, path) {
   const V = vault(), n = path && V.get(path), here = cur?.path === path;
   return menu(at0, [
-    ...(here && !reading ? [{ label: "Find in this note", icon: "search", run: () => { ed.view.focus(); findInNote(ed.view); } }] : []),
+    ...(here && !reads() ? [{ label: "Find in this note", icon: "search", run: () => { ed.view.focus(); findInNote(ed.view); } }] : []),
     ...(n && /\.md$/i.test(path) ? [{ label: n.pinned ? "Unpin" : "Pin to the top", icon: "pin", run: () => change((t) => setProps(t, { pinned: n.pinned ? null : "true" }), path) }, { label: n.remind ? "Change reminder" : "Remind me", icon: "bell", run: () => remind(path) }] : []),
+    ...(here && /\.md$/i.test(path || ".md") ? [{ label: iconOf(ed.text()) ? "Change the icon" : "Add an icon", icon: "today", run: pageIcon }, { label: coverOf(ed.text()) ? "Change the cover" : "Add a cover", icon: "picture", run: pageCover }] : []),
     ...(here && V.templates().length ? [{ label: "Insert a template", icon: "notes", run: () => pickTemplate((text) => insert(ed.view, text)) }] : []),
     null,
     ...(n ? [{ label: "Rename", icon: "pen", run: () => rename(path) }, { label: "Move", icon: "folder", run: () => moveTo(path) }, { label: "Copy link", icon: "link", run: async () => { await navigator.clipboard?.writeText(`[[${linkFor(path)}]]`).then(() => toast("Link copied."), () => toast("The link could not be copied.")); } }] : []),
@@ -543,6 +611,7 @@ function noteMenu(at0, path) {
 const folderMenu = (at0, path) => menu(at0, [
   { label: "New note here", icon: "plus", run: () => newNote({ folder: path, focus: "title" }) },
   { label: "New folder", icon: "folder", run: () => newFolder(path) },
+  path ? { label: "Show as a board", icon: "board", run: () => newBoard(path) } : { label: "New board", icon: "board", run: () => newBoard() },
   ...(path ? [{ label: "Rename folder", icon: "pen", run: async () => { const name = cleanName(await ask({ title: "Rename folder", value: baseOf(path), yes: "Rename" }) || ""); if (name && name !== baseOf(path)) relocate(path, join(dirOf(path), name)); } }, ...(mobile() ? [] : [{ label: "Show in Files", icon: "side", run: () => guard(() => call("show", v, path)) }]), null, { label: "Move folder to the bin", icon: "trash", bad: true, run: () => trash(path, true) }] : []),
 ]);
 async function newFolder(parent) {
@@ -612,14 +681,14 @@ async function ai() {
 async function palette() {
   const V = vault();
   if (!V?.ready) return;
-  const commands = [["New note", () => newNote()], ["Daily note", daily], ["Today", () => go({ view: "today" })], ["Calendar", () => go({ view: "calendar" })], ["New event", () => planDialog({ day: dayOf(new Date()) })], ["New checklist", () => newNote({ text: "- [ ] " })], ["To do", () => go({ view: "tasks" })], ["Reminders", () => go({ view: "reminders" })], ["Graph", () => go({ view: "graph" })], ["Settings", () => go({ view: "settings" })], ...(cur ? [["Read or write", toggleReading], ["Remind me about this note", () => remind()], ["Move this note", () => cur?.path && moveTo(cur.path)]] : [])];
+  const commands = [["New note", () => newNote()], ["Daily note", daily], ["Today", () => go({ view: "today" })], ["Calendar", () => go({ view: "calendar" })], ["New event", () => planDialog({ day: dayOf(new Date()) })], ["New checklist", () => newNote({ text: "- [ ] " })], ["New board", () => newBoard()], ["To do", () => go({ view: "tasks" })], ["Reminders", () => go({ view: "reminders" })], ["Graph", () => go({ view: "graph" })], ["Settings", () => go({ view: "settings" })], ...(cur ? [["Read or write", toggleReading], ["Remind me about this note", () => remind()], ["Move this note", () => cur?.path && moveTo(cur.path)]] : [])];
   let list = [], pick = 0;
   const run = await sheet('<input type="search" placeholder="Open a note, or type a new name" aria-label="Open a note" autocomplete="off"><div class="menu scroll" role="listbox"></div>', (d, done) => {
     const input = $("input", d), box = $(".menu", d);
     const show = () => {
       const q = input.value.trim().toLowerCase();
       const score = (n) => { const s = n.toLowerCase(); return s === q ? 0 : s.startsWith(q) ? 1 : s.includes(q) ? 2 : 9; };
-      const notes = V.list().map((n) => [n, Math.min(score(n.name), score(n.path) + 3)]).filter(([, s]) => s < 9).sort((a, b) => a[1] - b[1]).slice(0, 30).map(([n]) => ({ label: n.name, note: n.folder, run: () => openNote(n.path) }));
+      const notes = [...V.list(), ...V.bases.values()].map((n) => [n, Math.min(score(n.name), score(n.path) + 3)]).filter(([, s]) => s < 9).sort((a, b) => a[1] - b[1]).slice(0, 30).map(([n]) => ({ label: n.name, note: n.folder, run: () => openNote(n.path) }));
       list = [...notes, ...(q ? commands.filter(([l]) => l.toLowerCase().includes(q)) : []).map(([label, r]) => ({ label, note: "Command", run: r })), ...(q && !notes.some((n) => n.label.toLowerCase() === q) && cleanName(input.value) ? [{ label: `Make “${cleanName(input.value)}”`, note: "New note", run: () => newNote({ title: cleanName(input.value) }) }] : [])];
       pick = 0;
       box.innerHTML = list.map((i, n) => `<button role="option" aria-selected="${n === pick}" data-n="${n}"><span>${esc(i.label)}</span><small>${esc(i.note || "")}</small></button>`).join("");
@@ -636,8 +705,8 @@ async function palette() {
   }, "palette");
   if (run) await run();
 }
-async function toggleReading() { if (!cur) return; await save(); reading = !reading; keep.set("reading", reading); drawNote(); if (!reading) ed.view.focus(); }
-async function addPictures(files) {
+async function toggleReading() { if (!cur) return; await save(); if (isBase(cur.path)) source = !source; else { reading = !reading; keep.set("reading", reading); } drawNote(); if (!reads()) ed.view.focus(); }
+async function addPictures(files, cover = false) {
   await guard(async () => {
     if (!cur.path) { dirty = true; if (!(await save())) return; }
     const V = vaults[cur.v], folder = V.folders.find((f) => /(^|\/)(attachments|media|images)$/i.test(f)) || "Attachments";
@@ -650,9 +719,10 @@ async function addPictures(files) {
       do path = join(folder, `${name}${n > 1 ? ` ${n}` : ""}.${ext}`); while (V.pictures.has(path) && n++);
       await call("addPicture", cur.v, path, data);
       V.pictures.set(path, "new"); V.findPicture = null;
+      if (cover) { await setCover(path); break; }
       insert(ed.view, `![[${baseOf(path)}]]\n`);
     }
-    if (reading) drawNote();
+    if (reads()) drawNote();
   });
 }
 /** The phone has no folder window of its own that gives a plain path, so the app shows the folders. */
@@ -706,12 +776,12 @@ const does = {
   folder: (b) => { folderShown = b.dataset.path; draw(); },
   tag: (b) => { query = `#${b.dataset.tag}`; const q = $(phone() ? "#q" : "#sq"); if (q) { q.value = query; $(phone() ? "#hits" : "#side .pane").innerHTML = hits(); } },
   sort: () => { keep.set("sort", keep.get("sort", "time") === "time" ? "name" : "time"); draw(); }, all: () => { at.all = true; draw(); }, showdone: () => { showDone = !showDone; draw(); },
-  heading: (b) => (reading ? scrollRead(+b.dataset.at) : ed.goTo(+b.dataset.at)),
+  heading: (b) => (reads() ? scrollRead(+b.dataset.at) : ed.goTo(+b.dataset.at)),
   linkup: async (b) => {
     const name = linkFor(cur.path), words = b.dataset.words, from = +b.dataset.at;
     await guard(async () => { const ok = await vault().edit(b.dataset.path, (t) => (t.slice(from, from + words.length) === words ? `${t.slice(0, from)}[[${name === words ? name : `${name}|${words}`}]]${t.slice(from + words.length)}` : null)); toast(ok ? "Linked." : "That note changed. Try again."); drawRight(); });
   },
-  remind: (b) => remind(b.dataset.path || cur?.path), finish: (b) => finish(b.dataset.path), reading: toggleReading, notemenu: (b) => noteMenu(b, cur?.path),
+  remind: (b) => remind(b.dataset.path || cur?.path), finish: (b) => finish(b.dataset.path), reading: toggleReading, icon: pageIcon, cover: () => showPicture(vault().resolve(coverOf(ed.text()), cur?.path || "")), board: () => newBoard(), notemenu: (b) => noteMenu(b, cur?.path),
   closetab: async (b) => { const p = b.dataset.path, list = tabs[v], i = list.indexOf(p), here = at.view === "note" && cur?.path === p; if (here) await leave({ view: "notes" }); tabs[v] = list.filter((x) => x !== p); if (!here) return drawTabs(); const next = tabs[v][Math.min(i, tabs[v].length - 1)]; if (next) await openNote(next); else await go({ view: "notes" }); },
   day: (b) => { shownDay = b.dataset.day; return at.view === "calendar" ? draw() : go({ view: "calendar" }); },
   month: (b) => { const d = parseWhen(shownDay), n = +b.dataset.by; shownDay = dayOf(new Date(d.getFullYear(), d.getMonth() + n, 1)); draw(); },
@@ -725,7 +795,7 @@ const does = {
   restore: async (b) => { await guard(async () => { toast(`“${nameOf(await call("restore", v, b.dataset.name))}” is back.`); await reload(); }); draw(); },
   emptybin: async () => { if (await ask({ title: "Empty the bin?", text: "These notes are deleted for good.", yes: "Delete them", bad: true })) { await guard(() => call("emptyBin", v)); draw(); } },
 };
-const TOOLS = [["check", "Task", () => lineStart(ed.view, "- [ ] ")], ["list", "List", () => lineStart(ed.view, "- ")], ["head", "Heading", () => lineStart(ed.view, "## ")], ["bold", "Bold", () => wrap(ed.view, "**")], ["italic", "Italic", () => wrap(ed.view, "*")], ["link", "Link a note", () => wrap(ed.view, "[[", "]]")], ["picture", "Picture", () => $("#pickpicture").click()], ["in", "Indent", () => indent(ed.view)], ["out", "Outdent", () => indent(ed.view, true)]];
+const TOOLS = [["check", "Task", () => lineStart(ed.view, "- [ ] ")], ["list", "List", () => lineStart(ed.view, "- ")], ["head", "Heading", () => lineStart(ed.view, "## ")], ["bold", "Bold", () => wrap(ed.view, "**")], ["italic", "Italic", () => wrap(ed.view, "*")], ["link", "Link a note", () => wrap(ed.view, "[[", "]]")], ["picture", "Picture", () => { forCover = false; $("#pickpicture").click(); }], ["in", "Indent", () => indent(ed.view)], ["out", "Outdent", () => indent(ed.view, true)]];
 
 function listen() {
   document.addEventListener("click", (e) => {
@@ -763,7 +833,7 @@ function listen() {
     const t = e.target;
     if (t.id === "keepon") call("keep", t.checked).then(() => { info.keep = t.checked; });
     if (t.id === "briefat") call("briefAt", t.value).then(() => { info.briefAt = t.value; sendReminders(); });
-    if (t.id === "pickpicture") { addPictures([...t.files]); t.value = ""; }
+    if (t.id === "pickpicture") { addPictures([...t.files], forCover); forCover = false; t.value = ""; }
     if ("tick" in t.dataset) guard(async () => { const ok = await vault().edit(t.dataset.path, (text) => toggleTask(text, +t.dataset.line, t.dataset.raw)); if (!ok) toast("That task changed. Look again."); draw(); });
   });
   $("#title").addEventListener("blur", () => titleDone());
@@ -771,9 +841,9 @@ function listen() {
   $("#tools").innerHTML = TOOLS.map(([i, label], n) => `<button data-tool="${n}" aria-label="${label}">${icon(i)}</button>`).join("");
   $("#tools").addEventListener("pointerdown", (e) => e.preventDefault()); // the keyboard stays open
   $("#tools").addEventListener("click", (e) => { const b = e.target.closest("[data-tool]"); if (b) TOOLS[b.dataset.tool][2](); });
-  ed.view.contentDOM.addEventListener("focus", () => { $("#tools").hidden = !phone() || reading; });
+  ed.view.contentDOM.addEventListener("focus", () => { $("#tools").hidden = !phone() || reads(); });
   ed.view.contentDOM.addEventListener("blur", () => setTimeout(() => { if (!ed.view.hasFocus) $("#tools").hidden = true; }, 150));
-  $("#page").addEventListener("click", (e) => { if (!reading && (e.target.id === "page" || e.target.id === "edit" || e.target.className === "col")) ed.view.focus(); });
+  $("#page").addEventListener("click", (e) => { if (!reads() && (e.target.id === "page" || e.target.id === "edit" || e.target.className === "col")) ed.view.focus(); });
   // drag a note onto a folder
   const side0 = $("#side");
   let dragged = "";

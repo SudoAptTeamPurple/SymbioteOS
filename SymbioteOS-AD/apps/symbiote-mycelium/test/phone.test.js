@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { createVaults } from "../desktop/vaults.js";
+import { boardFile } from "../ui/src/boards.js";
 import { dayOf } from "../ui/src/text.js";
 import { sample } from "./sample.js";
 
@@ -17,6 +18,9 @@ test("the phone window: brief, to-do, calendar, notes, back", { skip: !chromium 
   const home = fs.realpathSync(fs.mkdtempSync(join(tmpdir(), "notes-phone-"))), paths = sample(home), errors = [], calls = [];
   const vaults = createVaults({ home, file: join(home, "vaults.json") });
   vaults.use("colony", paths.colony);
+  fs.mkdirSync(join(paths.colony, "Walks"));
+  fs.writeFileSync(join(paths.colony, "Walks/Walks.base"), boardFile("Walks"));
+  fs.writeFileSync(join(paths.colony, "Walks/Fen.md"), "---\nstatus: To do\nicon: 🌿\n---\n\nWet feet.\n");
   const real = {
     info: () => ({ platform: "phone", version: "1.0.0", home, access: false, notify: true, alarms: true, keep: true, briefAt: "07:30", vaults: [{ id: "os", name: "Symbiote OS", path: "", suggested: "", guess: "", away: true }, { id: "colony", name: "Symbiote Colony", path: paths.colony, suggested: "", guess: "", away: false }, { id: "work", name: "Work/Personal", path: vaults.roots().work || "", suggested: paths.work, guess: "", away: false }] }),
     list: vaults.list, read: vaults.read, write: vaults.write, picture: vaults.picture, move: vaults.move, folder: vaults.folder, use: (v, p) => vaults.use(v, p),
@@ -50,6 +54,18 @@ test("the phone window: brief, to-do, calendar, notes, back", { skip: !chromium 
   await page.locator("dialog").waitFor({ state: "detached" });
   await nav("Reminders"); await fits("reminders"); await shot("reminders");
   await nav("Notes"); await fits("notes"); await shot("notes");
+  // a board: no dragging here, each card has a button
+  await page.locator(".chips").getByRole("button", { name: "Walks" }).click();
+  await page.locator('.chips [data-do="open"]').click();
+  await page.locator(".bcol", { hasText: "Fen" }).waitFor();
+  assert.ok(await page.evaluate(() => document.querySelector("#page").scrollWidth <= innerWidth), "the board pushes the page wider than the phone");
+  await shot("board");
+  await page.getByRole("button", { name: "Move Fen" }).click();
+  await page.locator("dialog").getByRole("button", { name: "Done" }).click();
+  await page.locator(".bcol", { has: page.locator("h4", { hasText: "Done" }) }).getByText("Fen").waitFor();
+  assert.match(fs.readFileSync(join(paths.colony, "Walks/Fen.md"), "utf8"), /^status: Done$/m);
+  await back();
+  await page.locator(".chips").getByRole("button", { name: "Walks" }).first().click();
   await page.locator(".card", { hasText: "River Walk" }).last().click();
   await page.locator(".cm-content").click();
   await page.getByRole("button", { name: "Bold" }).waitFor();

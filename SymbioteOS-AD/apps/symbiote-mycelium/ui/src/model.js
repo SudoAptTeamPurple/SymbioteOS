@@ -1,5 +1,5 @@
 // One vault in memory: what its notes say and how they connect. Files change only through `call`.
-import { baseOf, cleanName, dirOf, headingsIn, join, linksIn, nameOf, plain, preview, relink, reminderOf, resolver, tagsIn, tasksIn, getProp } from "./text.js";
+import { baseOf, cleanName, dirOf, headingsIn, iconOf, join, linksIn, nameOf, plain, preview, relink, relinkCover, reminderOf, resolver, tagsIn, tasksIn, getProp } from "./text.js";
 
 const isNote = (p) => /\.md$/i.test(p);
 
@@ -7,7 +7,7 @@ export class Vault {
   constructor(id, call) { this.id = id; this.call = call; this.notes = new Map(); this.bases = new Map(); this.pictures = new Map(); this.folders = []; this.ready = false; this.error = ""; this.changed(); }
 
   #index(path, text, rev, time) {
-    const n = { path, text, rev, time, name: nameOf(path), folder: dirOf(path), low: text.toLowerCase(), links: linksIn(text), tags: tagsIn(text), tasks: tasksIn(text), remind: reminderOf(text), pinned: getProp(text, "pinned") === "true" };
+    const n = { path, text, rev, time, name: nameOf(path), folder: dirOf(path), low: text.toLowerCase(), links: linksIn(text), tags: tagsIn(text), tasks: tasksIn(text), remind: reminderOf(text), icon: iconOf(text), pinned: getProp(text, "pinned") === "true" };
     (isNote(path) ? this.notes : this.bases).set(path, n);
     return n;
   }
@@ -83,7 +83,7 @@ export class Vault {
     const all = [...this.notes.keys(), ...this.bases.keys(), ...this.pictures.keys()];
     for (const p of all) if (next(p) !== p) moved.set(p, next(p));
     const before = resolver(all), after = resolver(all.map(next));
-    const work = [...this.notes.values()].map((n) => ({ to: next(n.path), old: n, text: relink(n.text, n.path, next(n.path), before, after, moved) })).filter((w) => w.text !== w.old.text);
+    const work = [...this.notes.values()].map((n) => ({ to: next(n.path), old: n, text: relinkCover(relink(n.text, n.path, next(n.path), before, after, moved), n.path, next(n.path), before, after, moved) })).filter((w) => w.text !== w.old.text);
     await this.call("move", this.id, from, to);
     for (const map of [this.notes, this.bases]) for (const [p, n] of [...map]) if (moved.has(p)) { map.delete(p); this.#index(moved.get(p), n.text, n.rev, n.time); }
     for (const [p, rev] of [...this.pictures]) if (moved.has(p)) { this.pictures.delete(p); this.pictures.set(moved.get(p), rev); }

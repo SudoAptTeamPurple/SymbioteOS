@@ -8,7 +8,7 @@ const PATHS = {
   today: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4", calendar: "M5 6h14v14H5zM5 10h14M9 3v4M15 3v4M9 14h.01M12 14h.01M15 14h.01M9 17h.01M12 17h.01", folder: "M4 6h6l2 2h8v11H4z", trash: "M5 7h14M10 4h4M7 7l1 13h8l1-13M10.5 11v5M13.5 11v5", eye: "M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5",
   pen: "M5 19l1-4L16 5l3 3L9 18zM14 7l3 3", bold: "M8 5h5a3.5 3.5 0 0 1 0 7H8zM8 12h6a3.5 3.5 0 0 1 0 7H8z", italic: "M14 5h-4M14 19h-4M13.5 5l-3 14", head: "M7 5v14M17 5v14M7 12h10", list: "M9 7h10M9 12h10M9 17h10M5 7v.01M5 12v.01M5 17v.01", link: "M8 7H5v10h3M16 7h3v10h-3M9.5 12h5",
   picture: "M4 5h16v14H4zM4 16l5-5 4 4 3-2 4 4M15.5 9v.01", in: "M10 7h10M10 12h10M10 17h10M4 9l3 3-3 3", out: "M10 7h10M10 12h10M10 17h10M7 9l-3 3 3 3", gear: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.600l2.1 2.100M16.3 16.300l2.1 2.100M5.6 18.400l2.1-2.100M16.3 7.700l2.1-2.1",
-  close: "M6 6l12 12M18 6 6 18", down: "M6 9.5l6 6 6-6", send: "M12 19V5M6 11l6-6 6 6", side: "M4 5h16v14H4zM9 5v14",
+  close: "M6 6l12 12M18 6 6 18", down: "M6 9.5l6 6 6-6", send: "M12 19V5M6 11l6-6 6 6", side: "M4 5h16v14H4zM9 5v14", board: "M4 5h4.500v14H4zM10 5h4.500v9H10zM16 5h4v6h-4z",
 };
 export const icon = (name) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[name]}"/></svg>`;
 
