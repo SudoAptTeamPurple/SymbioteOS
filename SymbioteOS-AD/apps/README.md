@@ -25,7 +25,7 @@ The script checks every download against `SHA256SUMS` before it runs anything.
 | App | Folder | Kind | Build | Install |
 |---|---|---|---|---|
 | **Desktop package: Genome (code), Hypha (notes), Synapse (mail) and Circadian (calendar)** | `desktop/` | Linux apps (Electron), RPM for RHEL 10 | `npm ci && npm run rpm` | `sudo dnf install ./symbiote-apps-*.rpm` |
-| Symbiote Mycelium | `symbiote-mycelium/` | Desktop app (Electron, RPM for RHEL 10) and Android app: notes, daily brief, calendar, scheduler, to-do, reminders | `npm ci && npm run rpm`; APK: `bash android/build.sh` (see its README) | `sudo dnf install ./symbiote-mycelium-*.rpm`; sideload the APK |
+| Symbiote Mycelium | `symbiote-mycelium/` | Desktop app (Electron, RPM for RHEL 10) and Android app: notes, boards, daily brief, calendar, scheduler, to-do, reminders | `npm ci && npm run rpm`; APK: `bash android/build.sh` (see its README) | `sudo dnf install ./symbiote-mycelium-*.rpm`; sideload the APK |
 | Symbiote Hypha | `symbiote-notes/` | in the desktop package; also a Claude desktop app (HTML) | no build step; `apps/*.html` are copies of the built tabs below | Desktop package, or publish the folder as a Claude artifact, then **Install as app** |
 | Symbiote Hypha (Writing) | `symbiote-notes-writing/` | Claude desktop app (HTML) | `python3 writing-apps/build.py` writes `apps/*.html` | as above |
 | Vault apps (Journal, Protocol Runner, Network Phases, Clipper, Mail Routing, Project Tracker, Workspace) | `vault-apps/` | HTML tabs | `python3 build.py` (sources in `src/`) | Tabs in Hypha's Apps panel |
@@ -117,3 +117,4 @@ That writes one `.tar.gz` per app, `symbiote-hyprland.tar.gz`, `symbioteos-wallp
 - 2026-12-25: Symbiote Ocelli 4.0.1 added (`symbiote-ocelli/`): Immich's own phone and web apps with our name and look, for RHEL and Android, with one fix in the phone backup. Not yet run on a real phone or on the computer.
 - 2026-12-24: Symbiote StoryDeck 1.0.0 for the desktop added (`symbiote-storydeck/`): the deck, spreads and notes of the phone app, saved in one folder per account. Not yet run on the computer.
 - 2026-12-25: Symbiote StoryDeck 1.1.0 for the desktop: a chat with Claude about the cards on the table, with your own API key locked in the keyring. Not yet run on the computer.
+- 2026-12-25: Symbiote Mycelium 1.2.0 (`symbiote-mycelium/`): boards and cards for `.base` files, page icons and covers. Not yet run on a phone or on the computer.

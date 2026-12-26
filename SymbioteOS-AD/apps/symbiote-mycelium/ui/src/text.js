@@ -57,6 +57,18 @@ export function listProp(text, key) {
   return items.map(unquote).filter(Boolean);
 }
 
+/** The page icon: `icon: 🌿`. Names of icon packs (plain letters) are for other apps and are left alone. */
+export function iconOf(text) {
+  const v = getProp(text, "icon");
+  return v.length <= 12 && /[^\x00-\x7f]/.test(v) ? v : "";
+}
+/** The picture a property means: `"[[Rose.png]]"` or `Media/Rose.png`. Web addresses give "", because nothing is fetched. */
+export function pictureIn(value) {
+  const v = String((Array.isArray(value) ? value[0] : value) ?? "").trim().replace(/^!?\[\[([^\]|#]*).*\]\]$/, "$1").trim();
+  return /\.(png|jpe?g|gif|webp|svg|avif)$/i.test(v) && !/^([a-z][\w+.-]*:|\/\/)/i.test(v) ? v : "";
+}
+export const coverOf = (text) => pictureIn(getProp(text, "cover"));
+
 // ---------- links, tags, headings, tasks ----------
 /** The same text with code and properties blanked, so nothing inside them counts as a link or a tag. */
 export function plain(text) {
@@ -173,6 +185,14 @@ export function relink(text, oldPath, newPath, before, after, moved) {
     last = l.end;
   }
   return out + text.slice(last);
+}
+
+/** The same for the picture in `cover`, which is a property and so no link in the text. */
+export function relinkCover(text, oldPath, newPath, before, after, moved) {
+  const target = coverOf(text), was = target && before(target, oldPath);
+  if (!was) return text;
+  const goal = moved.get(was) || was, short = baseOf(goal);
+  return after(target, newPath) === goal ? text : setProps(text, { cover: `"[[${after(short, newPath) === goal ? short : goal}]]"` });
 }
 
 // ---------- templates ----------

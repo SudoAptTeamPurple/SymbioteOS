@@ -128,7 +128,7 @@ test("links, renames, reminders, conflicts and the Membrane", { skip }, async (t
   // across vaults only with a yes
   await more("Move");
   await shot("move");
-  await page.getByRole("button", { name: "Symbiote Colony" }).last().click();
+  await page.locator("dialog").getByRole("button", { name: "Symbiote Colony" }).click();
   await page.locator("form.membrane").waitFor();
   await shot("membrane");
   await page.locator("form.membrane").getByRole("button", { name: "Cancel" }).click();
@@ -155,5 +155,87 @@ test("links, renames, reminders, conflicts and the Membrane", { skip }, async (t
   await app.evaluate(({ BrowserWindow }) => { BrowserWindow.getAllWindows()[0].close(); });
   await gone;
   assert.equal(file("work", "Last words.md"), "Last words");
+  assert.deepEqual(errors, []);
+});
+
+// A picture of 2 by 1 points, made here so that no file has to be added.
+const DOT = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAAD0lEQVR4nGNgYGD4D8UQAAAOBAEAVtgfUgAAAABJRU5ErkJggg==", "base64");
+test("boards, cards, page icon and cover", { skip }, async (t) => {
+  const { page, paths, errors, side, shot, file, until } = await open(t, (home) => {
+    const p = sample(home), put = (path, data) => { fs.mkdirSync(join(p.colony, path, ".."), { recursive: true }); fs.writeFileSync(join(p.colony, path), data); };
+    put("Media/moss.png", DOT);
+    put("Walks/Fen.md", '---\nstatus: To do\nicon: 🌿\ncover: "[[moss.png]]"\n---\n\nWet feet.\n');
+    put("Walks/Hill.md", "---\nkeep: this line\nstatus: Doing\n---\n\nSteep.\n");
+    put("Walks/Shore.md", "No properties yet.\n");
+    return p;
+  });
+  const col = (name) => page.locator(".bcol", { has: page.locator("h4", { hasText: name }) }), card = (name) => page.locator(".bcard", { hasText: name });
+  await page.getByText("3 events · 3 to-dos (1 late)").waitFor();
+  await side("Symbiote Colony");
+  // a folder becomes a board
+  await page.locator("#side .dir", { hasText: "Walks" }).click({ button: "right" });
+  await page.getByRole("button", { name: "Show as a board" }).click();
+  await col("To do").getByText("Fen").waitFor();
+  assert.ok(file("colony", "Walks/Walks.base").includes("type: kanban"));
+  assert.equal(await col("Done").locator(".bcard").count(), 0);
+  await col("No status").getByText("Shore").waitFor();
+  await page.waitForFunction(() => document.querySelector(".bcard img")?.naturalWidth === 2);
+  await shot("board");
+  // moving a card changes one property, by mouse and by its button
+  await card("Hill").dragTo(col("Done"));
+  await until("the card moved", () => file("colony", "Walks/Hill.md") === "---\nkeep: this line\nstatus: Done\n---\n\nSteep.\n");
+  await col("Done").getByText("Hill").waitFor();
+  await page.getByRole("button", { name: "Move Shore" }).click();
+  await page.locator("dialog").getByRole("button", { name: "Doing" }).click();
+  await until("the other one too", () => file("colony", "Walks/Shore.md") === "---\nstatus: Doing\n---\nNo properties yet.\n");
+  await page.getByRole("button", { name: "Move Shore" }).click();
+  await page.locator("dialog").getByRole("button", { name: "None" }).click();
+  await until("no status again", () => file("colony", "Walks/Shore.md") === "No properties yet.\n");
+  // a new card lands in its column
+  await col("Doing").getByRole("button", { name: "New" }).click();
+  await page.getByLabel("Name").fill("Old mill");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await col("Doing").getByText("Old mill").waitFor();
+  assert.match(file("colony", "Walks/Old mill.md"), /\nstatus: Doing\n---\n/);
+  // another app changes a note: the board follows
+  fs.writeFileSync(join(paths.colony, "Walks/Fen.md"), file("colony", "Walks/Fen.md").replace("To do", "Done"));
+  await col("Done").getByText("Fen").waitFor({ timeout: 15000 });
+  // the other views, and the text behind them
+  await page.getByRole("button", { name: "Cards", exact: true }).click();
+  await page.locator(".gallery .bcard").first().waitFor();
+  await shot("cards");
+  await page.getByRole("button", { name: "Table", exact: true }).click();
+  assert.equal(await page.locator("#read tbody tr").count(), 4);
+  await page.keyboard.press("Control+e");
+  await page.locator(".cm-content", { hasText: "groupOrder" }).waitFor();
+  await page.keyboard.press("Control+e");
+  // a card opens its note, with icon and cover
+  await page.getByRole("button", { name: "Cards", exact: true }).click();
+  await card("Fen").locator("a").click();
+  await page.locator("#cover img").waitFor();
+  assert.equal(await page.locator("#icon").textContent(), "🌿");
+  assert.equal(await page.locator("#title").inputValue(), "Fen");
+  await shot("cover");
+  await page.keyboard.press("Control+e"); // reading: the properties about the subject, not the app's own
+  assert.equal(await page.locator("#read .facts").innerText(), "status\nDone");
+  await page.keyboard.press("Control+e");
+  const more = async (item) => { await page.locator("#notebar").getByRole("button", { name: "More" }).click(); await page.getByRole("button", { name: item, exact: true }).click(); };
+  await more("Change the icon");
+  await page.locator("dialog").getByRole("button", { name: "◈" }).click();
+  await until("the icon is saved", () => file("colony", "Walks/Fen.md").includes("\nicon: ◈\n"));
+  await more("Change the cover");
+  await page.locator("dialog").getByRole("button", { name: "Take off" }).click();
+  await until("the cover is off", () => !file("colony", "Walks/Fen.md").includes("cover:"));
+  await page.locator("#cover").waitFor({ state: "hidden" });
+  await more("Add a cover");
+  await page.locator(".picks button", { hasText: "moss.png" }).click();
+  await until("the cover is back", () => file("colony", "Walks/Fen.md").includes('\ncover: "[[moss.png]]"\n'));
+  // the start of a new board
+  await side("Notes");
+  await page.locator("#screen").getByRole("button", { name: "Board" }).click();
+  await page.getByLabel("Name").fill("Trips");
+  await page.getByRole("button", { name: "Make the board" }).click();
+  await col("To do").waitFor();
+  assert.ok(fs.existsSync(join(paths.colony, "Trips/Trips.base")));
   assert.deepEqual(errors, []);
 });

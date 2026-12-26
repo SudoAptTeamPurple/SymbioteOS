@@ -1,8 +1,8 @@
-// Reading view: Markdown to safe HTML, with note links, tags, callouts, embeds and .base tables.
+// Reading view: Markdown to safe HTML, with note links, tags, callouts, embeds and .base views.
 import DOMPurify from "dompurify";
 import { Marked } from "marked";
-import "../gen/bases.js";
-import { baseOf, frontMatter, headingsIn, linksIn, listProp, nameOf, dirOf, tagsIn } from "./text.js";
+import { frontMatter, headingsIn, nameOf } from "./text.js";
+import { base } from "./views.js";
 
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const PICTURE = /\.(png|jpe?g|gif|webp|svg|avif)$/i;
@@ -27,6 +27,14 @@ const marked1 = {
   renderer(t) { return `<mark>${this.parser.parseInline(t.tokens)}</mark>`; },
 };
 const md = new Marked({ gfm: true, breaks: true }, { extensions: [wiki, tag, marked1] });
+
+const QUIET = /^(type|created|updated|tags|aliases|cssclasses|icon|cover|pinned|remind|repeat)$/i;
+/** The properties that say something about the subject of a note, as a small list above it. The app's own are left out. */
+export function facts(text) {
+  const f = frontMatter(text), all = Object.entries((f && window.SNB.yaml(f.body)) || {}).filter(([k, v]) => !QUIET.test(k) && v !== null && v !== "" && typeof v !== "object" || (Array.isArray(v) && v.length && !QUIET.test(k)));
+  const say = (v) => (Array.isArray(v) ? v.map(say).join(", ") : esc(v).replace(/\[\[([^\]|]+)(?:\|([^\]]*))?\]\]/g, (_, to, as) => `<a href="#" class="wiki" data-note="${to}">${as || to}</a>`));
+  return all.length ? `<dl class="facts">${all.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${say(v)}</dd>`).join("")}</dl>` : "";
+}
 
 /** ctx: { path, text, exists(target), find(target), note(path), picture(target), files(), tick(index) } */
 export function render(el, ctx, depth = 0) {
@@ -79,7 +87,7 @@ async function embed(span, ctx, depth) {
   const path = target ? ctx.find(target) : ctx.path;
   if (!path) { span.className = "missing"; return; }
   const text = path === ctx.path ? ctx.text : ctx.note(path);
-  if (/\.base$/i.test(path)) return table(span, path, text, head, ctx);
+  if (/\.base$/i.test(path)) return base(span, path, head, ctx);
   if (depth > 2) return;
   const box = document.createElement("div"), title = document.createElement("a"), inner = document.createElement("div");
   box.className = "embed"; title.href = "#"; title.className = "wiki"; title.dataset.note = span.dataset.embed; title.textContent = nameOf(path) + (head ? ` › ${head}` : "");
@@ -93,23 +101,4 @@ export function section(text, head) {
   if (i < 0) return "";
   const next = all.slice(i + 1).find((h) => h.level <= all[i].level);
   return text.slice(all[i].at, next?.at);
-}
-
-/** One view of a .base file as a table. */
-export function table(el, path, text, viewName, ctx) {
-  const SNB = window.SNB, box = document.createElement("div");
-  box.className = "base";
-  try {
-    const files = ctx.files().map((n) => {
-      const f = frontMatter(n.text);
-      return { path: n.path, name: nameOf(n.path), base: baseOf(n.path), folder: dirOf(n.path), ext: "md", mtime: n.time, ctime: n.time, size: n.text.length, tags: tagsIn(n.text).map((t) => t.toLowerCase()), links: linksIn(n.text).map((l) => ctx.find(l.target, n.path) || l.target), props: { ...(f ? SNB.yaml(f.body) || {} : {}), tags: listProp(n.text, "tags") } };
-    });
-    const r = SNB.run(text, viewName, files, { resolve: (t) => ctx.find(t), thisFile: files.find((x) => x.path === ctx.path) });
-    const cell = (v, id, file) => (id === "file.name" ? `<a href="#" class="wiki" data-note="${esc(file.path)}">${esc(file.name)}</a>`
-      : v?.__link ? `<a href="#" class="wiki" data-note="${esc(v.__link)}">${esc(v.label || nameOf(v.__link))}</a>`
-      : v?.__file ? `<a href="#" class="wiki" data-note="${esc(v.__file.path)}">${esc(v.__file.name)}</a>`
-      : Array.isArray(v) ? v.map((x) => cell(x, "", file)).join(", ") : v instanceof Date ? esc(SNB.fmtDate(v)) : v == null ? "" : esc(typeof v === "object" ? JSON.stringify(v) : v));
-    box.innerHTML = `<p class="mono">${esc(r.name || nameOf(path).replace(/\.base$/i, ""))} · ${r.count} ${r.count === 1 ? "note" : "notes"}</p>` + r.groups.map((g) => `${g.key ? `<h4>${esc(g.key)}</h4>` : ""}<div class="scroll"><table><thead><tr>${r.columns.map((c) => `<th>${esc(c.label)}</th>`).join("")}</tr></thead><tbody>${g.rows.map((row) => `<tr>${row.cells.map((v, i) => `<td>${cell(v, r.columns[i].id, row.file)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`).join("");
-  } catch (e) { box.textContent = `This view could not be read: ${e.message}`; }
-  el.replaceWith(box);
 }
